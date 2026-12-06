@@ -188,12 +188,11 @@ qué: RF-5, RF-13), B7 (una orden, un sitio: RF-3, RF-4), B8 (entradas tolerante
 
 ## Dudas abiertas
 
-- [NECESITA ACLARACIÓN: ¿extensión `.ogrib`, u otra (`.ogrinfra`)? Debe distinguirse de OGR SupraBlock.]
-- [NECESITA ACLARACIÓN: unidades por defecto: kN y kPa como la suite, o MN y MPa como el programa de
-  referencia de túneles (sus tutoriales y la tabla de contraste están en MN y MPa)?]
+- [DECIDIDO 2026-12-06, propietaria: extensión `.ogrib`. Los resultados del análisis se guardan en el fichero junto al modelo, con la versión del programa y de OGR-CoreBlock que los calculó; al abrir, si el modelo o esas versiones no coinciden, se marcan como desfasados y se recalculan.]
+- [DECIDIDO 2026-12-06, propietaria: unidades por defecto del Sistema Internacional, las mismas en los dos programas: kN, kPa, m, kN/m³ y grados (en el programa de referencia de taludes, «Metric, stress as kPa»). Los otros sistemas siguen disponibles.]
 - [NECESITA ACLARACIÓN: plantilla por defecto y sus dimensiones (p. ej. herradura de 6 × 6 m, círculo
   de 5 m, baúl de 5 × 5 m); ¿se ofrece también la sección del caso de contraste del Tutorial 01?]
-- [NECESITA ACLARACIÓN: ¿se guardan los resultados del probabilístico o solo la semilla?]
+- [DECIDIDO 2026-12-06, propietaria: se guardan también los resultados del probabilístico (muestras y estadísticas), con su semilla, como el resto de resultados.]
 - [NECESITA ACLARACIÓN: ¿se abre el formato de proyecto del programa de referencia (un zip legible)
   para importar sus ejemplos? Ayudaría a validar con los tutoriales sin teclearlos.]
 - [NECESITA ACLARACIÓN: nombres de los menús («Geometry» o «Boundaries»; ¿«Input»/«Datos» aparte de

@@ -159,8 +159,7 @@ RF-8, RF-15), B5 (sismo escrito junto al resultado: RF-21), B12 (unidades de pes
 
 ## Dudas abiertas
 
-- [NECESITA ACLARACIÓN: ¿pesos específicos por defecto 27 y 9.81 kN/m³ (los del programa de referencia,
-  0.027 y 0.00981 MN/m³)?]
+- [DECIDIDO 2026-12-06, propietaria: pesos específicos por defecto 27 kN/m³ (roca) y 9,81 kN/m³ (agua), en unidades del Sistema Internacional como el resto del programa.]
 - [NECESITA ACLARACIÓN: en modo pozo, ¿se desmarca por defecto el cálculo de cuñas de frente, como en
   el tutorial de pozo del programa de referencia (Tutorial 17), o se calculan techo y fondo?]
 - [NECESITA ACLARACIÓN: con longitud finita, ¿cómo se recorta una cuña de frente más profunda que la

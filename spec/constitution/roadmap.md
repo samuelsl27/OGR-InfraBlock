@@ -3,26 +3,31 @@
 > Borrador (2026-12-06). Las specs están en «borrador»: cada una necesita la
 > aprobación de la propietaria antes de su plan.
 
-Orden por dependencias. La última columna es la versión del programa en que
-entra; OGR-CoreBlock necesario: 0.1.0 para la spec 005; 0.2.0 para 007, 009–011; 0.3.0 para 012.
+> El orden por fases de los tres repositorios, y qué necesita cada spec de los
+> otros, está en el roadmap de Block (`../../00_ROADMAP.md` desde la carpeta del
+> repositorio; no se versiona). Este es el mismo orden visto desde aquí.
 
-| Spec | Qué | Depende de | Estado | Versión |
+Las fases y las versiones de OGR-CoreBlock: fase 2 → `v0.1.0`; fase 3 →
+`v0.2.0`; fase 6 → `v0.3.0`. La columna «OGR-CoreBlock» da solo lo que la spec
+necesita para construirse (dependencia dura).
+
+| Spec | Qué | OGR-CoreBlock | Fase | Estado |
 |---|---|---|---|---|
-| 001 | Ventana, proyecto y esqueleto | — | borrador | 0.1 |
-| 002 | Sección de la excavación | 001 | borrador | 0.1 |
-| 003 | Eje y modo de análisis | 002 | borrador | 0.1 |
-| 004 | Juntas y combinaciones | 001 | borrador | 0.1 |
-| 005 | Cuñas de perímetro y de frente | 002–004 | borrador | 0.1 |
-| 011 | Vistas | 005 | borrador | 0.1 |
-| 006 | Superficies del terreno y truncamiento | 005 | borrador | 0.2 |
-| 007 | Agua | 005 | borrador | 0.2 |
-| 009 | Sostenimiento de perímetro y frentes | 005 | borrador | 0.2 |
-| 010 | Escalado y filtros | 005 | borrador | 0.2 |
-| 014 | Informe y exportación | 011 | borrador | 0.2 |
-| 008 | Tensiones in situ | 005 | borrador | 0.3 |
-| 012 | Análisis probabilístico | 005, 011 | borrador | 0.3 |
-| 013 | Orientación del túnel | 005 | borrador | 0.3 |
-| 015 | API, MCP, lotes y automatización | 001 | borrador | 0.3 |
+| 001 | Ventana, proyecto `.ogrib` y esqueleto | C-001, C-012 | 1 | borrador |
+| 002 | Sección de la excavación | — | 1 | borrador |
+| 003 | Eje y modo de análisis | C-002 | 2 | borrador |
+| 004 | Juntas y combinaciones | C-002, C-005, C-014, C-016a | 3 | borrador |
+| 005 | Cuñas de perímetro y de frente | C-004, C-005, C-006 | 3 | borrador |
+| 011 | Vistas | C-014, C-015 | 3 | borrador |
+| 006 | Superficies del terreno y truncamiento | C-004 | 4 | borrador |
+| 007 | Agua | C-006, C-007 | 4 | borrador |
+| 009 | Sostenimiento de perímetro y frentes | C-008, C-016b | 4 | borrador |
+| 010 | Escalado y filtros | C-013 | 4 | borrador |
+| 014 | Informe y exportación | — | 5 | borrador |
+| 008 | Tensiones in situ | C-005, C-006 | 5 | borrador |
+| 012 | Análisis probabilístico | C-010, C-016c | 6 | borrador |
+| 013 | Orientación del túnel | — | 6 | borrador |
+| 015 | API, MCP, lotes y automatización | — | 7 | borrador |
 
 ## Hecho
 
