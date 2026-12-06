@@ -2,6 +2,33 @@
 
 > Estado: borrador (2026-12-06)
 
+## Dependencias
+
+> **Se comprueban antes de empezar cualquier fase de esta spec** (clarificación,
+> plan, tareas, implementación), como dice la regla 10 de `AGENTS.md`. Si una
+> dependencia **dura** no está hecha, no se empieza: se avisa a la propietaria
+> con la lista de lo que falta. Una **blanda** no bloquea: la spec se hace sin
+> ella y la conecta cuando llega (el plan dice cómo). Antes del plan, además, la
+> spec se **reevalúa** contra el estado actual del código y de las specs de las
+> que depende (`/sdd-clarify`): el software avanza y lo escrito hoy puede haber
+> quedado atrás.
+
+Fase 6 del roadmap de Block (`../../00_ROADMAP.md` desde la carpeta del
+repositorio; no se versiona).
+
+| Dependencia | Dónde | Tipo | Hecha cuando |
+|---|---|---|---|
+| C-010 Distribuciones, muestreo y resultados probabilísticos | OGR-CoreBlock | **dura** | hecha en OGR-CoreBlock (roadmap «Hecho») **y** la etiqueta de OGR-CoreBlock que fija este repositorio es `v0.3.0` o posterior |
+| C-016c Editores comunes (parte c: distribuciones y normas) | OGR-CoreBlock | **dura** | hecha en OGR-CoreBlock (su parte c: distribuciones y normas) (roadmap «Hecho») **y** la etiqueta de OGR-CoreBlock que fija este repositorio es `v0.3.0` o posterior |
+| I-005 Cuñas de perímetro y de frente | este repositorio | **dura** | `005-cunas-de-perimetro-y-de-frente` está en `spec/completed/` y marcada en el roadmap («Hecho») |
+| I-011 Vistas | este repositorio | **dura** | `011-vistas` está en `spec/completed/` y marcada en el roadmap («Hecho») |
+| C-011 Importación de juntas | OGR-CoreBlock | blanda | hecha en OGR-CoreBlock (roadmap «Hecho») **y** la etiqueta de OGR-CoreBlock que fija este repositorio es `v0.3.0` o posterior |
+
+La necesitan (dependencia dura): ninguna todavía.
+
+Última reevaluación: ninguna todavía (se hace con `/sdd-clarify` antes del plan,
+y otra vez si cambia alguna dependencia).
+
 ## Contexto y objetivo
 
 Las orientaciones de las familias, su resistencia, su continuidad y la capacidad del sostenimiento

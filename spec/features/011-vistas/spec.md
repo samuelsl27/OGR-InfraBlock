@@ -2,6 +2,31 @@
 
 > Estado: borrador (2026-12-06)
 
+## Dependencias
+
+> **Se comprueban antes de empezar cualquier fase de esta spec** (clarificación,
+> plan, tareas, implementación), como dice la regla 10 de `AGENTS.md`. Si una
+> dependencia **dura** no está hecha, no se empieza: se avisa a la propietaria
+> con la lista de lo que falta. Una **blanda** no bloquea: la spec se hace sin
+> ella y la conecta cuando llega (el plan dice cómo). Antes del plan, además, la
+> spec se **reevalúa** contra el estado actual del código y de las specs de las
+> que depende (`/sdd-clarify`): el software avanza y lo escrito hoy puede haber
+> quedado atrás.
+
+Fase 3 del roadmap de Block (`../../00_ROADMAP.md` desde la carpeta del
+repositorio; no se versiona).
+
+| Dependencia | Dónde | Tipo | Hecha cuando |
+|---|---|---|---|
+| C-014 Widget de estereográfica | OGR-CoreBlock | **dura** | hecha en OGR-CoreBlock (roadmap «Hecho») **y** la etiqueta de OGR-CoreBlock que fija este repositorio es `v0.2.0` o posterior |
+| C-015 Vista 3D de bloques | OGR-CoreBlock | **dura** | hecha en OGR-CoreBlock (roadmap «Hecho») **y** la etiqueta de OGR-CoreBlock que fija este repositorio es `v0.2.0` o posterior |
+| I-005 Cuñas de perímetro y de frente | este repositorio | **dura** | `005-cunas-de-perimetro-y-de-frente` está en `spec/completed/` y marcada en el roadmap («Hecho») |
+
+La necesitan (dependencia dura): I-012, I-014.
+
+Última reevaluación: ninguna todavía (se hace con `/sdd-clarify` antes del plan,
+y otra vez si cambia alguna dependencia).
+
 ## Contexto y objetivo
 
 Las cuñas de una excavación se entienden en 3D, pero se dibujan y se sostienen en la sección. El
