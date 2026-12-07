@@ -13,7 +13,7 @@ necesita para construirse (dependencia dura).
 
 | Spec | Qué | OGR-CoreBlock | Fase | Estado |
 |---|---|---|---|---|
-| 001 | Ventana, proyecto `.ogrib` y esqueleto | C-001, C-012 | 1 | borrador |
+| 001 | Ventana, proyecto `.ogrib` y esqueleto | C-001, C-012; `ogr_coreblock.testing` y buscador de órdenes (peticiones de S-001) | 1 | en curso: spec reevaluada, plan y tareas (2026-12-07); T1–T28 hechas con `--dev-core`; esperan la demostración (T29), las piezas pedidas y la `v0.1.0` (T30–T33) |
 | 002 | Sección de la excavación | — | 1 | borrador |
 | 003 | Eje y modo de análisis | C-002 | 2 | borrador |
 | 004 | Juntas y combinaciones | C-002, C-005, C-014, C-016a | 3 | borrador |

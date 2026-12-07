@@ -1,6 +1,9 @@
-# Spec 001 — Ventana, proyecto y esqueleto del programa
+# Spec 001 — Ventana, proyecto y esqueleto
 
-> Estado: borrador (2026-12-06)
+> Estado: aprobada (2026-12-07) tras la reevaluación. La propietaria pidió reevaluarla contra el
+> código, la bibliografía y la documentación, y seguir con plan, tareas e implementación. Eligió
+> el mismo criterio que aprobó para S-001 (OGR SupraBlock). Las respuestas de la clarificación
+> están en «Decisiones de la reevaluación», con su evidencia.
 
 ## Dependencias
 
@@ -20,168 +23,177 @@ repositorio; no se versiona).
 |---|---|---|---|
 | C-001 Esqueleto del paquete, runner de tests y reglas del repositorio | OGR-CoreBlock | **dura** | hecha en OGR-CoreBlock (roadmap «Hecho») **y** la etiqueta de OGR-CoreBlock que fija este repositorio es `v0.1.0` o posterior |
 | C-012 Unidades | OGR-CoreBlock | **dura** | hecha en OGR-CoreBlock (roadmap «Hecho») **y** la etiqueta de OGR-CoreBlock que fija este repositorio es `v0.1.0` o posterior |
-| C-009 Normas de diseño y coeficientes parciales | OGR-CoreBlock | blanda | hecha en OGR-CoreBlock (roadmap «Hecho») **y** la etiqueta de OGR-CoreBlock que fija este repositorio es `v0.3.0` o posterior |
+| Runner y comprobación de la regla 9 como piezas del paquete (`ogr_coreblock.testing`), petición de S-001 que cita esta spec (cambio de C-001) | OGR-CoreBlock | **dura** para RF-1 y RF-2 | la petición está respondida en `../../Promps/` y la etiqueta que fija este repositorio la incluye |
+| Buscador de órdenes común, petición de S-001 que cita esta spec | OGR-GUI (llega por el extra `[gui]` de OGR-CoreBlock) | **dura** para RF-28 | OGR-GUI lo publica en una etiqueta, OGR-CoreBlock la fija en su `[gui]` y la etiqueta de OGR-CoreBlock que fija este repositorio la incluye |
+
+C-009 (normas de diseño) deja de ser dependencia de esta spec: la norma de diseño va con el FS de
+diseño a la spec I-003, que ya la tiene como blanda (decisión 15). C-002 (orientaciones) no es
+dependencia: las juntas en la barra de estado pasan a I-004 (decisión 14).
 
 La necesitan (dependencia dura): I-002, I-004, I-015.
 
-Última reevaluación: ninguna todavía (se hace con `/sdd-clarify` antes del plan,
-y otra vez si cambia alguna dependencia).
+[DECIDIDO 2026-12-07, propietaria: seguir con esta spec aunque las dependencias duras no cuenten
+todavía como hechas. Ese día C-001 y C-012 están «Hecho» en el roadmap de OGR-CoreBlock, pero no
+existe ninguna etiqueta publicada (falta la `v0.1.0` que fija `pyproject.toml`), ni
+`ogr_coreblock.testing`, ni el buscador de órdenes de OGR-GUI. Hasta que salgan se prueba contra el
+árbol del núcleo (`--dev-core`), que no vale como evidencia de versión: la spec no se valida ni se
+cierra sin la `v0.1.0` fijada.]
+
+Última reevaluación: 2026-12-07 (`/sdd-clarify`), contra C-001, C-002, C-009 y C-012 terminadas y
+sus avisos a OGR InfraBlock en `../../Promps/`; OGR-GUI `v0.2.0` (`ogr_ui`); la spec S-001 de OGR
+SupraBlock (aprobada ese día) y su código de las tareas T1–T11; las specs 002–015 de este
+repositorio donde se cruzan; y el análisis de interfaz, las notas de sesión, la ayuda y los
+ejemplos instalados del programa de referencia en `../Referencias/`.
 
 ## Contexto y objetivo
 
-El programa de referencia es una aplicación MDI clásica con diez menús, selector de vistas, panel
-lateral con la orientación del túnel siempre a mano y la lista de cuñas filtrable (análisis de
-interfaz del programa de referencia, `../Referencias/`, capturas 001, 010–020, 050, 070–074). Arranca
-**vacío** y tiene fallos que no se copian (etiquetas corruptas, campos que no seleccionan su
-contenido, atajos que dependen del foco). Esta spec fija el esqueleto en el que entran las demás: la
-ventana con la apariencia de OGR-GUI (estética de OGR Slip2D), el proyecto y su fichero, varias vistas
-y proyectos a la vez, deshacer, idioma, temas, cálculo automático, las capas
-`core → api → {gui, mcp_server}` como en OGR Data y los tests que guardan las reglas del repositorio.
+OGR InfraBlock calcula las cuñas que forman tres familias de juntas alrededor de una excavación
+subterránea. Esta spec crea lo que las demás necesitan para existir: el paquete con su runner de
+tests y las reglas de la suite comprobadas por tests (regla 9, cabecera de licencia, `tr()`, toda
+acción en un menú), el modelo de proyecto y su fichero `.ogrib`, la ventana principal con la
+apariencia de OGR-GUI, deshacer y rehacer, idioma, temas, buscador de órdenes, el diálogo de ajustes
+del proyecto y el **anfitrión del cálculo**: el mecanismo por el que cada análisis (cuñas de
+perímetro y de frente, spec 005; tensiones in situ, 008; probabilístico, 012) se registra, se
+recalcula al cambiar el modelo, guarda sus resultados y los marca como desfasados.
+
+Esta spec **no calcula ninguna cuña** ni dibuja ninguna vista: dependen de ella la sección (002),
+el eje (003), las juntas (004), las cuñas (005) y las vistas (011). El proyecto por defecto se
+completa y se calcula a medida que llegan sus specs.
+
+Lo que se toma del programa de referencia: cálculo automático al cambiar algo, unidades guardadas
+en el proyecto, deshacer y rehacer, varios proyectos abiertos a la vez. Lo que se mejora: un
+proyecto nuevo no es un documento vacío (B1), abrir un fichero no lanza otra copia del programa,
+ninguna orden depende del foco (allí los atajos solo funcionan con el foco en la vista), nada sale
+gris sin decir por qué, los resultados se guardan con el fichero (decisión de la propietaria del
+2026-12-06), calcular no marca el proyecto como modificado (allí el probabilístico sí lo hace) y
+cambiar de unidades no toca los datos (análisis de interfaz en `../Referencias/`,
+`01_ventana_y_flujo_de_trabajo.md`, `02_menus_y_barras.md`, `03_dialogos_de_entrada.md`,
+`05_lecturas…`, `_notas_sesion.md`; capturas 001, 010–020, 030–035, 110–113).
+
+Usa de OGR-CoreBlock la 012 (unidades) y su runner común; de OGR-GUI (`ogr_ui`), temas, `tr()`,
+`Preferences`, `PreferencesDialog`, la barra de estado, `disabled_reasons`, `background`,
+`file_folders`, `dialog_size` y los ayudantes de test `testing.menus` y `testing.texts`.
 
 ## Usuarios / actores
 
 - Geotécnico de túneles y minería que dimensiona sostenimiento frente a cuñas.
 - Revisor que abre un proyecto ajeno y comprueba datos y resultados.
-- La API y el servidor MCP (spec 015), que usan el mismo proyecto sin ventana.
+- La API, sin ventana, que hace todo lo que hace la ventana; el servidor MCP y el cálculo por lotes
+  la exponen en la spec 015.
 
 ## Historias de usuario
 
-- H1: Como geotécnico quiero que un proyecto nuevo abra ya una sección típica calculada para editar
-  en lugar de dibujar desde cero.
-- H2: Como geotécnico quiero cambiar la orientación del túnel desde un panel fijo y ver las cuñas
-  recalculadas al momento.
-- H3: Como geotécnico quiero ver a la vez la sección, la estereográfica y la vista 3D del mismo
-  proyecto, y tener abiertos dos proyectos para compararlos.
-- H4: Como revisor quiero la lista de cuñas con los datos que elija, en el color de cada cuña.
-- H5: Como usuario quiero deshacer cualquier edición, en español o inglés, en tema claro u oscuro.
+- H1: Como geotécnico quiero que al abrir el programa haya un proyecto válido, para editar un caso
+  en vez de construirlo desde cero.
+- H2: Como geotécnico quiero guardar y abrir proyectos en un fichero legible, y tener varios
+  abiertos en el mismo programa, para comparar alternativas.
+- H3: Como geotécnico quiero deshacer cualquier cambio del modelo, para probar sin miedo.
+- H4: Como usuario quiero encontrar cualquier orden escribiendo su nombre, para no buscarla en los
+  menús.
+- H5: Como usuario quiero saber siempre si lo que veo está calculado con el modelo actual.
+- H6: Como usuario quiero la interfaz en español o en inglés y en tema claro u oscuro.
 
 ## Requisitos funcionales (EARS)
 
-**Ventana**
+Esqueleto y reglas:
 
-- **RF-1** (ubicuo): EL SISTEMA mostrará una ventana principal hecha con las piezas de OGR-GUI
-  (`ogr_ui`): barra de menús, barra de herramientas, área de vistas, panel lateral plegable y barra
-  de estado.
-- **RF-2** (ubicuo): EL SISTEMA ordenará los menús según el flujo de trabajo, como mucho nueve y
-  ninguno de una sola entrada: «File»/«Archivo», «Edit»/«Editar», «View»/«Ver» (con las ventanas),
-  «Geometry»/«Geometría», «Analysis»/«Análisis», «Support»/«Sostenimiento»,
-  «Statistics»/«Estadística», «Tools»/«Herramientas» y «Help»/«Ayuda».
-- **RF-3** (ubicuo): EL SISTEMA pondrá cada orden en un menú y en el buscador de órdenes de OGR-GUI;
-  la barra de herramientas y los menús contextuales solo repetirán órdenes que ya estén en un menú.
-- **RF-4** (ubicuo): EL SISTEMA hará que todo atajo de teclado funcione con el foco en cualquier
-  parte de la ventana principal, no solo en la vista.
-- **RF-5** (estado): MIENTRAS una orden esté deshabilitada, EL SISTEMA dirá por qué en la barra de
-  estado al pasar sobre ella («Dibuja antes la sección», «Solo en análisis probabilístico»).
-- **RF-6** (ubicuo): EL SISTEMA mostrará en la barra de estado las tres juntas que forman las cuñas,
-  cada una en su color y con su orientación («J1: 45/180»), las coordenadas del cursor, la entrada
-  de coordenadas X,Y de OGR-GUI y el FS mínimo del análisis con su criterio.
-- **RF-7** (ubicuo): EL SISTEMA tendrá en el panel lateral, en todas las vistas, el grupo «Tunnel
-  Axis Orientation»/«Orientación del eje» con trend y plunge editables con flechas de paso
-  (spec 003).
-- **RF-8** (ubicuo): EL SISTEMA tendrá en el panel lateral, en todas las vistas, la lista «Wedge
-  Info»/«Información de cuñas» con cada cuña por su nombre y número («Roof wedge [8]»), su color y
-  los datos elegidos en «Filter List...»/«Filtrar lista...» (campos de la spec 005).
-- **RF-9** (ubicuo): EL SISTEMA guardará con el proyecto la selección de campos de la lista de
-  cuñas, con un botón «Defaults»/«Por defecto» que deje nombre y número, FS y peso.
-- **RF-10** (evento): CUANDO el usuario pulse sobre una cuña de la lista, EL SISTEMA la resaltará
-  en todas las vistas abiertas del proyecto.
+- **RF-1** (ubicuo): EL SISTEMA tendrá `tests/_runner.py`, que correrá la suite con el runner común de OGR-CoreBlock (el mismo comportamiento que C-001, RF-8 a RF-17, RF-27 y RF-29 a RF-31: en paralelo por defecto, en serie cada 100 commits, tests de tiempos al final y solos, ventanas cerradas entre tests, ajustes aislados) y terminará con sus totales y `Failed: 0` como veredicto; con `--dev-core` lo dirá antes y después de los totales.
+- **RF-2** (ubicuo): EL SISTEMA tendrá un test que recorre todo archivo versionado (contenido de texto, nombre, ruta y metadatos de imágenes y PDF) y falla, con archivo, línea y nombre, ante el nombre de la empresa del programa de referencia, de cualquiera de sus programas o de sus extensiones de fichero, con la lista común de OGR-CoreBlock armada a partir de fragmentos y sin excepciones por línea; las palabras ordinarias de la geotecnia («dip», «slide», «sliding»…) están permitidas.
+- **RF-3** (ubicuo): EL SISTEMA tendrá tests que fallan, nombrando el archivo o el texto: si un archivo Python o YAML de la integración continua no empieza por las dos líneas de licencia de la suite (`# SPDX-License-Identifier: AGPL-3.0-or-later` y `# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena`); si un texto visible no pasa por `tr()`, no tiene su español o una clave sobra (`ogr_ui.testing.texts`); y si una acción no está en la barra de menús o está deshabilitada sin su porqué (`ogr_ui.testing.menus`).
+- **RF-4** (ubicuo): EL SISTEMA separará las capas `core → api → {gui, mcp_server}`, y un test fallará, nombrando el módulo y la importación, si `core` importa Qt, VTK, `ogr_ui`, `ogr_coreblock.ui`, `ogr_coreblock.units`, `mcp` o una capa superior; si `api` importa Qt, VTK, `ogr_ui`, `ogr_coreblock.ui`, `mcp`, `gui` o `mcp_server`; o si algún módulo nombra `ogr_core` (OGR-Core).
 
-**Vistas y proyectos**
+Proyecto y fichero:
 
-- **RF-11** (ubicuo): EL SISTEMA permitirá abrir varias vistas del mismo proyecto a la vez, en
-  pestañas o en mosaico, con un selector de vista en la barra de herramientas y en «View»/«Ver»
-  y atajos Ctrl+1…Ctrl+0 (las vistas, en la spec 011).
-- **RF-12** (ubicuo): EL SISTEMA permitirá tener varios proyectos abiertos a la vez en la misma
-  instancia del programa; abrir un fichero ya abierto activará su ventana en vez de abrir otra copia.
-- **RF-13** (estado): MIENTRAS una vista necesite un resultado que no existe, EL SISTEMA la mostrará
-  en el selector deshabilitada con su motivo, en vez de ocultarla.
+- **RF-5** (evento): CUANDO el programa arranque o el usuario elija «Nuevo», EL SISTEMA abrirá el proyecto por defecto: cada sección del modelo con los valores por defecto que da su spec, que juntos forman el caso de la tabla «Proyecto por defecto», con los ajustes por defecto del usuario si los hay (RF-26), y lo calculará si el cálculo automático está activo.
+- **RF-6** (ubicuo): EL SISTEMA guardará el proyecto en un fichero de extensión `.ogrib`, JSON válido según RFC 8259 (sin `NaN` ni `Infinity`) y en UTF-8, con: el identificador y la versión del formato (un entero), la versión del programa y la de OGR-CoreBlock que lo escribieron, la clave del sistema de unidades (OGR-CoreBlock 012), los ajustes del proyecto, cada sección del modelo en unidades internas y los resultados de cada análisis con la huella del modelo y las versiones del programa y de OGR-CoreBlock que los calcularon. Los decimales y demás opciones de visualización no se guardan en él.
+- **RF-7** (ubicuo): EL SISTEMA escribirá en los resultados un valor no finito como la cadena `"inf"`, `"-inf"` o `"nan"` y lo leerá de vuelta igual; en los datos del modelo no admitirá valores no finitos.
+- **RF-8** (evento): CUANDO el usuario abra un fichero de una versión anterior del formato, EL SISTEMA lo convertirá paso a paso a la actual (una sección que falta toma los valores por defecto de su spec), lo dirá en la barra de estado («Convertido del formato N al M; se guardará en el M») y no reescribirá el fichero hasta que el usuario guarde.
+- **RF-9** (no deseado): SI el fichero no es válido (JSON roto, otro formato, versión posterior, un campo que esta versión no conoce, un campo que falta, un valor fuera de rango o no finito en los datos), ENTONCES EL SISTEMA no abrirá nada, dirá qué campo (con su ruta en el fichero) o qué versión lo impide y por qué, y dejará como estaban los proyectos abiertos.
+- **RF-10** (ubicuo): EL SISTEMA guardará escribiendo primero un fichero temporal en la misma carpeta y sustituyendo después el anterior, de modo que un fallo al guardar deje intacto el fichero que había; el fallo se dirá con su motivo y ofrecerá «Guardar como».
+- **RF-11** (no deseado): SI al guardar el fichero ha cambiado en disco desde que se abrió o se guardó por última vez, ENTONCES EL SISTEMA lo dirá y ofrecerá sobrescribir, guardar como o cancelar.
+- **RF-12** (evento): CUANDO se abra un fichero cuyos resultados guardados no correspondan a la huella del modelo o a las versiones del programa y de OGR-CoreBlock en uso, EL SISTEMA los marcará como desfasados y los recalculará si el cálculo automático está activo; si no lo está, los mostrará como «Resultados sin calcular».
+- **RF-13** (evento): CUANDO el usuario abra un fichero teniendo otro proyecto abierto, EL SISTEMA lo abrirá en otra ventana del mismo proceso; si ese fichero ya está abierto, activará su ventana en lugar de abrirlo otra vez.
+- **RF-14** (evento): CUANDO se lance el programa con un fichero (desde el explorador o la línea de órdenes) y ya haya un proceso del programa abierto por el mismo usuario, EL SISTEMA le pasará el fichero a ese proceso por un canal local del sistema operativo (sin red) y el nuevo proceso terminará; si el proceso abierto no responde en 2 s, el nuevo abrirá el fichero por su cuenta.
+- **RF-15** (evento): CUANDO el usuario cierre un proyecto con cambios del modelo sin guardar, EL SISTEMA preguntará una sola vez por ese proyecto con «Guardar», «No guardar» y «Cancelar»; el cálculo de un resultado (determinista, probabilístico o barrido) y los cambios solo de visualización no cuentan, y un proyecto devuelto con deshacer al estado guardado no tiene cambios.
+- **RF-16** (evento): CUANDO el usuario salga del programa, EL SISTEMA cancelará el cálculo en marcha y preguntará, proyecto a proyecto, por los que tengan cambios; «Cancelar» en cualquiera detiene la salida.
+- **RF-17** (ubicuo): EL SISTEMA ofrecerá en «File» / «Archivo»: «New» / «Nuevo» (Ctrl+N), «Open…» / «Abrir…» (Ctrl+O), «Open Recent» / «Abrir reciente» (los 8 últimos; uno que ya no existe se quita de la lista y se dice), «Open File Location» / «Abrir la carpeta del fichero» (deshabilitada con su motivo si el proyecto no se ha guardado), «Save» / «Guardar» (Ctrl+S), «Save As…» / «Guardar como…» (Ctrl+Shift+S), «Close» / «Cerrar» (Ctrl+W), «Preferences…» / «Preferencias…» y «Exit» / «Salir» (Ctrl+Q).
 
-**Proyecto**
+Deshacer, cálculo y ajustes:
 
-- **RF-14** (evento): CUANDO el usuario cree un proyecto nuevo, EL SISTEMA le ofrecerá una sección de
-  partida entre las plantillas «Circular», «Horseshoe»/«Herradura» y «D-shaped»/«Baúl», con sus
-  dimensiones editables, y abrirá el proyecto calculado.
-- **RF-15** (ubicuo): EL SISTEMA dará al proyecto nuevo tres juntas por defecto 45/180, 45/060 y
-  45/300 con una propiedad Mohr-Coulomb (φ 35°, c 100 kPa, sin tracción), eje 0/0, peso específico
-  de la roca 27 kN/m³ y FS de diseño 1, los valores por defecto del programa de referencia.
-- **RF-16** (ubicuo): EL SISTEMA guardará el proyecto en un fichero JSON legible y versionado con la
-  extensión `.ogrib`, que contendrá todos los datos de entrada, la selección de vistas y filtros y el
-  número de versión del formato.
-- **RF-17** (evento): CUANDO el usuario abra un fichero de una versión de formato anterior, EL
-  SISTEMA lo convertirá a la actual y lo dirá en la barra de estado.
-- **RF-18** (no deseado): SI el fichero está dañado o es de una versión posterior, ENTONCES EL
-  SISTEMA no lo abrirá y dirá qué campo o qué versión lo impide.
-- **RF-19** (evento): CUANDO el usuario cierre un proyecto con cambios sin guardar, EL SISTEMA
-  preguntará una sola vez por ese proyecto, con «Guardar», «No guardar» y «Cancelar».
-- **RF-20** (ubicuo): EL SISTEMA no contará como cambio del proyecto el cálculo de un resultado
-  (determinista, probabilístico o barrido), solo la edición de datos.
-- **RF-21** (ubicuo): EL SISTEMA tendrá el diálogo «Project Settings»/«Configuración del proyecto»
-  con unidades, tipo de análisis (determinista o probabilístico, spec 012), modo (túnel o pozo,
-  spec 003), cálculo de cuñas de frente y norma de diseño (OGR-CoreBlock, spec 009).
-- **RF-22** (ubicuo): EL SISTEMA mostrará las unidades con la elección única de OGR-CoreBlock
-  (spec 012) escrita junto a cada número, y cambiar de unidades no cambiará los valores internos.
-- **RF-23** (ubicuo): EL SISTEMA guardará con el proyecto un resumen editable (título, autor,
-  empresa, fecha, comentarios) que usa el informe (spec 014).
+- **RF-18** (ubicuo): EL SISTEMA permitirá deshacer y rehacer (Ctrl+Z, Ctrl+Y) toda edición del modelo y de los ajustes del proyecto, con una entrada con nombre por diálogo aceptado o aplicado o por orden, hasta 200 pasos por proyecto, cada proyecto con su historial; el historial se ve en un desplegable junto a «Deshacer» y en «Edit» / «Editar» > «History…» / «Historial…», desde donde se vuelve a un punto concreto. El historial no se guarda en el fichero.
+- **RF-19** (evento): CUANDO cambie el modelo (una edición, deshacer, rehacer o abrir un fichero) y el cálculo automático esté activo, EL SISTEMA recalculará los análisis activos y avisará a las vistas y a la barra de estado; la huella del modelo no incluye las unidades, los nombres, los colores ni la visualización.
+- **RF-20** (opcional): DONDE el usuario desmarque «Auto Compute» / «Cálculo automático» en «Analysis» / «Análisis» (marcado por defecto; preferencia del usuario, no del proyecto), EL SISTEMA no recalculará hasta la orden «Compute» / «Calcular» (F9), la barra de estado dirá «Resultados sin calcular» mientras los resultados no correspondan al modelo, y al volver a marcarlo recalculará lo desfasado.
+- **RF-21** (no deseado): SI un análisis falla al calcular, ENTONCES EL SISTEMA dirá en la barra de estado cuál y por qué, mantendrá abierto el proyecto sin tocarlo y seguirá con los demás análisis.
+- **RF-22** (ubicuo): EL SISTEMA hará en segundo plano, con progreso y un «Cancel» / «Cancelar» que lo detiene y deja los resultados anteriores marcados como desfasados, todo cálculo que pueda tardar más de 1 s (`ogr_ui.background`).
+- **RF-23** (ubicuo): EL SISTEMA tendrá «Project Settings…» / «Ajustes del proyecto…» (Ctrl+J) en «Analysis» / «Análisis», un diálogo con árbol de páginas al que cada spec añade la suya (una página sin campos no se muestra). Esta spec trae «Units» / «Unidades» (los seis sistemas de OGR-CoreBlock 012, por defecto «Metric, stress as kPa», con la lista de unidades que resulta) y «Analysis» / «Análisis» (una casilla por análisis registrado, marcada por defecto; las specs 005, 008 y 012 añaden la suya).
+- **RF-24** (no deseado): SI el usuario intenta aceptar los ajustes con todos los análisis desmarcados, ENTONCES EL SISTEMA no lo aceptará y dirá en la página que al menos uno debe estar activo.
+- **RF-25** (evento): CUANDO el usuario cambie el sistema de unidades, EL SISTEMA no cambiará ningún valor interno y escribirá a la vez en el nuevo sistema todo número que muestre (campos, tablas, barra de estado, gráficas e informe), con el símbolo de su unidad (OGR-CoreBlock 012).
+- **RF-26** (ubicuo): EL SISTEMA tendrá en el diálogo de ajustes «Defaults…» / «Por defecto…» con «Make current settings the default» / «Hacer de estos los valores por defecto» (los guarda como ajustes de los proyectos nuevos, también el del arranque) y «Restore original program defaults» / «Restaurar los de fábrica» (pone los de fábrica en el diálogo y olvida los del usuario); los datos del modelo (sección, eje, juntas…) no son ajustes y no les afecta.
+- **RF-27** (estado): MIENTRAS un análisis esté desmarcado en los ajustes, EL SISTEMA no lo calculará y lo dirá donde se muestren sus resultados («Análisis desactivado en los ajustes del proyecto»).
 
-**Edición, cálculo, idioma y temas**
+Ventana:
 
-- **RF-24** (ubicuo): EL SISTEMA permitirá deshacer y rehacer toda edición del proyecto (Ctrl+Z,
-  Ctrl+Y), incluidos el borrado de la sección y del sostenimiento, sin límite práctico en la sesión.
-- **RF-25** (estado): MIENTRAS esté activo «Autocompute»/«Cálculo automático» (por defecto, sí), EL
-  SISTEMA recalculará el análisis determinista y redibujará las vistas tras cada edición.
-- **RF-26** (estado): MIENTRAS el cálculo automático esté desactivado o el análisis sea
-  probabilístico, EL SISTEMA marcará los resultados como desfasados y calculará con «Compute»/
-  «Calcular».
-- **RF-27** (ubicuo): EL SISTEMA hará en segundo plano todo cálculo que pueda superar 1 s, con
-  progreso y un «Cancel»/«Cancelar» que lo detenga en menos de 1 s y deje el resultado anterior.
-- **RF-28** (ubicuo): EL SISTEMA tendrá toda la interfaz en inglés y en español, con cambio de idioma
-  desde «View»/«Ver» sin reiniciar.
-- **RF-29** (ubicuo): EL SISTEMA tendrá los temas claro y oscuro de OGR-GUI, con los colores de
-  cuñas, juntas y estados legibles en los dos.
-- **RF-30** (ubicuo): EL SISTEMA hará que toda entrada numérica seleccione su contenido al recibir el
-  foco y acepte coma o punto decimal según el idioma.
+- **RF-28** (ubicuo): EL SISTEMA tendrá un buscador de órdenes (Ctrl+K, y «Find Command…» / «Buscar orden…» en «View» / «Ver») que encuentra por su nombre, en el idioma activo y en inglés, sin distinguir mayúsculas ni tildes, toda acción de los menús (también las dinámicas, como los recientes) y la ejecuta; una acción deshabilitada aparece con su motivo y no se ejecuta; Escape cierra solo el buscador.
+- **RF-29** (estado): MIENTRAS una orden esté deshabilitada, EL SISTEMA dirá por qué en la barra de estado al pasar sobre ella (`ogr_ui.disabled_reasons`) y en el buscador de órdenes.
+- **RF-30** (ubicuo): EL SISTEMA tendrá una ventana principal por proyecto con barra de menús, barra de herramientas (Nuevo, Abrir, Guardar, Deshacer con su historial, Rehacer, Calcular, Ajustes del proyecto, Buscar orden) y la barra de estado de OGR-GUI; sin cinta. El área de vistas y el panel lateral los trae la spec 011.
+- **RF-31** (ubicuo): EL SISTEMA ordenará los menús según el flujo: «File» / «Archivo», «Edit» / «Editar», «View» / «Ver», «Analysis» / «Análisis», «Geometry» / «Geometría», «Joints» / «Juntas», «Support» / «Sostenimiento», «Statistics» / «Estadística», «Tools» / «Herramientas», «Window» / «Ventana», «Help» / «Ayuda»; un menú aparece con la spec que trae su primera orden, nunca vacío ni con entradas «llegará más tarde». Esta spec trae Archivo, Editar, Ver, Análisis, Ventana (los proyectos abiertos) y Ayuda («About» / «Acerca de», con las versiones del programa, de OGR-CoreBlock y de OGR-GUI).
+- **RF-32** (ubicuo): EL SISTEMA mostrará en la barra de estado el estado del cálculo («Ready» / «Listo», «Computing…» / «Calculando…», «Results not computed» / «Resultados sin calcular», el error de RF-21) y los avisos de esta spec, y dejará en ella el sitio de lo que traen otras specs (las tres juntas en su color, spec 004; el FS mínimo con su criterio, spec 005; coordenadas y entrada X,Y, specs 002 y 011).
+- **RF-33** (evento): CUANDO el usuario cambie el idioma (inglés o español) o el tema (claro u oscuro) en «Preferencias…» (`ogr_ui` `PreferencesDialog`), EL SISTEMA aplicará el tema al momento y el idioma sin reiniciar, rehaciendo las ventanas con los mismos proyectos, historiales y resultados, y recordará los dos en la siguiente sesión (`ogr_ui.Preferences`).
+- **RF-34** (ubicuo): EL SISTEMA no tendrá ninguna orden que dependa de dónde esté el foco: todas responden desde el menú, el buscador y su atajo con el foco en cualquier parte de la ventana, también justo después de cerrar un diálogo.
 
-**Capas**
+API:
 
-- **RF-31** (ubicuo): EL SISTEMA separará el cálculo (sin Qt), la API sin ventana, la ventana y el
-  servidor MCP, de modo que todo lo que haga la ventana lo pueda hacer la API (spec 015).
-- **RF-32** (ubicuo): EL SISTEMA usará OGR-CoreBlock por una etiqueta fijada y no contendrá copia de
-  su código; la versión fijada se verá en «Help»/«Ayuda» > «About»/«Acerca de».
-
-**Esqueleto del repositorio (lo que comprueban los tests)**
-
-- **RF-33** (ubicuo): EL SISTEMA tendrá un runner de tests propio (`tests/_runner.py`, sin pytest)
-  que ejecute toda la suite sin pantalla y termine con el recuento de fallos.
-- **RF-34** (no deseado): SI un archivo versionado contiene el nombre de la empresa del programa de
-  referencia, de uno de sus programas o de sus extensiones de fichero, ENTONCES un test fallará
-  nombrando el archivo y la línea (regla 9).
-- **RF-35** (no deseado): SI un archivo de código no lleva la cabecera
-  `SPDX-License-Identifier: AGPL-3.0-or-later`, ENTONCES un test fallará nombrándolo (regla 4).
-- **RF-36** (no deseado): SI un texto visible no pasa por `tr()`, le falta el español o sobra una
-  clave, ENTONCES un test fallará nombrando el texto (regla 2).
-- **RF-37** (no deseado): SI el núcleo (`core`) o la API importan Qt, VTK, la ventana o `mcp`,
-  ENTONCES un test de capas fallará nombrando el módulo.
+- **RF-35** (ubicuo): EL SISTEMA dará en la API, sin ventana, cada operación de esta spec (nuevo, abrir, guardar, cerrar y validar un proyecto; leer y cambiar los ajustes; calcular; deshacer, rehacer e historial), y la ventana las usará en lugar de repetirlas; el servidor MCP y el cálculo por lotes las exponen en la spec 015.
 
 ## Requisitos no funcionales
 
-- Rendimiento: con la herradura y tres juntas, editar y redibujar tarda < 400 ms; arrancar, < 5 s.
-- Formato: el `.ogrib` se lee y se escribe sin pérdida (ida y vuelta idéntica tras normalizar) y no
-  guarda resultados recalculables, salvo los del probabilístico si se decide (Dudas).
-- Idiomas EN/ES completos, con los tests de textos y de menús de OGR-GUI en verde. Sin red ni
-  telemetría.
+- Rendimiento: del arranque a la ventana con el proyecto por defecto, < 5 s en el PC de desarrollo
+  (test de tiempos; el borrador ya pedía 5 s). El objetivo de B2 (editar y redibujar en < 400 ms con
+  la herradura y tres juntas) lo miden las specs 005 y 011, que traen el cálculo y las vistas.
+- Fichero: abrir y guardar sin cambios da los mismos bytes (orden fijo de las claves, sangría de 2,
+  salto de línea final); cada versión del formato tiene un fichero de ejemplo en los tests que debe
+  seguir abriendo.
+- Validación: esta spec no tiene cálculo propio. Lo externo que comprueba son las unidades (de
+  OGR-CoreBlock 012, ya validadas contra NIST SP 811). Los datos del proyecto por defecto los
+  contrasta cada spec con la captura y las notas de sesión del programa de referencia.
+- Idiomas: inglés y español completos; los nombres de interfaz se fijan en las dos lenguas.
+- Sin red ni telemetría: el canal de RF-14 es local del sistema operativo (tubería con nombre en
+  Windows, socket local en Linux y macOS), propio del usuario, y no abre ningún puerto.
+
+## Proyecto por defecto
+
+El caso con que arranca el programa de referencia (captura 001, `_notas_sesion.md` y
+`03_dialogos_de_entrada.md` en `../Referencias/`), salvo dos cambios: las unidades de la suite
+(decisión de la propietaria del 2026-12-06) y una sección de partida (el programa de referencia
+arranca sin sección; la guía de interfaz pide un caso válido). Cada spec define y prueba su parte;
+esta tabla es el contraste de conjunto (RF-5).
+
+| Sección (spec) | Valores |
+|---|---|
+| Ajustes (001) | Métrico, tensiones en kPa; todos los análisis registrados activos |
+| Sección (002) | Una plantilla de partida (circular, herradura o baúl, con sus dimensiones): la fija la spec 002 |
+| Eje y modo (003) | Túnel; trend 0°, plunge 0°; longitud infinita (si se activa, 50 m); FS de diseño 1; norma «Ninguna»; peso específico de la roca 27 kN/m³ y del agua 9,81 kN/m³; sin sismo; sin tamaño mínimo de cuña (si se activa, peso 1 kN y ángulo de vértice 0°); cuñas de frente calculadas |
+| Juntas (004) | J1 45/180, J2 45/060, J3 45/300, combinación 1-2-3, todas con «Joint Property 1» |
+| Propiedad de junta (004) | «Joint Property 1»: Mohr-Coulomb, φ = 35°, c = 100 kPa, resistencia a tracción 0 kPa, presión de agua constante 0 kPa, continuidad infinita, ondulación 0° |
+| Probabilístico (012) | Determinista; si se activa: hipercubo latino, 10 000 muestras, semilla constante 10116 |
+| Sostenimiento (009), agua (007), tensiones (008) | Ninguno |
+
+Resultado de referencia que se puede contrastar cuando lleguen 002 y 005: con un círculo de 15 m de
+radio (40 tramos) y estas juntas, el programa de referencia da seis cuñas de perímetro, la de suelo
+[1] estable y la inferior izquierda [2] con FS 15,597 (notas de sesión, «Crear un caso nuevo»).
 
 ## UX
 
-Guía de interfaz del repositorio (`spec/constitution/guia-de-interfaz.md`, que concreta la de
-OGR-CoreBlock y la de OGR-GUI): B1 (modelo válido desde el primer segundo: RF-14, RF-15), B2 (cada
-cambio recalcula: RF-25, RF-27), B3 (eje del túnel siempre a mano: RF-7), B4 (mismos colores en
-todas partes: RF-6, RF-8), B5 (FS mínimo en la barra de estado: RF-6), B6 (nada gris sin decir por
-qué: RF-5, RF-13), B7 (una orden, un sitio: RF-3, RF-4), B8 (entradas tolerantes: RF-30), B9
-(deshacer antes que confirmar: RF-24), B12 (unidades: RF-22).
+Reglas de la guía de interfaz (`spec/constitution/guia-de-interfaz.md`, que remite a la de
+OGR-CoreBlock): B1 (modelo válido al abrir: RF-5), B2 (cada cambio recalcula: RF-19, RF-22), B5
+(estado del cálculo a la vista: RF-32), B6 (nada gris sin decir por qué: RF-17, RF-29), B7 (una
+orden, un sitio fiable: RF-28, RF-31, RF-34), B8 (Escape cierra solo el editor activo), B9 (deshacer
+antes que confirmar, sin otra instancia: RF-13, RF-14, RF-18), B12 (unidades coherentes: RF-25).
 
+Lista por pieza (Block):
 - [ ] La acción está en un menú y en el buscador de órdenes.
 - [ ] Lo deshabilitado dice por qué.
-- [ ] Los colores de cuñas, juntas y estados coinciden en todas las vistas y se distinguen sin color.
+- [ ] Los colores de cuñas, juntas y estados coinciden con el resto de vistas y se distinguen también sin color.
 - [ ] Cada número lleva su unidad o criterio.
 - [ ] Cambiar un dato recalcula y redibuja (o muestra progreso y Cancelar).
 - [ ] Las entradas numéricas seleccionan al entrar y validan en línea.
@@ -189,36 +201,234 @@ qué: RF-5, RF-13), B7 (una orden, un sitio: RF-3, RF-4), B8 (entradas tolerante
 - [ ] Se lee entero en español e inglés a 1366×768, en tema claro y oscuro.
 - [ ] Ningún nombre del programa de referencia (regla 9).
 
+Lista de OGR-GUI que aplica: Diálogo (título, unidades, validación al escribir, botón con verbo,
+cabe en 1366×728, «Restaurar»); Acción y entrada de menú (deshabilitada con su porqué, mismo icono y
+nombre que en los otros programas); Barra de estado (el color nunca solo, «…» legible entero);
+Proceso largo (hilo, Cancelar de verdad); Texto (corto, verbo en el botón).
+
 ## Casos límite
 
-- Plantilla con dimensiones que no forman sección válida (radio 0, hastial más alto que la anchura
-  permite): se rechaza en el diálogo con el motivo.
-- Proyecto sin sección (el usuario la borra): las vistas de cuñas quedan vacías con el texto «Dibuja
-  la sección» y la lista de cuñas vacía; nada falla.
-- Fichero de solo lectura (se abre y avisa al guardar); juntas paralelas (se abre y dice por qué no
-  hay cuñas, spec 004).
-- Cerrar el programa con un cálculo en marcha: se cancela y se pregunta por los cambios sin guardar.
+- Fichero ya abierto: se activa su ventana (RF-13), también si llega desde el explorador (RF-14).
+- Fichero de solo lectura o en una carpeta sin permiso: Guardar dice por qué y ofrece Guardar como
+  (RF-10).
+- Fichero cambiado en disco por otro programa, la API o el MCP mientras está abierto (RF-11).
+- Ruta o nombre con «ñ», tildes o espacios, o en una carpeta sincronizada (OneDrive).
+- Fichero con un campo desconocido o de una versión posterior (RF-9); de una versión posterior del
+  programa con el mismo formato: se abre y sus resultados se recalculan (RF-12).
+- FS infinito de una cuña estable en los resultados (RF-7).
+- Todos los análisis desmarcados (RF-24).
+- Cambio de unidades con el proyecto abierto: los valores internos no cambian (RF-25); se deshace y
+  marca el proyecto como cambiado, pero no deja desfasados los resultados (RF-19).
+- Deshacer tras abrir otro proyecto: cada proyecto tiene su historial (RF-18); deshacer hasta el
+  estado guardado deja el proyecto sin cambios (RF-15); al pasar de 200 pasos se pierde el más viejo.
+- Calcular (también el probabilístico) no marca el proyecto como cambiado (RF-15).
+- Cálculo automático desactivado y fichero guardado: el fichero guarda los resultados con su huella,
+  y al abrirlo se ven como desfasados (RF-12).
+- Un análisis que falla (RF-21); salir con un cálculo en marcha (RF-16).
+- Lista de recientes con ficheros borrados o movidos (RF-17).
+- El proceso abierto que no responde al recibir un fichero (RF-14).
+- Cambio de idioma con un diálogo abierto o un cálculo en marcha: se aplica al cerrar el diálogo y
+  al terminar o cancelar el cálculo.
+- Proyecto sin sección, juntas paralelas, plantillas imposibles: de las specs 002, 004 y 005.
 
 ## Fuera de alcance
 
-- Las vistas, sus paneles y sus herramientas (spec 011); los cálculos (specs 003 a 013).
-- Abrir ficheros del programa de referencia (Dudas).
-- Una cinta de opciones (los dos programas de Block usan menús, como OGR Slip2D).
+- Importar los modelos del programa de referencia: exigiría nombrar sus extensiones en el diálogo de
+  abrir (regla 9); los casos de contraste se teclean en los tests.
+- Atajos de teclado configurables por el usuario.
+- Asistente con IA dentro del programa y comprobación de actualizaciones (sin red).
+- Autoguardado y recuperación tras un cierre inesperado (ningún programa de la suite lo tiene; spec
+  propia si se quiere).
+- Asociar la extensión al programa en el instalador de Windows (RF-14 cubre el lanzamiento con un
+  fichero).
+- Lo que pasa a otras specs (decisiones 13 y 14): plantillas de sección (002); panel del eje, modo
+  túnel o pozo, cuñas de frente, FS y norma de diseño (003); juntas en la barra de estado (004); FS
+  mínimo en la barra de estado (005); área de vistas, selector de vistas, varias vistas a la vez,
+  panel lateral con la lista de cuñas y su filtro (011); tipo de análisis probabilístico (012);
+  resumen del proyecto (014); servidor MCP y cálculo por lotes (015).
 
 ## Criterios de finalización
 
-- Todos los RF con su test en verde y la suite entera en verde; lista de la sección UX marcada.
-- Demostración manual: proyecto nuevo de cada plantilla, cambio de eje desde el panel, tres vistas en
-  mosaico, dos proyectos abiertos, deshacer y rehacer, en los dos idiomas y los dos temas.
+- [ ] Todos los RF con su test en verde y la suite entera en verde, con la `v0.1.0` de OGR-CoreBlock
+      fijada (no con `--dev-core`).
+- [ ] El proyecto por defecto abre con los datos de la tabla que ya tengan su spec.
+- [ ] Demostración manual del flujo nuevo → editar ajustes → guardar → abrir otro → deshacer, y de
+      abrir un fichero desde el explorador con el programa abierto, en los dos idiomas y los dos
+      temas.
+- [ ] Lista UX marcada.
+
+## Decisiones de la reevaluación
+
+[DECIDIDO 2026-12-07, propietaria: reevaluar con el mismo criterio que S-001 y escribir aquí el mismo
+diseño (las dos preguntas de ese día). Las respuestas concretas de abajo son de la reevaluación con
+ese criterio; las propias de este programa (menús, 18; Ctrl+J, 7; arranque en 5 s, 11) quedan para
+su revisión. El número es el de la lista de la clarificación.]
+
+**Ambigüedades**
+
+1. **Runner (RF-1).** Igual que el de OGR-CoreBlock (C-001), sin copiarlo. La suite usa un runner
+   común en un paquete y un `tests/_runner.py` fino en cada programa. El de OGR-CoreBlock vive en su
+   `tests/`, fuera del paquete: S-001 ya pidió que lo publique como `ogr_coreblock.testing` antes de
+   la `v0.1.0`, y la petición cita I-001. Mientras tanto, solo con `--dev-core`, se usa el del árbol.
+   Descartado: copiarlo (dos runners que se separan; principio 1 de Block).
+2. **Versión del núcleo en el fichero (RF-6).** Se guarda `ogr_coreblock.__version__` (la etiqueta es
+   «v» más esa versión). Con `--dev-core` se escribe la del árbol, y el runner avisa de que esa
+   corrida no vale como evidencia.
+3. **Unidades y decimales (RF-6).** Se guarda la clave del sistema (`UnitSystem.key`, «metric_kpa»),
+   como el programa de referencia (guarda las unidades en el proyecto) y como S-001. Los valores van
+   siempre en unidades internas (aviso de C-012). Los decimales no van al fichero: son del usuario,
+   en las opciones de visualización (spec 011).
+4. **Resultados (RF-6).** Una sección por análisis, con la huella del modelo y las versiones que los
+   calcularon (decisión del 2026-12-06), también las muestras del probabilístico (decisión del mismo
+   día en este programa). Su contenido lo define cada análisis (005, 008, 012, 013).
+5. **Qué es un cambio del modelo (RF-15, RF-19).** Las unidades se guardan, se deshacen y marcan el
+   proyecto como cambiado, pero quedan fuera de la huella del modelo: no dejan desfasados los
+   resultados. Calcular nunca marca el proyecto como cambiado (el borrador, RF-20; el programa de
+   referencia sí lo hace con el probabilístico, y su análisis de interfaz lo señala como fallo). El
+   cálculo automático es una preferencia del usuario: ni se guarda en el proyecto ni se deshace.
+6. **Cálculo automático (RF-20).** Activo por defecto, como el «Autocompute» del programa de
+   referencia (menú «Analysis»). Aquí: casilla en «Análisis», preferencia del usuario; atajo de
+   «Calcular»: F9, como S-001 y OGR FEM2D.
+7. **Ajustes del proyecto (RF-23).** Ctrl+J, el atajo del programa de referencia, que no choca con
+   ninguno de esta spec. El nombre en español es «Ajustes del proyecto», como S-001 (el borrador
+   decía «Configuración del proyecto»): las specs 003 y 012 lo cambian en su reevaluación.
+8. **Valores por defecto del usuario (RF-26).** Son ajustes, no datos del modelo: el proyecto por
+   defecto conserva sección, eje y juntas (B1). Se aplican a los proyectos nuevos.
+9. **Varios proyectos y varias vistas (RF-13).** Una ventana por proyecto dentro del mismo proceso,
+   como S-001. Las varias vistas del mismo proyecto (pestañas o mosaico, Ctrl+1…Ctrl+0) van dentro
+   de cada ventana y son de la spec 011. «Ventana» lista los proyectos abiertos; la 011 añade sus
+   vistas. Descartado: una ventana MDI con documentos y vistas mezclados, como el programa de
+   referencia: dos niveles de documentos difíciles de seguir.
+10. **Qué recalcula y redibuja esta spec (RF-19).** El anfitrión recalcula los análisis registrados y
+    avisa a quien escucha; en esta spec solo escucha la barra de estado. Las vistas, la lista de
+    cuñas y la estereográfica se suscriben en la spec 011.
+11. **Rendimiento.** El arranque se mide hasta la ventana con el proyecto por defecto (sin VTK todavía:
+    llega con la 011), < 5 s como pedía el borrador. Los 400 ms de B2 los miden la 005 y la 011.
+12. **Buscador (RF-28).** Busca también las órdenes dinámicas y las deshabilitadas (con su motivo, sin
+    ejecutarlas), sin distinguir mayúsculas ni tildes. La clave de `tr()` es el texto inglés.
+
+**Contradicciones**
+
+13. **Dependencia circular.** El borrador ponía en la 001 un proyecto nuevo «calculado» con una
+    sección de plantilla (RF-14), las juntas por defecto (RF-15), la lista de cuñas (RF-8–RF-10), el
+    panel del eje (RF-7) y el FS mínimo (RF-6), pero las secciones, las juntas y las cuñas son de las
+    specs 002–005, que dependen de esta. Esta spec trae el anfitrión del cálculo y el proyecto por
+    defecto como datos: cada spec trae sus valores por defecto, y la tabla «Proyecto por defecto»
+    queda como contraste de conjunto.
+14. **Lo que sale de la 001.** Plantillas de sección → 002 (ya trata la sección y la tabla de
+    coordenadas). Panel del eje → 003 (sus RF-4 y RF-5 ya lo tienen). Juntas en la barra de estado →
+    004 (necesita orientaciones, C-002). FS mínimo en la barra de estado → 005. Área de vistas,
+    selector, varias vistas, vistas deshabilitadas con su motivo, panel lateral con la lista de
+    cuñas, su filtro («Filter List…», «Por defecto») y el resaltado en todas las vistas → 011 (ya trae
+    los paneles; la 005 da los datos, su RF-19). Resumen del proyecto → 014 (lo usa el informe).
+15. **Páginas de ajustes.** Cada página la define una sola spec. Modo túnel o pozo, cuñas de frente,
+    FS de diseño y norma de diseño → 003 (sus RF-7, RF-14 y RF-16; C-009 ya es blanda allí; aviso de
+    C-009). Tipo de análisis determinista o probabilístico, muestreo y semilla → 012 (su RF-1). Por
+    eso C-009 deja de ser dependencia de la 001.
+16. **Idioma sin reiniciar (RF-33).** OGR-GUI guarda el idioma y reinicia (`ogr_ui.user_prefs`); el
+    borrador pedía «sin reiniciar». Se sigue el camino de OGR Data y S-001: rehacer las ventanas con
+    el mismo proyecto, historial y resultados. `PreferencesDialog` ya emite `language_changed`.
+17. **Regla 9 sin excepciones (RF-2).** Como C-001: los nombres se arman a partir de fragmentos y la
+    lista no se escribe en ningún archivo versionado; vive en OGR-CoreBlock (petición de S-001).
+18. **Menús (RF-31).** El borrador pedía nueve como mucho, con «Ver» que incluía las ventanas, y el
+    programa de referencia tiene diez (File, Edit, View, Boundaries, Analysis, Support, Statistics,
+    Tools, Window, Help). Se igualan a S-001 en lo común (Archivo, Editar, Ver, Análisis, Juntas,
+    Sostenimiento, Ventana, Ayuda) y se añaden los propios: «Geometry» / «Geometría» (sección,
+    terreno y truncamiento, como pedía la spec 002), «Statistics» / «Estadística» (spec 012) y
+    «Tools» / «Herramientas» (anotación, spec 011). «Ventana» lista los proyectos abiertos (decisión
+    9). Ninguno aparece vacío.
+19. **Importar modelos de la referencia.** Fuera de alcance (regla 9; decisión 38). Se cierra la duda.
+
+**Casos límite**
+
+20. **Abrir desde el explorador (RF-14).** Canal local del sistema (Qt `QLocalServer`: tubería con
+    nombre en Windows), sin red ni puertos, como S-001. B9: abrir otro proyecto no lanza otra copia.
+21. **Fichero cambiado en disco (RF-11).** Se comprueba al guardar, por el contenido, no con un
+    vigilante continuo.
+22. **Salir con varios proyectos (RF-16).** Una pregunta por proyecto (el borrador, RF-19).
+23. **Autoguardado.** Fuera de alcance; la escritura atómica (RF-10) evita el fichero roto.
+24. **Recientes (RF-17).** Ocho, en las preferencias del usuario (`ogr_ui.Preferences`, aislables en
+    los tests con `OGR_SETTINGS_DIR`, regla 5). El programa de referencia tiene «Recent Folders» y
+    «Recent File»; aquí solo ficheros, como el resto de la suite.
+25. **Resultados de otra versión con el cálculo automático apagado (RF-12).** Se marcan desfasados y no
+    se recalculan hasta «Calcular».
+26. **FS infinito en JSON (RF-7).** `"inf"`/`"nan"` como cadenas en los resultados; en los datos, un no
+    finito es un error.
+27. **Campos desconocidos (RF-9).** Se rechazan nombrándolos: nada se pierde en silencio.
+28. **Otra versión del programa con el mismo formato.** Se abre; sus resultados se recalculan (RF-12).
+29. **Rutas con tildes y OneDrive.** UTF-8 sin escapar y un test con «ñ» en la ruta.
+30. **Historial (RF-18).** 200 pasos; volver al estado guardado deja el proyecto sin cambios (huella
+    del documento comparada con la guardada).
+31. **Fallo de un análisis (RF-21).** Se dice y no se cierra nada.
+32. **API (RF-35).** Esta spec trae a la API sus operaciones y la ventana las usa (el borrador, RF-31).
+33. **Versión anterior del formato (RF-8).** El formato empieza en la versión 1, con su fichero de
+    ejemplo. Cada spec que añada una sección sube la versión y trae su conversión (falta la sección →
+    sus valores por defecto).
+34. **Entradas numéricas (borrador, RF-30).** Seleccionar al entrar y aceptar coma o punto es de cada
+    campo numérico: lo cumplen las specs que traen campos (002 en adelante), con la lista UX. Esta
+    spec no tiene ninguno.
+
+**Choques con la constitución**
+
+35. **Regla 7.** Los ajustes cuyo efecto no llega en esta spec salen de ella (15). Quedan las unidades,
+    cuyo cambio se prueba en lo que muestra el programa (RF-25), y las casillas de análisis, que
+    aparecen con cada análisis registrado (RF-23); en esta spec se prueban con análisis de prueba
+    registrados solo en los tests.
+36. **Regla 1 y principio 3.** Sin fórmulas propias; la validación numérica de las cuñas va a la 005.
+37. **Lo común se pide.** Runner y lista de la regla 9 → OGR-CoreBlock; buscador de órdenes → OGR-GUI
+    (peticiones de S-001, que citan esta spec). El modelo, el fichero, el historial y el anfitrión
+    del cálculo se escriben aquí con el mismo diseño que S-001 (decisión de la propietaria del
+    2026-12-07): `AGENTS.md` pone «modelo, fichero, deshacer (spec 001)» en `core/project/`. Queda
+    como riesgo (plan): si las dos copias crecen igual, se propondrá moverlas a OGR-CoreBlock.
+38. **Regla 9 e importación.** Los filtros del diálogo de abrir nombrarían las extensiones prohibidas.
+39. **Cabecera (RF-3).** Dos líneas, como OGR-CoreBlock y S-001. Se corrige la regla 4 de `AGENTS.md`
+    y `ogr_infrablock/__init__.py`.
+
+**Desfasado**
+
+40. **`pyproject.toml`.** La licencia pasa a la forma SPDX (`license = "AGPL-3.0-or-later"`, con
+    `setuptools>=77`), como OGR-CoreBlock: la forma de tabla deja de admitirse el 2027-02-18. La
+    versión se escribe una vez, en `ogr_infrablock/__init__.py`. La fijación `v0.1.0` se queda; hasta
+    que exista la etiqueta, el plan dice cómo se monta el `.venv` sin ella.
+41. **Unidades (C-012).** Por defecto «Metric, stress as kPa» (`DEFAULT_SYSTEM`); seis sistemas (el
+    programa de referencia de túneles ofrece cinco, sin psf; el núcleo tiene los seis de los dos
+    programas). La conversión se hace solo en la frontera: la API y la interfaz importan
+    `ogr_coreblock.units` y `core` no (RF-4).
+42. **Normas (C-009).** Ver 15. Cuando llegue (spec 003), la norma se guarda por su nombre y sus quince
+    coeficientes, como pide el aviso de C-009.
+43. **C-001 ha crecido** (tiempos, binarios, dos líneas de cabecera): recogido en RF-1 a RF-3.
+44. **OGR-GUI 0.2.0**: las piezas que se usan están en «Contexto».
+45. **Orientaciones (C-002, aviso punto 10).** El borrador mostraba «J1: 45/180» sin declarar C-002:
+    pasa a la 004, que la tiene como dura.
+46. **Proyecto por defecto completo**: la tabla de arriba, de la captura, las notas y los diálogos.
+
+## Consecuencias en otros documentos (2026-12-07)
+
+Hechas al aprobar las decisiones:
+
+- Roadmap de Block (`../../00_ROADMAP.md`): C-009 deja de ser blanda de I-001; I-001 cita las dos
+  peticiones de S-001.
+- Regla 4 de `AGENTS.md` y `ogr_infrablock/__init__.py`: cabecera de dos líneas (decisión 39).
+- Respuestas de este programa a los avisos de OGR-CoreBlock sobre unidades, normas y orientaciones
+  (punto 10) en `../../Promps/`.
+
+Pendientes para la reevaluación de cada spec (no se tocan ahora: están en borrador):
+
+- 002: recibe las plantillas de sección y la sección del proyecto por defecto.
+- 003: recibe la norma de diseño (página de ajustes) y el nombre «Ajustes del proyecto».
+- 004: recibe las juntas en la barra de estado.
+- 005: el FS mínimo en la barra de estado; su RF-19 cita la lista del panel de la 011.
+- 011: recibe el área de vistas, el selector, varias vistas, el panel lateral con la lista de cuñas,
+  su filtro y el resaltado.
+- 012: recibe el tipo de análisis en los ajustes y el nombre «Ajustes del proyecto».
+- 014: recibe el resumen del proyecto.
 
 ## Dudas abiertas
 
 - [DECIDIDO 2026-12-06, propietaria: extensión `.ogrib`. Los resultados del análisis se guardan en el fichero junto al modelo, con la versión del programa y de OGR-CoreBlock que los calculó; al abrir, si el modelo o esas versiones no coinciden, se marcan como desfasados y se recalculan.]
-- [DECIDIDO 2026-12-06, propietaria: unidades por defecto del Sistema Internacional, las mismas en los dos programas: kN, kPa, m, kN/m³ y grados (en el programa de referencia de taludes, «Metric, stress as kPa»). Los otros sistemas siguen disponibles.]
-- [NECESITA ACLARACIÓN: plantilla por defecto y sus dimensiones (p. ej. herradura de 6 × 6 m, círculo
-  de 5 m, baúl de 5 × 5 m); ¿se ofrece también la sección del caso de contraste del Tutorial 01?]
+- [DECIDIDO 2026-12-06, propietaria: unidades por defecto del Sistema Internacional, las mismas en los dos programas: kN, kPa, m, kN/m³ y grados («Metric, stress as kPa»). Los otros sistemas siguen disponibles.]
 - [DECIDIDO 2026-12-06, propietaria: se guardan también los resultados del probabilístico (muestras y estadísticas), con su semilla, como el resto de resultados.]
-- [NECESITA ACLARACIÓN: ¿se abre el formato de proyecto del programa de referencia (un zip legible)
-  para importar sus ejemplos? Ayudaría a validar con los tutoriales sin teclearlos.]
-- [NECESITA ACLARACIÓN: nombres de los menús («Geometry» o «Boundaries»; ¿«Input»/«Datos» aparte de
-  «Analysis»?), iguales en lo posible a los de OGR SupraBlock.]
+- [DECIDIDO 2026-12-06, propietaria: el buscador de órdenes va en **Ctrl+K**; Ctrl+Q sigue siendo «Salir».]
+- [DECIDIDO 2026-12-07, en la reevaluación con el criterio de S-001 que eligió la propietaria: la plantilla por defecto y sus dimensiones pasan a la spec 002 con las plantillas (decisión 14); allí sigue la duda de si se ofrece también la sección del caso de contraste del Tutorial 01.]
+- [DECIDIDO 2026-12-07, en la reevaluación con el criterio de S-001 que eligió la propietaria: no se importan los modelos del programa de referencia (regla 9, decisión 38).]
+- [DECIDIDO 2026-12-07, en la reevaluación con el criterio de S-001 que eligió la propietaria (a revisar por ella): menús de RF-31, iguales a los de OGR SupraBlock en lo común (decisión 18).]

@@ -1,0 +1,275 @@
+# Tareas 001 — Ventana, proyecto y esqueleto
+
+En orden de dependencia. Cada tarea ≤ 30 min, tests primero, y se marca
+`[x]` al terminarla con la suite en verde. Una tarea cada vez.
+
+Mientras no exista la `v0.1.0` de OGR-CoreBlock, la suite se corre con el núcleo del árbol
+(`--dev-core`; decisión de la propietaria del 2026-12-07). En PowerShell:
+`$env:QT_QPA_PLATFORM='offscreen'; $env:PYTHONPATH='..\..\CoreBlock\OGR-CoreBlock'; .venv\Scripts\python tests\_runner.py --dev-core`.
+Las tareas T30–T32 esperan a las piezas pedidas y a la etiqueta (sección «Dependencias» de la spec).
+
+La propietaria pidió el 2026-12-07 seguir de la spec a la implementación en la misma sesión: las
+tareas se hacen una tras otra, cada una con la suite en verde antes de la siguiente.
+
+## Esqueleto y reglas
+
+- [x] **T1** Entorno y runner provisional — RF-1
+  - Hace: `.venv` con las versiones del de OGR SupraBlock; `pip install --no-deps -e .`; licencia SPDX
+    y versión dinámica en `pyproject.toml`; `tests/_runner.py` envoltorio fino; `tests/test_package.py`
+    (`__version__` igual a los metadatos); `tests/test_runner.py`.
+  - Tests primero: sin `--dev-core` y sin `ogr_coreblock.testing`, código 1 y dice cómo seguir; con
+    `--dev-core` corre y lo dice antes y después de los totales.
+  - Hecho cuando: la suite con `--dev-core` da `Failed: 0` en serie y en paralelo, y el registro de la
+    serie está en el `.git` de este repositorio.
+
+- [x] **T2** Regla 9 y cabecera de licencia — RF-2, RF-3
+  - Hace: `tests/_shared.py` (la regla 9 del árbol del núcleo, provisional) y `tests/test_rules.py`;
+    la regla 4 de `AGENTS.md` con las dos líneas; la cabecera de dos líneas en todo `.py`.
+  - Tests primero: un archivo temporal con un nombre prohibido (armado a partir de fragmentos) falla
+    y dice su línea; uno con una sola línea de cabecera falla.
+  - Hecho cuando: los tests están en verde sobre el repositorio y fallan con los archivos de prueba.
+
+- [x] **T3** Paquetes y capas — RF-4
+  - Hace: `core/`, `core/project/`, `api/`, `api/ops/`, `gui/`, `i18n/`, `mcp_server/` con su
+    cabecera, y `tests/test_layers.py` (código y `sys.modules` de un proceso nuevo; `ogr_core`).
+  - Tests primero: un paquete falso que importa PySide6 desde `core` y `gui` desde `api` falla
+    nombrando módulo e importación.
+  - Hecho cuando: `test_layers` está en verde.
+
+## Proyecto y fichero (sin Qt)
+
+- [x] **T4** Catálogo de mensajes y sección de ajustes — RF-6, RF-9, RF-23, RF-24
+  - Hace: `core/messages.py`; `core/project/sections.py` (registro y `settings` con los análisis
+    activos, lectura con ruta, escritura, por defecto, todos desmarcados rechazado).
+  - Tests primero: `test_sections` (por defecto, ida y vuelta, desconocido, falta, tipo, todos
+    desmarcados, valores del usuario, plantillas y `Term`).
+  - Hecho cuando: `test_sections` está en verde.
+
+- [x] **T5** Fichero `.ogrib` versión 1 — RF-6, RF-7
+  - Hace: `core/project/model.py`, `core/project/compute.py` (registro y `Result`, lo que necesita el
+    fichero), `core/project/fileformat.py` (escritura y lectura) y `tests/data/format_v1.ogrib`.
+  - Tests primero: el ejemplo abre y da los mismos bytes; ida y vuelta con resultados; un FS infinito
+    va y vuelve; el fichero es JSON estricto.
+  - Hecho cuando: `test_project_file` (versión 1) está en verde.
+
+- [x] **T6** Rechazos y conversión de versiones — RF-8, RF-9
+  - Tests primero: un rechazo por caso con su ruta y su motivo (JSON roto, no texto, otro formato,
+    versión posterior, versión no entera, clave desconocida, clave que falta, unidades, resultado de
+    un análisis no registrado, no finito en los datos y en los resultados); versión 0 construida en
+    el test convertida con los valores por defecto, y sin conversión registrada, rechazada.
+  - Hecho cuando: `test_project_file` (rechazos y conversión) está en verde.
+
+- [x] **T7** Guardado atómico y fichero cambiado en disco — RF-10, RF-11
+  - Tests primero: un fallo provocado deja el fichero anterior y ningún temporal; ruta con «ñ» y
+    espacios; solo lectura dice por qué; un cambio de contenido (no de fecha) se ve.
+  - Hecho cuando: `test_project_file` (guardado) está en verde.
+
+- [x] **T8** Huellas, historial y documento — RF-15, RF-18, RF-19
+  - Hace: `fingerprint.py`, `history.py`, `document.py`.
+  - Tests primero: el paso 201 tira el más viejo; deshacer, rehacer, ir a un punto; volver al
+    guardado deja sin cambios; unidades fuera de la huella del modelo; historiales independientes;
+    guardar resultados no modifica.
+  - Hecho cuando: `test_history` está en verde.
+
+- [x] **T9** Anfitrión del cálculo — RF-12, RF-19, RF-21, RF-22, RF-27
+  - Hace: el motor de `compute.py` y el estado de cada resultado en `document.py`.
+  - Tests primero (con `_fakes.py`): solo los activos; un fallo aislado; desfasado por huella, por
+    versión del programa o del núcleo; cancelado deja el anterior desfasado.
+  - Hecho cuando: `test_compute` está en verde.
+
+## API
+
+- [x] **T10** Espacio de trabajo y operaciones — RF-5, RF-12, RF-13, RF-26, RF-35
+  - Hace: `api/workspace.py`, `api/ops/` y `OPERATIONS`.
+  - Tests primero: la tabla; nuevo calculado o no; valores del usuario (y los no válidos ignorados);
+    ajustes, guardar, abrir, ya abierto; resultados de otra huella desfasados y recalculados si se
+    pide; rechazos; cambiado en disco; deshacer, rehacer, historial; calcular a demanda.
+  - Hecho cuando: `test_api` está en verde.
+
+- [x] **T11** Unidades en la frontera — RF-25
+  - Hace: `api/units.py`.
+  - Tests primero: 5 m → «5.00 m» y «16.40 ft»; 27 kN/m³ → «171.88 lbs/ft³»; 100 kPa → «0.10 MPa»;
+    cambiar de sistema no toca valores internos, se deshace y no deja desfasados los resultados.
+  - Hecho cuando: `test_units` está en verde.
+
+## Interfaz
+
+- [x] **T12** Base de idiomas — RF-3
+  - Hace: `i18n/__init__.py` y `es_messages.py`; `tests/test_i18n.py` con `ogr_ui.testing.texts`.
+  - Tests primero: una plantilla del catálogo sin español hace fallar el test; `install()` no cambia
+    claves de OGR-GUI.
+  - Hecho cuando: `test_i18n` (catálogo) está en verde.
+
+- [x] **T13** Tabla de acciones — RF-29, RF-31, RF-34
+  - Hace: `gui/actions.py`.
+  - Tests primero: toda acción tiene menú y clave única; orden de RF-31 y ningún menú vacío; una
+    puerta cerrada pone el motivo y una abierta la pista.
+  - Hecho cuando: `test_actions` está en verde.
+
+- [x] **T14** Ventana principal y arranque — RF-3, RF-5, RF-30, RF-31
+  - Hace: `__main__.py`, `gui/app.py`, `gui/main_window.py`, `gui/questions.py`; `tests/_gui.py`.
+  - Tests primero: la ventana abre con el proyecto por defecto; `menus.unreachable` y
+    `menus.silent_disabled` vacíos; menús Archivo, Editar, Ver, Análisis, Ventana y Ayuda; «Acerca
+    de» con las tres versiones.
+  - Hecho cuando: `test_window` (arranque y menús) está en verde.
+
+- [x] **T15** Menú Archivo — RF-9, RF-10, RF-11, RF-17
+  - Tests primero: «Abrir la carpeta» deshabilitada con su motivo y luego abre la carpeta; un fichero
+    roto deja los otros abiertos y dice el campo; cambiado en disco pregunta; sin permiso dice por qué
+    y ofrece Guardar como.
+  - Hecho cuando: `test_window` (Archivo) está en verde.
+
+- [x] **T16** Recientes — RF-17
+  - Tests primero: el noveno tira el más viejo; uno borrado se quita y se dice; están en
+    `OGR_SETTINGS_DIR`.
+  - Hecho cuando: `test_window` (recientes) está en verde.
+
+- [x] **T17** Varios proyectos, cerrar y salir — RF-13, RF-15, RF-16
+  - Tests primero: el mismo fichero dos veces deja una ventana; «Ventana» lista los proyectos; un
+    cambio de visualización o deshacer hasta el guardado no preguntan; calcular no pregunta; salir con
+    Cancelar en el segundo deja los dos abiertos.
+  - Hecho cuando: `test_window` (proyectos) está en verde.
+
+- [x] **T18** Instancia única — RF-14
+  - Hace: `gui/single_instance.py` y el arranque que la usa.
+  - Tests primero: servidor y cliente del mismo test se pasan dos rutas; con un servidor que no
+    contesta, el cliente devuelve «abrir aquí» antes de 2,5 s; sin servidor, enseguida.
+  - Hecho cuando: `test_single_instance` está en verde.
+
+- [x] **T19** Deshacer en la ventana — RF-18
+  - Hace: textos con el nombre del paso, desplegable junto a Deshacer, «Editar > Historial…» no modal.
+  - Tests primero: el nombre del paso; el desplegable vuelve a un punto; sin pasos, deshabilitado con
+    su motivo; el historial va y vuelve.
+  - Hecho cuando: `test_window` (deshacer) está en verde.
+
+- [x] **T20** Cálculo en la ventana y barra de estado — RF-19–RF-22, RF-32
+  - Tests primero: sin cálculo automático, «Resultados sin calcular» y F9 calcula; al volver a
+    marcarlo recalcula; un error se dice en la barra; uno largo en segundo plano y Cancelar deja el
+    anterior desfasado; un hueco con nombre para otra spec.
+  - Hecho cuando: `test_window` (cálculo) está en verde.
+
+- [x] **T21** Diálogo de ajustes del proyecto — RF-23, RF-24, RF-25, RF-27
+  - Hace: `gui/project_settings.py` (Ctrl+J).
+  - Tests primero: sin análisis no hay página Análisis; dos desmarcados no se aceptan y se dice;
+    imperial cambia la lista de unidades; aceptar hace un paso; Escape en un editor abierto cierra
+    solo el editor; cabe en 1366×768 en inglés y en español.
+  - Hecho cuando: `test_project_settings` está en verde.
+
+- [x] **T22** «Por defecto…» — RF-5, RF-26
+  - Tests primero: guardar imperial como defecto hace que un proyecto nuevo salga en imperial;
+    restaurar vuelve a `metric_kpa` y olvida lo guardado; el test deja las preferencias como estaban.
+  - Hecho cuando: `test_project_settings` (por defecto) está en verde.
+
+- [x] **T23** Órdenes sin depender del foco — RF-34
+  - Tests primero: con el foco en un widget hijo y tras cerrar el diálogo de ajustes, Ctrl+Z y Ctrl+Y
+    actúan; todo atajo es de ventana y está en la ventana.
+  - Hecho cuando: `test_window` (foco) está en verde.
+
+- [x] **T24** Idioma y tema sin reiniciar — RF-33
+  - Tests primero: cambiar a español rehace la ventana con el mismo documento e historial y los menús
+    en español; el tema oscuro se aplica sin rehacer; una sesión nueva arranca en español y oscuro; el
+    test deja idioma y tema como estaban.
+  - Hecho cuando: `test_i18n` (cambio en vivo) está en verde.
+
+- [x] **T25** Textos en español completos — RF-3
+  - Hace: `es_window.py` y `es_project.py` completos.
+  - Tests primero: `missing_translations` de las claves de `tr()`, de las acciones y del catálogo,
+    vacío; `ghost_exceptions` vacío; «Deshacer: Ajustes del proyecto» en español.
+  - Hecho cuando: `test_i18n` (español completo) está en verde.
+
+- [x] **T26** Inventario de la API — RF-35
+  - Hace: `gui/inventory.py`.
+  - Tests primero: toda acción en el inventario; toda operación citada existe; ningún motivo vacío; la
+    misma edición por la API y por la ventana da el mismo documento.
+  - Hecho cuando: `test_inventory` está en verde.
+
+- [x] **T27** Rendimiento del arranque — RNF
+  - Tests primero: el test de tiempos, < 5 s.
+  - Hecho cuando: está en verde en la fase final del runner.
+
+- [x] **T28** Documentación del repositorio — RF-1
+  - Hace: `AGENTS.md` (estructura, comandos con `--dev-core`), `tests/README.md`, `README.md` y
+    `README.es.md` (cómo arrancar).
+  - Hecho cuando: los comandos de `AGENTS.md` funcionan tal como están escritos y la suite está en
+    verde.
+
+- [ ] **T29** Demostración manual — RF-5, RF-13–RF-18, RF-33
+  - Hace: capturas del flujo nuevo → ajustes → guardar → abrir otro → deshacer, en los dos idiomas y
+    los dos temas, a 1366×768.
+  - Hecho cuando: las capturas están en el informe de la tarea y la propietaria las ha visto.
+
+## Esperan a las piezas pedidas y a la etiqueta
+
+- [ ] **T30** Runner y regla 9 desde `ogr_coreblock.testing` — RF-1, RF-2
+  - Hecho cuando: la suite está en verde sin leer nada de `tests/` de OGR-CoreBlock.
+
+- [ ] **T31** Buscador de órdenes — RF-28, RF-29
+  - Hace: conectarlo a la tabla de acciones y a los motivos; «Ver > Buscar orden…», Ctrl+K y botón.
+  - Tests primero: «calculo» encuentra «Calcular» en español y «compute» en inglés; un reciente
+    aparece; una deshabilitada sale con su motivo y no se ejecuta; Escape cierra solo el buscador;
+    responde tras cerrar un diálogo.
+  - Hecho cuando: `test_command_search` está en verde.
+
+- [ ] **T32** Fijar la `v0.1.0` de OGR-CoreBlock — RF-1
+  - Hace: `pip install -e ".[mcp]"` normal, la suite sin `--dev-core`, y avisar a OGR-CoreBlock para su
+    `docs/consumidores.md`.
+  - Hecho cuando: la suite está en verde sin `--dev-core` y la fila de consumidores está pedida.
+
+- [ ] **T33** Validación final — todos los RF
+  - Hecho cuando: cada RF tiene su test en verde, la lista UX de la spec está marcada y la suite
+    entera pasa con la etiqueta fijada (no con `--dev-core`).
+
+## Cobertura
+
+| RF | Tareas |
+|---|---|
+| RF-1 | T1, T28, T30, T32 |
+| RF-2 | T2, T30 |
+| RF-3 | T2, T12, T14, T25 |
+| RF-4 | T3 |
+| RF-5 | T10, T14, T22 |
+| RF-6 | T4, T5 |
+| RF-7 | T5 |
+| RF-8 | T6 |
+| RF-9 | T4, T6, T15 |
+| RF-10, RF-11 | T7, T15 |
+| RF-12 | T9, T10 |
+| RF-13 | T10, T17 |
+| RF-14 | T18 |
+| RF-15 | T8, T17 |
+| RF-16 | T17 |
+| RF-17 | T15, T16 |
+| RF-18 | T8, T19 |
+| RF-19 | T8, T9, T20 |
+| RF-20 | T20 |
+| RF-21, RF-22 | T9, T20 |
+| RF-23, RF-24 | T4, T21 |
+| RF-25 | T11, T21 |
+| RF-26 | T10, T22 |
+| RF-27 | T9, T21 |
+| RF-28 | T31 |
+| RF-29 | T13, T31 |
+| RF-30 | T14 |
+| RF-31 | T13, T14 |
+| RF-32 | T20 |
+| RF-33 | T24 |
+| RF-34 | T13, T23 |
+| RF-35 | T10, T26 |
+
+## Notas de la implementación (2026-12-07)
+
+- T1–T28 hechas con la suite en verde contra el árbol del núcleo (`--dev-core`): 92 tests, en
+  paralelo y en serie; el registro de la serie está en el `.git` de este repositorio. No valen como
+  evidencia de versión hasta T32.
+- **Anomalía (regla 6), T18.** Con el diseño de S-001, el programa nuevo esperaba la respuesta del
+  abierto con una sola espera larga; en Windows una tubería con nombre sin bucle de eventos en ese
+  lado solo mueve sus bytes dentro de una espera, y la respuesta llegaba a 1,5 s de los 2 s (el test
+  de la instancia única fallaba dentro del mismo proceso). Corregido aquí con esperas cortas de
+  20 ms (la respuesta llega en ≈ 0,25 s). El mismo código está en OGR SupraBlock, sin commit: se le
+  avisa.
+- **T21.** En la plataforma sin pantalla de los tests las letras son cajas y la pantalla mide 800 px:
+  el test de 1366×768 compara lo que pide el contenido, no el tamaño con que abre. Con las fuentes de
+  Windows el diálogo pide 480 × 244 en inglés y 541 × 248 en español.
+- **T29.** Capturas hechas sin pantalla con las fuentes de Windows (ventana y ajustes en inglés con
+  tema claro, en español con tema oscuro, e historial): falta que la propietaria las vea y que se
+  recorra el flujo a mano, también abrir un fichero desde el explorador con el programa abierto.

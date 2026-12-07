@@ -1,0 +1,130 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+"""Spec 001, RF-3 (rule 2) and RF-33: every visible text through ``tr()`` with its Spanish, no key
+left over, and the language and the theme changed without restarting.
+
+The census of texts outside ``tr()`` and the keys handed to it are OGR-GUI's (``ogr_ui.testing.
+texts``), the same rules in every program of the suite. The keys that do not appear as a literal
+in a ``tr()`` call are read from where they are declared: the catalogue of the core, the table of
+actions and menus, the unit systems of OGR-CoreBlock 012 and the names of the steps."""
+
+from __future__ import annotations
+
+from _gui import program, qapp
+from PySide6.QtWidgets import QApplication
+
+from ogr_ui import themes
+from ogr_ui.i18n import current_language, package_translations
+from ogr_ui.testing import texts
+
+import ogr_infrablock
+from ogr_infrablock.api import units as unit_systems
+from ogr_infrablock.api.ops.settings import STEP
+from ogr_infrablock.core.messages import MESSAGES, TYPE_NAMES
+from ogr_infrablock.gui.actions import ACTIONS, MENUS
+from ogr_infrablock.gui.app import apply_saved_look, preferences
+from ogr_infrablock.gui.project_settings import PAGES
+from ogr_infrablock.i18n import install, spanish
+
+from pathlib import Path
+
+PACKAGE = Path(ogr_infrablock.__file__).resolve().parent
+
+#: texts outside ``tr()`` that are not words of the interface, with the reason
+_PATH = "the path of a field in the file: its keys are the file's, the same in every language"
+EXCEPTIONS: dict[tuple[str, str], str] = {
+    ("api/workspace.py", "p{}"): "the id of an open project in the API («p1»), not shown as a word",
+    ("core/project/fileformat.py", "written_by.{}"): _PATH,
+    ("core/project/fileformat.py", "model.{}"): _PATH,
+    ("core/project/fileformat.py", "results.{}"): _PATH,
+    ("core/project/fileformat.py", "{}.data"): _PATH,
+    ("core/project/model.py", "defaults.{}"): _PATH,
+    ("core/project/sections.py", "{}.analyses"): _PATH,
+    ("core/project/sections.py", "{}.analyses.{}"): _PATH,
+    ("gui/main_window.py", "do_{}"): "the name of the method an action calls",
+}
+#: Spanish entries equal to their English key, with the reason
+IDENTICAL = {
+    "{quantity}: {unit}": "only fields and a colon",
+    "{name}[*] — OGR InfraBlock": "the name of the program is a proper name",
+}
+
+
+def declared_keys(messages=MESSAGES) -> set[str]:
+    """Every key the program hands to ``tr()``: the literals of its calls and what it declares in
+    tables (the catalogue, the actions, the menus, the unit systems, the steps, the pages)."""
+
+    keys = set(texts.wrapped_keys(PACKAGE))
+    keys |= set(messages.values()) | set(TYPE_NAMES.values())
+    keys |= {spec.text for spec in ACTIONS} | {spec.tip for spec in ACTIONS if spec.tip}
+    keys |= {title for _, title in MENUS}
+    keys |= {unit_systems.label(key) for key in unit_systems.UNIT_KEYS} | set(unit_systems.LISTED.values())
+    keys |= {STEP} | {page.title for page in PAGES}
+    return keys
+
+
+def _table() -> dict[str, str]:
+    return {**package_translations("es"), **spanish()}
+
+
+def test_no_visible_text_is_left_outside_tr():
+    assert texts.counted(PACKAGE, EXCEPTIONS) == []
+    assert texts.ghost_exceptions(PACKAGE, EXCEPTIONS) == []
+    assert texts.field_census(PACKAGE) == {}
+
+
+def test_every_key_has_its_spanish_and_none_is_left_over():
+    keys = declared_keys()
+    assert texts.missing_translations(keys, _table()) == []
+    left_over = sorted(set(spanish()) - keys)
+    assert left_over == [], left_over
+    identical = texts.identical_translations(spanish(), IDENTICAL)
+    assert identical == [], identical
+
+
+def test_a_message_of_the_core_without_its_spanish_is_named():
+    extra = {**MESSAGES, "test.new": "A message nobody translated: {what}"}
+    assert texts.missing_translations(declared_keys(extra), _table()) == ["A message nobody translated: {what}"]
+
+
+def test_installing_the_spanish_changes_no_key_of_ogr_gui():
+    assert install() == []
+
+
+# ------------------------------------------------------------ T24: language and theme live (RF-33)
+
+
+def test_spanish_rebuilds_the_window_with_the_same_project_and_history():
+    with program() as app:
+        window = app.new_project()
+        window.apply_settings({"units": "metric_mpa"})
+        project_id, document = window.project_id, window.document
+        app.change_language("es")
+        qapp().processEvents()
+        (new,) = app.windows()
+        assert new is not window and new.project_id == project_id and new.document is document
+        assert [a.text() for a in new.menuBar().actions()] == ["Archivo", "Editar", "Ver", "Análisis", "Ventana",
+                                                               "Ayuda"]
+        assert new.actions_by_key["undo"].text() == "Deshacer: Ajustes del proyecto"
+        assert new.document.history.steps() == ["Project settings"] and new.isWindowModified()
+        assert new.calc_label.text() == "Listo"
+        assert app.prefs.saved_language() == "es"
+
+
+def test_the_dark_theme_is_applied_without_rebuilding_and_both_are_remembered():
+    with program() as app:
+        window = app.new_project()
+        app.change_theme("dark")
+        assert app.windows() == [window] and themes.current_theme(qapp()) == "dark"
+        app.change_language("es")
+        prefs = preferences()
+        assert prefs.saved_language() == "es" and prefs.saved_theme() == "dark"
+        # the next session starts in Spanish and dark: what __main__ does before the first window
+        app.change_language("en")
+        themes.apply_theme(qapp(), "light")
+        prefs.save_language("es")
+        prefs.save_theme("dark")
+        apply_saved_look(QApplication.instance(), prefs)
+        assert current_language() == "es" and themes.current_theme(qapp()) == "dark"
+        assert app.new_project().menuBar().actions()[0].text() == "Archivo"
+    assert current_language() == "en" and themes.current_theme(qapp()) == "light"
