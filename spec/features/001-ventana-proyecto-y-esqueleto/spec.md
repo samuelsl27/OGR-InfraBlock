@@ -39,6 +39,11 @@ existe ninguna etiqueta publicada (falta la `v0.1.0` que fija `pyproject.toml`),
 árbol del núcleo (`--dev-core`), que no vale como evidencia de versión: la spec no se valida ni se
 cierra sin la `v0.1.0` fijada.]
 
+[2026-12-07, más tarde: OGR-CoreBlock responde la petición del runner y la regla 9 con
+`ogr_coreblock.testing` en su árbol (`2026_12_07_coreblock_avisa_infrablock_testing.md`). Falta que
+la `v0.1.0` lo traiga etiquetado; la etiqueta espera a que la suite de este programa y la de OGR
+SupraBlock pasen con `runner.cli` contra el árbol que se etiquete.]
+
 Última reevaluación: 2026-12-07 (`/sdd-clarify`), contra C-001, C-002, C-009 y C-012 terminadas y
 sus avisos a OGR InfraBlock en `../../Promps/`; OGR-GUI `v0.2.0` (`ogr_ui`); la spec S-001 de OGR
 SupraBlock (aprobada ese día) y su código de las tareas T1–T11; las specs 002–015 de este
@@ -269,8 +274,12 @@ su revisión. El número es el de la lista de la clarificación.]
 1. **Runner (RF-1).** Igual que el de OGR-CoreBlock (C-001), sin copiarlo. La suite usa un runner
    común en un paquete y un `tests/_runner.py` fino en cada programa. El de OGR-CoreBlock vive en su
    `tests/`, fuera del paquete: S-001 ya pidió que lo publique como `ogr_coreblock.testing` antes de
-   la `v0.1.0`, y la petición cita I-001. Mientras tanto, solo con `--dev-core`, se usa el del árbol.
-   Descartado: copiarlo (dos runners que se separan; principio 1 de Block).
+   la `v0.1.0`, y la petición cita I-001. [CAMBIO 2026-12-07: OGR-CoreBlock lo publica en su árbol
+   como `ogr_coreblock.testing` (`runner.cli`, `rule9`, `header`; aviso en `../../Promps/`) para la
+   `v0.1.0`. `tests/_runner.py` llama a `runner.cli` con lo que el repositorio dice de sí mismo; el
+   aviso de `--dev-core` (`DEV CORE` antes y después de los totales) y la negativa a medir otro árbol
+   u otra versión (código 2) son del runner común. La cabecera de RF-3 se comprueba también con la
+   pieza común.] Descartado: copiarlo (dos runners que se separan; principio 1 de Block).
 2. **Versión del núcleo en el fichero (RF-6).** Se guarda `ogr_coreblock.__version__` (la etiqueta es
    «v» más esa versión). Con `--dev-core` se escribe la del árbol, y el runner avisa de que esa
    corrida no vale como evidencia.

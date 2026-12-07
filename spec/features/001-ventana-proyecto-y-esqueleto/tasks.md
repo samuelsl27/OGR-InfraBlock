@@ -200,8 +200,17 @@ tareas se hacen una tras otra, cada una con la suite en verde antes de la siguie
 
 ## Esperan a las piezas pedidas y a la etiqueta
 
-- [ ] **T30** Runner y regla 9 desde `ogr_coreblock.testing` — RF-1, RF-2
+- [x] **T30** Runner y regla 9 desde `ogr_coreblock.testing` — RF-1, RF-2
+  - Hace: `tests/_runner.py` llama a `runner.cli` con `own`, `shared`, `pinned` (del `pyproject.toml`)
+    y `label="ogr-infrablock"`; si el núcleo no se importa, lo dice y sale con el código 2. La regla 9
+    y la cabecera, de `ogr_coreblock.testing.rule9` y `.header`; `_shared.py` queda con la raíz.
+  - Tests primero: la configuración dice lo que es el repositorio; con `--dev-core`, `tree:` de este
+    repositorio y `DEV CORE` antes del primer test y después de los totales; sin `--dev-core`, un
+    núcleo que no es el fijado se niega con el código 2 sin correr nada; sin núcleo, código 2 y cómo
+    seguir.
   - Hecho cuando: la suite está en verde sin leer nada de `tests/` de OGR-CoreBlock.
+  - Hecha el 2026-12-07 contra el árbol del núcleo (`1fd1c74`, `--dev-core`): 94 tests en verde en
+    paralelo y en serie. El registro de la serie se llama ahora `ogr-infrablock-serial-run.json`.
 
 - [ ] **T31** Buscador de órdenes — RF-28, RF-29
   - Hace: conectarlo a la tabla de acciones y a los motivos; «Ver > Buscar orden…», Ctrl+K y botón.

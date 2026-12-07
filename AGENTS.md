@@ -27,7 +27,7 @@ AGPL-3.0-or-later.
   3D con VTK (pyvista/pyvistaqt); gráficas con matplotlib.
 - **Numérico**: NumPy, SciPy.
 - **Agentes**: servidor MCP con el SDK `mcp` (extra `[mcp]`).
-- **Tests**: runner propio `tests/_runner.py` (spec 001), sin pytest.
+- **Tests**: el runner de OGR-CoreBlock (`ogr_coreblock.testing`) por `tests/_runner.py` (spec 001), sin pytest.
 - **Formato de proyecto**: JSON puro, extensión `.ogrib`, con los resultados del análisis (spec 001).
 
 ## Comandos
@@ -53,11 +53,13 @@ PYTHONPATH=../../CoreBlock/OGR-CoreBlock python -m ogr_infrablock
 ```
 
 En PowerShell: `$env:QT_QPA_PLATFORM='offscreen'; $env:PYTHONPATH='..\..\CoreBlock\OGR-CoreBlock';
-.venv\Scripts\python tests\_runner.py --dev-core`. El runner lo dice antes y después de sus
-totales: una corrida así no vale como evidencia de una versión. Sin `--dev-core`, y sin un núcleo
-instalado con `ogr_coreblock.testing`, el runner termina con código 1 y dice cómo seguir.
+.venv\Scripts\python tests\_runner.py --dev-core`. El runner dice `DEV CORE` antes del primer
+test y después de los totales: una corrida así no vale como evidencia de una versión. Cada corrida
+empieza con `tree:` y `shared:`; sin `--dev-core` se niega con el código 2 si el núcleo no es la
+versión fijada, y si no hay núcleo lo dice, con cómo seguir, y sale con el mismo código.
 
-El runner es el de OGR-CoreBlock (`tests/_runner.py` solo lo apunta aquí): en
+El runner es el de OGR-CoreBlock (`ogr_coreblock.testing.runner`; `tests/_runner.py` solo dice
+qué es este repositorio): en
 paralelo por defecto, en serie cada 100 commits (`--serial`, `--parallel`,
 `-j N`), los tests de tiempos (`TIMED`) al final y solos.
 

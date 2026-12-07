@@ -1,100 +1,62 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 # Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
-"""Test runner of OGR InfraBlock (spec 001, RF-1): a thin wrapper, no copy.
+"""Test runner of OGR InfraBlock: the runner of ``ogr_coreblock.testing``, pointed at this
+repository (spec 001, RF-1; plan 001, «Runner común sin copia»).
 
-The suite's runner is OGR-CoreBlock's (spec C-001): in parallel by default, in
-series every 100 commits, timing tests at the end and on their own, windows
-destroyed between tests, the user's settings never touched. This file only
-points it at this repository's ``tests/`` folder.
+The runner is OGR-CoreBlock's (C-001), the same for the three Block repositories: in parallel by
+default, in series every 100 commits, timing tests at the end and on their own, windows destroyed
+between tests, modal dialogs failing, the user's settings never touched. This file only says what
+this repository is. Every run opens with ``tree:`` and ``shared:``, and is refused (exit code 2) if
+it would measure another tree or a core that is not the pinned version. No pytest (AGENTS.md).
 
-Where the runner comes from (plan 001, «Runner provisional sin copia»):
-
-1. ``ogr_coreblock.testing.runner``, when the pinned OGR-CoreBlock has it (the
-   request of 2026-12-07 in the Block prompts folder);
-2. until then, and only with ``--dev-core``, the ``tests/_runner.py`` of the
-   OGR-CoreBlock tree that ``PYTHONPATH`` points at. Such a run is no evidence
-   of a version (AGENTS.md), and says so before and after its totals.
-
-    PYTHONPATH=../../CoreBlock/OGR-CoreBlock python tests/_runner.py --dev-core
-    python tests/_runner.py --serial | --parallel | -j N     (passed through)
+    python tests/_runner.py              # serial or parallel, as due
+    python tests/_runner.py --serial     # one process, one test after another
+    python tests/_runner.py --parallel   # parallel even if a serial run is due
+    python tests/_runner.py -j 8         # parallel with 8 processes
+    python tests/_runner.py --dev-core   # against a tree of the core being changed (PYTHONPATH)
 """
 
 from __future__ import annotations
 
-import importlib
-import importlib.util
 import sys
 from pathlib import Path
 
-TESTS = Path(__file__).resolve().parent
-DEV_CORE = "--dev-core"
+_TESTS = Path(__file__).resolve().parent
+_ROOT = _TESTS.parent
+# This tree first, before any installed copy can answer for it: the suite measures the tree it is
+# run from.
+sys.path.insert(0, str(_ROOT))
 
-#: how to go on when there is no runner to use
-HOW = ("Until OGR-CoreBlock v0.1.0 is pinned, run against its tree:\n"
+try:
+    from ogr_coreblock.testing import runner
+except ImportError as error:  # no core, or one older than ogr_coreblock.testing
+    runner = None
+    _MISSING = f"{error.__class__.__name__}: {error}"
+
+#: how to go on when there is no core to run with
+HOW = ("Until OGR-CoreBlock v0.1.0 is pinned and installed, run against its tree:\n"
        "  PYTHONPATH=../../CoreBlock/OGR-CoreBlock python tests/_runner.py --dev-core\n"
        "(PowerShell: $env:PYTHONPATH='..\\..\\CoreBlock\\OGR-CoreBlock'; "
        ".venv\\Scripts\\python tests\\_runner.py --dev-core)")
+#: the exit code of a run refused before any test, the same as the common runner's
+REFUSED = 2
 
-
-def _packaged_runner():
-    """``ogr_coreblock.testing.runner`` if the installed or given core has it, else None."""
-
-    try:
-        return importlib.import_module("ogr_coreblock.testing.runner")
-    except ImportError:
-        return None
-
-
-def _tree_runner():
-    """The ``tests/_runner.py`` of the OGR-CoreBlock tree on ``PYTHONPATH``, and the tree, or
-    (None, reason)."""
-
-    spec = importlib.util.find_spec("ogr_coreblock")
-    if spec is None or spec.origin is None:
-        return None, "ogr_coreblock cannot be imported: PYTHONPATH does not point at the OGR-CoreBlock tree"
-    tree = Path(spec.origin).resolve().parent.parent
-    runner = tree / "tests" / "_runner.py"
-    if not runner.is_file():
-        return None, f"ogr_coreblock comes from {tree}, which is not an OGR-CoreBlock tree (no tests/_runner.py)"
-    sys.path.insert(0, str(runner.parent))
-    loaded = importlib.util.spec_from_file_location("_coreblock_runner", runner)
-    module = importlib.util.module_from_spec(loaded)
-    loaded.loader.exec_module(module)
-    return module, str(tree)
-
-
-def _with_tests(argv: list[str]) -> list[str]:
-    """The arguments for the core's runner, pointed at this repository's tests unless told
-    otherwise (``--tests`` is passed through: the runner's own tests use a fake folder)."""
-
-    if any(a == "--tests" or a.startswith("--tests=") for a in argv):
-        return argv
-    return [*argv, "--tests", str(TESTS)]
+#: what this repository says of itself (C-001, RF-33): its package, the core it pins and the name
+#: of its records (``ogr-infrablock-serial-run.json`` in its git folder)
+CONFIG = {} if runner is None else {
+    "own": ("ogr_infrablock",),
+    "shared": ("ogr_coreblock",),
+    "pinned": {"ogr_coreblock": runner.pinned_from_pyproject(_ROOT / "pyproject.toml", "ogr-coreblock")},
+    "label": "ogr-infrablock",
+}
 
 
 def main(argv: list[str] | None = None) -> int:
-    argv = list(sys.argv[1:] if argv is None else argv)
-    dev_core = DEV_CORE in argv
-    argv = [a for a in argv if a != DEV_CORE]
-    packaged = None if dev_core else _packaged_runner()
-    if packaged is not None:
-        return packaged.main(_with_tests(argv))
-    if not dev_core:
-        print("OGR InfraBlock's tests need the suite runner of OGR-CoreBlock, which the installed "
-              "core does not have (ogr_coreblock.testing).\n" + HOW, file=sys.stderr)
-        return 1
-    packaged = _packaged_runner()
-    module, where = (packaged, "the package ogr_coreblock.testing") if packaged else _tree_runner()
-    if module is None:
-        print(f"--dev-core: {where}.\n" + HOW, file=sys.stderr)
-        return 1
-    note = (f"--dev-core: against the OGR-CoreBlock tree ({where}); this run is no evidence of a "
-            "version of the core (AGENTS.md)")
-    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
-    print(note, flush=True)
-    code = module.main(_with_tests(argv))
-    print(note, flush=True)
-    return code
+    if runner is None:
+        print("OGR InfraBlock's tests need the runner of OGR-CoreBlock (ogr_coreblock.testing), which "
+              f"cannot be imported ({_MISSING}).\n" + HOW, file=sys.stderr)
+        return REFUSED
+    return runner.cli(_TESTS, argv, **CONFIG)
 
 
 if __name__ == "__main__":
