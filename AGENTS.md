@@ -27,7 +27,7 @@ AGPL-3.0-or-later.
   3D con VTK (pyvista/pyvistaqt); gráficas con matplotlib.
 - **Numérico**: NumPy, SciPy.
 - **Agentes**: servidor MCP con el SDK `mcp` (extra `[mcp]`).
-- **Tests**: runner propio `tests/_runner.py` (spec 001), sin pytest.
+- **Tests**: el runner de OGR-CoreBlock (`ogr_coreblock.testing`) por `tests/_runner.py` (spec 001), sin pytest.
 - **Formato de proyecto**: JSON puro, extensión `.ogrib`, con los resultados del análisis (spec 001).
 
 ## Comandos
@@ -37,16 +37,31 @@ Todo con el intérprete del `.venv` del repositorio (`.venv\Scripts\python`).
 ```bash
 python -m pip install -e ".[mcp]"                     # instalar en editable, una vez
 QT_QPA_PLATFORM=offscreen python tests/_runner.py     # toda la suite (la puerta de cada tarea)
-python -m ogr_infrablock                                  # abrir la aplicación
+python -m ogr_infrablock                              # abrir la aplicación
 ```
 
 En PowerShell: `$env:QT_QPA_PLATFORM='offscreen'; .venv\Scripts\python tests\_runner.py`.
-Hasta que la spec 001 cree el runner, no hay suite.
 
-Contra un OGR-CoreBlock que se está cambiando, sin instalar nada:
-`PYTHONPATH=../../CoreBlock/OGR-CoreBlock python tests/_runner.py --dev-core`
-(el runner lo dice antes y después de sus totales: no vale como evidencia de
-una versión).
+**Mientras no exista la `v0.1.0` de OGR-CoreBlock** (spec 001, decisión de la
+propietaria del 2026-12-07) el programa se instala sin dependencias y todo se
+corre contra el árbol del núcleo:
+
+```bash
+python -m pip install --no-deps -e .                  # el .venv lleva las versiones de OGR SupraBlock
+PYTHONPATH=../../CoreBlock/OGR-CoreBlock QT_QPA_PLATFORM=offscreen python tests/_runner.py --dev-core
+PYTHONPATH=../../CoreBlock/OGR-CoreBlock python -m ogr_infrablock
+```
+
+En PowerShell: `$env:QT_QPA_PLATFORM='offscreen'; $env:PYTHONPATH='..\..\CoreBlock\OGR-CoreBlock';
+.venv\Scripts\python tests\_runner.py --dev-core`. El runner dice `DEV CORE` antes del primer
+test y después de los totales: una corrida así no vale como evidencia de una versión. Cada corrida
+empieza con `tree:` y `shared:`; sin `--dev-core` se niega con el código 2 si el núcleo no es la
+versión fijada, y si no hay núcleo lo dice, con cómo seguir, y sale con el mismo código.
+
+El runner es el de OGR-CoreBlock (`ogr_coreblock.testing.runner`; `tests/_runner.py` solo dice
+qué es este repositorio): en
+paralelo por defecto, en serie cada 100 commits (`--serial`, `--parallel`,
+`-j N`), los tests de tiempos (`TIMED`) al final y solos.
 
 ## Estructura
 
@@ -59,11 +74,12 @@ una versión).
 | `ogr_infrablock/core/stress/` | Tensiones in situ por elementos de contorno (spec 008) |
 | `ogr_infrablock/core/water/, core/support/` | Agua y sostenimiento (specs 007, 009) |
 | `ogr_infrablock/core/probabilistic/` | Probabilístico y orientación del túnel (specs 012, 013) |
-| `ogr_infrablock/core/project/` | Modelo, fichero, deshacer (spec 001) |
+| `ogr_infrablock/core/project/` | Modelo por secciones, fichero `.ogrib`, huellas, deshacer y anfitrión del cálculo (`compute.py`: cada análisis se registra allí) (spec 001) |
+| `ogr_infrablock/core/messages.py` | Mensajes del núcleo como plantillas inglesas; la ventana los traduce (spec 001) |
 | `ogr_infrablock/api/` | Operaciones con nombre sin ventana. No importa PySide6, `gui` ni `mcp` |
 | `ogr_infrablock/mcp_server/` | Servidor MCP: una herramienta por operación de la API |
 | `ogr_infrablock/i18n/` | Diccionarios `es_*.py` y traductor, sin Qt |
-| `ogr_infrablock/gui/` | Ventana PySide6, diálogos y vistas |
+| `ogr_infrablock/gui/` | Ventana PySide6, diálogos y vistas; `actions.py` es la tabla de toda acción y menú, `inventory.py` su operación de la API |
 | `tests/` | `test_<area>.py`, funciones `test_*` sin argumentos |
 | `spec/constitution/` | Misión, principios, stack, guía de interfaz y roadmap |
 | `spec/features/NNN-nombre/` | Specs en curso: `spec.md`, `plan.md`, `tasks.md`; `000-plantilla/` |
@@ -140,7 +156,13 @@ menú contextual son atajos. Lo deshabilitado dice por qué.
 
 ### 4. Cabecera de licencia
 
-`# SPDX-License-Identifier: AGPL-3.0-or-later` en todo archivo de código.
+Todo archivo Python, y todo YAML de la integración continua, empieza por las
+dos líneas de la suite (spec 001, RF-3; como OGR-CoreBlock y OGR SupraBlock):
+
+```
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+```
 
 ### 5. Los tests no filtran estado
 

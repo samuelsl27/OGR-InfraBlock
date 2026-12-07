@@ -1,0 +1,80 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+"""Spec 001, RF-12, RF-19, RF-21, RF-22, RF-27: the host of the calculation, with analyses that
+exist only in the tests."""
+
+from __future__ import annotations
+
+from dataclasses import replace
+
+from _fakes import BROKEN, CALLS, LONG, END, PERIMETER, analyses
+
+from ogr_infrablock.core.project.compute import CalculationCancelled, compute, versions
+from ogr_infrablock.core.project.document import Document, State
+from ogr_infrablock.core.project.model import default_project
+from ogr_infrablock.core.project.sections import Settings
+
+
+def test_only_the_active_analyses_are_computed():
+    with analyses(PERIMETER, END):
+        project = default_project("metric_kpa").with_section("settings", Settings({"perimeter": False, "end": True}))
+        results = compute(project)
+        assert list(results) == ["end"] and CALLS == ["end"]
+        document = Document(project)
+        document.store(results)
+        assert document.states() == {"perimeter": State.DISABLED, "end": State.CURRENT}
+
+
+def test_a_failing_analysis_keeps_its_error_and_the_others_go_on():
+    with analyses(PERIMETER, BROKEN, END):
+        results = compute(default_project("metric_kpa"))
+        assert CALLS == ["perimeter", "broken", "end"]
+        assert results["broken"].error.code == "compute.failed"
+        assert results["broken"].error.english == "Broken: the calculation failed: the block is empty"
+        assert results["perimeter"].data["fs"] == 1.25 and results["end"].error is None
+        document = Document(default_project("metric_kpa"))
+        document.store(results)
+        assert document.state_of("broken") is State.FAILED
+
+
+def test_a_result_of_another_model_or_other_versions_is_out_of_date():
+    with analyses(PERIMETER, END):
+        project = default_project("metric_kpa")
+        document = Document(project)
+        assert document.out_of_date() == ("perimeter", "end")  # never computed
+        document.store(compute(project))
+        assert document.out_of_date() == ()
+        document.edit("Project settings", project.with_section("settings", Settings({"perimeter": True, "end": False})))
+        # the settings are part of the model: the perimeter's result belongs to the model before
+        assert document.states() == {"perimeter": State.STALE, "end": State.DISABLED}
+        document.history.undo()
+        program, core = versions()
+        document.results["perimeter"] = replace(document.results["perimeter"], program=program + "-older")
+        document.results["end"] = replace(document.results["end"], ogr_coreblock=core + "-older")
+        assert document.states() == {"perimeter": State.STALE, "end": State.STALE}
+        # the unit system is out of the model's fingerprint: changing it leaves results current
+        document.store(compute(document.project))
+        document.edit("Project settings", document.project.with_units("imperial_psf"))
+        assert document.out_of_date() == ()
+
+
+def test_a_cancelled_calculation_raises_and_the_previous_result_stays_out_of_date():
+    with analyses(LONG, PERIMETER):
+        project = default_project("metric_kpa")
+        document = Document(project)
+        document.store(compute(project))
+        document.edit("Project settings", project.with_section("settings", Settings({"long": True, "perimeter": False})))
+        asked = []
+
+        def cancelled():
+            asked.append(1)
+            return len(asked) > 5
+
+        try:
+            compute(document.project, cancelled=cancelled)
+        except CalculationCancelled:
+            pass
+        else:
+            raise AssertionError("the calculation was not cancelled")
+        assert document.results["long"].data == {"fs": 2.0}
+        assert document.state_of("long") is State.STALE
