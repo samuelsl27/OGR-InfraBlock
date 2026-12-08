@@ -153,6 +153,19 @@ FS: se marca en el resultado), B9 (Maximizar se deshace).
 - Casos analíticos, valores actuales del Tutorial 01 y Tutorial 02 reproducidos.
 - Demostración manual de escalado y filtros en los dos idiomas.
 
+## Recibido de la spec 005 (reevaluación del 2026-12-08)
+
+- **La longitud finita del túnel** (spec 003, RF-12 y RF-13; antiguo RF-6 de la 005): limitar la longitud
+  z de cada cuña a la del túnel es escalarla, y la hace esta spec con el resto del escalado y su regla de
+  posición (RF-7), con `calculation.length_limit` de la 003 (el `extent_limit` de `scale_block`, en la
+  dirección Z). Decisión de la propietaria del 2026-12-08: hasta esta spec, la casilla de longitud no
+  mueve ningún número y la 005 da siempre la cuña máxima.
+- El parámetro de escala y el parámetro que la escala de cada cuña (antes en el RF-10 de la 005) son de
+  esta spec (RF-8); el filtro de modos y códigos invalida las cuñas de la 005 con su motivo (RF-14).
+- La longitud z de una cuña de perímetro es la extensión a lo largo del eje de su **cara expuesta** (005,
+  RF-10): es la que limita la longitud fuera del plano.
+- La cuña de la 005 se rehace con su vértice y su región 2D (`apex`, `outline` del resultado «wedges»).
+
 ## Dudas abiertas
 
 - [NECESITA ACLARACIÓN: ¿el parámetro de escala es razón lineal o de volumen? La ayuda solo dice «de 0

@@ -1,0 +1,60 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+"""Projects of the tests of spec 005: the quick-start tutorial of the reference program and its tutorial of
+joint combinations (``_reference.py``), built on the default project."""
+
+from __future__ import annotations
+
+from dataclasses import replace
+
+from _reference import COMBINATIONS_SECTION, QUICK_START_SECTION
+
+from ogr_infrablock.core.joints.model import Joint, JointProperty, Joints, _default_parameters
+from ogr_infrablock.core.project.model import default_project
+from ogr_infrablock.core.section.model import section_of
+
+#: kN per MN and kPa per MPa: the reference writes MN and MPa
+MEGA = 1000.0
+
+
+def joint_property(key: str, cohesion: float, friction: float) -> JointProperty:
+    """A Mohr-Coulomb property: c in kPa, φ in degrees, no tensile strength."""
+
+    return JointProperty(key, key, parameters={**_default_parameters(), "mohr_coulomb": (cohesion, friction, 0.0)})
+
+
+def project_with(section, joints, combination=(1, 2, 3), properties=None, trend=0.0, plunge=0.0,
+                 unit_weight=27.0, **analysis):
+    """The default project with this section (local x, y in metres), these joints ((dip, dip direction,
+    property key)), axis and unit weight of the rock (kN/m³); ``analysis`` changes the settings of spec 003
+    (mode, end_wedges, design_fs)."""
+
+    properties = properties or (joint_property("p1", 0.0, 35.0),)
+    project = default_project("metric_kpa")
+    excavation = replace(project.section("excavation"), trend=trend, plunge=plunge, rock_unit_weight=unit_weight)
+    joints_value = Joints(tuple(Joint(float(dip), float(direction), key) for dip, direction, key in joints), combination,
+                          tuple(properties))
+    project = (project.with_section("section", section_of(section) if section is not None else None)
+               .with_section("excavation", excavation).with_section("joints", joints_value))
+    if analysis:
+        project = project.with_section("analysis", replace(project.section("analysis"), **analysis))
+    return project
+
+
+def quick_start(**analysis):
+    """The quick-start tutorial: trend 45, J1 60/030 rough (φ 35°, c 0.01 MPa), J2 60/150 and J3 60/270
+    smooth (φ 20°), γ 0.027 MN/m³."""
+
+    return project_with(QUICK_START_SECTION, [(60, 30, "rough"), (60, 150, "smooth"), (60, 270, "smooth")],
+                        properties=(joint_property("rough", 10.0, 35.0), joint_property("smooth", 0.0, 20.0)),
+                        trend=45.0, **analysis)
+
+
+#: the five joints of the tutorial of joint combinations (φ 35°, no cohesion)
+COMBINATIONS_JOINTS = [(45, 180, "p1"), (45, 60, "p1"), (45, 300, "p1"), (65, 0, "p1"), (30, 135, "p1")]
+
+
+def combinations_tutorial(combination=(1, 2, 3)):
+    """The tutorial of joint combinations: trend 60, five joints, φ 35°, γ 0.027 MN/m³."""
+
+    return project_with(COMBINATIONS_SECTION, COMBINATIONS_JOINTS, combination=combination, trend=60.0)

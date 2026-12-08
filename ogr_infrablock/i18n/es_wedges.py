@@ -1,0 +1,133 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+"""The Spanish of the perimeter and end wedges and of the combination analyzer (spec 005)."""
+
+from __future__ import annotations
+
+ES: dict[str, str] = {
+    # the analysis (RF-21)
+    "Wedges": "Cuñas",
+    # the messages of the core (RF-3, RF-8, RF-17, RF-25)
+    "The pyramid of its joints holds the direction of the axis: an infinitely long (prismatic) wedge, which is "
+    "not computed": "La pirámide de sus juntas contiene la dirección del eje: una cuña infinitamente larga "
+                    "(prismática), que no se calcula",
+    "The pyramid of its joints touches the section at a single point: no wedge forms":
+        "La pirámide de sus juntas toca la sección en un solo punto: no se forma cuña",
+    "No end wedge [{number}] forms: no code has the three edges of its pyramid towards the face":
+        "No se forma la cuña de frente [{number}]: ningún código tiene las tres aristas de su pirámide hacia el "
+        "frente",
+    "Smaller than 1e-9 m³: too small to be a wedge": "Menor que 1e-9 m³: demasiado pequeña para ser una cuña",
+    "There is no wedge {number}: the wedges are {numbers}": "No hay cuña {number}: las cuñas son {numbers}",
+    "The wedges are not computed for the model in use: compute first":
+        "Las cuñas no están calculadas para el modelo actual: calcula primero",
+    # the failure modes (RF-15) and the words of a value (RF-14, RF-16)
+    "Unconditionally stable": "Estable sin condiciones",
+    "Falling": "Cae",
+    "Lifting": "Se levanta",
+    "Sliding on joint {i}": "Desliza sobre la junta {i}",
+    "Sliding on the intersection of joints {i} and {j}": "Desliza por la intersección de las juntas {i} y {j}",
+    "Not valid": "No válida",
+    "Stable": "Estable",
+    "Unreachable": "Inalcanzable",
+    # the columns of the analyzer (RF-28)
+    "Joints": "Juntas",
+    "Wedge": "Cuña",
+    "Factor of Safety": "Factor de seguridad",
+    "Required Pressure": "Presión necesaria",
+    "Weight": "Peso",
+    "Volume": "Volumen",
+    "Apex Height": "Altura de vértice",
+    "Failure Mode": "Modo de rotura",
+    # the data of a wedge (RF-10, RF-11)
+    "Wedge Volume": "Volumen de la cuña",
+    "Wedge Weight": "Peso de la cuña",
+    "Wedge z-Length": "Longitud z de la cuña",
+    "Excavation Face Area": "Área expuesta en la excavación",
+    "Required Support Pressure": "Presión de sostenimiento necesaria",
+    "Resisting Force": "Fuerza resistente",
+    "Driving Force": "Fuerza motora",
+    "Shear Force": "Fuerza de corte",
+    "Apex Angle": "Ángulo de vértice",
+    "Sliding Joint Orientations": "Orientaciones de las juntas de deslizamiento",
+    "Sliding Direction (East, North, Up)": "Dirección de deslizamiento (Este, Norte, Arriba)",
+    "Sliding Direction (Trend, Plunge)": "Dirección de deslizamiento (trend, plunge)",
+    "Joint Code": "Código de juntas",
+    "Joint Area": "Área de la junta",
+    "Joint Persistence": "Persistencia de la junta",
+    "Joint Trace Length": "Longitud de traza de la junta",
+    "Joint Normal Force": "Fuerza normal en la junta",
+    "Joint Water Force": "Fuerza de agua en la junta",
+    "Joint Shear Strength": "Resistencia al corte de la junta",
+    # the panel of the wedges and the status bar (RF-19, RF-22, RF-23)
+    "Wedges Panel": "Panel de cuñas",
+    "Show or hide the panel of the wedges": "Muestra u oculta el panel de las cuñas",
+    "Filter List...": "Filtrar lista...",
+    "Filter Wedge Info...": "Filtrar datos de cuñas...",
+    "Choose the data the panel and the table of the wedges show":
+        "Elige los datos que muestran el panel y la tabla de las cuñas",
+    "The wedges are not computed: use Compute (F9) or Auto Compute":
+        "Las cuñas no están calculadas: usa Calcular (F9) o Calcular automáticamente",
+    "Out of date: the model has changed since they were computed":
+        "Desfasadas: el modelo ha cambiado desde que se calcularon",
+    "lowest FS": "menor FS",
+    "most pressure": "mayor presión",
+    "Not valid: {reason}": "No válida: {reason}",
+    "Code {code}: {reason}": "Código {code}: {reason}",
+    "Seismic force: k = {k} in the direction of sliding": "Sismo: k = {k} en la dirección de deslizamiento",
+    "Seismic force: k = {k} towards {trend}/{plunge}": "Sismo: k = {k} hacia {trend}/{plunge}",
+    "Lowest FS: {wedge} {fs}": "Menor FS: {wedge} {fs}",
+    "Most pressure: {wedge} {pressure}": "Mayor presión: {wedge} {pressure}",
+    "Every wedge is stable": "Todas las cuñas son estables",
+    "The wedge of least factor of safety and that of the largest required pressure":
+        "La cuña de menor factor de seguridad y la de mayor presión necesaria",
+    # «Wedge Information» and its filter (RF-22)
+    "Wedge Information...": "Información de cuñas...",
+    "Wedge Information": "Información de cuñas",
+    "Every datum of every wedge in a table you can copy": "Todos los datos de cada cuña en una tabla que se puede copiar",
+    "Copy the table as text with tabs, which a spreadsheet pastes":
+        "Copia la tabla como texto con tabuladores, que una hoja de cálculo pega",
+    "The table of the wedges is on the clipboard": "La tabla de las cuñas está en el portapapeles",
+    "Filter Wedge Info": "Filtrar datos de cuñas",
+    "The data the panel and the table of the wedges show:": "Los datos que muestran el panel y la tabla de las cuñas:",
+    "Select All": "Marcar todos",
+    "Clear All": "Desmarcar todos",
+    "Defaults": "Por defecto",
+    # the combination analyzer (RF-26 to RF-32)
+    "Combination Analyzer...": "Analizador de combinaciones...",
+    "Combination Analyzer": "Analizador de combinaciones",
+    "The wedges of every combination of three joints, sorted, and the worst":
+        "Las cuñas de cada terna de juntas, ordenadas, y la más desfavorable",
+    "There are only three joints: there is no other combination to analyse":
+        "Solo hay tres juntas: no hay otra terna que analizar",
+    "{joints} joints: {count} combinations of three": "{joints} juntas: {count} ternas",
+    "Compute Combinations": "Calcular combinaciones",
+    "Computing the combinations": "Calculando las combinaciones",
+    "The combinations were not computed: cancelled": "No se calcularon las combinaciones: cancelado",
+    "Sort By": "Ordenar por",
+    "Then By": "Después por",
+    "Show": "Mostrar",
+    "Ascending": "Ascendente",
+    "Descending": "Descendente",
+    "All Wedges": "Todas las cuñas",
+    "Perimeter Wedges": "Cuñas de perímetro",
+    "End Wedges": "Cuñas de frente",
+    "Use selected combination": "Usar la combinación elegida",
+    "Choose a row of the list first": "Elige antes una fila de la lista",
+    "That is the combination of the model already": "Esa ya es la terna del modelo",
+    "Compute the combinations first": "Calcula antes las combinaciones",
+    "Compute the combinations to see the worst one": "Calcula las combinaciones para ver la más desfavorable",
+    "Largest required pressure: {wedge} of joints {joints}, {value}":
+        "Mayor presión necesaria: {wedge} de las juntas {joints}, {value}",
+    "Least factor of safety: {wedge} of joints {joints}, {value}":
+        "Menor factor de seguridad: {wedge} de las juntas {joints}, {value}",
+    "No combination forms a valid wedge": "Ninguna terna forma una cuña válida",
+    "Out of date: the model has changed since the list was computed":
+        "Desfasada: el modelo ha cambiado desde que se calculó la lista",
+    "The list of combinations is on the clipboard": "La lista de combinaciones está en el portapapeles",
+    "Export CSV...": "Exportar CSV...",
+    "Export CSV": "Exportar CSV",
+    "CSV files (*.csv)": "Ficheros CSV (*.csv)",
+    "Combinations": "Combinaciones",
+    "The list cannot be written: {reason}": "No se puede escribir la lista: {reason}",
+    "Exported to {name}": "Exportado a {name}",
+}

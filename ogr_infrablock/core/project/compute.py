@@ -3,13 +3,13 @@
 """The host of the calculation (spec 001, RF-12, RF-19, RF-21, RF-22, RF-27).
 
 Each analysis (perimeter and end wedges: spec 005; field stress: 008; probabilistic: 012; tunnel
-orientation: 013) registers itself here
-with its key, its name, whether it may take long and its ``compute``. The engine computes the active
+orientation: 013) registers itself here with its key, its name, whether it may take long and its ``compute``. The engine computes the active
 ones, keeps the error of each apart, and stamps every result with the fingerprint of the model and
 the versions of the program and of OGR-CoreBlock that made it. A result whose stamp differs from the
 model in use, or from the versions in use, is out of date (decision of the owner of 2026-12-06).
 
-Spec 001 registers no analysis: its tests register their own.
+Spec 001 registers no analysis: its tests register their own. Spec 005 registers «wedges» (imported at
+the end of this module, so that every user of the host has it).
 """
 
 from __future__ import annotations
@@ -110,3 +110,7 @@ def compute(project: Project, keys: tuple[str, ...] | None = None, cancelled: Ca
         else:
             results[key] = Result(fingerprint, program, core, data=data)
     return results
+
+
+# spec 005: the perimeter and end wedges (it imports this module: it comes once everything above is defined)
+from ogr_infrablock.core.wedges import analysis as _wedges  # noqa: E402,F401

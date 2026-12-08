@@ -33,9 +33,10 @@ from ogr_infrablock.gui.joints_window import JointsWindow
 from ogr_infrablock.gui.project_settings import ProjectSettingsDialog
 from ogr_infrablock.gui.said import text_of
 from ogr_infrablock.gui.section_window import SectionWindow
+from ogr_infrablock.gui.wedges_window import WedgesWindow
 
 
-class MainWindow(SectionWindow, ExcavationWindow, JointsWindow, QMainWindow):
+class MainWindow(SectionWindow, ExcavationWindow, JointsWindow, WedgesWindow, QMainWindow):
     def __init__(self, app, project_id: str) -> None:
         super().__init__()
         self.app = app
@@ -53,6 +54,7 @@ class MainWindow(SectionWindow, ExcavationWindow, JointsWindow, QMainWindow):
         self._build_status_bar()
         self._build_view()
         self._build_axis_panel()
+        self._build_wedges_panel()
         self.reasons = disabled_reasons.install(self)
         self.resize(1100, 700)
         self.refresh()
@@ -190,6 +192,7 @@ class MainWindow(SectionWindow, ExcavationWindow, JointsWindow, QMainWindow):
         self._show_section()
         self._show_excavation()
         self._show_joints()
+        self._show_wedges()
         self._show_calculation()
         if self.history_dialog is not None:
             self.history_dialog.refresh()

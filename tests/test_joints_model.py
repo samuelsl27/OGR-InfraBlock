@@ -231,16 +231,17 @@ DATA = Path(__file__).resolve().parent / "data"
 
 def test_the_part_follows_the_excavation_and_a_new_project_has_its_defaults():
     assert list(SECTIONS)[:5] == ["settings", "section", "analysis", "excavation", "joints"]
-    assert SECTIONS["joints"].since == 4 == fileformat.CURRENT_VERSION
+    assert SECTIONS["joints"].since == 4 and fileformat.CURRENT_VERSION == 5
     assert default_project("metric_kpa").section("joints") == JOINTS.default()
 
 
-def test_the_sample_of_version_4_opens_and_saves_to_the_same_bytes():
+def test_the_sample_of_version_4_opens_with_its_joints_and_saves_as_the_current_version():
+    # spec 005 raised the format to version 5 (the analysis «wedges»): the joints of version 4 stay
     data = (DATA / "format_v4.ogrib").read_bytes()
-    with analyses():
-        loaded = fileformat.from_bytes(data, UNIT_KEYS)
-        assert loaded.converted_from is None and loaded.project.section("joints") == JOINTS.default()
-        assert fileformat.to_bytes(loaded.project, loaded.results, "0.0.0", "0.0.0") == data
+    loaded = fileformat.from_bytes(data, UNIT_KEYS)
+    assert loaded.converted_from == 4 and loaded.project.section("joints") == JOINTS.default()
+    current = (DATA / "format_v5.ogrib").read_bytes()
+    assert fileformat.to_bytes(loaded.project, loaded.results, "0.0.0", "0.0.0") == current
     assert b'"format_version": 4' in data
 
 
@@ -258,14 +259,13 @@ def test_a_project_with_its_joints_changed_goes_and_comes_back_and_a_bad_one_is_
     data["properties"][1]["model"] = "power_curve"
     data["joints"][3]["property"] = "p2"
     project = default_project("metric_kpa").with_section("joints", JOINTS.read(data, "joints"))
-    with analyses():
-        written = fileformat.to_bytes(project, {}, "0.0.0", "0.0.0")
-        assert fileformat.from_bytes(written, UNIT_KEYS).project == project
-        document = json.loads(written)
-        document["model"]["joints"]["combination"] = [4, 4, 1]
-        try:
-            fileformat.from_bytes(json.dumps(document).encode("utf-8"), UNIT_KEYS)
-        except FieldError as error:
-            assert error.path == "model.joints.combination"
-        else:
-            raise AssertionError("a combination with a joint twice was accepted")
+    written = fileformat.to_bytes(project, {}, "0.0.0", "0.0.0")
+    assert fileformat.from_bytes(written, UNIT_KEYS).project == project
+    document = json.loads(written)
+    document["model"]["joints"]["combination"] = [4, 4, 1]
+    try:
+        fileformat.from_bytes(json.dumps(document).encode("utf-8"), UNIT_KEYS)
+    except FieldError as error:
+        assert error.path == "model.joints.combination"
+    else:
+        raise AssertionError("a combination with a joint twice was accepted")

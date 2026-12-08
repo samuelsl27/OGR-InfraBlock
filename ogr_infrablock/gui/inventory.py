@@ -48,6 +48,9 @@ INVENTORY: dict[str, Entry] = {
     "show_toolbar": Entry(interface_only="shows or hides a part of the window"),
     "show_status_bar": Entry(interface_only="shows or hides a part of the window"),
     "show_axis_panel": Entry(interface_only="shows or hides a part of the window; the panel edits with excavation_set"),
+    "show_wedges_panel": Entry(interface_only="shows or hides a part of the window; wedges_get gives what it shows"),
+    "filter_wedge_info": Entry(interface_only="the data shown of each wedge are a preference of the user"),
+    "wedge_info": Entry(("wedges_get",)),
     "compute": Entry(("compute",)),
     "auto_compute": Entry(interface_only="a preference of the user: each operation of the API takes «compute»"),
     "project_settings": Entry(("settings_get", "settings_set")),
@@ -72,5 +75,6 @@ INVENTORY: dict[str, Entry] = {
     "import_joints": Entry(("joints_import_read", "joints_import")),
     "previous_combination": Entry(("joints_combination",)),
     "next_combination": Entry(("joints_combination",)),
+    "combination_analyzer": Entry(("combinations_compute", "joints_combination")),
     "about": Entry(interface_only="a dialog with the versions; the API has them in the package"),
 }

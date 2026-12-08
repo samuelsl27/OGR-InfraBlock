@@ -156,16 +156,15 @@ def test_the_two_parts_follow_the_section_and_a_new_project_has_their_defaults()
     assert project.section("analysis") == AnalysisOptions() and project.section("excavation") == Excavation()
 
 
-def test_the_sample_of_version_3_opens_and_saves_as_the_sample_of_version_4():
-    # spec 004 raised the format to version 4 (the joints): the sample of version 3 keeps its parts and is
-    # saved in version 4 with the default joints (test_joints_model.py)
+def test_the_sample_of_version_3_opens_and_saves_as_the_sample_of_the_current_version():
+    # spec 004 raised the format to version 4 (the joints) and spec 005 to version 5 (the analysis «wedges»):
+    # the sample of version 3 keeps its parts and is saved in the current version with the default joints
     data = (DATA / "format_v3.ogrib").read_bytes()
-    with analyses():
-        loaded = fileformat.from_bytes(data, UNIT_KEYS)
-        assert loaded.converted_from == 3 and loaded.project.section("section") == default_section()
-        assert loaded.project.section("excavation") == Excavation()
-        again = fileformat.to_bytes(loaded.project, loaded.results, "0.0.0", "0.0.0")
-    assert again == (DATA / "format_v4.ogrib").read_bytes()
+    loaded = fileformat.from_bytes(data, UNIT_KEYS)
+    assert loaded.converted_from == 3 and loaded.project.section("section") == default_section()
+    assert loaded.project.section("excavation") == Excavation()
+    again = fileformat.to_bytes(loaded.project, loaded.results, "0.0.0", "0.0.0")
+    assert again == (DATA / "format_v5.ogrib").read_bytes()
     assert b'"format_version": 3' in data
 
 
@@ -183,14 +182,14 @@ def test_a_project_with_every_datum_changed_goes_and_comes_back():
     excavation = EXCAVATION.read(_with(EXCAVATION, "seismic.direction", "north_east_down"), "x")
     project = default_project("metric_mpa").with_section("analysis", AnalysisOptions("shaft", False, 1.3, mine, (mine,)))
     project = project.with_section("excavation", excavation)
-    with analyses():
-        data = fileformat.to_bytes(project, {}, "0.0.0", "0.0.0")
-        assert fileformat.from_bytes(data, UNIT_KEYS).project == project
-        document = json.loads(data)
-        document["model"]["excavation"]["plunge"] = 120.0
-        try:
-            fileformat.from_bytes(json.dumps(document).encode("utf-8"), UNIT_KEYS)
-        except FieldError as error:
-            assert error.path == "model.excavation.plunge"
-        else:
-            raise AssertionError("a plunge of 120° was accepted")
+    data = fileformat.to_bytes(project, {}, "0.0.0", "0.0.0")
+    assert fileformat.from_bytes(data, UNIT_KEYS).project == project
+    document = json.loads(data)
+    document["model"]["excavation"]["plunge"] = 120.0
+    try:
+        fileformat.from_bytes(json.dumps(document).encode("utf-8"), UNIT_KEYS)
+    except FieldError as error:
+        assert error.path == "model.excavation.plunge"
+    else:
+        raise AssertionError("a plunge of 120° was accepted")
+    assert b'"format_version": 5' in data

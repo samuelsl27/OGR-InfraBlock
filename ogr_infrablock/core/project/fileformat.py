@@ -46,8 +46,9 @@ from ogr_infrablock.core.project.sections import (
 FORMAT = "ogrib"
 SUFFIX = ".ogrib"
 #: the version this program writes (2: the section of the excavation, spec 002; 3: the settings of the
-#: analysis and the data of the excavation, spec 003; 4: the joints, spec 004)
-CURRENT_VERSION = 4
+#: analysis and the data of the excavation, spec 003; 4: the joints, spec 004; 5: the analysis «wedges»,
+#: spec 005)
+CURRENT_VERSION = 5
 
 
 def _add_the_section(document: dict) -> dict:
@@ -84,8 +85,22 @@ def _add_the_joints(document: dict) -> dict:
     return document
 
 
+def _add_the_wedges(document: dict) -> dict:
+    """4 → 5 (spec 005, RF-21): the analysis «wedges» is active in a file of version 4, as in a new project
+    (spec 001, RF-8). It is added only where it is registered: the tests of spec 001 run with analyses of
+    their own."""
+
+    model = document.get("model")
+    settings = model.get("settings") if isinstance(model, dict) else None
+    analyses = settings.get("analyses") if isinstance(settings, dict) else None
+    if isinstance(analyses, dict) and "wedges" in ANALYSES and "wedges" not in analyses:
+        document["model"] = {**model, "settings": {**settings, "analyses": {**analyses, "wedges": True}}}
+    return document
+
+
 #: version n → the step that turns a file of version n into one of version n + 1
-MIGRATIONS: dict[int, Callable[[dict], dict]] = {1: _add_the_section, 2: _add_the_excavation, 3: _add_the_joints}
+MIGRATIONS: dict[int, Callable[[dict], dict]] = {1: _add_the_section, 2: _add_the_excavation, 3: _add_the_joints,
+                                                 4: _add_the_wedges}
 
 _ENVELOPE = ("format", "format_version", "written_by", "units", "model", "results")
 _RESULT = ("model_fingerprint", "program", "ogr_coreblock", "data")
