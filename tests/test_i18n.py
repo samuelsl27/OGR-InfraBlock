@@ -111,6 +111,29 @@ def test_spanish_rebuilds_the_window_with_the_same_project_and_history():
         assert app.prefs.saved_language() == "es"
 
 
+def _icon_lightness(action) -> int:
+    """The mean lightness (0–255) of the opaque pixels of an action's icon."""
+
+    image = action.icon().pixmap(32, 32).toImage()
+    values = [image.pixelColor(x, y) for x in range(image.width()) for y in range(image.height())]
+    opaque = [c.lightness() for c in values if c.alpha() > 128]
+    assert opaque, "the icon has no opaque pixel"
+    return sum(opaque) // len(opaque)
+
+
+def test_the_icons_follow_a_theme_changed_live():
+    # RF-33 and the reading in both themes: an icon made in the light theme is dark; after the dark
+    # theme is applied with the window open it must turn light, as one made in the dark theme is
+    with program() as app:
+        window = app.new_project()
+        find = window.actions_by_key["find_command"]
+        assert _icon_lightness(find) < 128
+        app.change_theme("dark")
+        assert _icon_lightness(find) > 128
+        app.change_theme("light")
+        assert _icon_lightness(find) < 128
+
+
 def test_the_dark_theme_is_applied_without_rebuilding_and_both_are_remembered():
     with program() as app:
         window = app.new_project()

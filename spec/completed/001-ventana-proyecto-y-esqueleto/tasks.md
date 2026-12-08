@@ -138,7 +138,7 @@ tareas se hacen una tras otra, cada una con la suite en verde antes de la siguie
   - Hecho cuando: `test_single_instance` está en verde.
 
 - [x] **T19** Deshacer en la ventana — RF-18
-  - Hace: textos con el nombre del paso, desplegable junto a Deshacer, «Editar > Historial…» no modal.
+  - Hace: textos con el nombre del paso, desplegable junto a Deshacer, «Editar > Historial...» no modal.
   - Tests primero: el nombre del paso; el desplegable vuelve a un punto; sin pasos, deshabilitado con
     su motivo; el historial va y vuelve.
   - Hecho cuando: `test_window` (deshacer) está en verde.
@@ -156,7 +156,7 @@ tareas se hacen una tras otra, cada una con la suite en verde antes de la siguie
     solo el editor; cabe en 1366×768 en inglés y en español.
   - Hecho cuando: `test_project_settings` está en verde.
 
-- [x] **T22** «Por defecto…» — RF-5, RF-26
+- [x] **T22** «Por defecto...» — RF-5, RF-26
   - Tests primero: guardar imperial como defecto hace que un proyecto nuevo salga en imperial;
     restaurar vuelve a `metric_kpa` y olvida lo guardado; el test deja las preferencias como estaban.
   - Hecho cuando: `test_project_settings` (por defecto) está en verde.
@@ -241,9 +241,26 @@ tareas se hacen una tras otra, cada una con la suite en verde antes de la siguie
     nuevo comprueba la corrida con el núcleo fijado, sin aviso `DEV CORE`. Fila de consumidores
     pedida en `../../Promps/2026_12_08_infrablock_avisa_coreblock_consumidores_v0.1.1.md`.
 
-- [ ] **T33** Validación final — todos los RF
+- [x] **T33** Validación final — todos los RF
   - Hecho cuando: cada RF tiene su test en verde, la lista UX de la spec está marcada y la suite
     entera pasa con la etiqueta fijada (no con `--dev-core`).
+  - Validación del 2026-12-08 (`/sdd-validate`), con OGR-CoreBlock `v0.1.1` instalada. Se añadieron tests
+    para tres huecos de cobertura: los atajos de RF-17, la barra de herramientas de RF-30 y el motivo de
+    una entrada deshabilitada en la barra de estado al pasar el puntero (RF-29). Dos anomalías
+    avisadas y corregidas el mismo día con el OK de la propietaria:
+    - **RF-16**: salir no cancelaba el cálculo en marcha. Ahora `exit` cancela el cálculo en marcha antes de preguntar, y
+      una ventana cerrada mientras calcula se cierra cuando el cálculo ha parado
+      (`test_exit_cancels_the_calculation_running_then_asks_and_closes_when_it_has_stopped`).
+    - **RF-33**: el icono del buscador no seguía al tema cambiado en vivo (negro sobre la barra
+      oscura). Ahora la ventana lo rehace al cambiar de tema (`test_the_icons_follow_a_theme_changed_live`);
+      se ha avisado a OGR-GUI (`../../Promps/2026_12_08_infrablock_avisa_ogr_gui_icono_del_buscador_y_tema.md`).
+    El mismo día, con las respuestas de la propietaria: las entradas que abren un diálogo pasan a «...»
+    (spec, claves de `tr()` y español; un test lo comprueba en todos los menús); el botón del buscador
+    de la barra lleva texto; la demostración manual y los menús de RF-31 (decisión 18) quedan dados
+    por buenos. Avisado OGR SupraBlock
+    (`../../Promps/2026_12_08_infrablock_avisa_suprablock_tres_puntos_y_buscador.md`).
+    Suite final: **105 pasados, 0 fallos y 0 saltados**, en serie y en paralelo, con OGR-CoreBlock
+    `v0.1.1` instalada. Veredicto: **completa**.
 
 ## Cobertura
 

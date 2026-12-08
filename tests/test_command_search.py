@@ -42,7 +42,7 @@ def test_calculo_finds_compute_in_spanish_and_compute_in_english():
         assert window.actions_by_key["find_command"].text() == "Buscar orden..."
         assert "Calcular" in commands.names(commands.find(window, "calculo"))
         assert "Calcular" in commands.names(commands.find(window, "compute"))  # English, in Spanish
-        assert "Ajustes del proyecto…" in commands.names(commands.find(window, "AJUSTES"))
+        assert "Ajustes del proyecto..." in commands.names(commands.find(window, "AJUSTES"))
 
 
 def test_a_recent_file_is_found_and_opened_from_the_search():

@@ -1,9 +1,9 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 # Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
-"""Spec 001, RF-23 to RF-27: «Analysis > Project Settings…», off screen.
+"""Spec 001, RF-23 to RF-27: «Analysis > Project Settings...», off screen.
 
 The pages come from a registry; a page with no field is not shown; accepting makes one step of the
-history; «Defaults…» stores or forgets the user's settings for new projects (rule 7: each is shown
+history; «Defaults...» stores or forgets the user's settings for new projects (rule 7: each is shown
 to move what a new project gets)."""
 
 from __future__ import annotations
@@ -102,7 +102,7 @@ def test_the_dialog_fits_the_screen_in_both_languages():
         set_language(language)
 
 
-# ------------------------------------------------------------ T22: «Defaults…» (RF-5, RF-26)
+# ------------------------------------------------------------ T22: «Defaults...» (RF-5, RF-26)
 
 
 def test_the_users_defaults_reach_new_projects_and_can_be_forgotten():

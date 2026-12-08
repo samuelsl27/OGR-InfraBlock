@@ -14,7 +14,7 @@ ES: dict[str, str] = {
     "Analyses": "Análisis",
     "Analyses to compute:": "Análisis que se calculan:",
     "OK": "Aceptar",
-    "Defaults…": "Por defecto…",
+    "Defaults...": "Por defecto...",
     "Make current settings the default": "Hacer de estos los valores por defecto",
     "Restore original program defaults": "Restaurar los de fábrica",
     # the unit systems of OGR-CoreBlock 012 and the quantities listed

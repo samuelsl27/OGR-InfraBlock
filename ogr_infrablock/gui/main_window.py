@@ -19,6 +19,7 @@ from PySide6.QtWidgets import QLabel, QMainWindow, QMenu, QMessageBox, QToolButt
 from ogr_ui import command_search, disabled_reasons
 from ogr_ui.background import TaskCancelled, run_task
 from ogr_ui.i18n import tr
+from ogr_ui.resources.icons import icon
 from ogr_ui.widgets.status_bar import ElidingStatusBar
 from ogr_infrablock.api.ops import call
 from ogr_infrablock.core.messages import ProjectError, Said, Term, say
@@ -43,6 +44,8 @@ class MainWindow(QMainWindow):
         self.project_id = project_id
         #: True while the controller closes this window itself (exit, a new language): no question
         self.closing_quietly = False
+        #: True when the window was closed during a calculation: it closes once that has stopped (RF-16)
+        self.close_when_done = False
         self.actions_by_key: dict[str, QAction] = {}
         self.menus: dict[str, QMenu] = {}
         self.history_dialog: HistoryDialog | None = None
@@ -126,6 +129,11 @@ class MainWindow(QMainWindow):
         if isinstance(button, QToolButton):
             button.setMenu(self.undo_menu)
             button.setPopupMode(QToolButton.ToolButtonPopupMode.MenuButtonPopup)
+        # every button with its text, the command search too, whose action has an icon (decision of
+        # 2026-12-08); a tool button drops the three dots of its action, as Qt does for every button
+        find = self.toolbar.widgetForAction(self.actions_by_key["find_command"])
+        if isinstance(find, QToolButton):
+            find.setToolButtonStyle(Qt.ToolButtonStyle.ToolButtonTextOnly)
         self.actions_by_key["show_toolbar"].setChecked(True)
 
     def _build_status_bar(self) -> None:
@@ -185,7 +193,7 @@ class MainWindow(QMainWindow):
         document = self.document
         states = document.states()
         if computing:
-            state = tr("Computing…")
+            state = tr("Computing...")
         elif any(s in (State.STALE, State.MISSING) for s in states.values()):
             state = tr("Results not computed")
         else:
@@ -235,7 +243,29 @@ class MainWindow(QMainWindow):
                                                      analyses=long, progress=progress), tr("Computing"))
             except TaskCancelled:
                 self.statusBar().showMessage(text_of(say("compute.cancelled")), 10000)
+        if self.close_when_done:  # closed while it computed: now that it has stopped (RF-16)
+            self.close()
+            return
         self.refresh()
+
+    def calculating(self) -> bool:
+        """Whether a calculation of this window runs in the background now (``ogr_ui.background``)."""
+
+        return getattr(self, "task_worker", None) is not None
+
+    def cancel_calculation(self) -> None:
+        """Stop the calculation running, as its Cancel button does; the previous results stay, out
+        of date (RF-16, RF-22)."""
+
+        worker = getattr(self, "task_worker", None)
+        if worker is not None:
+            worker.stop.set()
+
+    def follow_theme(self) -> None:
+        """After a change of theme with the window open (RF-33): the icons of ``ogr_ui`` take the
+        theme's colour when they are made, so the one of the command search is made again."""
+
+        self.actions_by_key["find_command"].setIcon(icon("find_command"))
 
     # -------------------------------------------------------- File (RF-9 to RF-11, RF-17)
 
@@ -396,6 +426,12 @@ class MainWindow(QMainWindow):
 
     def closeEvent(self, event) -> None:  # noqa: N802 (Qt API)
         if self.closing_quietly or self.app.may_close(self):
+            if self.calculating():
+                # RF-16: the calculation stops first; the window closes when it has (recompute)
+                self.cancel_calculation()
+                self.closing_quietly = self.close_when_done = True
+                event.ignore()
+                return
             event.accept()
             self.app.forget(self)
         else:

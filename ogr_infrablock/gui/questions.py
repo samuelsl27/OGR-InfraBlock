@@ -46,7 +46,7 @@ def ask_changed_on_disk(parent: QWidget, name: str) -> str:
                       tr("«{name}» has changed on disk since it was opened or saved. Saving now would "
                          "replace those changes.").format(name=name),
                       QMessageBox.StandardButton.NoButton, parent)
-    save_as = box.addButton(tr("Save As…"), QMessageBox.ButtonRole.AcceptRole)
+    save_as = box.addButton(tr("Save As..."), QMessageBox.ButtonRole.AcceptRole)
     overwrite = box.addButton(tr("Overwrite"), QMessageBox.ButtonRole.DestructiveRole)
     box.addButton(tr("Cancel"), QMessageBox.ButtonRole.RejectRole)
     box.setDefaultButton(save_as)

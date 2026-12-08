@@ -36,7 +36,7 @@ DYNAMIC_MENUS = ("window",)
 @dataclass(frozen=True)
 class ActionSpec:
     key: str
-    text: str  # English, a key of tr(); «…» when it opens a dialog
+    text: str  # English, a key of tr(); three dots «...» when it opens a dialog, as OGR-GUI (decision of 2026-12-08)
     menu: str
     shortcut: str = ""
     tip: str = ""  # what the status bar says while the pointer is on it
@@ -47,18 +47,18 @@ class ActionSpec:
 
 ACTIONS: tuple[ActionSpec, ...] = (
     ActionSpec("new", "New", "file", "Ctrl+N", "Create the default project in a new window", toolbar=True),
-    ActionSpec("open", "Open…", "file", "Ctrl+O", "Open a project file", toolbar=True),
+    ActionSpec("open", "Open...", "file", "Ctrl+O", "Open a project file", toolbar=True),
     ActionSpec("open_location", "Open File Location", "file", "",
                "Open the folder of the project's file in the file explorer"),
     ActionSpec("save", "Save", "file", "Ctrl+S", "Save the project", toolbar=True, separator_before=True),
-    ActionSpec("save_as", "Save As…", "file", "Ctrl+Shift+S", "Save the project in another file"),
+    ActionSpec("save_as", "Save As...", "file", "Ctrl+Shift+S", "Save the project in another file"),
     ActionSpec("close", "Close", "file", "Ctrl+W", "Close this project", separator_before=True),
-    ActionSpec("preferences", "Preferences…", "file", "", "Language and theme of the program",
+    ActionSpec("preferences", "Preferences...", "file", "", "Language and theme of the program",
                separator_before=True),
     ActionSpec("exit", "Exit", "file", "Ctrl+Q", "Close every project and leave the program", separator_before=True),
     ActionSpec("undo", "Undo", "edit", "Ctrl+Z", "Undo the last change of the model", toolbar=True),
     ActionSpec("redo", "Redo", "edit", "Ctrl+Y", "Redo the change undone last", toolbar=True),
-    ActionSpec("history", "History…", "edit", "", "Every change of the model, to go back to any of them"),
+    ActionSpec("history", "History...", "edit", "", "Every change of the model, to go back to any of them"),
     # OGR-GUI's command search (RF-28): the window takes its action, with this text, Ctrl+K and this
     # tip; the three dots are OGR-GUI's
     ActionSpec("find_command", "Find Command...", "view", "Ctrl+K", "Find a menu command by its name and run it.",
@@ -71,7 +71,7 @@ ACTIONS: tuple[ActionSpec, ...] = (
     ActionSpec("auto_compute", "Auto Compute", "analysis", "",
                "Compute again after every change of the model", checkable=True),
     # Ctrl+J: the shortcut of the reference program (decision 7)
-    ActionSpec("project_settings", "Project Settings…", "analysis", "Ctrl+J",
+    ActionSpec("project_settings", "Project Settings...", "analysis", "Ctrl+J",
                "Units and analyses of the project", toolbar=True, separator_before=True),
     ActionSpec("about", "About OGR InfraBlock", "help", "", "The versions of the program and of its parts"),
 )

@@ -37,7 +37,7 @@ propietaria: aquí se dice lo que es igual en una línea y lo que cambia con det
 | **Segundo plano**: cada análisis dice si puede tardar; los que sí, con `ogr_ui.background.run_task` (progreso y Cancelar); los demás, en línea. Cancelar deja el resultado anterior desfasado. | Todo en segundo plano: un diálogo que parpadea en cada edición rápida. | RF-22 |
 | **Runner común sin copia** (cambio del 2026-12-07, T30): `tests/_runner.py` fino que llama a `ogr_coreblock.testing.runner.cli` con `own=("ogr_infrablock",)`, `shared=("ogr_coreblock",)`, `pinned` leído del `pyproject.toml` y `label="ogr-infrablock"`. El runner abre con `tree:` y `shared:`, se niega con el código 2 si mediría otro árbol u otra versión, y con `--dev-core` dice `DEV CORE` antes y después de los totales. Si el núcleo no se puede importar, el envoltorio lo dice y sale con ese mismo código 2. La regla 9 y la cabecera, de `ogr_coreblock.testing.rule9` y `.header`. (Antes: el `tests/_runner.py` y el `tests/test_rule9.py` del árbol del núcleo, solo con `--dev-core`.) | Copiar `_suite.py` (≈ 700 líneas) y la lista de la regla 9 (decisión 1). | RF-1, RF-2 |
 | **Entorno**: `.venv` con el mismo Python (3.12) y las mismas versiones que el de OGR SupraBlock (las dependencias que declara el núcleo: `numpy`, `scipy`, `matplotlib`, `PySide6`, `pyvista`, `pyvistaqt`, `ogr-gui@v0.2.0`, y `mcp`); el programa con `pip install --no-deps -e .` mientras la etiqueta `v0.1.0` no existía, con el núcleo solo por `PYTHONPATH` (`--dev-core`); desde T32 (2026-12-08), `pip install -e ".[mcp]"` con la `v0.1.0` instalada desde su etiqueta. | El núcleo en editable: lo prohíbe `AGENTS.md`. Desde una rama: «nunca una rama». | RF-1 |
-| **El buscador de órdenes no se escribe aquí**: llega de OGR-GUI. Mientras, no hay entrada «Buscar orden…» (la spec prohíbe entradas «llegará más tarde»). Cuando llegue se conecta a la tabla de acciones y a los motivos. | Uno provisional: copia por adelantado de una pieza común. | RF-28 |
+| **El buscador de órdenes no se escribe aquí**: llega de OGR-GUI. Mientras, no hay entrada «Buscar orden...» (la spec prohíbe entradas «llegará más tarde»). Cuando llegue se conecta a la tabla de acciones y a los motivos. | Uno provisional: copia por adelantado de una pieza común. | RF-28 |
 
 ## Capas y archivos
 
@@ -67,7 +67,7 @@ ni `ogr_coreblock.units`.
   - `main_window.py`: menús, barra, barra de estado, recientes, cálculo y preguntas. RF-15, RF-17,
     RF-19–RF-22, RF-30–RF-32.
   - `questions.py`: las preguntas modales, sustituibles en los tests. RF-10, RF-11, RF-15, RF-16.
-  - `project_settings.py`: el diálogo, el registro de páginas y «Por defecto…». RF-23–RF-27.
+  - `project_settings.py`: el diálogo, el registro de páginas y «Por defecto...». RF-23–RF-27.
   - `history_dialog.py`: el historial y el desplegable de deshacer. RF-18.
   - `inventory.py`: acción → operación de la API, o motivo de que sea solo de la interfaz. RF-35.
 - `ogr_infrablock/i18n/`: `__init__.py` (`spanish()` e `install()`), `es_messages.py`,
@@ -149,7 +149,7 @@ Runner propio, sin pytest; todo con `QT_QPA_PLATFORM=offscreen` y sin diálogos 
   preguntas al cerrar y al salir con la respuesta puesta por el test, ya abierto, atajos con el foco
   en otro widget y tras un diálogo, barra de estado, cálculo automático y F9, segundo plano con
   Cancelar, ajustes (páginas, vacía oculta, todos desmarcados, imperial, un paso, Escape, 1366×768
-  en los dos idiomas, «Por defecto…»), instancia única.
+  en los dos idiomas, «Por defecto...»), instancia única.
 - **Idioma y tema** (`test_i18n.py`): `ogr_ui.testing.texts` (`counted`, `ghost_exceptions`,
   `missing_translations`) sobre el código, el catálogo y las acciones; `install()` no cambia claves
   de OGR-GUI; cambio a español en vivo con el mismo documento e historial; tema oscuro sin rehacer;
@@ -159,7 +159,7 @@ Runner propio, sin pytest; todo con `QT_QPA_PLATFORM=offscreen` y sin diálogos 
 - **Rendimiento** (test de tiempos): un proceso nuevo, offscreen, con una variable de entorno de
   prueba que cierra el programa al mostrar la primera ventana, tarda < 5 s.
 - **Regla 7:** unidades (el número escrito cambia), casillas de análisis (uno desmarcado no se
-  calcula), cálculo automático (sin él no se recalcula), «Por defecto…» (un proyecto nuevo sale con
+  calcula), cálculo automático (sin él no se recalcula), «Por defecto...» (un proyecto nuevo sale con
   lo guardado).
 
 **UX:** B1 (arranque con el proyecto por defecto), B2 (recalcula y redibuja la barra de estado), B5

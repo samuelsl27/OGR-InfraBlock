@@ -130,29 +130,29 @@ Proyecto y fichero:
 - **RF-14** (evento): CUANDO se lance el programa con un fichero (desde el explorador o la línea de órdenes) y ya haya un proceso del programa abierto por el mismo usuario, EL SISTEMA le pasará el fichero a ese proceso por un canal local del sistema operativo (sin red) y el nuevo proceso terminará; si el proceso abierto no responde en 2 s, el nuevo abrirá el fichero por su cuenta.
 - **RF-15** (evento): CUANDO el usuario cierre un proyecto con cambios del modelo sin guardar, EL SISTEMA preguntará una sola vez por ese proyecto con «Guardar», «No guardar» y «Cancelar»; el cálculo de un resultado (determinista, probabilístico o barrido) y los cambios solo de visualización no cuentan, y un proyecto devuelto con deshacer al estado guardado no tiene cambios.
 - **RF-16** (evento): CUANDO el usuario salga del programa, EL SISTEMA cancelará el cálculo en marcha y preguntará, proyecto a proyecto, por los que tengan cambios; «Cancelar» en cualquiera detiene la salida.
-- **RF-17** (ubicuo): EL SISTEMA ofrecerá en «File» / «Archivo»: «New» / «Nuevo» (Ctrl+N), «Open…» / «Abrir…» (Ctrl+O), «Open Recent» / «Abrir reciente» (los 8 últimos; uno que ya no existe se quita de la lista y se dice), «Open File Location» / «Abrir la carpeta del fichero» (deshabilitada con su motivo si el proyecto no se ha guardado), «Save» / «Guardar» (Ctrl+S), «Save As…» / «Guardar como…» (Ctrl+Shift+S), «Close» / «Cerrar» (Ctrl+W), «Preferences…» / «Preferencias…» y «Exit» / «Salir» (Ctrl+Q).
+- **RF-17** (ubicuo): EL SISTEMA ofrecerá en «File» / «Archivo»: «New» / «Nuevo» (Ctrl+N), «Open...» / «Abrir...» (Ctrl+O), «Open Recent» / «Abrir reciente» (los 8 últimos; uno que ya no existe se quita de la lista y se dice), «Open File Location» / «Abrir la carpeta del fichero» (deshabilitada con su motivo si el proyecto no se ha guardado), «Save» / «Guardar» (Ctrl+S), «Save As...» / «Guardar como...» (Ctrl+Shift+S), «Close» / «Cerrar» (Ctrl+W), «Preferences...» / «Preferencias...» y «Exit» / «Salir» (Ctrl+Q).
 
 Deshacer, cálculo y ajustes:
 
-- **RF-18** (ubicuo): EL SISTEMA permitirá deshacer y rehacer (Ctrl+Z, Ctrl+Y) toda edición del modelo y de los ajustes del proyecto, con una entrada con nombre por diálogo aceptado o aplicado o por orden, hasta 200 pasos por proyecto, cada proyecto con su historial; el historial se ve en un desplegable junto a «Deshacer» y en «Edit» / «Editar» > «History…» / «Historial…», desde donde se vuelve a un punto concreto. El historial no se guarda en el fichero.
+- **RF-18** (ubicuo): EL SISTEMA permitirá deshacer y rehacer (Ctrl+Z, Ctrl+Y) toda edición del modelo y de los ajustes del proyecto, con una entrada con nombre por diálogo aceptado o aplicado o por orden, hasta 200 pasos por proyecto, cada proyecto con su historial; el historial se ve en un desplegable junto a «Deshacer» y en «Edit» / «Editar» > «History...» / «Historial...», desde donde se vuelve a un punto concreto. El historial no se guarda en el fichero.
 - **RF-19** (evento): CUANDO cambie el modelo (una edición, deshacer, rehacer o abrir un fichero) y el cálculo automático esté activo, EL SISTEMA recalculará los análisis activos y avisará a las vistas y a la barra de estado; la huella del modelo no incluye las unidades, los nombres, los colores ni la visualización.
 - **RF-20** (opcional): DONDE el usuario desmarque «Auto Compute» / «Cálculo automático» en «Analysis» / «Análisis» (marcado por defecto; preferencia del usuario, no del proyecto), EL SISTEMA no recalculará hasta la orden «Compute» / «Calcular» (F9), la barra de estado dirá «Resultados sin calcular» mientras los resultados no correspondan al modelo, y al volver a marcarlo recalculará lo desfasado.
 - **RF-21** (no deseado): SI un análisis falla al calcular, ENTONCES EL SISTEMA dirá en la barra de estado cuál y por qué, mantendrá abierto el proyecto sin tocarlo y seguirá con los demás análisis.
 - **RF-22** (ubicuo): EL SISTEMA hará en segundo plano, con progreso y un «Cancel» / «Cancelar» que lo detiene y deja los resultados anteriores marcados como desfasados, todo cálculo que pueda tardar más de 1 s (`ogr_ui.background`).
-- **RF-23** (ubicuo): EL SISTEMA tendrá «Project Settings…» / «Ajustes del proyecto…» (Ctrl+J) en «Analysis» / «Análisis», un diálogo con árbol de páginas al que cada spec añade la suya (una página sin campos no se muestra). Esta spec trae «Units» / «Unidades» (los seis sistemas de OGR-CoreBlock 012, por defecto «Metric, stress as kPa», con la lista de unidades que resulta) y «Analysis» / «Análisis» (una casilla por análisis registrado, marcada por defecto; las specs 005, 008 y 012 añaden la suya).
+- **RF-23** (ubicuo): EL SISTEMA tendrá «Project Settings...» / «Ajustes del proyecto...» (Ctrl+J) en «Analysis» / «Análisis», un diálogo con árbol de páginas al que cada spec añade la suya (una página sin campos no se muestra). Esta spec trae «Units» / «Unidades» (los seis sistemas de OGR-CoreBlock 012, por defecto «Metric, stress as kPa», con la lista de unidades que resulta) y «Analysis» / «Análisis» (una casilla por análisis registrado, marcada por defecto; las specs 005, 008 y 012 añaden la suya).
 - **RF-24** (no deseado): SI el usuario intenta aceptar los ajustes con todos los análisis desmarcados, ENTONCES EL SISTEMA no lo aceptará y dirá en la página que al menos uno debe estar activo.
 - **RF-25** (evento): CUANDO el usuario cambie el sistema de unidades, EL SISTEMA no cambiará ningún valor interno y escribirá a la vez en el nuevo sistema todo número que muestre (campos, tablas, barra de estado, gráficas e informe), con el símbolo de su unidad (OGR-CoreBlock 012).
-- **RF-26** (ubicuo): EL SISTEMA tendrá en el diálogo de ajustes «Defaults…» / «Por defecto…» con «Make current settings the default» / «Hacer de estos los valores por defecto» (los guarda como ajustes de los proyectos nuevos, también el del arranque) y «Restore original program defaults» / «Restaurar los de fábrica» (pone los de fábrica en el diálogo y olvida los del usuario); los datos del modelo (sección, eje, juntas…) no son ajustes y no les afecta.
+- **RF-26** (ubicuo): EL SISTEMA tendrá en el diálogo de ajustes «Defaults...» / «Por defecto...» con «Make current settings the default» / «Hacer de estos los valores por defecto» (los guarda como ajustes de los proyectos nuevos, también el del arranque) y «Restore original program defaults» / «Restaurar los de fábrica» (pone los de fábrica en el diálogo y olvida los del usuario); los datos del modelo (sección, eje, juntas…) no son ajustes y no les afecta.
 - **RF-27** (estado): MIENTRAS un análisis esté desmarcado en los ajustes, EL SISTEMA no lo calculará y lo dirá donde se muestren sus resultados («Análisis desactivado en los ajustes del proyecto»).
 
 Ventana:
 
 - **RF-28** (ubicuo): EL SISTEMA tendrá un buscador de órdenes (Ctrl+K, «Find Command...» / «Buscar orden...» en «View» / «Ver» y su botón en la barra de herramientas; el texto es el de OGR-GUI) que encuentra por su nombre, en el idioma activo y en inglés, sin distinguir mayúsculas ni tildes, toda acción de los menús (también las dinámicas, como los recientes) y la ejecuta; una acción deshabilitada aparece con su motivo y no se ejecuta; Escape cierra solo el buscador.
 - **RF-29** (estado): MIENTRAS una orden esté deshabilitada, EL SISTEMA dirá por qué en la barra de estado al pasar sobre ella (`ogr_ui.disabled_reasons`) y en el buscador de órdenes.
-- **RF-30** (ubicuo): EL SISTEMA tendrá una ventana principal por proyecto con barra de menús, barra de herramientas (Nuevo, Abrir, Guardar, Deshacer con su historial, Rehacer, Calcular, Ajustes del proyecto, Buscar orden) y la barra de estado de OGR-GUI; sin cinta. El área de vistas y el panel lateral los trae la spec 011.
+- **RF-30** (ubicuo): EL SISTEMA tendrá una ventana principal por proyecto con barra de menús, barra de herramientas (Nuevo, Abrir, Guardar, Deshacer con su historial, Rehacer, Calcular, Ajustes del proyecto, Buscar orden; todos con su texto, sin iconos) y la barra de estado de OGR-GUI; sin cinta. El área de vistas y el panel lateral los trae la spec 011.
 - **RF-31** (ubicuo): EL SISTEMA ordenará los menús según el flujo: «File» / «Archivo», «Edit» / «Editar», «View» / «Ver», «Analysis» / «Análisis», «Geometry» / «Geometría», «Joints» / «Juntas», «Support» / «Sostenimiento», «Statistics» / «Estadística», «Tools» / «Herramientas», «Window» / «Ventana», «Help» / «Ayuda»; un menú aparece con la spec que trae su primera orden, nunca vacío ni con entradas «llegará más tarde». Esta spec trae Archivo, Editar, Ver, Análisis, Ventana (los proyectos abiertos) y Ayuda («About» / «Acerca de», con las versiones del programa, de OGR-CoreBlock y de OGR-GUI).
-- **RF-32** (ubicuo): EL SISTEMA mostrará en la barra de estado el estado del cálculo («Ready» / «Listo», «Computing…» / «Calculando…», «Results not computed» / «Resultados sin calcular», el error de RF-21) y los avisos de esta spec, y dejará en ella el sitio de lo que traen otras specs (las tres juntas en su color, spec 004; el FS mínimo con su criterio, spec 005; coordenadas y entrada X,Y, specs 002 y 011).
-- **RF-33** (evento): CUANDO el usuario cambie el idioma (inglés o español) o el tema (claro u oscuro) en «Preferencias…» (`ogr_ui` `PreferencesDialog`), EL SISTEMA aplicará el tema al momento y el idioma sin reiniciar, rehaciendo las ventanas con los mismos proyectos, historiales y resultados, y recordará los dos en la siguiente sesión (`ogr_ui.Preferences`).
+- **RF-32** (ubicuo): EL SISTEMA mostrará en la barra de estado el estado del cálculo («Ready» / «Listo», «Computing...» / «Calculando...», «Results not computed» / «Resultados sin calcular», el error de RF-21) y los avisos de esta spec, y dejará en ella el sitio de lo que traen otras specs (las tres juntas en su color, spec 004; el FS mínimo con su criterio, spec 005; coordenadas y entrada X,Y, specs 002 y 011).
+- **RF-33** (evento): CUANDO el usuario cambie el idioma (inglés o español) o el tema (claro u oscuro) en «Preferencias...» (`ogr_ui` `PreferencesDialog`), EL SISTEMA aplicará el tema al momento y el idioma sin reiniciar, rehaciendo las ventanas con los mismos proyectos, historiales y resultados, y recordará los dos en la siguiente sesión (`ogr_ui.Preferences`).
 - **RF-34** (ubicuo): EL SISTEMA no tendrá ninguna orden que dependa de dónde esté el foco: todas responden desde el menú, el buscador y su atajo con el foco en cualquier parte de la ventana, también justo después de cerrar un diálogo.
 
 API:
@@ -205,15 +205,15 @@ orden, un sitio fiable: RF-28, RF-31, RF-34), B8 (Escape cierra solo el editor a
 antes que confirmar, sin otra instancia: RF-13, RF-14, RF-18), B12 (unidades coherentes: RF-25).
 
 Lista por pieza (Block):
-- [ ] La acción está en un menú y en el buscador de órdenes.
-- [ ] Lo deshabilitado dice por qué.
-- [ ] Los colores de cuñas, juntas y estados coinciden con el resto de vistas y se distinguen también sin color.
-- [ ] Cada número lleva su unidad o criterio.
-- [ ] Cambiar un dato recalcula y redibuja (o muestra progreso y Cancelar).
-- [ ] Las entradas numéricas seleccionan al entrar y validan en línea.
-- [ ] Escape cierra solo el editor activo; todo se deshace.
-- [ ] Se lee entero en español e inglés a 1366×768, en tema claro y oscuro.
-- [ ] Ningún nombre del programa de referencia (regla 9).
+- [x] La acción está en un menú y en el buscador de órdenes.
+- [x] Lo deshabilitado dice por qué.
+- [x] Los colores de cuñas, juntas y estados coinciden con el resto de vistas y se distinguen también sin color. (No aplica en 001: no hay vistas.)
+- [x] Cada número lleva su unidad o criterio.
+- [x] Cambiar un dato recalcula y redibuja (o muestra progreso y Cancelar).
+- [x] Las entradas numéricas seleccionan al entrar y validan en línea. (No aplica en 001: no hay entradas numéricas.)
+- [x] Escape cierra solo el editor activo; todo se deshace.
+- [x] Se lee entero en español e inglés a 1366×768, en tema claro y oscuro. (Validación del 2026-12-08, tras rehacer el icono del buscador al cambiar de tema.)
+- [x] Ningún nombre del programa de referencia (regla 9).
 
 Lista de OGR-GUI que aplica: Diálogo (título, unidades, validación al escribir, botón con verbo,
 cabe en 1366×728, «Restaurar»); Acción y entrada de menú (deshabilitada con su porqué, mismo icono y
@@ -263,13 +263,15 @@ Proceso largo (hilo, Cancelar de verdad); Texto (corto, verbo en el botón).
 
 ## Criterios de finalización
 
-- [ ] Todos los RF con su test en verde y la suite entera en verde, con la `v0.1.0` de OGR-CoreBlock
-      fijada (no con `--dev-core`).
-- [ ] El proyecto por defecto abre con los datos de la tabla que ya tengan su spec.
-- [ ] Demostración manual del flujo nuevo → editar ajustes → guardar → abrir otro → deshacer, y de
+- [x] Todos los RF con su test en verde y la suite entera en verde, con la `v0.1.0` de OGR-CoreBlock
+      fijada (no con `--dev-core`). (2026-12-08: con la `v0.1.1`, 105 tests.)
+- [x] El proyecto por defecto abre con los datos de la tabla que ya tengan su spec. (En 001, solo los
+      ajustes: unidades y análisis activos.)
+- [x] Demostración manual del flujo nuevo → editar ajustes → guardar → abrir otro → deshacer, y de
       abrir un fichero desde el explorador con el programa abierto, en los dos idiomas y los dos
-      temas.
-- [ ] Lista UX marcada.
+      temas. (Capturas aceptadas el 2026-12-07; la propietaria da por buena la demostración el
+      2026-12-08.)
+- [x] Lista UX marcada.
 
 ## Decisiones de la reevaluación
 
@@ -449,4 +451,5 @@ Pendientes para la reevaluación de cada spec (no se tocan ahora: están en borr
 - [DECIDIDO 2026-12-06, propietaria: el buscador de órdenes va en **Ctrl+K**; Ctrl+Q sigue siendo «Salir».]
 - [DECIDIDO 2026-12-07, en la reevaluación con el criterio de S-001 que eligió la propietaria: la plantilla por defecto y sus dimensiones pasan a la spec 002 con las plantillas (decisión 14); allí sigue la duda de si se ofrece también la sección del caso de contraste del Tutorial 01.]
 - [DECIDIDO 2026-12-07, en la reevaluación con el criterio de S-001 que eligió la propietaria: no se importan los modelos del programa de referencia (regla 9, decisión 38).]
-- [DECIDIDO 2026-12-07, en la reevaluación con el criterio de S-001 que eligió la propietaria (a revisar por ella): menús de RF-31, iguales a los de OGR SupraBlock en lo común (decisión 18).]
+- [DECIDIDO 2026-12-07, en la reevaluación con el criterio de S-001 que eligió la propietaria (a revisar por ella): menús de RF-31, iguales a los de OGR SupraBlock en lo común (decisión 18).] [REVISADO 2026-12-08, propietaria: se quedan así.]
+- [DECIDIDO 2026-12-08, propietaria, en la validación: las entradas que abren un diálogo terminan en tres puntos «...», como OGR-GUI y el resto de la suite, no en «…»; se avisa a OGR SupraBlock. El botón del buscador de órdenes de la barra lleva su texto, como los demás, no la lupa.]

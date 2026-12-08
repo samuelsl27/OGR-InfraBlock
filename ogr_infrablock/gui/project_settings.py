@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 # Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
-"""«Analysis > Project Settings…» (spec 001, RF-23 to RF-27; plan, «Ajustes del proyecto»).
+"""«Analysis > Project Settings...» (spec 001, RF-23 to RF-27; plan, «Ajustes del proyecto»).
 
 A tree of pages on the left and the page on the right. Each spec adds its page to :data:`PAGES`;
 spec 001 brings «Units» and «Analysis». A page with no field is not shown (with no analysis
@@ -149,7 +149,7 @@ class ProjectSettingsDialog(QDialog):
         self.ok = self.buttons.button(QDialogButtonBox.StandardButton.Ok)
         self.ok.setText(tr("OK"))
         self.buttons.button(QDialogButtonBox.StandardButton.Cancel).setText(tr("Cancel"))
-        self.defaults = QPushButton(tr("Defaults…"))
+        self.defaults = QPushButton(tr("Defaults..."))
         menu = QMenu(self.defaults)
         self.make_default = menu.addAction(tr("Make current settings the default"))
         self.make_default.triggered.connect(lambda: self._on_defaults(self.values()))

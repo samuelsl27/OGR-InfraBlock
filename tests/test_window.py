@@ -43,9 +43,53 @@ def test_the_program_starts_with_the_default_project_and_every_action_in_a_menu(
         assert menus.silent_disabled(window) == []
         assert _menu_titles(window) == ["File", "Edit", "View", "Analysis", "Window", "Help"]
         file_menu = [a.text() for a in window.menus["file"].actions() if not a.isSeparator()]
-        assert file_menu == ["New", "Open…", "Open Recent", "Open File Location", "Save", "Save As…", "Close",
-                             "Preferences…", "Exit"]
+        assert file_menu == ["New", "Open...", "Open Recent", "Open File Location", "Save", "Save As...", "Close",
+                             "Preferences...", "Exit"]
+        # an entry that opens a dialog ends in three dots, as in OGR-GUI (decision of 2026-12-08)
+        texts = [a.text() for menu in window.menus.values() for a in menu.actions()]
+        assert not [t for t in texts if "…" in t], texts
         assert window.calc_label.text() == "Ready"  # no analysis registered: nothing to compute
+
+
+def test_the_file_menu_has_the_shortcuts_of_the_spec():
+    # RF-17 (and RF-18, RF-20, RF-23, RF-28 for the other menus)
+    with program() as app:
+        window = app.new_project()
+        wanted = {"new": "Ctrl+N", "open": "Ctrl+O", "save": "Ctrl+S", "save_as": "Ctrl+Shift+S", "close": "Ctrl+W",
+                  "exit": "Ctrl+Q", "undo": "Ctrl+Z", "redo": "Ctrl+Y", "compute": "F9", "project_settings": "Ctrl+J",
+                  "find_command": "Ctrl+K"}
+        have = {key: window.actions_by_key[key].shortcut().toString() for key in wanted}
+        assert have == wanted
+        others = [a.shortcut().toString() for key, a in window.actions_by_key.items() if key not in wanted]
+        assert set(others) == {""}, others
+
+
+def test_the_toolbar_has_the_commands_of_the_spec_and_undo_its_history():
+    # RF-30: New, Open, Save, Undo with its history, Redo, Compute, Project Settings, Find Command
+    with program() as app:
+        window = app.new_project()
+        keys = [a.data() for a in window.toolbar.actions() if not a.isSeparator()]
+        assert keys == ["new", "open", "save", "undo", "redo", "find_command", "compute", "project_settings"]
+        assert window.toolbar.widgetForAction(window.actions_by_key["undo"]).menu() is window.undo_menu
+        # every button with its text, the command search too (decision of 2026-12-08)
+        find = window.toolbar.widgetForAction(window.actions_by_key["find_command"])
+        assert find.toolButtonStyle() == Qt.ToolButtonStyle.ToolButtonTextOnly and find.text() == "Find Command"  # Qt drops the dots on a button, as for Project Settings
+
+
+def test_a_disabled_entry_says_why_on_the_status_bar_under_the_pointer():
+    # RF-29: Qt shows no status tip of a disabled entry; the filter of OGR-GUI does
+    with program() as app:
+        window = app.new_project()
+        window.show()
+        edit = window.menus["edit"]
+        redo = window.actions_by_key["redo"]
+        assert not redo.isEnabled()
+        edit.popup(window.mapToGlobal(window.menuBar().actionGeometry(edit.menuAction()).bottomLeft()))
+        qapp().processEvents()
+        QTest.mouseMove(edit, edit.actionGeometry(redo).center())
+        qapp().processEvents()
+        assert window.statusBar().currentMessage() == "There is nothing to redo"
+        edit.hide()
 
 
 def test_about_gives_the_versions():
@@ -170,6 +214,46 @@ def test_closing_asks_only_for_changes_of_the_model():
                 window.do_undo()  # back to the state of the new project
                 assert window.close()
             assert asked == [] and app.windows() == [] and app.workspace.documents == {}
+
+
+def test_exit_cancels_the_calculation_running_then_asks_and_closes_when_it_has_stopped():
+    # RF-16. The progress dialog is modal for the whole program, so only the system closes a window
+    # during a calculation (shutting down): the exit comes from the event loop of the calculation.
+    import threading
+
+    from PySide6.QtCore import QTimer
+
+    with analyses(LONG, PERIMETER):
+        with program() as app:
+            window = app.new_project()
+            window._tasks_threaded = True
+            in_progress = threading.Event()
+            exited = threading.Event()
+            seen = {}
+
+            def step():  # in the calculation's thread: wait, once, for the exit to come
+                if not in_progress.is_set():
+                    in_progress.set()
+                    exited.wait(10)
+
+            def leave():
+                in_progress.wait(10)
+
+                def answer(w, name):
+                    seen["stopped before asking"] = w.task_worker is not None and w.task_worker.stop.is_set()
+                    return questions.DISCARD
+
+                with answers(ask_unsaved=answer):
+                    seen["exit"] = app.exit()
+                seen["still open while it stops"] = window in app.windows()
+                exited.set()
+
+            ON_STEP.append(step)
+            QTimer.singleShot(0, leave)
+            window.apply_settings({"analyses": {"long": True, "perimeter": False}})
+            assert seen == {"stopped before asking": True, "exit": True, "still open while it stops": True}
+            assert app.windows() == [] and app.workspace.documents == {}
+            assert not window.isVisible()
 
 
 def test_exit_asks_project_by_project_and_cancel_closes_nothing():

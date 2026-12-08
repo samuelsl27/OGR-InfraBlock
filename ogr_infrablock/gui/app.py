@@ -183,8 +183,11 @@ class InfraBlockApp:
             call(self.workspace, "project_close", project_id=window.project_id, discard=True)
 
     def exit(self) -> bool:
-        """RF-16: ask project by project; Cancel in any stops the exit and closes nothing."""
+        """RF-16: cancel the calculation running, then ask project by project; Cancel in any stops
+        the exit and closes nothing. A window whose calculation is stopping closes once it has."""
 
+        for window in self.windows():
+            window.cancel_calculation()
         for window in self.windows():
             if not self.may_close(window):
                 return False
@@ -205,6 +208,8 @@ class InfraBlockApp:
     def change_theme(self, name: str) -> None:
         themes.apply_theme(self.qapp, name)
         self.prefs.save_theme(name)
+        for window in self.windows():
+            window.follow_theme()
 
     def change_language(self, code: str) -> None:
         """The new language at once: every window is built again with the same project, history,
