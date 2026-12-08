@@ -201,6 +201,16 @@ con Cancelar), lo que no se hace (ventanas que no se cierran mientras calcula).
 - Casos analíticos y Tutorial 07 dentro de tolerancia; reproducibilidad comprobada.
 - Demostración manual del flujo del Tutorial 07 en los dos idiomas.
 
+## Recibido de la spec 004 (reevaluación del 2026-12-08)
+
+- La importación de juntas de la 004 (`core.joints.importing`, operación `joints_import`) importa las
+  orientaciones medias; importar también la dispersión de cada familia (K de Fisher, `set_statistics` de
+  OGR-CoreBlock 011) pasa a esta spec (el antiguo RF-28 de la 004), con la columna de Fisher de la tabla
+  común (`JointOrientationTable.set_statistics`) y las distribuciones del editor de propiedades
+  (`JointPropertiesEditor.set_probabilistic`), que la 004 no guarda todavía en la parte `joints`.
+- «Calcular todas las combinaciones» en probabilístico usa la lista de ternas de la 004
+  (`combinations.all_combinations`).
+
 ## Dudas abiertas
 
 - [NECESITA ACLARACIÓN: número de muestras por defecto (10 000 en la referencia; 1000 en sus

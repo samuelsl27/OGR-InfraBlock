@@ -120,6 +120,16 @@ ACTIONS: tuple[ActionSpec, ...] = (
     ActionSpec("draw_arc", "Arc...", "geometry", "A", "Draw an arc from the last vertex"),
     ActionSpec("finish_command", "Finish Command", "geometry", "", "End the command running, as Enter does"),
     ActionSpec("cancel_command", "Cancel Command", "geometry", "Esc", "Stop the drawing command running"),
+    # spec 004: the joints (RF-13, RF-27, RF-33); the first two open «Input Data» on their tab
+    ActionSpec("joint_orientations", "Joint Orientations...", "joints", "",
+               "Dip, dip direction and property of each joint, and the three joints that form the wedges"),
+    ActionSpec("joint_properties", "Joint Properties...", "joints", "",
+               "Strength model and parameters of the joint properties"),
+    ActionSpec("import_joints", "Import Joints...", "joints", "",
+               "Take joints from a file of the stereonet program or from a CSV table"),
+    ActionSpec("previous_combination", "Previous Joint Combination", "joints", "",
+               "Go to the previous combination of three joints", separator_before=True),
+    ActionSpec("next_combination", "Next Joint Combination", "joints", "", "Go to the next combination of three joints"),
     ActionSpec("about", "About OGR InfraBlock", "help", "", "The versions of the program and of its parts"),
 )
 

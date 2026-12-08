@@ -1,0 +1,119 @@
+# Tareas 004 — Juntas y combinaciones
+
+En orden de dependencia. Cada tarea ≤ 30 min, tests primero, y se marca `[x]` al terminarla con la
+suite en verde. Una tarea cada vez. Plan aprobado el 2026-12-08 (la propietaria pidió seguir hasta
+completar la spec).
+
+**Núcleo (sin Qt)**
+
+- [x] **T1** Parte `joints`: `Joint`, `JointProperty`, `Joints`, valores por defecto, lectura con ruta
+  (rangos de los parámetros del núcleo, dip, dip direction normalizada, terna, claves, nombres, colores,
+  propiedad que no existe o en uso), escritura, huella de la terna; mensajes nuevos. — RF-1–RF-5, RF-7,
+  RF-8, RF-32
+  - Hecho cuando: `test_joints_model.py` da los valores por defecto de la 001, rechaza cada valor malo
+    por su ruta y la huella no cambia con una junta sin usar, un nombre, un color o un modelo no elegido.
+- [x] **T2** Formato 4: registrar la parte, conversión 3 → 4, `tests/data/format_v4.ogrib`; tests de la
+  001, 002 y 003 que comparan con el ejemplo actual. — RF-32
+  - Hecho cuando: el v4 vuelve byte a byte y el v1, v2 y v3 se abren con las juntas por defecto y se
+    guardan como el v4.
+- [x] **T3** Ternas: cuenta, lista lexicográfica, paso con vuelta, juntas paralelas. — RF-12, RF-13,
+  RF-29
+  - Hecho cuando: `test_joints_combinations.py` da C(5, 3) = 10 con su lista, C(10, 3) = 120, el paso
+    desde una terna desordenada y en el final, y las paralelas a 5e-5° sí y a 1e-3° no.
+- [x] **T4** `wedge_joints` y `design_wedge_joints`. — RF-14, RF-15, RF-30
+  - Hecho cuando: `test_joints_calculation.py` da el tetraedro analítico de la terna (otra terna, otro
+    volumen; una junta sin usar, el mismo), τ de Mohr-Coulomb y de Barton-Bandis a 1e-12 y la norma
+    DA1-C2 en la resistencia.
+- [x] **T5** Importación: leer (texto de datos o CSV), planos a importar (familias con y sin Terzaghi,
+  planos sueltos, del usuario, repetidos) y juntas resultantes (sustituir, añadir, menos de tres);
+  mensajes de los motivos del núcleo. — RF-27
+  - Hecho cuando: `test_joints_import.py` da la media de Fisher de una familia simétrica, la ponderada de
+    dos polos por Terzaghi a 1e-9°, los repetidos fuera o dentro, y cada motivo con su línea.
+
+**API**
+
+- [x] **T6** `joints_get`, `joints_set`, `joints_combination`; pasos, recálculo, rechazos sin cambio,
+  propiedad en uso. — RF-8, RF-13, RF-29, RF-31
+  - Hecho cuando: `test_api_joints.py` fija y deshace cada cosa, un rechazo no cambia el proyecto, la
+    terna siguiente recorre las diez de cinco juntas y un análisis de prueba queda desfasado solo si
+    cambia la terna.
+- [x] **T7** `input_data_set` (excavación y juntas en un paso), `joints_import_read`, `joints_import`.
+  — RF-27, RF-31
+  - Hecho cuando: el test da un solo paso «Input data» con eje y juntas cambiados, lee un fichero sin
+    proyecto y lo importa en un paso «Import joints».
+
+**Ventana**
+
+- [x] **T8** Pestaña «Orientaciones de juntas»: tabla, terna con colores e intercambio, flechas y
+  contador, nota de paralelas y de terna rehecha, juntas sin usar, estereográfica con el eje. — RF-1,
+  RF-4–RF-6, RF-9–RF-13, RF-29
+  - Hecho cuando: `test_joints_tab.py` cubre cada orden y la estereográfica tiene los planos, colores y
+    eje esperados tras cada cambio.
+- [x] **T9** Pestaña «Propiedades de junta» y el diálogo entero: editor con `used`, la tabla con las
+  propiedades al día, Aceptar en gris con motivo, un paso «Input data». — RF-7, RF-8, RF-33
+  - Hecho cuando: aceptar con eje, juntas y una propiedad nueva cambiados da un paso, y borrar una propiedad
+    en uso está gris con su motivo.
+- [x] **T10** Menú «Juntas» (acciones, inventario, mezcla), órdenes de terna con su motivo, barra de
+  estado. — RF-6, RF-13, RF-33, RF-34
+  - Hecho cuando: `test_joints_window.py` abre cada pestaña desde el menú y el buscador, cambia de terna
+    desde el menú y la barra de estado dice las tres juntas con su color.
+- [x] **T11** Diálogo «Importar juntas». — RF-27
+  - Hecho cuando: `test_import_joints.py` lee un fichero sintético, muestra su resumen y lo importa en un
+    paso con cada opción.
+- [x] **T12** Español de todo lo nuevo; prueba de tiempos de la estereográfica. — RNF
+  - Hecho cuando: los tests de textos pasan y `test_joints_timing.py` da < 100 ms con 30 juntas.
+
+**Cierre**
+
+- [x] **T13** Anotar en las specs 005, 011 y 012 lo que reciben; petición a OGR-CoreBlock del color de
+  fila; roadmap. — decisiones 1, 3, 7, 13, 15
+  - Hecho cuando: las specs lo dicen y el prompt está en `../../Promps/`.
+- [x] **T14** Validación final — todos los RF
+  - Hecho cuando: cada RF tiene su test en verde, la lista UX de la spec está marcada con capturas en los
+    dos idiomas y temas, y la suite entera pasa.
+
+Todos los RF de la spec aparecen en alguna tarea salvo RF-16 a RF-26 y RF-28, que pasan a otras specs
+(decisiones 1 y 3).
+
+## Validación (2026-12-08)
+
+Suite entera contra OGR-CoreBlock `v0.1.1` instalado (sin `--dev-core`): **395 pasados, 0 fallos, 0
+omitidos**, en paralelo y en serie (`--serial`), con los 4 de tiempos al final. Editar una orientación con 30
+juntas redibuja la estereográfica en ≈ 25 ms (límite 100 ms).
+
+| RF | Test que lo cubre | Resultado |
+|---|---|---|
+| RF-1 | `test_joints_tab`: tabla, añadir, borrar, pegar por el modelo; `test_input_data`: aceptar es un paso «Input data» y se deshace | verde |
+| RF-2 | `test_joints_model`: valores por defecto de la tabla de la 001; `test_joints_tab`: proyecto nuevo | verde |
+| RF-3 | `test_joints_model`: 360 → 0, −10 → 350, 725 → 5; `test_joints_tab`: 370 → 10 en la celda; `test_joints_import`: importadas normalizadas | verde |
+| RF-4 | `test_joints_tab`: 95° no se escribe; `test_joints_model`, `test_api_joints`: rechazo por ruta sin cambiar el proyecto | verde |
+| RF-5 | `test_joints_tab`: la terna sigue a sus juntas al borrar filas y vuelve a 1-2-3 con su nota; `test_joints_window`: J1… en la barra de estado | verde |
+| RF-6 | `test_joints_tab`: color por número (`BLOCK_PALETTE`), selectores y estereográfica; `test_joints_window`: barra de estado. Color en la cabecera de fila de la tabla: pedido a OGR-CoreBlock (decisión 7) | verde |
+| RF-7 | `test_input_data`: propiedad nueva con el editor común asignada a J4; `test_joints_calculation`: la propiedad mueve τ | verde |
+| RF-8 | `test_input_data`: borrar una propiedad en uso, gris con su motivo; `test_api_joints`, `test_joints_model`: qué juntas la usan | verde |
+| RF-9 | `test_joints_tab`: planos con número y orientación, eje con trazo radial; `test_input_data`: el eje sigue a «General» | verde |
+| RF-10 | `test_joints_tab`: redibujo tras editar; `test_joints_timing` (< 100 ms con 30 juntas) | verde |
+| RF-11 | `test_joints_tab`: sin usar en gris discontinuo y ocultables | verde |
+| RF-12 | `test_joints_tab`: tres selectores, intercambio al elegir una junta de otro | verde |
+| RF-13 | `test_joints_combinations`: C(5,3) = 10, C(10,3) = 120, orden, paso y vuelta; `test_joints_tab`: flechas y «Combinación k de N»; `test_joints_window`, `test_api_joints`: un paso cada una, grises con su motivo con tres juntas | verde |
+| RF-14 | `test_joints_calculation`: otra terna, otro volumen; una junta sin usar, el mismo; `test_api_joints`: solo la terna deja desfasado | verde |
+| RF-15 | `test_joints_calculation`: orden de los papeles con su número | verde |
+| RF-16 a RF-26 | pasan a la 005 (decisión 1), anotados en su spec | — |
+| RF-27 | `test_joints_import` (Fisher, Terzaghi, planos, usuario, repetidos, sustituir y añadir, motivos); `test_api_joints`; `test_import_joints` (diálogo, en inglés y español) | verde |
+| RF-28 | pasa a la 012 (decisión 3), anotado en su spec | — |
+| RF-29 | `test_joints_combinations`: 5e-5° sí, 1e-3° no, vertical con sus dos direcciones; `test_joints_tab`, `test_api_joints`: se dice | verde |
+| RF-30 | `test_joints_calculation`: tetraedro analítico, τ de Mohr-Coulomb y Barton-Bandis a 1e-12, DA1-C2 | verde |
+| RF-31 | `test_api_joints` (12 tests) | verde |
+| RF-32 | `test_joints_model`: v4 byte a byte, v1–v3 convertidos, huella solo de la terna | verde |
+| RF-33 | `test_joints_window`: menú, buscador, pestañas desde el menú, en español; `test_input_data`: Aceptar en gris con motivo | verde |
+| RF-34 | `test_joints_window`: las tres juntas de la terna en su color y orden | verde |
+
+Lista UX, mirando capturas offscreen (`QT_QPA_FONTDIR=C:/Windows/Fonts`) en inglés y español, tema claro y
+oscuro: la ventana a 1366×768 con la barra de estado, «Datos de entrada» en «Orientaciones de juntas» (cinco
+juntas del Tutorial 15, terna 1-3-5) y en «Propiedades de junta», «Importar juntas» con un fichero
+sintético y el menú «Juntas». Todas las casillas cumplen. En la validación se encontró y corrigió un fallo
+propio: el motivo de una fila omitida salía en inglés en la interfaz en español (`Said.as_dict` lleva ahora
+los mensajes anidados; test `test_import_joints`).
+
+La propietaria dio por buenas las capturas y las decisiones de la reevaluación el 2026-12-08 y la spec
+pasó a `spec/completed/`.

@@ -16,6 +16,14 @@ from ogr_infrablock.api.ops.compute import compute
 from ogr_infrablock.api.ops.dxf import dxf_export, dxf_import, dxf_read
 from ogr_infrablock.api.ops.excavation import excavation_get, excavation_set
 from ogr_infrablock.api.ops.history import history, history_go_to, redo, undo
+from ogr_infrablock.api.ops.input_data import input_data_set
+from ogr_infrablock.api.ops.joints import (
+    joints_combination,
+    joints_get,
+    joints_import,
+    joints_import_read,
+    joints_set,
+)
 from ogr_infrablock.api.ops.project import (
     project_close,
     project_new,
@@ -71,6 +79,13 @@ OPERATIONS: dict[str, Callable] = {
     # spec 003: the axis and the data of the excavation (its settings go with «settings_set»)
     "excavation_get": excavation_get,
     "excavation_set": excavation_set,
+    # spec 004: the joints, the combination and the joint properties; «Input Data» in one step
+    "joints_get": joints_get,
+    "joints_set": joints_set,
+    "joints_combination": joints_combination,
+    "joints_import_read": joints_import_read,
+    "joints_import": joints_import,
+    "input_data_set": input_data_set,
 }
 
 

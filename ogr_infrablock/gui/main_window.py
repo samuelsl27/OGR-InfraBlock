@@ -29,12 +29,13 @@ from ogr_infrablock.gui import questions
 from ogr_infrablock.gui.actions import ACTIONS, gate, menus_in_use
 from ogr_infrablock.gui.excavation_window import ExcavationWindow
 from ogr_infrablock.gui.history_dialog import HistoryDialog, step_names
+from ogr_infrablock.gui.joints_window import JointsWindow
 from ogr_infrablock.gui.project_settings import ProjectSettingsDialog
 from ogr_infrablock.gui.said import text_of
 from ogr_infrablock.gui.section_window import SectionWindow
 
 
-class MainWindow(SectionWindow, ExcavationWindow, QMainWindow):
+class MainWindow(SectionWindow, ExcavationWindow, JointsWindow, QMainWindow):
     def __init__(self, app, project_id: str) -> None:
         super().__init__()
         self.app = app
@@ -188,6 +189,7 @@ class MainWindow(SectionWindow, ExcavationWindow, QMainWindow):
         self.actions_by_key["auto_compute"].setChecked(self.app.auto_compute)
         self._show_section()
         self._show_excavation()
+        self._show_joints()
         self._show_calculation()
         if self.history_dialog is not None:
             self.history_dialog.refresh()

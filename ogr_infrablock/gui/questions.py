@@ -118,3 +118,15 @@ def save_dxf_path(window, name: str) -> str:
     if path and not path.lower().endswith(".dxf"):
         path += ".dxf"
     return path
+
+
+# ------------------------------------------------------------ spec 004: importing joints
+
+
+def open_joints_path(window) -> str:
+    """A file of joints to import (spec 004, RF-27), or ''. Every file: OGR-CoreBlock recognises a file of
+    the stereonet program by its content, whatever its name (decision 14 of the spec)."""
+
+    path, _ = file_folders.get_open_file_name(window, tr("Import Joints"),
+                                              tr("All files (*)") + ";;" + tr("CSV tables (*.csv)"))
+    return path

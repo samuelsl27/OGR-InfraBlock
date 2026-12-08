@@ -97,3 +97,80 @@ def test_the_units_are_those_of_the_project_and_in_a_shaft_the_plunge_is_grey():
         dialog.accept()
         assert window.document.project.section("excavation").plunge == 0.0
         assert window.document.project.section("excavation").trend == 15.0
+
+
+# ------------------------------------------------------------ spec 004, T9: the tabs of the joints (RF-7, RF-8, RF-33)
+
+
+def test_the_tabs_of_the_joints_follow_general_and_accepting_everything_is_one_step():
+    from ogr_coreblock.ui.editors import JointRow
+
+    with program() as app:
+        window = _window(app)
+        dialog = _open(window)
+        assert [dialog.tabs.tabText(i) for i in range(3)] == ["General", "Joint Orientations", "Joint Properties"]
+        dialog.trend.set_internal(30.0)
+        editor, tab = dialog.properties_editor, dialog.joints_tab
+        new = editor.add()
+        editor.name.setText("Smooth")
+        rows = list(tab.rows()) + [JointRow(60.0, 10.0, new.key)]
+        tab.table.set_rows(rows)
+        tab.set_combination((4, 1, 2))
+        assert dialog.ok_button().isEnabled(), dialog.reason_label.text()
+        dialog.accept()
+        project = window.document.project
+        joints = project.section("joints")
+        assert project.section("excavation").trend == 30.0
+        assert joints.count == 4 and joints.combination == (4, 1, 2)
+        assert [p.name for p in joints.properties] == ["Joint Property 1", "Smooth"]
+        assert joints.property_of(joints.joint(4)).name == "Smooth"
+        assert window.document.history.steps() == ["Input data"]
+
+
+def test_a_property_the_joints_use_cannot_be_deleted_and_says_why():
+    with program() as app:
+        window = _window(app)
+        dialog = _open(window)
+        editor = dialog.properties_editor
+        delete = editor.actions()["delete"]
+        assert not delete.isEnabled() and delete.statusTip() == "A joint property is always needed"
+        new = editor.add()
+        editor.list.setCurrentRow(0)
+        assert not delete.isEnabled() and delete.statusTip() == "Joints use this property: give them another one first"
+        tab = dialog.joints_tab
+        tab.table.view.selectAll()
+        tab.table.assign_property(new.key)
+        editor.list.setCurrentRow(0)
+        assert delete.isEnabled()
+        dialog.reject()
+
+
+def test_ok_is_grey_with_the_reason_while_the_joints_are_not_valid():
+    with program() as app:
+        window = _window(app)
+        dialog = _open(window)
+        dialog.show()
+        tab = dialog.joints_tab
+        tab.table.view.selectRow(0)
+        tab.table.delete_rows()
+        assert not dialog.ok_button().isEnabled()
+        assert dialog.reason_label.text() == "At least three joints are needed: there are 2"
+        tab.table.add_row()
+        assert dialog.ok_button().isEnabled()
+        dialog.properties_editor.name.setText("")
+        assert not dialog.ok_button().isEnabled() and dialog.reason_label.text() == "Give the property a name"
+        dialog.reject()
+        assert window.document.history.steps() == []
+
+
+def test_the_stereonet_of_the_dialog_draws_the_axis_as_it_is_typed():
+    with program() as app:
+        window = _window(app)
+        window.apply_axis(trend=20.0, plunge=10.0)
+        dialog = _open(window)
+        (axis,) = dialog.joints_tab.stereonet.data().lines
+        assert (axis.trend, axis.plunge) == (20.0, 10.0)
+        dialog.trend.set_internal(370.0)
+        dialog.trend.valueChanged.emit(dialog.trend.value())
+        assert dialog.joints_tab.stereonet.data().lines[0].trend == 10.0
+        dialog.reject()

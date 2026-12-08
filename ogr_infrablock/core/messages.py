@@ -90,6 +90,57 @@ MESSAGES: dict[str, str] = {
     "standard.none": "There is no design standard «{name}»",
     "wedge.too_light": "Lighter than the minimum wedge size",
     "wedge.too_sharp": "Apex angle smaller than that of the minimum wedge size",
+    # the joints and the combination (spec 004)
+    "field.range_below": "{path}: must be at least {minimum} and less than {maximum}",
+    "joints.too_few": "{path}: at least three joints are needed: there are {count}",
+    "joints.combination": "{path}: the combination is three different joints, numbered from 1 to {count}",
+    "joints.property_unknown": "{path}: joints {joints} use the joint property «{key}», which is not among the "
+                               "joint properties",
+    "joints.no_property": "{path}: at least one joint property is needed",
+    "joints.property_key": "{path}: each joint property needs a key of its own",
+    "joints.property_name": "{path}: each joint property needs a name of its own",
+    "joints.colour": "{path}: a colour is written #rrggbb",
+    "joints.parameters": "{path}: this strength model has {count} parameters",
+    "joints.parallel": "Joints {first} and {second} are parallel: they form no wedge",
+    "joints.no_other_combination": "There are only three joints: there is no other combination",
+    "import.kinds": "What can be imported is one or more of: {allowed}",
+    # importing joints (spec 004, RF-27): the reasons of OGR-CoreBlock 011
+    "import.unknown": "{name} is neither a file of joints of the stereonet program nor a table of joints with "
+                      "the columns of an orientation",
+    "import.version_unknown": "The file is of version {found} of the stereonet program: only version 8 is read",
+    "import.orientation_format_unknown": "The file gives its orientations as «{found}», a format that is not known",
+    "import.archive_unsafe": "The archive has a member whose name is not safe: «{found}»",
+    "import.archive_too_large": "The archive is too large to be read",
+    "import.no_data": "The archive has no data of joints",
+    "import.csv_columns_unknown": "The table has no columns of an orientation (dip and dip direction, strike and "
+                                  "dip, or trend and plunge of the pole): its first line is «{found}»",
+    "import.set_without_mean": "The set «{name}» has no poles: it has no mean plane",
+    "import.nothing": "There is nothing to import",
+    "import.too_few": "With what is imported there would be {count} joints: at least three are needed",
+    "import.row": "Line {line}: {reason}",
+    "import.code.orientation_not_numeric": "the orientation is not a number",
+    "import.code.quantity_invalid": "the quantity is not a number of 0 or more",
+    "import.code.traverse_unknown": "its traverse is not among those of the file",
+    "import.code.traverse_not_imported": "the rows of this kind of traverse are not imported",
+    "import.code.data_format_unknown": "the data format of its traverse is not known",
+    "import.code.orientation_normalized": "the orientation was out of its range and was normalised",
+    "import.code.set_id_invalid": "the set is not a whole number from 1: the plane has no set",
+    "import.code.other": "code {code} of OGR-CoreBlock",
+    "import.not.extra_columns": "Columns besides those of the orientation, the quantity, the traverse and the set",
+    "import.not.filters": "Filters",
+    "import.not.borehole_surveys": "Borehole surveys",
+    "import.not.oriented_core": "Rows of oriented core",
+    "import.not.curved_borehole": "Rows of curved boreholes",
+    "import.not.clinorule": "Rows of clinorule",
+    "import.not.traverse_type_unknown": "Rows of traverses of a type that is not known",
+    "import.not.other_view_states": "View states besides the first",
+    "import.not.set_windows": "The windows of the sets",
+    "import.not.tools": "Drawing tools",
+    "import.not.views": "Views",
+    "import.not.report": "The report",
+    "import.not.images": "Pictures",
+    "import.not.other_files": "Other files of the archive",
+    "import.not.other": "Something else: {key}",
     # the API (RF-35)
     "api.no_project": "There is no open project «{project_id}»",
     "api.unsaved": "The project has unsaved changes",
@@ -129,8 +180,16 @@ class Said:
         return translate(self.template).format(**values)
 
     def as_dict(self) -> dict:
-        return {"code": self.code, "message": self.english,
-                "fields": {k: v.english if isinstance(v, Said) else str(v) for k, v in self.fields.items()}}
+        """The message as the API gives it: its code, its English and its fields as texts; a field that is
+        itself a message is also under ``said`` as a dict, so the window can say it in its language (spec
+        004: the reason of a row of a file of joints)."""
+
+        written = {"code": self.code, "message": self.english,
+                   "fields": {k: v.english if isinstance(v, Said) else str(v) for k, v in self.fields.items()}}
+        nested = {k: v.as_dict() for k, v in self.fields.items() if isinstance(v, Said)}
+        if nested:
+            written["said"] = nested
+        return written
 
 
 def say(code: str, **fields) -> Said:

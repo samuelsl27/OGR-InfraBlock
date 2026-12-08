@@ -103,6 +103,70 @@ ES: dict[str, str] = {
     "There is no design standard «{name}»": "No hay ninguna norma de diseño «{name}»",
     "Lighter than the minimum wedge size": "Más ligera que el tamaño mínimo de cuña",
     "Apex angle smaller than that of the minimum wedge size": "Ángulo de vértice menor que el del tamaño mínimo de cuña",
+    # the joints and the combination (spec 004)
+    "{path}: must be at least {minimum} and less than {maximum}":
+        "{path}: debe ser al menos {minimum} y menor que {maximum}",
+    "{path}: at least three joints are needed: there are {count}":
+        "{path}: hacen falta al menos tres juntas: hay {count}",
+    "{path}: the combination is three different joints, numbered from 1 to {count}":
+        "{path}: la combinación son tres juntas distintas, numeradas de 1 a {count}",
+    "{path}: joints {joints} use the joint property «{key}», which is not among the joint properties":
+        "{path}: las juntas {joints} usan la propiedad de junta «{key}», que no está entre las propiedades de junta",
+    "{path}: at least one joint property is needed": "{path}: hace falta al menos una propiedad de junta",
+    "{path}: each joint property needs a key of its own": "{path}: cada propiedad de junta necesita una clave propia",
+    "{path}: each joint property needs a name of its own": "{path}: cada propiedad de junta necesita un nombre propio",
+    "{path}: a colour is written #rrggbb": "{path}: un color se escribe #rrggbb",
+    "{path}: this strength model has {count} parameters": "{path}: este modelo de resistencia tiene {count} parámetros",
+    "Joints {first} and {second} are parallel: they form no wedge":
+        "Las juntas {first} y {second} son paralelas: no forman cuña",
+    "There are only three joints: there is no other combination": "Solo hay tres juntas: no hay otra combinación",
+    "What can be imported is one or more of: {allowed}": "Lo que se puede importar es uno o varios de: {allowed}",
+    # importing joints (spec 004, RF-27)
+    "{name} is neither a file of joints of the stereonet program nor a table of joints with the columns of an "
+    "orientation": "{name} no es un fichero de juntas del programa de redes estereográficas ni una tabla de juntas "
+                   "con las columnas de una orientación",
+    "The file is of version {found} of the stereonet program: only version 8 is read":
+        "El fichero es de la versión {found} del programa de redes estereográficas: solo se lee la versión 8",
+    "The file gives its orientations as «{found}», a format that is not known":
+        "El fichero da sus orientaciones como «{found}», un formato que no se conoce",
+    "The archive has a member whose name is not safe: «{found}»":
+        "El archivo comprimido tiene un miembro cuyo nombre no es seguro: «{found}»",
+    "The archive is too large to be read": "El archivo comprimido es demasiado grande para leerlo",
+    "The archive has no data of joints": "El archivo comprimido no tiene datos de juntas",
+    "The table has no columns of an orientation (dip and dip direction, strike and dip, or trend and plunge of "
+    "the pole): its first line is «{found}»": "La tabla no tiene las columnas de una orientación (buzamiento y "
+                                             "dirección de buzamiento, rumbo y buzamiento, o trend y plunge del "
+                                             "polo): su primera línea es «{found}»",
+    "The set «{name}» has no poles: it has no mean plane": "La familia «{name}» no tiene polos: no tiene plano medio",
+    "There is nothing to import": "No hay nada que importar",
+    "With what is imported there would be {count} joints: at least three are needed":
+        "Con lo importado quedarían {count} juntas: hacen falta al menos tres",
+    "Line {line}: {reason}": "Línea {line}: {reason}",
+    "the orientation is not a number": "la orientación no es un número",
+    "the quantity is not a number of 0 or more": "la cantidad no es un número de 0 o más",
+    "its traverse is not among those of the file": "su línea de muestreo no está entre las del fichero",
+    "the rows of this kind of traverse are not imported": "las filas de este tipo de línea de muestreo no se importan",
+    "the data format of its traverse is not known": "no se conoce el formato de datos de su línea de muestreo",
+    "the orientation was out of its range and was normalised": "la orientación estaba fuera de rango y se ha normalizado",
+    "the set is not a whole number from 1: the plane has no set":
+        "la familia no es un número entero desde 1: el plano queda sin familia",
+    "code {code} of OGR-CoreBlock": "código {code} de OGR-CoreBlock",
+    "Columns besides those of the orientation, the quantity, the traverse and the set":
+        "Columnas además de las de la orientación, la cantidad, la línea de muestreo y la familia",
+    "Filters": "Filtros",
+    "Borehole surveys": "Levantamientos de sondeos",
+    "Rows of oriented core": "Filas de testigo orientado",
+    "Rows of curved boreholes": "Filas de sondeos curvos",
+    "Rows of clinorule": "Filas de clinorregla",
+    "Rows of traverses of a type that is not known": "Filas de líneas de muestreo de un tipo que no se conoce",
+    "View states besides the first": "Estados de vista además del primero",
+    "The windows of the sets": "Las ventanas de las familias",
+    "Drawing tools": "Herramientas de dibujo",
+    "Views": "Vistas",
+    "The report": "El informe",
+    "Pictures": "Imágenes",
+    "Other files of the archive": "Otros ficheros del archivo comprimido",
+    "Something else: {key}": "Otra cosa: {key}",
     # the API
     "There is no open project «{project_id}»": "No hay ningún proyecto abierto «{project_id}»",
     "The project has unsaved changes": "El proyecto tiene cambios sin guardar",

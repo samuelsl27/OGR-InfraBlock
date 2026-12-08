@@ -46,8 +46,8 @@ from ogr_infrablock.core.project.sections import (
 FORMAT = "ogrib"
 SUFFIX = ".ogrib"
 #: the version this program writes (2: the section of the excavation, spec 002; 3: the settings of the
-#: analysis and the data of the excavation, spec 003)
-CURRENT_VERSION = 3
+#: analysis and the data of the excavation, spec 003; 4: the joints, spec 004)
+CURRENT_VERSION = 4
 
 
 def _add_the_section(document: dict) -> dict:
@@ -73,8 +73,19 @@ def _add_the_excavation(document: dict) -> dict:
     return document
 
 
+def _add_the_joints(document: dict) -> dict:
+    """3 → 4 (spec 004, RF-32): a file of version 3 has no joints; it takes the default ones (three joints,
+    the combination 1-2-3 and «Joint Property 1»), as every part that is missing (spec 001, RF-8)."""
+
+    model = document.get("model")
+    if isinstance(model, dict) and "joints" not in model:
+        part = SECTIONS["joints"]
+        document["model"] = {**model, "joints": part.write(part.default())}
+    return document
+
+
 #: version n → the step that turns a file of version n into one of version n + 1
-MIGRATIONS: dict[int, Callable[[dict], dict]] = {1: _add_the_section, 2: _add_the_excavation}
+MIGRATIONS: dict[int, Callable[[dict], dict]] = {1: _add_the_section, 2: _add_the_excavation, 3: _add_the_joints}
 
 _ENVELOPE = ("format", "format_version", "written_by", "units", "model", "results")
 _RESULT = ("model_fingerprint", "program", "ogr_coreblock", "data")

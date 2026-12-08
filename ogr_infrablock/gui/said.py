@@ -17,6 +17,9 @@ def text_of(said: Said) -> str:
 
 
 def said_of(message: dict) -> Said:
-    """A message the API gave as a dict (``Said.as_dict``) as a message again, to translate it."""
+    """A message the API gave as a dict (``Said.as_dict``) as a message again, to translate it, with the
+    fields that are messages themselves (``said``) as messages too."""
 
-    return Said(message["code"], dict(message.get("fields", {})))
+    fields = dict(message.get("fields", {}))
+    fields.update({key: said_of(value) for key, value in message.get("said", {}).items()})
+    return Said(message["code"], fields)

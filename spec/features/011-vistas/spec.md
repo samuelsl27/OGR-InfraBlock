@@ -196,6 +196,17 @@ menú; sin dependencia del foco).
 - Todos los RF con su test en verde y la suite entera en verde.
 - Demostración manual de cada vista con el Tutorial 01 en los dos idiomas y los dos temas.
 
+## Recibido de la spec 004 (reevaluación del 2026-12-08)
+
+- El color de cada junta es el de su número en la paleta de Okabe e Ito de OGR-CoreBlock
+  (`gui.joint_values.joint_colour`), fijo, no editable (decisión de la propietaria del 2026-12-08): lo usan
+  la estereográfica (RF-4), las caras de las cuñas (RF-9) y la barra de estado.
+- La estereográfica de «Datos de entrada» ya dibuja las juntas (las de la terna en su color, las demás en
+  gris discontinuo con una casilla para ocultarlas, sin guardar) y el eje con su trazo radial
+  (`gui.joints_tab.JointsTab.stereonet_data`): la vista de esta spec puede partir de ella. La opción
+  persistente «mostrar las juntas sin usar» y la edición arrastrando o desde el panel (RF-4, RF-5, B3) son
+  de esta spec.
+
 ## Dudas abiertas
 
 - [NECESITA ACLARACIÓN: ¿las anotaciones se guardan dentro del `.ogrib` (imágenes incluidas en base64)

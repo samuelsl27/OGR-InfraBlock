@@ -13,16 +13,18 @@ from types import MappingProxyType
 from typing import Any, Mapping
 
 from ogr_infrablock.core.excavation.model import ANALYSIS, EXCAVATION
+from ogr_infrablock.core.joints.model import JOINTS
 from ogr_infrablock.core.messages import FieldError
 from ogr_infrablock.core.project.sections import SECTIONS, register
 from ogr_infrablock.core.section.model import SECTION
 
 # the parts of the model each spec brings, in the order of the work flow (after «settings», which
 # registers itself): spec 002, the section of the excavation; spec 003, the settings of the analysis
-# and the data of the excavation
+# and the data of the excavation; spec 004, the joints
 register(SECTION)
 register(ANALYSIS)
 register(EXCAVATION)
+register(JOINTS)
 
 
 @dataclass(frozen=True)

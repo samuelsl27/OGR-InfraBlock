@@ -222,6 +222,40 @@ propietaria del 2026-12-08). Se tendrá en cuenta al reevaluarla:
 - Pasa a sus dudas: cómo se recorta, con longitud finita, una cuña de frente más profunda que la
   longitud del túnel.
 
+## Recibido de la spec 004 (reevaluación del 2026-12-08)
+
+La 004 trae las juntas, la terna, sus propiedades y la importación (`ogr_infrablock.core.joints`); el
+**analizador de combinaciones** pasa a esta spec, porque calcula las cuñas de cada terna (decisión de la
+propietaria del 2026-12-08). Se tendrá en cuenta al reevaluarla:
+
+- Las tres juntas de la terna, en el orden de sus papeles, con su número, orientación, normal y
+  resistencia como la toma `block_equilibrium` (`calculation.wedge_joints`) y la de cálculo con la norma
+  (`design_wedge_joints`) (004, RF-15 y RF-30). Las juntas paralelas de la terna (`combinations.
+  parallel_pairs`, umbral de OGR-CoreBlock, 1e-4°) no forman cuña: la lista lo dice con el mensaje de la
+  004 (RF-29).
+- Los RF del analizador, tal como estaban en la 004 (sus RF-16 a RF-26): habilitado con más de tres juntas
+  y deshabilitado con su motivo con tres; «Compute Combinations»/«Calcular combinaciones» con el resto del
+  modelo igual y una fila por terna y cuña; en cada fila la terna, la cuña (nombre y número), su FS, la
+  presión necesaria, el peso, el volumen y el modo; ordenar por un criterio y otro («Sort By»/«Then By»)
+  entre presión necesaria, FS, peso, volumen y altura de vértice, ascendente o descendente; filtrar por
+  todas, de perímetro, de frente o una por su nombre; la terna de la fila elegida resaltada en su
+  estereográfica; «Use selected combination»/«Usar la combinación elegida» con deshacer (con
+  `joints_combination(combination=…)` de la API de la 004); el resumen de la más desfavorable (mayor
+  presión necesaria y menor FS); copiar y exportar a CSV y a hoja de cálculo; la lista guardada con el
+  proyecto y desfasada si el modelo cambia; el cálculo en segundo plano con progreso y Cancelar. La lista
+  de ternas y su orden son los de la 004 (`combinations.all_combinations`).
+- Dudas que vienen con él: ¿la lista se guarda con el proyecto o se descarta al cerrar el diálogo, como en
+  el programa de referencia (su ayuda: «the results of the Combination Analyzer are not saved»)? Si se
+  guarda, su huella tiene que contar todas las juntas: la de la parte `joints` de la 004 cuenta solo las de
+  la terna (004, RF-32). ¿Se ordena por defecto solo por las cuñas de perímetro o también por las de
+  frente? Con 30 juntas (4060 ternas), aviso del número antes de calcular.
+- Pasa a su validación: con el Tutorial 15 (eje 45/0, cinco juntas) las 10 ternas y la presión máxima
+  necesaria del analizador de la referencia (falta leer su lista), y para cada terna los mismos resultados
+  que calcular esa terna a mano (igualdad exacta). Rendimiento: 10 juntas (120 ternas) sin tensiones in
+  situ en menos de 5 s.
+- Los colores de las caras de junta de cada cuña son los de la 004 (`gui.joint_values.joint_colour`, el
+  color del número de la junta).
+
 ## Dudas abiertas
 
 - [NECESITA ACLARACIÓN: las coordenadas exactas de la sección del Tutorial 01 están en su fichero

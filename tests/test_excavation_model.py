@@ -151,18 +151,21 @@ DATA = Path(__file__).resolve().parent / "data"
 
 def test_the_two_parts_follow_the_section_and_a_new_project_has_their_defaults():
     assert list(SECTIONS)[:4] == ["settings", "section", "analysis", "excavation"]
-    assert SECTIONS["analysis"].since == SECTIONS["excavation"].since == 3 == fileformat.CURRENT_VERSION
+    assert SECTIONS["analysis"].since == SECTIONS["excavation"].since == 3
     project = default_project("metric_kpa")
     assert project.section("analysis") == AnalysisOptions() and project.section("excavation") == Excavation()
 
 
-def test_the_sample_of_version_3_opens_and_saves_to_the_same_bytes():
+def test_the_sample_of_version_3_opens_and_saves_as_the_sample_of_version_4():
+    # spec 004 raised the format to version 4 (the joints): the sample of version 3 keeps its parts and is
+    # saved in version 4 with the default joints (test_joints_model.py)
     data = (DATA / "format_v3.ogrib").read_bytes()
     with analyses():
         loaded = fileformat.from_bytes(data, UNIT_KEYS)
-        assert loaded.converted_from is None and loaded.project.section("section") == default_section()
+        assert loaded.converted_from == 3 and loaded.project.section("section") == default_section()
         assert loaded.project.section("excavation") == Excavation()
-        assert fileformat.to_bytes(loaded.project, loaded.results, "0.0.0", "0.0.0") == data
+        again = fileformat.to_bytes(loaded.project, loaded.results, "0.0.0", "0.0.0")
+    assert again == (DATA / "format_v4.ogrib").read_bytes()
     assert b'"format_version": 3' in data
 
 

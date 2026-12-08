@@ -45,18 +45,21 @@ class ExcavationWindow:
     def do_show_axis_panel(self, shown: bool) -> None:
         self.axis_panel.setVisible(shown)
 
-    def do_input_data(self) -> None:
-        """RF-25: «Input Data»; accepted, its values in one step «Input data»."""
+    def do_input_data(self, tab: str = "general") -> None:
+        """RF-25: «Input Data» (spec 004, RF-33: on the tab ``tab``); accepted, its values in one step «Input
+        data»."""
 
         data = self.run("excavation_get")
-        if data is None:
+        joints = self.run("joints_get")
+        if data is None or joints is None:
             return
-        dialog = InputDataDialog(self, data, self.units())
+        dialog = InputDataDialog(self, data, self.units(), joints["joints"])
         dialog.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose)
+        dialog.open_tab(tab if isinstance(tab, str) else "general")
         dialog.accepted.connect(lambda: self.apply_input_data(dialog.values()))
         self.input_dialog = dialog
         dialog.open()
 
     def apply_input_data(self, values: dict) -> None:
-        if self.run("excavation_set", compute=False, **values) is not None:
+        if self.run("input_data_set", compute=False, **values) is not None:
             self.changed()

@@ -20,11 +20,13 @@ from ogr_ui.testing import texts
 import ogr_infrablock
 from ogr_infrablock.api import units as unit_systems
 from ogr_infrablock.api.ops.excavation import STEPS as EXCAVATION_STEPS
+from ogr_infrablock.api.ops.joints import STEPS as JOINT_STEPS
 from ogr_infrablock.api.ops.section import STEPS as SECTION_STEPS
 from ogr_infrablock.api.ops.settings import STEP
 from ogr_infrablock.core.excavation.naming import NAMES as WEDGE_NAMES
 from ogr_infrablock.core.messages import MESSAGES, TYPE_NAMES
 from ogr_infrablock.gui.actions import ACTIONS, MENUS
+from ogr_infrablock.gui.import_joints import KIND_TEXTS
 from ogr_infrablock.gui.input_data import DIRECTION_TEXTS
 from ogr_infrablock.gui.section_commands import LETTER_WORDS
 from ogr_infrablock.gui.app import apply_saved_look, preferences
@@ -52,6 +54,11 @@ EXCEPTIONS: dict[tuple[str, str], str] = {
     ("gui/main_window.py", "do_{}"): "the name of the method an action calls",
     ("gui/coordinate_table.py", "X ({})"): "the letter of an axis and the symbol of its unit, the same in every language",
     ("gui/coordinate_table.py", "Y ({})"): "the letter of an axis and the symbol of its unit, the same in every language",
+    ("gui/joints_tab.py", "J{}"): "the name of a joint by its number (J1), the same in every language (spec 004, RF-5)",
+    ("gui/joints_tab.py", "j{}"): "the key of a joint in the stereonet, never shown",
+    ("gui/joints_window.py", '<span style="color:{}">&#9632;</span> J{}: {}'):
+        "a square of the colour of a joint, its name by its number (J1) and its orientation: the same in every "
+        "language (spec 004, RF-34)",
 }
 #: Spanish entries equal to their English key, with the reason
 IDENTICAL = {
@@ -76,7 +83,7 @@ def declared_keys(messages=MESSAGES) -> set[str]:
     keys |= {STEP} | {page.title for page in PAGES}
     keys |= set(SECTION_STEPS.values()) | set(LETTER_WORDS.values())
     keys |= set(WEDGE_NAMES) | set(EXCAVATION_STEPS.values()) | set(DIRECTION_TEXTS.values())
-    keys |= set(MODE_TEXTS.values())
+    keys |= set(MODE_TEXTS.values()) | set(JOINT_STEPS.values()) | set(KIND_TEXTS.values())
     return keys
 
 
@@ -101,11 +108,11 @@ def test_every_key_has_its_spanish_and_none_is_left_over():
 
 def test_no_key_has_two_spanish_texts_in_two_dictionaries():
     # spec 002: «File» of a dialog once hid «File» of the menu bar
-    from ogr_infrablock.i18n import es_excavation, es_messages, es_project, es_section, es_window
+    from ogr_infrablock.i18n import es_excavation, es_joints, es_messages, es_project, es_section, es_window
 
     seen: dict[str, str] = {}
     clashes = []
-    for table in (es_messages.ES, es_window.ES, es_project.ES, es_section.ES, es_excavation.ES):
+    for table in (es_messages.ES, es_window.ES, es_project.ES, es_section.ES, es_excavation.ES, es_joints.ES):
         for key, value in table.items():
             if key in seen and seen[key] != value:
                 clashes.append(key)
@@ -134,8 +141,8 @@ def test_spanish_rebuilds_the_window_with_the_same_project_and_history():
         qapp().processEvents()
         (new,) = app.windows()
         assert new is not window and new.project_id == project_id and new.document is document
-        assert [a.text() for a in new.menuBar().actions()] == ["Archivo", "Editar", "Ver", "Análisis", "Geometría", "Ventana",
-                                                               "Ayuda"]
+        assert [a.text() for a in new.menuBar().actions()] == ["Archivo", "Editar", "Ver", "Análisis", "Geometría",
+                                                               "Juntas", "Ventana", "Ayuda"]
         assert new.actions_by_key["undo"].text() == "Deshacer: Ajustes del proyecto"
         assert new.document.history.steps() == ["Project settings"] and new.isWindowModified()
         assert new.calc_label.text() == "Listo"

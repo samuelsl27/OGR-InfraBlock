@@ -1,12 +1,15 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 # Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
-"""«Analysis → Input Data...» (spec 003, RF-12, RF-17–RF-20, RF-25; plan, «Datos de entrada»).
+"""«Analysis → Input Data...» (spec 003, RF-12, RF-17–RF-20, RF-25; spec 004, RF-7, RF-8, RF-33; plans,
+«Datos de entrada» and «Pestañas de "Datos de entrada"»).
 
-Tabs, as the reference program has them; this spec brings «General» (the axis, the length of the tunnel,
-the unit weights, the seismic force and the minimum wedge size) and spec 004 will add the joints. Each
-optional group is a box that enables its fields when ticked. Opened with ``open()``, never ``exec()``;
-accepted, the window applies :meth:`values` through the API in one step «Input data». OK is grey with
-the reason while a value is bad (B6). Numbers in the units of the project (B12), with ``ValueBox``.
+Tabs, as the reference program has them: «General» (spec 003: the axis, the length of the tunnel, the unit
+weights, the seismic force and the minimum wedge size), «Joint Orientations» (spec 004: the table, the
+combination and the stereonet, ``gui.joints_tab``) and «Joint Properties» (spec 004: the common editor of
+OGR-CoreBlock 016a, which does not delete a property the joints use). Each optional group is a box that
+enables its fields when ticked. Opened with ``open()``, never ``exec()``; accepted, the window applies
+:meth:`values` through the API in one step «Input data» (``input_data_set``). OK is grey with the reason
+while a value is bad (B6). Numbers in the units of the project (B12), with ``ValueBox``.
 """
 
 from __future__ import annotations
@@ -24,29 +27,35 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from ogr_coreblock.ui.editors import Units, ValueBox
+from ogr_coreblock.ui.editors import JointPropertiesEditor, Units, ValueBox
 from ogr_coreblock.units import Quantity
 from ogr_ui.dialog_size import open_at_content_size
 from ogr_ui.i18n import tr
 from ogr_ui.themes import theme_color
 
 from ogr_infrablock.gui.axis_panel import TURNS
+from ogr_infrablock.gui.joint_values import properties_of, property_data
+from ogr_infrablock.gui.joints_tab import JointsTab
 
+#: the tabs by key, in their order (spec 004, RF-33: «Joint Orientations...» and «Joint Properties...» open theirs)
+TABS = ("general", "joints", "properties")
 #: RF-20: the ways of giving the direction of the seismic force, by their key
 DIRECTION_TEXTS = {"sliding": "Sliding direction", "local": "Local X, Y, Z", "north_east_down": "North, East, Down",
                    "trend_plunge": "Trend and plunge"}
 
 
 class InputDataDialog(QDialog):
-    """``excavation`` is what ``excavation_get`` gives; ``units`` those of the project."""
+    """``excavation`` is what ``excavation_get`` gives; ``joints`` what ``joints_get`` gives under «joints»;
+    ``units`` those of the project."""
 
-    def __init__(self, parent, excavation: dict, units: Units) -> None:
+    def __init__(self, parent, excavation: dict, units: Units, joints: dict) -> None:
         super().__init__(parent)
         self.setWindowTitle(tr("Input Data"))
         self._units = units
         self._shaft = excavation["mode"] == "shaft"
         self.tabs = QTabWidget()
         self.tabs.addTab(self._general(excavation), tr("General"))
+        self._joint_tabs(joints, excavation)
         self.reason_label = QLabel()
         self.reason_label.setWordWrap(True)
         self.reason_label.setStyleSheet(f"color: {theme_color('error')};")
@@ -64,7 +73,48 @@ class InputDataDialog(QDialog):
             group.toggled.connect(self.gate)
         self._show_direction()
         self.gate()
-        open_at_content_size(self, QSize(460, 560))
+        open_at_content_size(self, QSize(900, 600))
+
+    # -------------------------------------------------------- the tabs of the joints (spec 004)
+
+    def _joint_tabs(self, joints: dict, excavation: dict) -> None:
+        properties = properties_of(joints)
+        axis = excavation["axis"]
+        self.joints_tab = JointsTab(joints, properties, (axis["trend"], axis["plunge"]), self._units)
+        self.properties_editor = JointPropertiesEditor(properties, units=self._units, used=self._used())
+        self.tabs.addTab(self.joints_tab, tr("Joint Orientations"))
+        self.tabs.addTab(self.properties_editor, tr("Joint Properties"))
+        self.joints_tab.changed.connect(self._joints_changed)
+        self.properties_editor.changed.connect(self._properties_changed)
+        for box in (self.trend, self.plunge):
+            box.valueChanged.connect(self._axis_changed)
+
+    def _used(self) -> set[str]:
+        return {row.property for row in self.joints_tab.rows()}
+
+    def _joints_changed(self) -> None:
+        """RF-8: the editor does not delete a property a joint uses; which ones are used follows the table."""
+
+        self.properties_editor.set_used(self._used())
+        self.gate()
+
+    def _properties_changed(self) -> None:
+        """RF-7: the table offers the properties as they are edited (names, colours, new ones)."""
+
+        self.joints_tab.set_properties(self.properties_editor.items())
+        self.gate()
+
+    def _axis_changed(self, *_args) -> None:
+        """RF-9: the stereonet draws the axis as it is typed."""
+
+        if self.trend.invalid_reason() or self.plunge.invalid_reason():
+            return
+        self.joints_tab.set_axis(self.trend.internal_value() % 360.0, 90.0 if self._shaft else self.plunge.internal_value())
+
+    def open_tab(self, key: str) -> None:
+        """Show the tab ``key`` of :data:`TABS` (spec 004, RF-33)."""
+
+        self.tabs.setCurrentIndex(TABS.index(key))
 
     # -------------------------------------------------------- the tab «General»
 
@@ -169,10 +219,13 @@ class InputDataDialog(QDialog):
     def problem(self) -> str:
         """Why the values cannot be accepted (the first box enabled and shown with a bad value), or ""."""
 
-        for box in self.findChildren(ValueBox):
+        general = self.tabs.widget(0)
+        for box in general.findChildren(ValueBox):
             if box.isEnabled() and not box.isHidden() and box.invalid_reason():
                 return box.invalid_reason()
-        return ""
+        if not hasattr(self, "properties_editor"):
+            return ""
+        return self.joints_tab.problem() or self.properties_editor.invalid_reason()
 
     def gate(self, *_args) -> None:
         reason = self.problem()
@@ -187,6 +240,13 @@ class InputDataDialog(QDialog):
         super().accept()
 
     def values(self) -> dict:
+        """What ``input_data_set`` takes: the data of the excavation and the joints (internal units)."""
+
+        joints = {**self.joints_tab.values(),
+                  "properties": [property_data(p) for p in self.properties_editor.values()]}
+        return {"excavation": self.excavation_values(), "joints": joints}
+
+    def excavation_values(self) -> dict:
         """What ``excavation_set`` takes (internal units); the plunge only out of a shaft (RF-8)."""
 
         values = {"trend": self.trend.internal_value(),
