@@ -36,6 +36,7 @@ from scipy.optimize import linprog
 
 from ogr_infrablock.core.wedges.perimeter import ANGLE_TOL, Pyramid, pyramid
 from ogr_infrablock.core.wedges.solid import Solid, joint_half_spaces, to_global
+from ogr_infrablock.core.wedges.truncation import SOURCES
 
 #: the ends, with the sign of the side of the rock along Z
 ENDS = {"near": 1.0, "far": -1.0}
@@ -235,13 +236,27 @@ def _cutting_side(polygon: np.ndarray, triangle: np.ndarray, tol: float) -> int 
 
 
 def end_solid(pyramid_: Pyramid, frame: np.ndarray, end: str, triangle: Triangle,
-              joint_numbers=(1, 2, 3)) -> Solid:
+              joint_numbers=(1, 2, 3), cut: tuple[float, str] | None = None) -> Solid:
     """The end wedge: the three joints through its apex and the face, whose half-space keeps the rock
-    beyond it (its normal points to the opening)."""
+    beyond it (its normal points to the opening). With ``cut`` (distance d in metres and the origin of the
+    plane), a plane parallel to the face at d into the rock keeps the side of the face, a «clip» (spec 006,
+    RF-15, RF-18)."""
 
     frame = np.asarray(frame, dtype=float)
     apex = to_global(frame, triangle.apex[0], triangle.apex[1], ENDS[end] * triangle.h)
     normals, ds = joint_half_spaces(pyramid_, apex)
     towards = towards_face(frame, end)
-    layout = BlockLayout((int(FaceKind.JOINT),) * 3 + (int(FaceKind.FREE),), tuple(joint_numbers) + (0,))
-    return Solid(np.vstack([normals, towards]), np.append(ds, 0.0), layout, ((), (), (), ()))
+    kinds = (int(FaceKind.JOINT),) * 3 + (int(FaceKind.FREE),)
+    sources = tuple(joint_numbers) + (0,)
+    normals, ds = np.vstack([normals, towards]), np.append(ds, 0.0)
+    segments: tuple[tuple[int, ...], ...] = ((), (), (), ())
+    clips: tuple[str | None, ...] = (None,) * 4
+    if cut is not None:
+        distance, source = cut
+        # the rock beyond the face is −towards · x ≥ 0; the plane keeps −towards · x ≤ d
+        kinds += (int(FaceKind.CLIP),)
+        sources += (SOURCES.index(source),)
+        normals, ds = np.vstack([normals, -towards]), np.append(ds, float(distance))
+        segments += ((),)
+        clips += (source,)
+    return Solid(normals, ds, BlockLayout(kinds, sources), segments, clips)

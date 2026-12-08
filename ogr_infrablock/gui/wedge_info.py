@@ -34,7 +34,7 @@ from ogr_ui.dialog_size import open_at_content_size
 from ogr_ui.i18n import tr
 
 from ogr_infrablock.gui.wedge_colours import wedge_colour
-from ogr_infrablock.gui.wedge_fields import DEFAULT_FIELDS, FIELDS, rows_of, value_text, wedge_title
+from ogr_infrablock.gui.wedge_fields import DEFAULT_FIELDS, FIELDS, rows_of, truncated_text, value_text, wedge_title
 from ogr_infrablock.gui.wedges_panel import seismic_text, swatch
 
 
@@ -80,10 +80,12 @@ class WedgeInfoWindow(QDialog):
         wedges = data["wedges"] if data else []
         numbers = data["combination"] if data else (1, 2, 3)
         rows = rows_of(self.window_.wedge_fields(), numbers)
+        # spec 006, RF-21: a row with what truncates each wedge, outside the filter, when any is truncated
+        cut = any(truncated_text(wedge) for wedge in wedges)
         self.table.clear()
         self.table.setColumnCount(len(wedges))
-        self.table.setRowCount(len(rows))
-        self.table.setVerticalHeaderLabels([label for label, _, _ in rows])
+        self.table.setRowCount(len(rows) + (1 if cut else 0))
+        self.table.setVerticalHeaderLabels([label for label, _, _ in rows] + ([tr("Truncated By")] if cut else []))
         for column, wedge in enumerate(wedges):
             header = QTableWidgetItem(swatch(wedge_colour(wedge["number"])), wedge_title(wedge))
             if not wedge["valid"]:
@@ -91,6 +93,8 @@ class WedgeInfoWindow(QDialog):
             self.table.setHorizontalHeaderItem(column, header)
             for row, (_, item, joint) in enumerate(rows):
                 self.table.setItem(row, column, QTableWidgetItem(value_text(wedge, item, units, joint)))
+            if cut:
+                self.table.setItem(len(rows), column, QTableWidgetItem(truncated_text(wedge) or "—"))
         self.table.resizeColumnsToContents()
         if data is None:
             self.state.setText(tr("The wedges are not computed: use Compute (F9) or Auto Compute"))

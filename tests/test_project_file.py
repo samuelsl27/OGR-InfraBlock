@@ -58,15 +58,15 @@ _DELETE = object()
 
 def test_the_sample_of_version_1_still_opens_and_saves_in_the_current_version():
     # spec 002 raised the format to version 2 (the section), spec 003 to version 3 (the analysis and the
-    # excavation), spec 004 to version 4 (the joints) and spec 005 to version 5 (the analysis «wedges», which
-    # this program registers): version 1 is converted, and the sample of the current version goes and comes
-    # back byte for byte (test_wedges_analysis.py)
+    # excavation), spec 004 to version 4 (the joints), spec 005 to version 5 (the analysis «wedges», which
+    # this program registers) and spec 006 to version 6 (the surfaces and planes): version 1 is converted, and
+    # the sample of the current version goes and comes back byte for byte (test_boundaries_model.py)
     data = (DATA / "format_v1.ogrib").read_bytes()
     loaded = fileformat.from_bytes(data, UNIT_KEYS)
     assert loaded.converted_from == 1 and loaded.project.units == "metric_kpa"
     assert dict(loaded.written_by) == {"program": "0.0.0", "ogr_coreblock": "0.0.0"}
     again = fileformat.to_bytes(loaded.project, loaded.results, "0.0.0", "0.0.0")
-    assert again == (DATA / "format_v5.ogrib").read_bytes()
+    assert again == (DATA / "format_v6.ogrib").read_bytes()
 
 
 def test_a_project_with_results_goes_and_comes_back_byte_for_byte():
@@ -77,7 +77,7 @@ def test_a_project_with_results_goes_and_comes_back_byte_for_byte():
         loaded = fileformat.from_bytes(first, UNIT_KEYS)
         assert loaded.project == project
         assert fileformat.to_bytes(loaded.project, loaded.results, "0.1.0", "0.1.0") == first
-        assert first.endswith(b"}\n") and first.startswith(b'{\n  "format": "ogrib",\n  "format_version": 5,')
+        assert first.endswith(b"}\n") and first.startswith(b'{\n  "format": "ogrib",\n  "format_version": 6,')
 
 
 def test_an_infinite_result_is_written_as_text_and_read_back_as_the_number():

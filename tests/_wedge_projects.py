@@ -58,3 +58,24 @@ def combinations_tutorial(combination=(1, 2, 3)):
     """The tutorial of joint combinations: trend 60, five joints, φ 35°, γ 0.027 MN/m³."""
 
     return project_with(COMBINATIONS_SECTION, COMBINATIONS_JOINTS, combination=combination, trend=60.0)
+
+
+def ground_tutorial(surface=None):
+    """The tutorial of the ground surface: trend 125, plunge 15, J1 80/036, J2 85/144, J3 85/264, c 0.1 MPa,
+    φ 30°, γ 0.027 MN/m³; ``surface``, the vertices of its ground surface (spec 006)."""
+
+    from _reference import GROUND_TUTORIAL_SECTION
+
+    from ogr_infrablock.core.section.boundaries import Surface
+
+    project = project_with(GROUND_TUTORIAL_SECTION, [(80, 36, "p1"), (85, 144, "p1"), (85, 264, "p1")],
+                           properties=(joint_property("p1", 100.0, 30.0),), trend=125.0, plunge=15.0)
+    if surface is not None:
+        project = with_boundaries(project, ground=Surface(tuple(surface)))
+    return project
+
+
+def with_boundaries(project, **changes):
+    """``project`` with these fields of its part «boundaries» changed (spec 006)."""
+
+    return project.with_section("boundaries", replace(project.section("boundaries"), **changes))

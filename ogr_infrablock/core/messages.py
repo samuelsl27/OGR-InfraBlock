@@ -88,6 +88,30 @@ MESSAGES: dict[str, str] = {
     "standard.duplicate": "{path}: two design standards are called «{name}»",
     "standard.not_listed": "{path}: the standard chosen, «{name}», is not among the standards of the project",
     "standard.none": "There is no design standard «{name}»",
+    # the ground and truncation surfaces (spec 006, RF-4, RF-5, RF-31)
+    "surface.too_few": "The surface needs at least {minimum} vertices: it has {count}",
+    "surface.too_many": "The surface has {count} vertices: at most {limit} are allowed",
+    "surface.ground_closed": "The ground surface is an open polyline: it cannot be closed",
+    "surface.repeated": "{count} repeated vertices of the surface were removed",
+    "surface.no_area": "The closed surface has no area: its vertices are on a line",
+    "surface.crosses_itself": "The surface crosses itself: segments {first} and {second} meet",
+    "surface.crosses_section": "The surface goes into the section: it may touch it, not cut it",
+    "surface.below_section": "The ground surface passes below the section: it must be above it",
+    "surface.not_around": "The closed truncation surface does not go round the section",
+    "surface.ground_closed_dxf": "{path}: the ground surface is an open chain of the drawing, not a closed contour",
+    "dxf.one_piece": "{path}: give a closed contour or an open chain, not both",
+    "dxf.no_chain": "{path}: there is no open chain {number}",
+    "dxf.choose_chain": "The drawing has {count} open chains: choose one",
+    "surface.none": "There is no {surface}: add it first",
+    "surface.short": "The surface does not span the section from side to side: the wedges that go out past its "
+                     "ends are not truncated",
+    # what the surfaces and planes do to the wedges (spec 006, RF-15, RF-26, RF-29)
+    "boundaries.ground_ignored": "The ground surface does not truncate the wedges: {reason}",
+    "boundaries.truncation_ignored": "The truncation surface does not truncate the wedges: {reason}",
+    "boundaries.ground_in_shaft": "In a vertical shaft the ground surface does not truncate the wedges: the ground "
+                                  "is the plane at the roof end",
+    "wedge.truncated_away": "A truncation plane at the face removes it entirely",
+    "wedge.cut_failed": "The surfaces could not be cut out of wedge [{number}]: it is given whole",
     "wedge.too_light": "Lighter than the minimum wedge size",
     "wedge.too_sharp": "Apex angle smaller than that of the minimum wedge size",
     # the wedges (spec 005)

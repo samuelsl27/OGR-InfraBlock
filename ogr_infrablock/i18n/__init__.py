@@ -6,7 +6,8 @@ The key of every text is its English (``ogr_ui.i18n``: English is the reference)
 are split by where the texts are used: the messages of the core (``es_messages``), the window
 (``es_window``), the project and its settings (``es_project``) and the section of the excavation
 (``es_section``, spec 002), the axis and the mode of analysis (``es_excavation``, spec 003), the joints
-(``es_joints``, spec 004) and the wedges (``es_wedges``, spec 005).
+(``es_joints``, spec 004), the wedges (``es_wedges``, spec 005) and the surfaces and planes that bound
+them (``es_boundaries``, spec 006).
 :func:`install` gives them to
 ``ogr_ui.i18n`` at start; a key OGR-GUI already translates keeps OGR-GUI's translation (the list of
 keys it would change must be empty: a test says so).
@@ -14,6 +15,7 @@ keys it would change must be empty: a test says so).
 
 from __future__ import annotations
 
+from ogr_infrablock.i18n.es_boundaries import ES as _BOUNDARIES
 from ogr_infrablock.i18n.es_excavation import ES as _EXCAVATION
 from ogr_infrablock.i18n.es_joints import ES as _JOINTS
 from ogr_infrablock.i18n.es_messages import ES as _MESSAGES
@@ -26,7 +28,7 @@ from ogr_infrablock.i18n.es_window import ES as _WINDOW
 def spanish() -> dict[str, str]:
     """Every Spanish text of the program, by its English key."""
 
-    return {**_MESSAGES, **_WINDOW, **_PROJECT, **_SECTION, **_EXCAVATION, **_JOINTS, **_WEDGES}
+    return {**_MESSAGES, **_WINDOW, **_PROJECT, **_SECTION, **_EXCAVATION, **_JOINTS, **_WEDGES, **_BOUNDARIES}
 
 
 def install() -> list[str]:

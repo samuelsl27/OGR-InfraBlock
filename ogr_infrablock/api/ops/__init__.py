@@ -12,6 +12,15 @@ from __future__ import annotations
 
 from typing import Callable
 
+from ogr_infrablock.api.ops.boundaries import (
+    boundaries_get,
+    end_planes_set,
+    ground_plane_set,
+    surface_check,
+    surface_delete,
+    surface_move,
+    surface_set,
+)
 from ogr_infrablock.api.ops.compute import compute
 from ogr_infrablock.api.ops.dxf import dxf_export, dxf_import, dxf_read
 from ogr_infrablock.api.ops.excavation import excavation_get, excavation_set
@@ -91,6 +100,14 @@ OPERATIONS: dict[str, Callable] = {
     "wedges_get": wedges_get,
     "wedge_get": wedge_get,
     "combinations_compute": combinations_compute,
+    # spec 006: the surfaces and planes that bound the wedges (their DXF goes with «dxf_import», «dxf_export»)
+    "boundaries_get": boundaries_get,
+    "surface_check": surface_check,
+    "surface_set": surface_set,
+    "surface_move": surface_move,
+    "surface_delete": surface_delete,
+    "end_planes_set": end_planes_set,
+    "ground_plane_set": ground_plane_set,
 }
 
 

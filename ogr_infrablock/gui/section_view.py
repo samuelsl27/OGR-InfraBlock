@@ -3,8 +3,9 @@
 """The view of the section (spec 002, RF-19, RF-23 to RF-25, RF-35; plan, «La vista de la sección es
 un QWidget pintado con QPainter»).
 
-It draws what the window gives it — the section, the polyline being drawn, the vertices chosen, the
-points where a refused section crosses itself — over a grid, with Y up. The wheel zooms about the
+It draws what the window gives it — the section, the ground and the truncation surfaces (spec 006, RF-25), the
+polyline being drawn, the vertices chosen, the points where a refused section or surface crosses — over a grid,
+with Y up. The wheel zooms about the
 cursor, the middle button drags the drawing, «Zoom All» frames the section and «View Limits...» a
 rectangle. It never edits the model: a click, a window drawn with the mouse or Enter are signals the
 window passes to the drawing command running (``gui.section_commands``), with the point already
@@ -24,7 +25,7 @@ from PySide6.QtWidgets import QWidget
 
 from ogr_ui.canvas import SnapEngine, SnapKind, SnapSettings, SnapShape
 from ogr_ui.canvas.snap_engine import SnapPoint
-from ogr_ui.themes import theme_color
+from ogr_ui.themes import current_theme, theme_color
 
 #: the rectangle a view with nothing to show frames (metres)
 EMPTY_FRAME = (-10.0, -10.0, 10.0, 10.0)
@@ -40,6 +41,17 @@ PICK_PX = 8
 AUTO_GRID_PX = 40
 #: a grid whose lines would be closer than this (pixels) is not drawn (RF-23)
 HIDDEN_GRID_PX = 4
+#: spec 006, RF-25: the ground surface, a green with a contrast of 3:1 or more on the canvas of each theme (the
+#: WCAG 2.1 minimum for graphics, as the state colours of OGR-CoreBlock); the truncation surface is dashed in
+#: the colour «caution» of the theme
+GROUND_COLOURS = {"light": "#007a5a", "dark": "#3ddc97"}
+
+
+def ground_colour(theme: str | None = None) -> str:
+    """The colour of the ground surface in ``theme`` (the current one by default)."""
+
+    theme = theme or current_theme()
+    return GROUND_COLOURS.get(theme, GROUND_COLOURS["light"])
 
 
 class SectionView(QWidget):
@@ -62,6 +74,10 @@ class SectionView(QWidget):
         self.setMinimumSize(200, 150)
         #: what is drawn
         self.section: tuple = ()
+        #: spec 006: the vertices of the ground surface and of the truncation surface, and whether this is closed
+        self.ground: tuple = ()
+        self.truncation: tuple = ()
+        self.truncation_closed = False
         self.preview: list = []
         self.selected: set[int] = set()
         self.markers: list = []
@@ -97,6 +113,15 @@ class SectionView(QWidget):
 
         self.section = tuple(vertices)
         self.markers = []
+        if self._auto_frame:
+            self.fit()
+        self.update()
+
+    def set_boundaries(self, ground, truncation, truncation_closed: bool) -> None:
+        """Spec 006, RF-25: the surfaces to draw (tuples of points, empty for none)."""
+
+        self.ground, self.truncation = tuple(ground), tuple(truncation)
+        self.truncation_closed = bool(truncation_closed)
         if self._auto_frame:
             self.fit()
         self.update()
@@ -141,7 +166,7 @@ class SectionView(QWidget):
     def fit(self) -> None:
         """RF-35, «Zoom All»: frame the section and what is being drawn, with a margin."""
 
-        points = list(self.section) + list(self.preview)
+        points = list(self.section) + list(self.preview) + list(self.ground) + list(self.truncation)
         if points:
             xs, ys = [p[0] for p in points], [p[1] for p in points]
             x0, y0, x1, y1 = min(xs), min(ys), max(xs), max(ys)
@@ -199,6 +224,10 @@ class SectionView(QWidget):
         shapes = []
         if self.section:
             shapes.append(SnapShape.polyline([SnapPoint(*p) for p in self.section], closed=True))
+        if self.ground:
+            shapes.append(SnapShape.polyline([SnapPoint(*p) for p in self.ground], closed=False))
+        if self.truncation:
+            shapes.append(SnapShape.polyline([SnapPoint(*p) for p in self.truncation], closed=self.truncation_closed))
         if self.preview:
             shapes.append(SnapShape.polyline([SnapPoint(*p) for p in self.preview], closed=False))
         return shapes
@@ -313,6 +342,7 @@ class SectionView(QWidget):
         elif self.empty_text and not self.preview:
             painter.setPen(QColor(theme_color("muted")))
             painter.drawText(self.rect(), Qt.AlignmentFlag.AlignCenter, self.empty_text)
+        self._paint_boundaries(painter)
         if self.preview:
             painter.setPen(QPen(accent, 1.6))
             path = QPainterPath(self.to_screen(*self.preview[0]))
@@ -352,6 +382,34 @@ class SectionView(QWidget):
             painter.drawLine(self.to_screen(i * step, y0), self.to_screen(i * step, y1))
         for j in range(j0, j1 + 1):
             painter.drawLine(self.to_screen(x0, j * step), self.to_screen(x1, j * step))
+
+    def surface_pens(self) -> dict[str, QPen]:
+        """Spec 006, RF-25 (B10): the pen of each surface — the ground continuous and thick, the truncation
+        dashed in another colour —, distinct between them and from the section (ink, 1.6 px)."""
+
+        ground = QPen(QColor(ground_colour()), 2.4)
+        truncation = QPen(QColor(theme_color("caution")), 2.0, Qt.PenStyle.DashLine)
+        return {"ground": ground, "truncation": truncation}
+
+    def _paint_boundaries(self, painter: QPainter) -> None:
+        pens = self.surface_pens()
+        for key, points, closed in (("ground", self.ground, False),
+                                    ("truncation", self.truncation, self.truncation_closed)):
+            if not points:
+                continue
+            painter.setPen(pens[key])
+            painter.setBrush(Qt.BrushStyle.NoBrush)
+            path = QPainterPath(self.to_screen(*points[0]))
+            for x, y in points[1:]:
+                path.lineTo(self.to_screen(x, y))
+            if closed:
+                path.closeSubpath()
+            painter.drawPath(path)
+            dot = QPen(pens[key].color(), 1.2)
+            painter.setPen(dot)
+            for x, y in points:
+                at = self.to_screen(x, y)
+                painter.drawEllipse(at, 2.5, 2.5)
 
     def _paint_markers(self, painter: QPainter) -> None:
         """RF-19: a cross where a refused section crosses itself."""

@@ -125,6 +125,23 @@ def value_text(wedge: dict, item: Field, units: str, joint: int | None = None,
     return unit_systems.write(value, item.quantity, units)
 
 
+#: spec 006, RF-21: what each origin of a cut is called (``truncation.SOURCES``), English texts of the interface
+CUT_TEXTS: dict[str, str] = {
+    "ground_surface": "the ground surface",
+    "truncation_surface": "the truncation surface",
+    "near_end_plane": "the near end truncation plane",
+    "far_end_plane": "the far end truncation plane",
+    "ground_plane": "the ground plane at the roof end",
+}
+
+
+def truncated_text(wedge: dict, words: Callable[[str], str] = tr) -> str:
+    """RF-21: what truncates ``wedge`` («the ground surface, …»), or "" when nothing does (a result written
+    before spec 006 has no such datum)."""
+
+    return ", ".join(words(CUT_TEXTS[source]) for source in wedge.get("truncated_by", ()) if source in CUT_TEXTS)
+
+
 def rows_of(fields: tuple[Field, ...], numbers=(1, 2, 3),
             words: Callable[[str], str] = tr) -> list[tuple[str, Field, int | None]]:
     """The rows of the table of the wedges: a field, or a field and each joint of the combination, whose

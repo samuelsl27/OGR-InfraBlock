@@ -19,6 +19,8 @@ from ogr_ui.testing import texts
 
 import ogr_infrablock
 from ogr_infrablock.api import units as unit_systems
+from ogr_infrablock.api.ops.boundaries import STEPS as BOUNDARY_STEPS
+from ogr_infrablock.api.ops.boundaries import SURFACE_NAMES
 from ogr_infrablock.api.ops.excavation import STEPS as EXCAVATION_STEPS
 from ogr_infrablock.api.ops.joints import STEPS as JOINT_STEPS
 from ogr_infrablock.api.ops.section import STEPS as SECTION_STEPS
@@ -29,7 +31,8 @@ from ogr_infrablock.core.messages import MESSAGES, TYPE_NAMES
 from ogr_infrablock.core.project.compute import ANALYSES
 from ogr_infrablock.gui.actions import ACTIONS, MENUS
 from ogr_infrablock.gui.combination_analyzer import FILTER_TEXTS, SORT_TEXTS, WORST_TEXTS
-from ogr_infrablock.gui.wedge_fields import FIELDS
+from ogr_infrablock.gui.dxf_dialog import TARGET_TEXTS
+from ogr_infrablock.gui.wedge_fields import CUT_TEXTS, FIELDS
 from ogr_infrablock.gui.import_joints import KIND_TEXTS
 from ogr_infrablock.gui.input_data import DIRECTION_TEXTS
 from ogr_infrablock.gui.section_commands import LETTER_WORDS
@@ -99,6 +102,8 @@ def declared_keys(messages=MESSAGES) -> set[str]:
     keys |= {header for _, header, _ in COLUMNS} | set(FAILURE_MODES.values()) | set(WORDS)
     keys |= {item.text for item in FIELDS} | set(SORT_TEXTS.values()) | set(FILTER_TEXTS.values())
     keys |= set(WORST_TEXTS.values())
+    keys |= set(BOUNDARY_STEPS.values()) | set(SURFACE_NAMES.values()) | set(TARGET_TEXTS.values())
+    keys |= set(CUT_TEXTS.values())
     return keys
 
 
@@ -123,12 +128,13 @@ def test_every_key_has_its_spanish_and_none_is_left_over():
 
 def test_no_key_has_two_spanish_texts_in_two_dictionaries():
     # spec 002: «File» of a dialog once hid «File» of the menu bar
-    from ogr_infrablock.i18n import es_excavation, es_joints, es_messages, es_project, es_section, es_wedges, es_window
+    from ogr_infrablock.i18n import es_boundaries, es_excavation, es_joints, es_messages, es_project, es_section, \
+        es_wedges, es_window
 
     seen: dict[str, str] = {}
     clashes = []
     for table in (es_messages.ES, es_window.ES, es_project.ES, es_section.ES, es_excavation.ES, es_joints.ES,
-                  es_wedges.ES):
+                  es_wedges.ES, es_boundaries.ES):
         for key, value in table.items():
             if key in seen and seen[key] != value:
                 clashes.append(key)

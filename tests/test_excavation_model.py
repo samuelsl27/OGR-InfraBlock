@@ -157,14 +157,15 @@ def test_the_two_parts_follow_the_section_and_a_new_project_has_their_defaults()
 
 
 def test_the_sample_of_version_3_opens_and_saves_as_the_sample_of_the_current_version():
-    # spec 004 raised the format to version 4 (the joints) and spec 005 to version 5 (the analysis «wedges»):
+    # spec 004 raised the format to version 4 (the joints), spec 005 to version 5 (the analysis «wedges») and
+    # spec 006 to version 6 (the surfaces and planes):
     # the sample of version 3 keeps its parts and is saved in the current version with the default joints
     data = (DATA / "format_v3.ogrib").read_bytes()
     loaded = fileformat.from_bytes(data, UNIT_KEYS)
     assert loaded.converted_from == 3 and loaded.project.section("section") == default_section()
     assert loaded.project.section("excavation") == Excavation()
     again = fileformat.to_bytes(loaded.project, loaded.results, "0.0.0", "0.0.0")
-    assert again == (DATA / "format_v5.ogrib").read_bytes()
+    assert again == (DATA / "format_v6.ogrib").read_bytes()
     assert b'"format_version": 3' in data
 
 
@@ -192,4 +193,4 @@ def test_a_project_with_every_datum_changed_goes_and_comes_back():
         assert error.path == "model.excavation.plunge"
     else:
         raise AssertionError("a plunge of 120° was accepted")
-    assert b'"format_version": 5' in data
+    assert b'"format_version": 6' in data

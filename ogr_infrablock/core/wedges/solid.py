@@ -3,6 +3,9 @@
 """A wedge as a block of OGR-CoreBlock and its measures (spec 005, RF-1, RF-10 to RF-12; plan, «La cuña 3D
 la calcula ``geometry.block``» and «Medidas»).
 
+A wedge cut by a surface or a plane (spec 006) has, besides, half-spaces of kind «clip» (``FaceKind.CLIP``)
+whose source is the origin of the cut (``truncation.SOURCES``): its faces are neither joints nor exposed.
+
 A wedge is the intersection of half-spaces nᵢ · x ≤ dᵢ (global axes x East, y North, z up; OGR-CoreBlock 004,
 RF-1): the three joints of its code through its apex and, for a perimeter wedge, the triangles of its region
 in the section extruded along the axis: their sides on the section are free faces (the surface of the
@@ -21,19 +24,22 @@ from dataclasses import dataclass
 import numpy as np
 from ogr_coreblock.geometry import BlockLayout, FaceKind, block, extent, trace_lengths
 
-from ogr_infrablock.core.wedges.perimeter import Pyramid, Region
+from ogr_infrablock.core.wedges.perimeter import Pyramid, Region, triangulate
+from ogr_infrablock.core.wedges.truncation import EXCAVATION, JOINT, SOURCES, Piece
 
 
 @dataclass(frozen=True)
 class Solid:
     """The half-spaces of a wedge: ``normals`` (M, 3) and ``ds`` (M,), the first three its joints, with
     their ``layout``; ``free_segments[j]`` are the segments of the section (from 1) the half-space j lies on,
-    empty for a joint, a partition or the plane of a face of the tunnel."""
+    empty for a joint, a partition or the plane of a face of the tunnel; ``clips[j]`` the origin of a cut
+    half-space (spec 006), None for any other."""
 
     normals: np.ndarray
     ds: np.ndarray
     layout: BlockLayout
     free_segments: tuple[tuple[int, ...], ...]
+    clips: tuple[str | None, ...] = ()
 
     @property
     def free(self) -> np.ndarray:
@@ -98,6 +104,67 @@ def perimeter_solid(region: Region, pyramid: Pyramid, frame: np.ndarray, joint_n
     return Solid(np.array(normals), np.array(ds), layout, tuple(segments))
 
 
+def cut_solid(pieces: list[Piece], pyramid: Pyramid, apex: tuple[float, float], frame: np.ndarray,
+              joint_numbers=(1, 2, 3)) -> Solid:
+    """Spec 006, RF-3, RF-10, RF-20: the half-spaces and the convex parts of a perimeter wedge whose region
+    the surfaces have cut into ``pieces`` (``truncation.cut_region``); ``apex`` is that of the wedge before
+    the cut (local x, y). Each piece is cut into triangles as the region is; a side on the excavation is a
+    free face, a side of the cone is left to the joints, a side made by a surface is a «clip» with its
+    origin, and a diagonal is a partition (plan, «La cuña recortada como bloque de OGR-CoreBlock»)."""
+
+    frame = np.asarray(frame, dtype=float)
+    normals, ds = joint_half_spaces(pyramid, to_global(frame, *apex))
+    normals, ds = list(normals), list(ds)
+    kinds = [int(FaceKind.JOINT)] * 3
+    sources = list(joint_numbers)
+    segments: list[tuple[int, ...]] = [(), (), ()]
+    clips: list[str | None] = [None, None, None]
+    planes: dict[tuple, int] = {}
+    rows = []
+    for number, piece in enumerate(pieces):
+        outline = [np.asarray(point, dtype=float) for point in piece.points]
+        n = len(outline)
+        for triangle in triangulate(piece.points):
+            row = {0: 1, 1: 1, 2: 1}
+            for k in range(3):
+                u, v = triangle[k], triangle[(k + 1) % 3]
+                a, b = outline[u], outline[v]
+                step = b - a
+                m = np.array([step[1], -step[0]]) / math.hypot(*step)  # out of the triangle (anticlockwise)
+                outer = (v - u) % n == 1
+                side = piece.sides[u] if outer else None
+                if side is not None and side.kind == JOINT:
+                    continue  # a side of the cone: the joints already bound the wedge there
+                key = (number, "side", u) if outer else (number, "diagonal", min(u, v), max(u, v))
+                if key not in planes:
+                    planes[key] = len(normals)
+                    normals.append(m[0] * frame[0] + m[1] * frame[1])
+                    ds.append(float(m @ a))
+                    if side is None:
+                        kinds.append(int(FaceKind.PARTITION))
+                        sources.append(-1)
+                        segments.append(())
+                        clips.append(None)
+                    elif side.kind == EXCAVATION:
+                        kinds.append(int(FaceKind.FREE))
+                        sources.append(side.segments[0])
+                        segments.append(side.segments)
+                        clips.append(None)
+                    else:
+                        kinds.append(int(FaceKind.CLIP))
+                        sources.append(SOURCES.index(side.source))
+                        segments.append(())
+                        clips.append(side.source)
+                    row[planes[key]] = 1
+                else:
+                    row[planes[key]] = -1  # a diagonal, the other side of the triangle that made it
+            rows.append(row)
+    m_count = len(normals)
+    parts = tuple(tuple(row.get(j, 0) for j in range(m_count)) for row in rows)
+    layout = BlockLayout(tuple(kinds), tuple(sources), parts)
+    return Solid(np.array(normals), np.array(ds), layout, tuple(segments), tuple(clips))
+
+
 # ------------------------------------------------------------ the measures (RF-10, RF-11)
 
 
@@ -109,7 +176,8 @@ class Measures:
     faces); ``exposed`` (3,), Σ aₖ n̂ₖ of the free faces, normals towards the opening (RF-13); ``z_length``,
     the extent of the free faces along the axis (RF-10, «the exposed length of the wedge in the direction
     of the tunnel axis»); ``segment_area``, the exposed area on each segment of the section; ``code``, the
-    code of OGR-CoreBlock (0 when the block is a block)."""
+    code of OGR-CoreBlock (0 when the block is a block); ``clip_area``, the area of the faces of each cut
+    (spec 006), by its origin."""
 
     volume: float
     centroid: np.ndarray
@@ -121,6 +189,7 @@ class Measures:
     z_length: float
     segment_area: dict
     code: int
+    clip_area: dict | None = None
 
 
 def measures(solid: Solid, frame: np.ndarray) -> Measures:
@@ -147,6 +216,10 @@ def measures(solid: Solid, frame: np.ndarray) -> Measures:
     for j in np.flatnonzero(free):
         for segment in solid.free_segments[j][:1]:  # collinear segments share one plane: the first
             segment_area[segment] = segment_area.get(segment, 0.0) + float(area[j])
+    clip_area: dict[str, float] = {}
+    for j, source in enumerate(solid.clips):
+        if source is not None:
+            clip_area[source] = clip_area.get(source, 0.0) + float(area[j])
     return Measures(float(result.volume[0]), np.asarray(result.centroid[0]), area[:3].copy(),
                     np.asarray(result.persistence[0][:3]), np.asarray(traces[:3]), float(area[free].sum()),
-                    (area[free, None] * normal[free]).sum(axis=0), z_length, segment_area, code)
+                    (area[free, None] * normal[free]).sum(axis=0), z_length, segment_area, code, clip_area)

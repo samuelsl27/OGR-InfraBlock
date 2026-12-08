@@ -10,6 +10,11 @@ weight, the seismic force and the design factor of safety of the excavation (spe
 ``equilibrium_arguments``) and, for the support pressure, Σ aₖ n̂ₖ of the exposed face (the theory manual of
 the reference program, §2.2.1: a passive pressure normal to each polygon of the face).
 
+The surfaces and planes of spec 006 cut the largest wedge before its equilibrium (its RF-23): a perimeter wedge
+cut by the ground or the truncation surface (``truncation``), an end wedge by the truncation plane of its end or,
+at the roof of a shaft, by the ground plane. The faces of a cut are no joints: the equilibrium takes only the
+three joint faces (its RF-12). A cut wedge keeps its number and the name of the wedge before the cut.
+
 Units: forces and weights in kN, pressures and stresses in kPa, lengths in m, areas in m², volumes in m³,
 angles in degrees; directions in the global axes x East, y North, z up.
 """
@@ -32,11 +37,13 @@ from ogr_infrablock.core.joints.calculation import design_wedge_joints, wedge_jo
 from ogr_infrablock.core.joints.combinations import parallel_pairs
 from ogr_infrablock.core.messages import Said, say
 from ogr_infrablock.core.section import geometry
-from ogr_infrablock.core.wedges import ends, perimeter
-from ogr_infrablock.core.wedges.solid import measures, perimeter_solid
+from ogr_infrablock.core.wedges import ends, perimeter, truncation
+from ogr_infrablock.core.wedges.solid import cut_solid, measures, perimeter_solid
 
 #: RF-17: a wedge of less volume than this (m³) is too small to be a wedge
 MIN_VOLUME = 1e-9
+#: spec 006: a face of a cut with less area than this (m²) is no face: the cut does not touch the wedge
+MIN_CUT_AREA = 1e-12
 #: the keys of the failure modes in the data of a wedge (RF-15)
 MODE_KEYS = {FailureMode.STABLE: "stable", FailureMode.FALLS: "falling", FailureMode.LIFTS: "lifting",
              FailureMode.SLIDING_ONE: "sliding_one", FailureMode.SLIDING_TWO: "sliding_two"}
@@ -67,7 +74,11 @@ class Wedge:
     ``required_pressure`` is NaN when no pressure brings it to the design factor of safety (RF-14);
     ``sliding_joints`` are the numbers of the joints it slides on; ``direction`` (E, N, Up) and ``trend``,
     ``plunge`` are None when it does not move. ``apex`` (local x, y, z) and ``outline`` (local x, y: its
-    region in the section, or its face) are enough to build it again (plan, «Modelo de datos»)."""
+    region in the section, or its face) are enough to build it again (plan, «Modelo de datos»).
+
+    Spec 006: ``truncated_by``, the origins of the cuts that bound it (``truncation.SOURCES``); ``pieces``, its
+    region once cut (``truncation.Piece``, each side with its kind), empty when no surface cuts it; and
+    ``cut_distance``, the distance from the face of the plane that cuts an end wedge."""
 
     number: int
     kind: str
@@ -96,6 +107,9 @@ class Wedge:
     apex: tuple[float, float, float]
     outline: tuple[tuple[float, float], ...]
     end: str | None = None
+    truncated_by: tuple[str, ...] = ()
+    pieces: tuple = ()
+    cut_distance: float | None = None
 
     @property
     def code_text(self) -> str:
@@ -119,7 +133,9 @@ class Wedge:
                             "persistence": j.persistence, "trace": j.trace, "normal_force": j.normal_force,
                             "water_force": j.water_force, "shear_strength": j.shear_strength} for j in self.joints],
                 "segments": list(self.segments), "apex": list(self.apex),
-                "outline": [list(point) for point in self.outline]}
+                "outline": [list(point) for point in self.outline],
+                "truncated_by": list(self.truncated_by), "pieces": [piece.data() for piece in self.pieces],
+                "cut_distance": self.cut_distance}
 
 
 @dataclass(frozen=True)
@@ -169,10 +185,45 @@ class _Shape:
     outline: tuple[tuple[float, float], ...]
     segments: tuple[int, ...]
     centre: tuple[float, float]  # the local x, y of its centroid
+    truncated_by: tuple[str, ...] = ()
+    pieces: tuple = ()
+    cut_distance: float | None = None
+    reason: Said | None = None  # why it is not valid, known before its equilibrium
 
 
-def _perimeter_shapes(section, frame, normals, numbers) -> tuple[list[_Shape], list[tuple[str, Said]]]:
-    shapes, not_formed = [], []
+def _cut_by(size) -> tuple[str, ...]:
+    """The origins of the cuts with a face on the wedge, in the order of ``truncation.SOURCES``."""
+
+    area = size.clip_area or {}
+    return tuple(source for source in truncation.SOURCES if area.get(source, 0.0) > MIN_CUT_AREA)
+
+
+def _perimeter_cut(section, frame, numbers, code, shape, where, cuts):
+    """Spec 006, RF-3, RF-10, RF-20: the measures, apex height, segments, pieces and origins of the perimeter
+    wedge of ``where`` cut by the polylines ``cuts``, None when they do not cut it, or what to say when the
+    cut cannot be computed."""
+
+    if not cuts:
+        return None
+    pieces = truncation.cut_region(where.outline, truncation.region_sides(where.edge_segments), cuts)
+    if not pieces:
+        return None
+    try:
+        size = measures(cut_solid(pieces, shape, where.apex, frame, numbers), frame)
+    except ValueError:  # a piece the triangulation cannot cut into triangles (plan, «Riesgos»)
+        return say("wedge.cut_failed", number=code + 1)
+    by = _cut_by(size)
+    if not by:
+        return None
+    height = max(perimeter.apex_height(section, point) for piece in pieces for point in piece.points)
+    segments = tuple(sorted({s for piece in pieces for side in piece.sides if side.kind == truncation.EXCAVATION
+                             for s in side.segments}))
+    return size, height, segments, tuple(pieces), by
+
+
+def _perimeter_shapes(section, frame, normals, numbers, cuts=()) -> tuple[list[_Shape], list[tuple[str, Said]],
+                                                                          list[Said]]:
+    shapes, not_formed, notes = [], [], []
     for code in range(8):
         shape = perimeter.pyramid(normals, code)
         cone = perimeter.plane_cone(shape, frame)
@@ -188,12 +239,22 @@ def _perimeter_shapes(section, frame, normals, numbers) -> tuple[list[_Shape], l
             not_formed.append((perimeter.code_text(code), say("wedge.no_room")))
             continue
         centre = (float(size.centroid @ frame[0]), float(size.centroid @ frame[1])) if size.code == 0 else where.apex
-        shapes.append(_Shape(code + 1, "perimeter", None, shape, size, perimeter.apex_height(section, where.apex),
-                             (where.apex[0], where.apex[1], 0.0), where.outline, where.segments, centre))
-    return shapes, not_formed
+        height, segments, pieces, by = perimeter.apex_height(section, where.apex), where.segments, (), ()
+        cut = _perimeter_cut(section, frame, numbers, code, shape, where, cuts)
+        if isinstance(cut, Said):
+            notes.append(cut)
+        elif cut is not None:
+            size, height, segments, pieces, by = cut
+        shapes.append(_Shape(code + 1, "perimeter", None, shape, size, height, (where.apex[0], where.apex[1], 0.0),
+                             where.outline, segments, centre, by, pieces))
+    return shapes, not_formed, notes
 
 
-def _end_shapes(section, frame, normals, numbers) -> tuple[list[_Shape], list[Said]]:
+def _end_shapes(section, frame, normals, numbers, planes=None) -> tuple[list[_Shape], list[Said]]:
+    """The end wedges; ``planes[end]``, the plane that cuts it (distance, origin), or None (spec 006, RF-15,
+    RF-18)."""
+
+    planes = planes or {}
     shapes, notes = [], []
     for end in ("near", "far"):
         shape = ends.end_pyramid(normals, frame, end)
@@ -201,10 +262,18 @@ def _end_shapes(section, frame, normals, numbers) -> tuple[list[_Shape], list[Sa
         if face is None:
             notes.append(say("wedge.no_end", number=9 if end == "near" else 10))
             continue
-        size = measures(ends.end_solid(shape, frame, end, face, numbers), frame)
         number = 9 if end == "near" else 10
-        shapes.append(_Shape(number, "end", end, shape, size, face.h,
-                             (face.apex[0], face.apex[1], ends.ENDS[end] * face.h), face.vertices, (), face.apex))
+        plane = planes.get(end)
+        cut = plane if plane is not None and plane[0] < face.h else None  # beyond the apex it cuts nothing
+        size = measures(ends.end_solid(shape, frame, end, face, numbers, cut=cut), frame)
+        height, by, reason = face.h, (), None
+        if cut is not None:
+            height, by = cut[0], (cut[1],)
+            if size.volume < MIN_VOLUME:
+                reason = say("wedge.truncated_away")
+        shapes.append(_Shape(number, "end", end, shape, size, height,
+                             (face.apex[0], face.apex[1], ends.ENDS[end] * face.h), face.vertices, (), face.apex,
+                             by, (), None if cut is None else float(cut[0]), reason))
     return shapes, notes
 
 
@@ -228,10 +297,12 @@ def compute_wedges(project) -> WedgeSet:
     frame = axes(trend, plunge)
     joints = wedge_joints(project)
     section = np.asarray(section_value.vertices, dtype=float)
-    shapes, not_formed = _perimeter_shapes(section, frame, joints.normals, joints.numbers)
-    notes: list[Said] = []
+    cuts, notes = truncation.active_cuts(project)
+    shapes, not_formed, cut_notes = _perimeter_shapes(section, frame, joints.normals, joints.numbers, cuts)
+    notes += cut_notes
     if options.end_wedges:
-        end_shapes, end_notes = _end_shapes(section, frame, joints.normals, joints.numbers)
+        end_shapes, end_notes = _end_shapes(section, frame, joints.normals, joints.numbers,
+                                            truncation.end_cuts(project))
         shapes += end_shapes
         notes += end_notes
     centre = geometry.centroid(section_value.vertices)
@@ -269,7 +340,9 @@ def _equilibrium(project, shapes: list[_Shape], joints, frame, trend, plunge, ce
         weight = rock_weight(excavation, shape.size.volume)
         angle = perimeter.apex_angle(shape.pyramid)
         reason = None
-        if not measurable[i] or not bool(result.valid[i]):
+        if shape.reason is not None:
+            reason = shape.reason
+        elif not measurable[i] or not bool(result.valid[i]):
             reason = say("wedge.too_small")
         else:
             reason = size_problem(excavation, weight, angle)
@@ -298,7 +371,8 @@ def _equilibrium(project, shapes: list[_Shape], joints, frame, trend, plunge, ce
             apex_height=shape.apex_height, apex_angle=angle,
             direction=tuple(float(v) for v in result.direction[i]) if moves else None,
             trend=float(result.trend[i]) if moves else None, plunge=float(result.plunge[i]) if moves else None,
-            joints=faces, segments=shape.segments, apex=shape.apex, outline=shape.outline))
+            joints=faces, segments=shape.segments, apex=shape.apex, outline=shape.outline,
+            truncated_by=shape.truncated_by, pieces=shape.pieces, cut_distance=shape.cut_distance))
     return wedges
 
 

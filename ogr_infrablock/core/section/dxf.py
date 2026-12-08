@@ -27,7 +27,7 @@ from __future__ import annotations
 import math
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Iterator, Mapping
+from typing import Collection, Iterator, Mapping
 
 from ogr_infrablock.core.messages import ProjectError, say
 from ogr_infrablock.core.section.templates import arc_points, arc_segments
@@ -406,10 +406,10 @@ def _group(code: int, value) -> str:
     return f"{code:>3}\n{value}\n"
 
 
-def write_dxf(layers: Mapping[str, tuple[Point, ...]]) -> str:
+def write_dxf(layers: Mapping[str, tuple[Point, ...]], open_layers: Collection[str] = ()) -> str:
     """A DXF R12 (AC1009) in text form with each polygon of ``layers`` as a closed 2D ``POLYLINE``
-    in its layer, in metres (``$INSUNITS`` 6). Coordinates with all the figures of a float, so a file
-    read back gives the same vertices."""
+    in its layer, in metres (``$INSUNITS`` 6), but those of ``open_layers``, open (the surfaces of spec
+    006). Coordinates with all the figures of a float, so a file read back gives the same vertices."""
 
     out = [_group(0, "SECTION"), _group(2, "HEADER"), _group(9, "$ACADVER"), _group(1, "AC1009"),
            _group(9, "$INSUNITS"), _group(70, 6), _group(0, "ENDSEC"),
@@ -423,7 +423,7 @@ def write_dxf(layers: Mapping[str, tuple[Point, ...]]) -> str:
     out += [_group(0, "ENDTAB"), _group(0, "ENDSEC"), _group(0, "SECTION"), _group(2, "ENTITIES")]
     for name, points in layers.items():
         out += [_group(0, "POLYLINE"), _group(8, name), _group(66, 1), _group(10, 0.0), _group(20, 0.0),
-                _group(30, 0.0), _group(70, 1)]
+                _group(30, 0.0), _group(70, 0 if name in open_layers else 1)]
         for x, y in points:
             out += [_group(0, "VERTEX"), _group(8, name), _group(10, repr(float(x))), _group(20, repr(float(y))),
                     _group(30, 0.0)]
@@ -432,9 +432,9 @@ def write_dxf(layers: Mapping[str, tuple[Point, ...]]) -> str:
     return "".join(out)
 
 
-def save_dxf(path: str | Path, layers: Mapping[str, tuple[Point, ...]]) -> None:
+def save_dxf(path: str | Path, layers: Mapping[str, tuple[Point, ...]], open_layers: Collection[str] = ()) -> None:
     """Write :func:`write_dxf` to ``path`` atomically (as the project file, spec 001 RF-10)."""
 
     from ogr_infrablock.core.project.fileformat import write_file
 
-    write_file(Path(path), write_dxf(layers).encode("ascii"))
+    write_file(Path(path), write_dxf(layers, open_layers).encode("ascii"))

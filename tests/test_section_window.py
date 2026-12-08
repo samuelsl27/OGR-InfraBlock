@@ -165,7 +165,7 @@ def test_a_drawing_with_two_contours_asks_which_is_the_section():
         ok = dialog.buttons.button(dialog.buttons.StandardButton.Ok)
         assert not ok.isEnabled()
         dialog.contours.setCurrentRow(1)
-        assert ok.isEnabled() and dialog.preview.chosen == 1
+        assert ok.isEnabled() and dialog.preview.chosen == ("closed", 1)
         dialog.accept()
         assert _section(window).vertices == QUICK_START_SECTION and _steps(window) == ["Import DXF"]
 
