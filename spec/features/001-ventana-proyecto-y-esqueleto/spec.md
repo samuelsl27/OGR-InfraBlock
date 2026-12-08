@@ -50,6 +50,9 @@ publicó el buscador de órdenes en `ogr-gui` v0.2.1 (su respuesta está en `../
 `v0.1.0` de OGR-CoreBlock fija `ogr-gui` v0.2.0: RF-28 espera a la etiqueta de OGR-CoreBlock que
 suba esa fijación (T31).]
 
+[2026-12-08, más tarde: OGR-CoreBlock etiquetó la `v0.1.1`, compatible, con `ogr-gui` v0.2.1 en su
+`[gui]`. Este repositorio la fija y la tiene instalada: el buscador de órdenes cuenta como hecho.]
+
 Última reevaluación: 2026-12-07 (`/sdd-clarify`), contra C-001, C-002, C-009 y C-012 terminadas y
 sus avisos a OGR InfraBlock en `../../Promps/`; OGR-GUI `v0.2.0` (`ogr_ui`); la spec S-001 de OGR
 SupraBlock (aprobada ese día) y su código de las tareas T1–T11; las specs 002–015 de este
