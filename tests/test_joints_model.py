@@ -231,16 +231,17 @@ DATA = Path(__file__).resolve().parent / "data"
 
 def test_the_part_follows_the_excavation_and_a_new_project_has_its_defaults():
     assert list(SECTIONS)[:5] == ["settings", "section", "analysis", "excavation", "joints"]
-    assert SECTIONS["joints"].since == 4 and fileformat.CURRENT_VERSION == 6
+    assert SECTIONS["joints"].since == 4 and fileformat.CURRENT_VERSION >= 6
     assert default_project("metric_kpa").section("joints") == JOINTS.default()
 
 
 def test_the_sample_of_version_4_opens_with_its_joints_and_saves_as_the_current_version():
-    # spec 005 raised the format to version 5 (the analysis «wedges») and spec 006 to 6: the joints of version 4 stay
+    # spec 005 raised the format to version 5 (the analysis «wedges») spec 006 to 6 and spec 007 to 7: the joints of version 4 stay,
+    # with «none» as their water
     data = (DATA / "format_v4.ogrib").read_bytes()
     loaded = fileformat.from_bytes(data, UNIT_KEYS)
     assert loaded.converted_from == 4 and loaded.project.section("joints") == JOINTS.default()
-    current = (DATA / "format_v6.ogrib").read_bytes()
+    current = (DATA / "format_v7.ogrib").read_bytes()
     assert fileformat.to_bytes(loaded.project, loaded.results, "0.0.0", "0.0.0") == current
     assert b'"format_version": 4' in data
 

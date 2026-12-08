@@ -36,6 +36,7 @@ from ogr_infrablock.core.project.sections import (
     expect_object,
     expect_text,
 )
+from ogr_infrablock.core.water.model import WaterPressure, read_water, write_water
 
 #: the strength models of OGR-CoreBlock 005 by the key the file writes (RF-7)
 MODEL_KEYS: dict[StrengthModel, str] = {StrengthModel.MOHR_COULOMB: "mohr_coulomb",
@@ -78,7 +79,8 @@ class JointProperty:
     """A joint property (RF-7): ``model`` is the key of its strength model (``mohr_coulomb``,
     ``barton_bandis``, ``power_curve``); ``parameters`` the parameters of each of the three models, by
     their key, in the order of ``MODELS[model].parameters`` of OGR-CoreBlock 005 (kPa and degrees; the a
-    of the power curve in kPa^(1−b)); ``waviness`` the waviness angle, degrees."""
+    of the power curve in kPa^(1−b)); ``waviness`` the waviness angle, degrees; ``water`` its water pressure
+    (spec 007, RF-1)."""
 
     key: str
     name: str
@@ -86,6 +88,7 @@ class JointProperty:
     model: str = "mohr_coulomb"
     parameters: Mapping[str, tuple[float, ...]] = field(default_factory=_default_parameters)
     waviness: float = 0.0
+    water: WaterPressure = WaterPressure()
 
     def __post_init__(self) -> None:
         object.__setattr__(self, "parameters",
@@ -208,7 +211,7 @@ def _whole(value: Any) -> int | None:
 
 
 def read_property(data: Any, path: str) -> JointProperty:
-    data = expect_object(data, path, ("key", "name", "colour", "model", "parameters", "waviness"))
+    data = expect_object(data, path, ("key", "name", "colour", "model", "parameters", "waviness", "water"))
     key = expect_text(data["key"], _at(path, "key"))
     name = expect_text(data["name"], _at(path, "name"))
     colour = expect_text(data["colour"], _at(path, "colour"))
@@ -226,12 +229,14 @@ def read_property(data: Any, path: str) -> JointProperty:
             raise FieldError("joints.parameters", at, count=len(infos))
         parameters[key_of_model] = tuple(in_range(v, _item(at, i), info) for i, (v, info) in enumerate(zip(values, infos)))
     waviness = in_range(data["waviness"], _at(path, "waviness"), WAVINESS)
-    return JointProperty(key, name, colour, model, parameters, waviness)
+    water = read_water(data["water"], _at(path, "water"))
+    return JointProperty(key, name, colour, model, parameters, waviness, water)
 
 
 def write_property(value: JointProperty) -> dict:
     return {"key": value.key, "name": value.name, "colour": value.colour, "model": value.model,
-            "parameters": {key: list(value.parameters[key]) for key in MODELS_BY_KEY}, "waviness": value.waviness}
+            "parameters": {key: list(value.parameters[key]) for key in MODELS_BY_KEY}, "waviness": value.waviness,
+            "water": write_water(value.water)}
 
 
 def read_joint(data: Any, path: str) -> Joint:
@@ -300,11 +305,13 @@ class JointsPart:
     def fingerprint_data(self, value: Joints) -> list:
         # RF-14, RF-32: only the joints of the combination act, in the order of their roles, with the
         # strength of the model they use; names, colours, keys, the joints and properties no joint of the
-        # combination uses and the parameters of the other models change no result
+        # combination uses and the parameters of the other models change no result; spec 007, RF-19: the water of
+        # the type chosen
         out = []
         for joint in value.chosen():
             prop = value.property_of(joint)
-            out.append([joint.dip, joint.dip_direction, prop.model, list(prop.parameters[prop.model]), prop.waviness])
+            out.append([joint.dip, joint.dip_direction, prop.model, list(prop.parameters[prop.model]), prop.waviness,
+                        prop.water.acting()])
         return out
 
 

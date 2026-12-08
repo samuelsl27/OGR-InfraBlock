@@ -36,9 +36,12 @@ def test_every_operation_is_used_by_some_action_or_is_for_agents():
     # spec 004: joints_set is for agents (the window puts its joints with input_data_set, in one step with the
     # rest of «Input Data»); excavation_set is the panel of the axis's (spec 003), which is not an action;
     # spec 005: wedge_get, one wedge by its number, is for agents (the window shows them all); spec 006:
-    # boundaries_get too (the window reads the document)
+    # boundaries_get too (the window reads the document); spec 007: water_grid_get too, and reading and exporting a
+    # grid as a file in internal units (the dialog of the grid reads and writes its table in the units of the
+    # project, as the table of coordinates does)
     assert set(OPERATIONS) - used == {"project_validate", "project_summary", "section_get", "section_check",
-                                      "joints_set", "excavation_set", "wedge_get", "boundaries_get"}
+                                      "joints_set", "excavation_set", "wedge_get", "boundaries_get",
+                                      "water_grid_get", "water_grid_read", "water_grid_export"}
 
 
 def test_the_same_edit_by_the_window_and_by_the_api_leaves_the_same_document():

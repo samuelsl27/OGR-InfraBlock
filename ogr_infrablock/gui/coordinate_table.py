@@ -9,6 +9,10 @@ gives and takes it); import and export text separated by commas, semicolons, tab
 (``core.section.coordinates``). An empty row is left out. While a cell is not a number, OK is grey
 with the row said (B6). Opened with ``open()`` (AGENTS.md); the window reads :meth:`points` when it
 is accepted.
+
+Spec 007 (RF-10, RF-11): a third column, a value with its own header and quantity (the grid of water pressures,
+``gui.water_grid_dialog``); its quantity may change while the dialog is open, and its numbers are then read in
+the new unit, as they are written.
 """
 
 from __future__ import annotations
@@ -28,7 +32,7 @@ from ogr_ui.numbers import read_number
 from ogr_ui.themes import theme_color
 
 from ogr_infrablock.core.messages import ProjectError
-from ogr_infrablock.core.section.coordinates import read_table, write_table
+from ogr_infrablock.core.section.coordinates import read_table, write_rows, write_table
 from ogr_infrablock.gui import questions
 from ogr_infrablock.gui.said import text_of
 
@@ -45,13 +49,16 @@ def _written(value: float) -> str:
 
 
 class CoordinateTableDialog(QDialog):
-    def __init__(self, parent, points, units: Units) -> None:
+    """``extra``: the header (translated, without its unit) and the quantity of a third column (spec 007)."""
+
+    def __init__(self, parent, points, units: Units, extra: tuple[str, Quantity] | None = None) -> None:
         super().__init__(parent)
         self.units = units
         self.setWindowTitle(tr("Coordinate Table"))
-        symbol = units.symbol(Quantity.LENGTH)
-        self.table = QTableWidget(0, 2)
-        self.table.setHorizontalHeaderLabels([f"X ({symbol})", f"Y ({symbol})"])
+        self.quantities = [Quantity.LENGTH, Quantity.LENGTH] + ([extra[1]] if extra else [])
+        self.table = QTableWidget(0, len(self.quantities))
+        self._extra_header = extra[0] if extra else ""
+        self._headers()
         self.table.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeMode.Stretch)
         self.table.setSelectionBehavior(QAbstractItemView.SelectionBehavior.SelectRows)
         self.table.itemChanged.connect(self.gate)
@@ -59,6 +66,9 @@ class CoordinateTableDialog(QDialog):
         self.message.setWordWrap(True)
         self.message.setStyleSheet(f"color: {theme_color('error')};")
         self.buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Ok | QDialogButtonBox.StandardButton.Cancel)
+        # the buttons in the language of the program, as «Input Data» has them (owner's request of 2026-12-08)
+        self.buttons.button(QDialogButtonBox.StandardButton.Ok).setText(tr("OK"))
+        self.buttons.button(QDialogButtonBox.StandardButton.Cancel).setText(tr("Cancel"))
         self.buttons.accepted.connect(self.accept)
         self.buttons.rejected.connect(self.reject)
         self.actions: dict[str, QAction] = {}
@@ -90,17 +100,42 @@ class CoordinateTableDialog(QDialog):
         layout.addWidget(self.table, 1)
         layout.addWidget(self.message)
         layout.addWidget(self.buttons)
-        for x, y in points:
-            self._set_row(self.table.rowCount(), (x, y), internal=True)
+        for point in points:
+            self._set_row(self.table.rowCount(), point, internal=True)
         self._sized = False
+        self.gate()
+
+    @property
+    def columns(self) -> int:
+        return len(self.quantities)
+
+    def _headers(self) -> None:
+        symbol = self.units.symbol(Quantity.LENGTH)
+        labels = [f"X ({symbol})", f"Y ({symbol})"]
+        if self.columns == 3:
+            labels.append(self._extra_header + f" ({self.units.symbol(self.quantities[2])})")
+        self.table.setHorizontalHeaderLabels(labels)
+
+    def set_extra(self, header: str, quantity: Quantity) -> None:
+        """Spec 007: the header and the quantity of the third column; its numbers are read again in the new unit,
+        as they are written."""
+
+        self._extra_header = header
+        self.quantities[2] = quantity
+        for row in range(self.table.rowCount()):
+            item = self.table.item(row, 2)
+            if item is not None:
+                item.setData(_VALUE, None)
+        self._headers()
         self.gate()
 
     # -------------------------------------------------------- cells
 
-    def _cell(self, value: float, internal: bool) -> QTableWidgetItem:
-        shown = self.units.shown(value, Quantity.LENGTH) if internal else value
+    def _cell(self, value: float, internal: bool, column: int = 0) -> QTableWidgetItem:
+        quantity = self.quantities[column]
+        shown = self.units.shown(value, quantity) if internal else value
         item = QTableWidgetItem(_written(shown))
-        item.setData(_VALUE, value if internal else self.units.internal(value, Quantity.LENGTH))
+        item.setData(_VALUE, value if internal else self.units.internal(value, quantity))
         item.setData(_WRITTEN, item.text())
         return item
 
@@ -109,7 +144,7 @@ class CoordinateTableDialog(QDialog):
         if row >= self.table.rowCount():
             self.table.insertRow(row)
         for column, value in enumerate(pair):
-            self.table.setItem(row, column, self._cell(float(value), internal))
+            self.table.setItem(row, column, self._cell(float(value), internal, column))
         self.table.blockSignals(blocked)
 
     def _value(self, row: int, column: int) -> float | None:
@@ -121,25 +156,25 @@ class CoordinateTableDialog(QDialog):
             return None
         if item.data(_WRITTEN) == item.text() and item.data(_VALUE) is not None:
             return float(item.data(_VALUE))
-        return self.units.internal(read_number(text), Quantity.LENGTH)
+        return self.units.internal(read_number(text), self.quantities[column])
 
-    def points(self) -> list[tuple[float, float]]:
-        """The vertices of the table in metres, its empty rows left out."""
+    def points(self) -> list[tuple[float, ...]]:
+        """The rows of the table in internal units (the vertices in metres), its empty rows left out."""
 
         points = []
         for row in range(self.table.rowCount()):
-            x, y = self._value(row, 0), self._value(row, 1)
-            if x is not None and y is not None:
-                points.append((x, y))
+            values = [self._value(row, column) for column in range(self.columns)]
+            if None not in values:
+                points.append(tuple(values))
         return points
 
     def problem(self) -> str:
         for row in range(self.table.rowCount()):
             try:
-                values = [self._value(row, 0), self._value(row, 1)]
+                values = [self._value(row, column) for column in range(self.columns)]
             except ValueError:
                 return tr("Row {row}: write a number with a decimal point").format(row=row + 1)
-            if values.count(None) == 1:
+            if 0 < values.count(None) < self.columns:
                 return tr("Row {row}: write a number with a decimal point").format(row=row + 1)
         return ""
 
@@ -185,7 +220,7 @@ class CoordinateTableDialog(QDialog):
     def copy(self) -> None:
         lines = []
         for row in self._selected_rows():
-            cells = [self.table.item(row, c).text() if self.table.item(row, c) else "" for c in (0, 1)]
+            cells = [self.table.item(row, c).text() if self.table.item(row, c) else "" for c in range(self.columns)]
             lines.append("\t".join(cells))
         QApplication.clipboard().setText("\n".join(lines))
 
@@ -201,7 +236,7 @@ class CoordinateTableDialog(QDialog):
         the project; a text that cannot be read changes nothing and says why."""
 
         try:
-            rows = read_table(text)
+            rows = read_table(text, columns=self.columns)
         except ProjectError as error:
             self.message.setText(text_of(error.said))
             return False
@@ -223,7 +258,7 @@ class CoordinateTableDialog(QDialog):
             self.message.setText(str(exc))
             return
         try:
-            rows = read_table(text)
+            rows = read_table(text, columns=self.columns)
         except ProjectError as error:
             self.message.setText(text_of(error.said))  # the table stays as it was
             return
@@ -236,5 +271,10 @@ class CoordinateTableDialog(QDialog):
         path = questions.save_text_path(self)
         if not path:
             return
-        shown = [(self.units.shown(x, Quantity.LENGTH), self.units.shown(y, Quantity.LENGTH)) for x, y in self.points()]
-        Path(path).write_text(write_table(shown, self.units.symbol(Quantity.LENGTH)), encoding="utf-8")
+        if self.columns == 2:
+            shown = [(self.units.shown(x, Quantity.LENGTH), self.units.shown(y, Quantity.LENGTH)) for x, y in self.points()]
+            Path(path).write_text(write_table(shown, self.units.symbol(Quantity.LENGTH)), encoding="utf-8")
+            return
+        shown = [tuple(self.units.shown(v, q) for v, q in zip(row, self.quantities)) for row in self.points()]
+        headers = [self.table.horizontalHeaderItem(c).text() for c in range(self.columns)]
+        Path(path).write_text(write_rows(shown, headers), encoding="utf-8")

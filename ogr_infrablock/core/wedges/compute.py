@@ -15,6 +15,12 @@ cut by the ground or the truncation surface (``truncation``), an end wedge by th
 at the roof of a shaft, by the ground plane. The faces of a cut are no joints: the equilibrium takes only the
 three joint faces (its RF-12). A cut wedge keeps its number and the name of the wedge before the cut.
 
+Spec 007: the water of the joint property of each joint (``core.water.pressure``) acts on the joint faces of every
+wedge (``core.wedges.water``); its sum enters the active forces of the equilibrium and the force on each joint is
+a datum of the wedge (RF-6, RF-9). With water, the same wedges are computed dry in the same batch, and a wedge whose
+factor of safety rises with the water says so (RF-18, B11). What the water cannot do is said in the notes (RF-7,
+RF-13, RF-17).
+
 Units: forces and weights in kN, pressures and stresses in kPa, lengths in m, areas in m², volumes in m³,
 angles in degrees; directions in the global axes x East, y North, z up.
 """
@@ -37,8 +43,10 @@ from ogr_infrablock.core.joints.calculation import design_wedge_joints, wedge_jo
 from ogr_infrablock.core.joints.combinations import parallel_pairs
 from ogr_infrablock.core.messages import Said, say
 from ogr_infrablock.core.section import geometry
+from ogr_infrablock.core.water.pressure import PressureField, water_context, water_notes
 from ogr_infrablock.core.wedges import ends, perimeter, truncation
 from ogr_infrablock.core.wedges.solid import cut_solid, measures, perimeter_solid
+from ogr_infrablock.core.wedges.water import DRY, wedge_water
 
 #: RF-17: a wedge of less volume than this (m³) is too small to be a wedge
 MIN_VOLUME = 1e-9
@@ -78,7 +86,9 @@ class Wedge:
 
     Spec 006: ``truncated_by``, the origins of the cuts that bound it (``truncation.SOURCES``); ``pieces``, its
     region once cut (``truncation.Piece``, each side with its kind), empty when no surface cuts it; and
-    ``cut_distance``, the distance from the face of the plane that cuts an end wedge."""
+    ``cut_distance``, the distance from the face of the plane that cuts an end wedge.
+
+    Spec 007, RF-18: ``water_raises_fs``, its factor of safety is higher with the water than dry."""
 
     number: int
     kind: str
@@ -110,6 +120,7 @@ class Wedge:
     truncated_by: tuple[str, ...] = ()
     pieces: tuple = ()
     cut_distance: float | None = None
+    water_raises_fs: bool = False
 
     @property
     def code_text(self) -> str:
@@ -135,7 +146,7 @@ class Wedge:
                 "segments": list(self.segments), "apex": list(self.apex),
                 "outline": [list(point) for point in self.outline],
                 "truncated_by": list(self.truncated_by), "pieces": [piece.data() for piece in self.pieces],
-                "cut_distance": self.cut_distance}
+                "cut_distance": self.cut_distance, "water_raises_fs": self.water_raises_fs}
 
 
 @dataclass(frozen=True)
@@ -311,16 +322,67 @@ def compute_wedges(project) -> WedgeSet:
     if load["seismic"] > 0.0:
         direction = load["seismic_direction"]
         seismic = (float(load["seismic"]), None if direction is None else tuple(float(v) for v in direction))
-    wedges = _equilibrium(project, shapes, joints, frame, trend, plunge, centre)
+    wedges, said = _equilibrium(project, shapes, joints, frame, trend, plunge, centre)
+    notes += said
     return WedgeSet(combination, tuple(wedges), tuple(not_formed), tuple(notes), seismic,
                     _segments(wedges, len(section_value.vertices)), _critical(wedges))
 
 
-def _equilibrium(project, shapes: list[_Shape], joints, frame, trend, plunge, centre) -> list[Wedge]:
-    """RF-13 to RF-17: the equilibrium of every wedge in one batch, and its data."""
+def _water_fields(project) -> tuple[list, list[Said], object]:
+    """Spec 007: the pressure field of the property of each of the three joints of the combination (None: no
+    water), one per property, and what is said of those that cannot be applied (RF-17) and of the plunge
+    (RF-7)."""
+
+    context = water_context(project)
+    joints_part = project.section("joints")
+    properties = [joints_part.property_of(joint) for joint in joints_part.chosen()]
+    by_key: dict[str, object] = {}
+    notes: list[Said] = []
+    for prop in properties:
+        if prop.key not in by_key:
+            field = context.field(prop)
+            if isinstance(field, Said):
+                notes.append(field)
+                field = None
+            by_key[prop.key] = field
+    notes += water_notes(project, context, properties)
+    return [by_key[prop.key] for prop in properties], notes, context
+
+
+def _waters(project, shapes: list[_Shape], frame, measurable) -> tuple[list, list[Said]]:
+    """RF-6: the water of each wedge, and the notes of the water (RF-7, RF-13, RF-17)."""
+
+    fields, notes, context = _water_fields(project)
+    if not any(f is not None for f in fields):
+        return [DRY] * len(shapes), notes
+    section = project.section("section").vertices
+    waters = []
+    for i, shape in enumerate(shapes):
+        if not measurable[i] or shape.size.joint_polygons is None:
+            waters.append(DRY)
+            continue
+        waters.append(wedge_water(shape.size.joint_polygons, shape.size.polygon_joint, fields, frame,
+                                  context.depth_of_section(shape.kind, shape.end), shape.kind, section))
+    grids = {id(f): f for f in fields if isinstance(f, PressureField) and f.evaluated}
+    secondary = sum(f.secondary for f in grids.values())
+    if secondary:
+        notes.append(say("water.secondary", count=secondary, total=sum(f.evaluated for f in grids.values())))
+    return waters, notes
+
+
+def _rows(result, rows: slice):
+    """The cases ``rows`` of a result of OGR-CoreBlock (a named tuple of arrays, the case first)."""
+
+    return type(result)(*(np.asarray(value)[rows] for value in result))
+
+
+def _equilibrium(project, shapes: list[_Shape], joints, frame, trend, plunge, centre) -> tuple[list[Wedge],
+                                                                                               list[Said]]:
+    """RF-13 to RF-17: the equilibrium of every wedge in one batch, and its data; spec 007: with the water of its
+    joints, and dry in the same batch when there is water (RF-18)."""
 
     if not shapes:
-        return []
+        return [], []
     options = project.section("analysis")
     excavation = project.section("excavation")
     design = design_wedge_joints(project)
@@ -330,11 +392,20 @@ def _equilibrium(project, shapes: list[_Shape], joints, frame, trend, plunge, ce
     measurable = (volume >= MIN_VOLUME) & (areas > 0.0).all(axis=1)
     weights = np.array([equilibrium_arguments(options, excavation, frame, v)["weight"] for v in volume])
     load = equilibrium_arguments(options, excavation, frame, 1.0)
-    result = block_equilibrium(
-        np.array([s.pyramid.normals for s in shapes]), np.where(measurable[:, None], areas, 1.0), joints.model,
-        design.params, design.waviness, np.where(measurable, weights, 1.0), seismic=load["seismic"],
-        seismic_direction=load["seismic_direction"], exposed=np.array([s.size.exposed for s in shapes]),
+    waters, said = _waters(project, shapes, frame, measurable)
+    water = np.array([w.total for w in waters])
+    wet = bool(np.any(water != 0.0))
+    copies = 2 if wet else 1  # spec 007, RF-18: the same wedges dry, after them
+    normals = np.array([s.pyramid.normals for s in shapes])
+    exposed = np.array([s.size.exposed for s in shapes])
+    both = block_equilibrium(
+        np.tile(normals, (copies, 1, 1)), np.tile(np.where(measurable[:, None], areas, 1.0), (copies, 1)),
+        joints.model, design.params, design.waviness, np.tile(np.where(measurable, weights, 1.0), copies),
+        np.vstack([water, np.zeros_like(water)])[:copies * n], seismic=load["seismic"],
+        seismic_direction=load["seismic_direction"], exposed=np.tile(exposed, (copies, 1)),
         design_fs=load["design_fs"], strength_factor=design.strength_factor)
+    result = _rows(both, slice(0, n)) if wet else both
+    dry = _rows(both, slice(n, 2 * n)) if wet else None
     wedges = []
     for i, shape in enumerate(shapes):
         weight = rock_weight(excavation, shape.size.volume)
@@ -357,8 +428,9 @@ def _equilibrium(project, shapes: list[_Shape], joints, frame, trend, plunge, ce
             name = end_name(shape.end, plunge)[0]
         faces = tuple(JointFace(joints.numbers[k], float(joints.dip[k]), float(joints.dip_direction[k]),
                                 float(areas[i, k]), float(shape.size.persistence[k]), float(shape.size.trace[k]),
-                                _value(result.normal_force[i, k], reason), 0.0,
+                                _value(result.normal_force[i, k], reason), _value(waters[i].per_joint[k], reason),
                                 _value(result.shear_resistance[i, k], reason)) for k in range(3))
+        raises = reason is None and dry is not None and bool(dry.valid[i]) and _higher(result.fs[i], dry.fs[i])
         wedges.append(Wedge(
             number=shape.number, kind=shape.kind, end=shape.end, name=name, code=shape.pyramid.code,
             valid=reason is None, reason=reason,
@@ -372,8 +444,18 @@ def _equilibrium(project, shapes: list[_Shape], joints, frame, trend, plunge, ce
             direction=tuple(float(v) for v in result.direction[i]) if moves else None,
             trend=float(result.trend[i]) if moves else None, plunge=float(result.plunge[i]) if moves else None,
             joints=faces, segments=shape.segments, apex=shape.apex, outline=shape.outline,
-            truncated_by=shape.truncated_by, pieces=shape.pieces, cut_distance=shape.cut_distance))
-    return wedges
+            truncated_by=shape.truncated_by, pieces=shape.pieces, cut_distance=shape.cut_distance,
+            water_raises_fs=raises))
+    return wedges, said
+
+
+def _higher(wet: float, dry: float) -> bool:
+    """RF-18: the factor of safety with water is higher than dry (beyond the last figures of the arithmetic)."""
+
+    wet, dry = float(wet), float(dry)
+    if math.isinf(wet) or math.isinf(dry):
+        return math.isinf(wet) and not math.isinf(dry)
+    return wet > dry + 1e-9 * max(1.0, abs(dry))
 
 
 def _value(value, reason) -> float:

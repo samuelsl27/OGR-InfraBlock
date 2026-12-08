@@ -89,6 +89,9 @@ ACTIONS: tuple[ActionSpec, ...] = (
                checkable=True),
     ActionSpec("filter_wedge_info", "Filter Wedge Info...", "view", "",
                "Choose the data the panel and the table of the wedges show"),
+    # spec 007: the values of the points of the grid of water pressures in the view (RF-15)
+    ActionSpec("water_grid_values", "Water Grid Values", "view", "",
+               "Write the value of each point of the water pressure grid in the view", checkable=True),
     ActionSpec("compute", "Compute", "analysis", "F9", "Compute the results that do not belong to the model",
                toolbar=True),
     ActionSpec("auto_compute", "Auto Compute", "analysis", "",
@@ -99,6 +102,9 @@ ACTIONS: tuple[ActionSpec, ...] = (
     # spec 003: the general data of the excavation; Ctrl+D, the shortcut of the reference program
     ActionSpec("input_data", "Input Data...", "analysis", "Ctrl+D",
                "Axis, length, unit weights, seismic force and minimum wedge size of the excavation"),
+    # spec 007: the grid of water pressures (RF-10), in the menu «Analysis» as in the reference program
+    ActionSpec("water_grid", "Water Pressure Grid...", "analysis", "",
+               "Points of measured or computed water pressures and how they are interpolated"),
     # spec 005: every datum of every wedge (RF-22); Ctrl+I, the shortcut of the reference program
     ActionSpec("wedge_info", "Wedge Information...", "analysis", "Ctrl+I",
                "Every datum of every wedge in a table you can copy", separator_before=True),

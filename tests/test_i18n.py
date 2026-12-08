@@ -25,13 +25,18 @@ from ogr_infrablock.api.ops.excavation import STEPS as EXCAVATION_STEPS
 from ogr_infrablock.api.ops.joints import STEPS as JOINT_STEPS
 from ogr_infrablock.api.ops.section import STEPS as SECTION_STEPS
 from ogr_infrablock.api.ops.settings import STEP
+from ogr_infrablock.api.ops.water import STEP as WATER_STEP
 from ogr_infrablock.api.ops.wedges import COLUMNS, FAILURE_MODES, WORDS
 from ogr_infrablock.core.excavation.naming import NAMES as WEDGE_NAMES
 from ogr_infrablock.core.messages import MESSAGES, TYPE_NAMES
 from ogr_infrablock.core.project.compute import ANALYSES
+from ogr_infrablock.core.water.model import TYPE_TEXTS as WATER_TYPES
+from ogr_infrablock.core.water.pressure import MODE_TERMS, SURFACE_TERMS
 from ogr_infrablock.gui.actions import ACTIONS, MENUS
 from ogr_infrablock.gui.combination_analyzer import FILTER_TEXTS, SORT_TEXTS, WORST_TEXTS
 from ogr_infrablock.gui.dxf_dialog import TARGET_TEXTS
+from ogr_infrablock.gui.water_grid_dialog import KIND_TEXTS as GRID_KINDS
+from ogr_infrablock.gui.water_grid_dialog import METHOD_TEXTS
 from ogr_infrablock.gui.wedge_fields import CUT_TEXTS, FIELDS
 from ogr_infrablock.gui.import_joints import KIND_TEXTS
 from ogr_infrablock.gui.input_data import DIRECTION_TEXTS
@@ -82,6 +87,7 @@ IDENTICAL = {
     "{path}: {reason}": "only fields and a colon (spec 002: a section in a file refused by its path)",
     "{name}[*] — OGR InfraBlock": "the name of the program is a proper name",
     "General": "the same word in Spanish (the first tab of «Input Data», spec 003)",
+    "Chugh": "a proper name: the method of interpolation of Chugh (1981) (spec 007)",
 }
 
 
@@ -104,6 +110,9 @@ def declared_keys(messages=MESSAGES) -> set[str]:
     keys |= set(WORST_TEXTS.values())
     keys |= set(BOUNDARY_STEPS.values()) | set(SURFACE_NAMES.values()) | set(TARGET_TEXTS.values())
     keys |= set(CUT_TEXTS.values())
+    # spec 007: the types of water pressure and the words of its messages
+    keys |= set(WATER_TYPES.values()) | set(MODE_TERMS.values()) | set(SURFACE_TERMS.values()) | {WATER_STEP}
+    keys |= set(GRID_KINDS.values()) | set(METHOD_TEXTS.values())
     return keys
 
 
@@ -129,12 +138,12 @@ def test_every_key_has_its_spanish_and_none_is_left_over():
 def test_no_key_has_two_spanish_texts_in_two_dictionaries():
     # spec 002: «File» of a dialog once hid «File» of the menu bar
     from ogr_infrablock.i18n import es_boundaries, es_excavation, es_joints, es_messages, es_project, es_section, \
-        es_wedges, es_window
+        es_water, es_wedges, es_window
 
     seen: dict[str, str] = {}
     clashes = []
     for table in (es_messages.ES, es_window.ES, es_project.ES, es_section.ES, es_excavation.ES, es_joints.ES,
-                  es_wedges.ES, es_boundaries.ES):
+                  es_wedges.ES, es_boundaries.ES, es_water.ES):
         for key, value in table.items():
             if key in seen and seen[key] != value:
                 clashes.append(key)

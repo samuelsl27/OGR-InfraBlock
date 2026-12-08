@@ -80,12 +80,15 @@ class WedgeInfoWindow(QDialog):
         wedges = data["wedges"] if data else []
         numbers = data["combination"] if data else (1, 2, 3)
         rows = rows_of(self.window_.wedge_fields(), numbers)
-        # spec 006, RF-21: a row with what truncates each wedge, outside the filter, when any is truncated
+        # spec 006, RF-21: a row with what truncates each wedge, outside the filter, when any is truncated; spec
+        # 007, RF-18 (B11): a row with the wedges whose factor of safety the water raises, when there is any
         cut = any(truncated_text(wedge) for wedge in wedges)
+        raised = any(wedge.get("water_raises_fs") for wedge in wedges)
+        extra = ([tr("Truncated By")] if cut else []) + ([tr("Water and FS")] if raised else [])
         self.table.clear()
         self.table.setColumnCount(len(wedges))
-        self.table.setRowCount(len(rows) + (1 if cut else 0))
-        self.table.setVerticalHeaderLabels([label for label, _, _ in rows] + ([tr("Truncated By")] if cut else []))
+        self.table.setRowCount(len(rows) + len(extra))
+        self.table.setVerticalHeaderLabels([label for label, _, _ in rows] + extra)
         for column, wedge in enumerate(wedges):
             header = QTableWidgetItem(swatch(wedge_colour(wedge["number"])), wedge_title(wedge))
             if not wedge["valid"]:
@@ -95,6 +98,9 @@ class WedgeInfoWindow(QDialog):
                 self.table.setItem(row, column, QTableWidgetItem(value_text(wedge, item, units, joint)))
             if cut:
                 self.table.setItem(len(rows), column, QTableWidgetItem(truncated_text(wedge) or "—"))
+            if raised:
+                text = tr("The water raises its factor of safety") if wedge.get("water_raises_fs") else "—"
+                self.table.setItem(len(rows) + (1 if cut else 0), column, QTableWidgetItem(text))
         self.table.resizeColumnsToContents()
         if data is None:
             self.state.setText(tr("The wedges are not computed: use Compute (F9) or Auto Compute"))

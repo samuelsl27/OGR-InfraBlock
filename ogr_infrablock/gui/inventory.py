@@ -50,6 +50,9 @@ INVENTORY: dict[str, Entry] = {
     "show_axis_panel": Entry(interface_only="shows or hides a part of the window; the panel edits with excavation_set"),
     "show_wedges_panel": Entry(interface_only="shows or hides a part of the window; wedges_get gives what it shows"),
     "filter_wedge_info": Entry(interface_only="the data shown of each wedge are a preference of the user"),
+    "water_grid_values": Entry(interface_only="the values written in the view are a preference of the user; "
+                                              "water_grid_get gives them"),
+    "water_grid": Entry(("water_grid_set",)),
     "wedge_info": Entry(("wedges_get",)),
     "compute": Entry(("compute",)),
     "auto_compute": Entry(interface_only="a preference of the user: each operation of the API takes «compute»"),

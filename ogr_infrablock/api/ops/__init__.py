@@ -54,6 +54,7 @@ from ogr_infrablock.api.ops.section import (
     section_template,
 )
 from ogr_infrablock.api.ops.settings import settings_get, settings_set
+from ogr_infrablock.api.ops.water import water_grid_export, water_grid_get, water_grid_read, water_grid_set
 from ogr_infrablock.api.ops.wedges import combinations_compute, wedge_get, wedges_get
 from ogr_infrablock.api.workspace import ApiError
 from ogr_infrablock.core.messages import say
@@ -108,6 +109,11 @@ OPERATIONS: dict[str, Callable] = {
     "surface_delete": surface_delete,
     "end_planes_set": end_planes_set,
     "ground_plane_set": ground_plane_set,
+    # spec 007: the grid of water pressures (the water of each joint property goes with «joints_set»)
+    "water_grid_get": water_grid_get,
+    "water_grid_set": water_grid_set,
+    "water_grid_read": water_grid_read,
+    "water_grid_export": water_grid_export,
 }
 
 

@@ -16,6 +16,25 @@ from ogr_infrablock.gui.axis_panel import AxisPanel
 from ogr_infrablock.gui.input_data import InputDataDialog
 
 
+def water_context_of(project) -> dict:
+    """Spec 007: what the page «Water Pressure» says of ``project`` (``gui.water_page``): the mode, the surface
+    that is the piezometric line (the ground one, or the truncation one without it, when it fits the section),
+    the plane at the roof end of a shaft, the points of the grid and whether the length is ticked."""
+
+    from ogr_infrablock.core.water.pressure import water_context
+
+    context = water_context(project)
+    boundaries = project.section("boundaries")
+    surface = None
+    if context.surface is not None:
+        surface = "ground" if boundaries.ground is not None else "truncation"
+    plane = None
+    if context.plane is not None:
+        plane = "ground_plane" if boundaries.ground_plane.on else "near_end_plane"
+    return {"shaft": context.shaft, "surface": surface, "plane": plane, "grid_points": len(context.grid.points),
+            "length_on": project.section("excavation").length_on}
+
+
 class ExcavationWindow:
     """The excavation's part of the main window."""
 
@@ -53,7 +72,7 @@ class ExcavationWindow:
         joints = self.run("joints_get")
         if data is None or joints is None:
             return
-        dialog = InputDataDialog(self, data, self.units(), joints["joints"])
+        dialog = InputDataDialog(self, data, self.units(), joints["joints"], water_context_of(self.document.project))
         dialog.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose)
         dialog.open_tab(tab if isinstance(tab, str) else "general")
         dialog.accepted.connect(lambda: self.apply_input_data(dialog.values()))

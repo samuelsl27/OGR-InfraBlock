@@ -286,3 +286,31 @@ TRUNCATION_TUTORIAL_LINE: tuple[tuple[float, float], ...] = ((260.0, 321.0), (28
 TRUNCATION_TUTORIAL_PLANES = 0.5
 TRUNCATION_TUTORIAL_WEIGHTS: dict[str, dict[int, float]] = {"before": {8: 1.057, 9: 1.187, 10: 1.187},
                                                             "after": {8: 0.719, 9: 0.538}}
+
+# ------------------------------------------------------------ spec 007: the water in the joints
+
+#: the section of its tutorial of a vertical shaft: the 40 vertices of its example file, a regular polygon of radius
+#: 2.5 m from (−2.5, 0), anticlockwise (its file writes them to 15 figures)
+SHAFT_TUTORIAL_SECTION: tuple[tuple[float, float], ...] = tuple(
+    (2.5 * math.cos(math.pi + k * math.pi / 20.0), 2.5 * math.sin(math.pi + k * math.pi / 20.0)) for k in range(40))
+#: its joints (dip, dip direction), all of one property: φ 35°, no cohesion; γ 0.027 MN/m³, γw 0.00981 MN/m³
+SHAFT_TUTORIAL_JOINTS = ((60.0, 180.0), (90.0, 60.0), (55.0, 300.0))
+#: its results (its captures, three decimals; MN and MPa) by case — (length of the shaft in m, distance of the
+#: phreatic surface above the roof end in m) — and wedge: West [2], North East [4], South West [5], East [7]. «dry»
+#: is its first capture (length 100 m, no water); with water: FS, resisting and driving force, required support
+#: pressure and the water force of each joint; the case (100, 0) gives only the FS
+SHAFT_TUTORIAL: dict = {
+    "dry": {2: {"fs": 0.742, "weight": 0.068}, 4: {"fs": 0.404, "weight": 0.046}, 5: {"fs": 0.875, "weight": 0.046},
+            7: {"fs": 0.490, "weight": 0.068}},
+    (10.0, 0.0): {
+        2: {"fs": 0.085, "resisting": 0.039, "driving": 0.454, "pressure": 0.046, "water": (0.163, 0.442, 0.100)},
+        4: {"fs": 0.065, "resisting": 0.032, "driving": 0.491, "pressure": 0.053, "water": (0.145, 0.436, 0.097)},
+        5: {"fs": 0.132, "resisting": 0.054, "driving": 0.413, "pressure": 0.043, "water": (0.089, 0.400, 0.106)},
+        7: {"fs": 0.000, "resisting": 0.000, "driving": 0.468, "pressure": 0.050, "water": (0.138, 0.405, 0.163)}},
+    (10.0, 10.0): {
+        2: {"fs": 0.052, "resisting": 0.072, "driving": 1.373, "pressure": 0.144, "water": (0.465, 1.289, 0.362)},
+        4: {"fs": 0.085, "resisting": 0.118, "driving": 1.394, "pressure": 0.151, "water": (0.378, 1.273, 0.300)},
+        5: {"fs": 0.107, "resisting": 0.141, "driving": 1.316, "pressure": 0.141, "water": (0.322, 1.236, 0.310)},
+        7: {"fs": 0.020, "resisting": 0.028, "driving": 1.388, "pressure": 0.148, "water": (0.439, 1.252, 0.426)}},
+    (100.0, 0.0): {2: {"fs": 0.041}, 4: {"fs": 0.092}, 5: {"fs": 0.099}, 7: {"fs": 0.031}},
+}

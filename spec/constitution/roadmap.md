@@ -20,7 +20,7 @@ necesita para construirse (dependencia dura).
 | 005 | Cuñas de perímetro y de frente | C-004, C-005, C-006 | 3 | **Hecho** (2026-12-08), con OGR-CoreBlock `v0.1.1`; en `spec/completed/`. La longitud finita pasa a la 010; el rendimiento con 200 vértices, pedido a OGR-CoreBlock |
 | 011 | Vistas | C-014, C-015 | 3 | borrador |
 | 006 | Superficies del terreno y truncamiento | C-004 | 4 | **Hecho** (2026-12-08), con OGR-CoreBlock `v0.1.2`; en `spec/completed/`. Los bulones, el agua, la cota del terreno, el 3D y el informe pasan a las 009, 007, 008, 011 y 014 |
-| 007 | Agua | C-006, C-007 | 4 | borrador |
+| 007 | Agua | C-006, C-007 (C-007 con la `v0.1.2`: decisión del 2026-12-08) | 4 | **Hecho** (2026-12-08), con OGR-CoreBlock `v0.1.2`; en `spec/completed/`. Los contornos 3D de presión y las notas en el informe pasan a las 011 y 014 |
 | 009 | Sostenimiento de perímetro y frentes | C-008, C-016b | 4 | borrador |
 | 010 | Escalado y filtros | C-013 | 4 | borrador |
 | 014 | Informe y exportación | — | 5 | borrador |

@@ -46,28 +46,34 @@ def _number(cell: str, comma: bool) -> float:
     return float(cell)
 
 
-def read_table(text: str) -> list[tuple[float, float]]:
-    """The vertices of ``text``, in the unit it is written in. A line that is not two numbers raises
-    :class:`TableError` with its number, unless it is the first (a header); no vertex at all raises
-    it too."""
+def _bad_line(number: int, columns: int) -> TableError:
+    said = say("table.line", line=number) if columns == 2 else say("table.line_n", line=number, count=columns)
+    return TableError(said, number)
 
-    points: list[tuple[float, float]] = []
+
+def read_table(text: str, columns: int = 2) -> list[tuple[float, ...]]:
+    """The rows of ``text``, in the unit they are written in: the vertices (x, y) of a section or a surface, or
+    with ``columns`` = 3 the points x, y, value of the grid of water pressures (spec 007, RF-11). A line that is
+    not that many numbers raises :class:`TableError` with its number, unless it is the first (a header); no row at
+    all raises it too."""
+
+    points: list[tuple[float, ...]] = []
     first = True
     for number, line in enumerate(str(text).splitlines(), 1):
         if not line.strip():
             continue
         cells, comma = _cells(line)
         try:
-            if len(cells) != 2:
+            if len(cells) != columns:
                 raise ValueError(line)
-            points.append((_number(cells[0], comma), _number(cells[1], comma)))
+            points.append(tuple(_number(cell, comma) for cell in cells))
         except ValueError:
             if not first:
-                raise TableError(say("table.line", line=number), number) from None
-            if len(cells) == 2 and not any(_NUMBER.fullmatch(c.replace(",", ".")) for c in cells):
-                first = False  # a header of two words
+                raise _bad_line(number, columns) from None
+            if len(cells) == columns and not any(_NUMBER.fullmatch(c.replace(",", ".")) for c in cells):
+                first = False  # a header of words
                 continue
-            raise TableError(say("table.line", line=number), number) from None
+            raise _bad_line(number, columns) from None
         first = False
     if not points:
         raise TableError(say("table.empty"))
@@ -80,4 +86,14 @@ def write_table(points, symbol: str) -> str:
 
     lines = [f"X ({symbol}),Y ({symbol})"]
     lines += [f"{float(x)!r},{float(y)!r}" for x, y in points]
+    return "\n".join(lines) + "\n"
+
+
+def write_rows(rows, headers) -> str:
+    """The text of a table of any number of columns (spec 007, RF-11: the grid of water pressures): a header
+    line with ``headers`` separated by commas, then each row with a comma between its numbers and a decimal
+    point, each number as it is stored (it reads back the same with :func:`read_table`)."""
+
+    lines = [",".join(headers)]
+    lines += [",".join(repr(float(v)) for v in row) for row in rows]
     return "\n".join(lines) + "\n"

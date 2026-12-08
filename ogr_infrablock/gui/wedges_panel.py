@@ -125,6 +125,8 @@ class WedgesPanel(QDockWidget):
             cut = truncated_text(wedge)
             if cut:  # spec 006, RF-21: always in view, whatever the fields chosen (B11)
                 text += "\n" + tr("Truncated by {what}").format(what=cut)
+            if wedge.get("water_raises_fs"):  # spec 007, RF-18: always in view (B11)
+                text += "\n" + tr("The water raises its factor of safety")
             if not wedge["valid"]:
                 text += "\n" + tr("Not valid: {reason}").format(reason=said_of(wedge["reason"]))
             item = QListWidgetItem(swatch(wedge_colour(wedge["number"])), text)

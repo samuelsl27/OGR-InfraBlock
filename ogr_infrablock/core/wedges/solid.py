@@ -23,6 +23,7 @@ from dataclasses import dataclass
 
 import numpy as np
 from ogr_coreblock.geometry import BlockLayout, FaceKind, block, extent, trace_lengths
+from ogr_coreblock.water import face_polygons
 
 from ogr_infrablock.core.wedges.perimeter import Pyramid, Region, triangulate
 from ogr_infrablock.core.wedges.truncation import EXCAVATION, JOINT, SOURCES, Piece
@@ -177,7 +178,10 @@ class Measures:
     the extent of the free faces along the axis (RF-10, «the exposed length of the wedge in the direction
     of the tunnel axis»); ``segment_area``, the exposed area on each segment of the section; ``code``, the
     code of OGR-CoreBlock (0 when the block is a block); ``clip_area``, the area of the faces of each cut
-    (spec 006), by its origin."""
+    (spec 006), by its origin; ``joint_polygons`` (F, K, 3), the faces of the three joints in each convex part,
+    global, their vertices anticlockwise seen from outside and NaN after the last, and ``polygon_joint`` (F,),
+    the joint of each (0 to 2): what spec 007 integrates the water pressure on (OGR-CoreBlock 007,
+    ``face_polygons``)."""
 
     volume: float
     centroid: np.ndarray
@@ -190,6 +194,8 @@ class Measures:
     segment_area: dict
     code: int
     clip_area: dict | None = None
+    joint_polygons: np.ndarray | None = None
+    polygon_joint: np.ndarray | None = None
 
 
 def measures(solid: Solid, frame: np.ndarray) -> Measures:
@@ -220,6 +226,9 @@ def measures(solid: Solid, frame: np.ndarray) -> Measures:
     for j, source in enumerate(solid.clips):
         if source is not None:
             clip_area[source] = clip_area.get(source, 0.0) + float(area[j])
+    polygons = face_polygons(result.vertices, result.faces)
+    keep = (polygons.half_space[0] < 3) & ~np.isnan(polygons.polygons[0]).all(axis=(-2, -1))
     return Measures(float(result.volume[0]), np.asarray(result.centroid[0]), area[:3].copy(),
                     np.asarray(result.persistence[0][:3]), np.asarray(traces[:3]), float(area[free].sum()),
-                    (area[free, None] * normal[free]).sum(axis=0), z_length, segment_area, code, clip_area)
+                    (area[free, None] * normal[free]).sum(axis=0), z_length, segment_area, code, clip_area,
+                    polygons.polygons[0][keep], polygons.half_space[0][keep])

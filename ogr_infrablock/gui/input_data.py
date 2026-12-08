@@ -6,7 +6,7 @@
 Tabs, as the reference program has them: «General» (spec 003: the axis, the length of the tunnel, the unit
 weights, the seismic force and the minimum wedge size), «Joint Orientations» (spec 004: the table, the
 combination and the stereonet, ``gui.joints_tab``) and «Joint Properties» (spec 004: the common editor of
-OGR-CoreBlock 016a, which does not delete a property the joints use). Each optional group is a box that
+OGR-CoreBlock 016a, which does not delete a property the joints use, with the page «Water Pressure» of spec 007). Each optional group is a box that
 enables its fields when ticked. Opened with ``open()``, never ``exec()``; accepted, the window applies
 :meth:`values` through the API in one step «Input data» (``input_data_set``). OK is grey with the reason
 while a value is bad (B6). Numbers in the units of the project (B12), with ``ValueBox``.
@@ -36,6 +36,7 @@ from ogr_ui.themes import theme_color
 from ogr_infrablock.gui.axis_panel import TURNS
 from ogr_infrablock.gui.joint_values import properties_of, property_data
 from ogr_infrablock.gui.joints_tab import JointsTab
+from ogr_infrablock.gui.water_page import WaterPage
 
 #: the tabs by key, in their order (spec 004, RF-33: «Joint Orientations...» and «Joint Properties...» open theirs)
 TABS = ("general", "joints", "properties")
@@ -46,10 +47,12 @@ DIRECTION_TEXTS = {"sliding": "Sliding direction", "local": "Local X, Y, Z", "no
 
 class InputDataDialog(QDialog):
     """``excavation`` is what ``excavation_get`` gives; ``joints`` what ``joints_get`` gives under «joints»;
-    ``units`` those of the project."""
+    ``units`` those of the project; ``water``, what the page «Water Pressure» of the properties says of this
+    project (spec 007, ``gui.water_page``)."""
 
-    def __init__(self, parent, excavation: dict, units: Units, joints: dict) -> None:
+    def __init__(self, parent, excavation: dict, units: Units, joints: dict, water: dict | None = None) -> None:
         super().__init__(parent)
+        self._water = dict(water or {"shaft": excavation["mode"] == "shaft"})
         self.setWindowTitle(tr("Input Data"))
         self._units = units
         self._shaft = excavation["mode"] == "shaft"
@@ -82,6 +85,9 @@ class InputDataDialog(QDialog):
         axis = excavation["axis"]
         self.joints_tab = JointsTab(joints, properties, (axis["trend"], axis["plunge"]), self._units)
         self.properties_editor = JointPropertiesEditor(properties, units=self._units, used=self._used())
+        # spec 007, RF-1: the water of each property, a page of the common editor
+        self.water_page = WaterPage(self._water, self._units)
+        self.properties_editor.add_page(self.water_page)
         self.tabs.addTab(self.joints_tab, tr("Joint Orientations"))
         self.tabs.addTab(self.properties_editor, tr("Joint Properties"))
         self.joints_tab.changed.connect(self._joints_changed)

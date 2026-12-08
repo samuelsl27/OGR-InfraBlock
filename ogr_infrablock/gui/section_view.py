@@ -4,6 +4,7 @@
 un QWidget pintado con QPainter»).
 
 It draws what the window gives it — the section, the ground and the truncation surfaces (spec 006, RF-25), the
+points of the water pressure grid (spec 007, RF-15), the
 polyline being drawn, the vertices chosen, the points where a refused section or surface crosses — over a grid,
 with Y up. The wheel zooms about the
 cursor, the middle button drags the drawing, «Zoom All» frames the section and «View Limits...» a
@@ -78,6 +79,9 @@ class SectionView(QWidget):
         self.ground: tuple = ()
         self.truncation: tuple = ()
         self.truncation_closed = False
+        #: spec 007, RF-15: the points of the water pressure grid and, when the user wants them, their values
+        self.water_points: tuple = ()
+        self.water_labels: tuple = ()
         self.preview: list = []
         self.selected: set[int] = set()
         self.markers: list = []
@@ -126,6 +130,18 @@ class SectionView(QWidget):
             self.fit()
         self.update()
 
+    def set_water_grid(self, points, labels=()) -> None:
+        """Spec 007, RF-15: the points (x, y) of the water pressure grid, and their values written with their unit
+        (empty: not shown)."""
+
+        points, labels = tuple(points), tuple(labels)
+        if (points, labels) != (self.water_points, self.water_labels):
+            moved = points != self.water_points
+            self.water_points, self.water_labels = points, labels
+            if moved and self._auto_frame:
+                self.fit()
+            self.update()
+
     # -------------------------------------------------------- the transform
 
     def to_screen(self, x: float, y: float) -> QPointF:
@@ -167,6 +183,7 @@ class SectionView(QWidget):
         """RF-35, «Zoom All»: frame the section and what is being drawn, with a margin."""
 
         points = list(self.section) + list(self.preview) + list(self.ground) + list(self.truncation)
+        points += list(self.water_points)  # spec 007, RF-15: the grid is part of the model shown
         if points:
             xs, ys = [p[0] for p in points], [p[1] for p in points]
             x0, y0, x1, y1 = min(xs), min(ys), max(xs), max(ys)
@@ -343,6 +360,7 @@ class SectionView(QWidget):
             painter.setPen(QColor(theme_color("muted")))
             painter.drawText(self.rect(), Qt.AlignmentFlag.AlignCenter, self.empty_text)
         self._paint_boundaries(painter)
+        self._paint_water_grid(painter)
         if self.preview:
             painter.setPen(QPen(accent, 1.6))
             path = QPainterPath(self.to_screen(*self.preview[0]))
@@ -410,6 +428,26 @@ class SectionView(QWidget):
             for x, y in points:
                 at = self.to_screen(x, y)
                 painter.drawEllipse(at, 2.5, 2.5)
+
+    def _paint_water_grid(self, painter: QPainter) -> None:
+        """Spec 007, RF-15: a triangle at each point of the water pressure grid, in the accent colour of the
+        theme, with its value beside it when it is given."""
+
+        if not self.water_points:
+            return
+        colour = QColor(theme_color("accent"))
+        painter.setPen(QPen(colour, 1.2))
+        fill = QColor(colour)
+        fill.setAlpha(110)
+        painter.setBrush(fill)
+        for x, y in self.water_points:
+            at = self.to_screen(x, y)
+            painter.drawPolygon(QPolygonF([at + QPointF(0.0, -5.0), at + QPointF(4.5, 3.0), at + QPointF(-4.5, 3.0)]))
+        painter.setBrush(Qt.BrushStyle.NoBrush)
+        if self.water_labels:
+            painter.setPen(QColor(theme_color("ink")))
+            for (x, y), text in zip(self.water_points, self.water_labels):
+                painter.drawText(self.to_screen(x, y) + QPointF(6.0, -4.0), text)
 
     def _paint_markers(self, painter: QPainter) -> None:
         """RF-19: a cross where a refused section crosses itself."""

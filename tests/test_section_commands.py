@@ -171,6 +171,20 @@ def test_the_table_opens_with_the_vertices_drawn_in_the_unit_of_the_project():
         assert dialog.points() == [(3.048, 0.0), (6.096, 3.048)]
 
 
+def test_the_buttons_of_the_table_are_in_the_language_of_the_program():
+    # a fault the owner asked to mend on 2026-12-08 (spec 007): in Spanish they said «OK» and «Cancel»
+    from ogr_ui.i18n import set_language
+
+    with program() as app:
+        set_language("es")
+        window = _window(app)
+        window.actions_by_key["add_section"].trigger()
+        dialog = _table(window)
+        buttons = dialog.buttons
+        assert buttons.button(buttons.StandardButton.Ok).text() == "Aceptar"
+        assert buttons.button(buttons.StandardButton.Cancel).text() == "Cancelar"
+
+
 def test_a_closed_table_puts_the_section_and_ends_the_command():
     with program() as app:
         window = _window(app)

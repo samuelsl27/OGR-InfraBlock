@@ -47,8 +47,9 @@ FORMAT = "ogrib"
 SUFFIX = ".ogrib"
 #: the version this program writes (2: the section of the excavation, spec 002; 3: the settings of the
 #: analysis and the data of the excavation, spec 003; 4: the joints, spec 004; 5: the analysis «wedges»,
-#: spec 005; 6: the surfaces and planes that bound the wedges, spec 006)
-CURRENT_VERSION = 6
+#: spec 005; 6: the surfaces and planes that bound the wedges, spec 006; 7: the water of the joint properties and
+#: the grid of water pressures, spec 007)
+CURRENT_VERSION = 7
 
 
 def _add_the_section(document: dict) -> dict:
@@ -109,9 +110,32 @@ def _add_the_boundaries(document: dict) -> dict:
     return document
 
 
+def _add_the_water(document: dict) -> dict:
+    """6 → 7 (spec 007, RF-19): the joint properties of a file of version 6 have no water: each takes «none»
+    (the defaults of every type); and the file has no grid of pressures: it takes the default part (no points)."""
+
+    from ogr_infrablock.core.water.model import WaterPressure, write_water
+
+    model = document.get("model")
+    if not isinstance(model, dict):
+        return document
+    joints = model.get("joints")
+    properties = joints.get("properties") if isinstance(joints, dict) else None
+    if isinstance(properties, list):
+        dry = write_water(WaterPressure())
+        joints = {**joints, "properties": [{**item, "water": dict(dry)} if isinstance(item, dict) and "water" not in item
+                                           else item for item in properties]}
+        model = {**model, "joints": joints}
+    if "water" not in model and "water" in SECTIONS:
+        part = SECTIONS["water"]
+        model = {**model, "water": part.write(part.default())}
+    document["model"] = model
+    return document
+
+
 #: version n → the step that turns a file of version n into one of version n + 1
 MIGRATIONS: dict[int, Callable[[dict], dict]] = {1: _add_the_section, 2: _add_the_excavation, 3: _add_the_joints,
-                                                 4: _add_the_wedges, 5: _add_the_boundaries}
+                                                 4: _add_the_wedges, 5: _add_the_boundaries, 6: _add_the_water}
 
 _ENVELOPE = ("format", "format_version", "written_by", "units", "model", "results")
 _RESULT = ("model_fingerprint", "program", "ogr_coreblock", "data")

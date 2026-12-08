@@ -149,7 +149,7 @@ def test_the_part_follows_the_joints_and_a_new_project_has_none():
     from ogr_infrablock.core.section.boundaries import BOUNDARIES, Boundaries, EndPlane
 
     assert list(SECTIONS)[:6] == ["settings", "section", "analysis", "excavation", "joints", "boundaries"]
-    assert SECTIONS["boundaries"].since == 6 and fileformat.CURRENT_VERSION == 6
+    assert SECTIONS["boundaries"].since == 6 and fileformat.CURRENT_VERSION >= 6
     value = default_project("metric_kpa").section("boundaries")
     assert value == Boundaries() == BOUNDARIES.default()
     assert value.ground is None and value.truncation is None
@@ -157,16 +157,17 @@ def test_the_part_follows_the_joints_and_a_new_project_has_none():
     assert value.near_end == value.far_end == value.ground_plane == EndPlane(False, 1.0)
 
 
-def test_rf27_the_sample_of_version_6_goes_and_comes_back_and_version_5_opens_with_none():
+def test_rf27_the_sample_of_version_6_opens_and_version_5_opens_with_none():
     from _fakes import UNIT_KEYS
 
     from ogr_infrablock.core.project import fileformat
     from ogr_infrablock.core.section.boundaries import Boundaries
 
-    current = _sample("format_v6.ogrib")
-    loaded = fileformat.from_bytes(current, UNIT_KEYS)
-    assert loaded.converted_from is None and loaded.project.section("boundaries") == Boundaries()
-    assert fileformat.to_bytes(loaded.project, loaded.results, "0.0.0", "0.0.0") == current
+    # spec 007 raised the format to version 7: the sample of version 6 opens converted, with its boundaries, and is
+    # saved as the current one
+    loaded = fileformat.from_bytes(_sample("format_v6.ogrib"), UNIT_KEYS)
+    assert loaded.converted_from == 6 and loaded.project.section("boundaries") == Boundaries()
+    assert fileformat.to_bytes(loaded.project, loaded.results, "0.0.0", "0.0.0") == _sample("format_v7.ogrib")
     old = fileformat.from_bytes(_sample("format_v5.ogrib"), UNIT_KEYS)
     assert old.converted_from == 5 and old.project.section("boundaries") == Boundaries()
 

@@ -55,15 +55,21 @@ def properties_of(data: dict) -> tuple[JointProperty, ...]:
     out = []
     for item in data["properties"]:
         parameters = {model: tuple(item["parameters"][key]) for model, key in MODEL_KEYS.items()}
+        # spec 007: the water, in the «extra» of the property, as the API writes it (gui.water_page)
+        extra = {"water": dict(item["water"])} if "water" in item else {}
         out.append(JointProperty(item["key"], item["name"], item["colour"], MODELS_BY_KEY[item["model"]],
-                                 parameters, float(item["waviness"])))
+                                 parameters, float(item["waviness"]), extra=extra))
     return tuple(out)
 
 
 def property_data(prop: JointProperty) -> dict:
-    """A property of the editor as the API takes it (the probabilistic distributions are of spec 012)."""
+    """A property of the editor as the API takes it (the probabilistic distributions are of spec 012); its water
+    (spec 007), when the editor has it, from its «extra»."""
 
-    return {"key": prop.key, "name": prop.name.strip(), "colour": prop.colour,
+    data = {"key": prop.key, "name": prop.name.strip(), "colour": prop.colour,
             "model": MODEL_KEYS[StrengthModel(prop.model)],
             "parameters": {key: list(prop.parameters[model]) for model, key in MODEL_KEYS.items()},
             "waviness": float(prop.waviness)}
+    if prop.extra.get("water") is not None:
+        data["water"] = dict(prop.extra["water"])
+    return data

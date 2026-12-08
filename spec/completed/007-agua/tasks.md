@@ -1,0 +1,104 @@
+# Tareas 007 — Agua en las juntas
+
+En orden de dependencia. Cada tarea ≤ 30 min, tests primero, y se marca `[x]` al terminarla con la suite en
+verde. Una tarea cada vez (la propietaria pidió el 2026-12-08 seguir hasta completar la spec).
+
+- [x] **T1** `WaterPressure` y la parte `water` (`PressureGrid`, duplicados), `JointProperty.water` con su
+  lectura, escritura y huella; formato 7 con su migración y `tests/data/format_v7.ogrib`; mensajes `water.*` con
+  su español — RF-1 (datos), RF-19, RF-21
+  - Hecho cuando: `test_water_model.py` y `test_project_file.py` (versión 7, de la 6 a la 7) en verde.
+- [x] **T2** La interpolación: los siete métodos, el secundario y la cuenta de puntos — RF-12, RF-13
+  - Hecho cuando: `test_water_interpolation.py` (campo lineal, caso cerrado de la placa delgada, Chugh a mano,
+    lineal por cota, secundarios) en verde.
+- [x] **T3** El campo de presión de cada propiedad: lineal o función, conversión de alturas, γw, presión nula en
+  el contorno, pozo, superficie, plano, notas de lo que no aplica y del plunge — RF-2–RF-5, RF-7, RF-8, RF-14,
+  RF-16, RF-17
+  - Hecho cuando: `test_water_pressure.py` (presiones en puntos, notas) en verde.
+- [x] **T4** Los polígonos de las juntas en `solid.measures` y las fuerzas de agua por cuña (`core/wedges/water.py`)
+  con los analíticos — RF-6
+  - Hecho cuando: `test_water_pressure.py` (analíticos de fuerza 1e-12 y presión nula 1e-4) en verde.
+- [x] **T5** El agua en `compute_wedges`: `active`, `JointFace.water_force`, lote en seco y `water_raises_fs`,
+  notas; `_reference.py` con el Tutorial 17 — RF-6, RF-8, RF-9 (datos), RF-17, RF-18 (datos)
+  - Hecho cuando: `test_wedges_water.py` (Tutorial 17 en sus tres capturas y en seco, recorte sin agua, cuñas
+    de frente, notas) en verde.
+- [x] **T6** API: `water` en las propiedades de `joints_set`/`input_data_set`; `read_table` de N columnas;
+  `water_grid_get`, `water_grid_set`, `water_grid_read`, `water_grid_export` — RF-11, RF-20, RF-21
+  - Hecho cuando: `test_api_water.py` y `test_coordinates.py` en verde.
+- [x] **T7** La página «Water Pressure» del editor de propiedades en «Input Data» (tipos por modo con su motivo,
+  campos, nota) y la conversión `extra["water"]` — RF-1, RF-5
+  - Hecho cuando: `test_water_window.py` (página) y `test_input_data.py` en verde.
+- [x] **T8** La tabla de coordenadas con columnas y magnitudes; el diálogo «Water Pressure Grid...», la acción en
+  «Analysis» y su inventario — RF-10, RF-11, RF-21
+  - Hecho cuando: `test_water_window.py` (diálogo: tipo y unidades, pegar, importar, duplicados, aplicar y
+    deshacer) y `test_actions.py`, `test_inventory.py`, `test_coordinates.py` en verde.
+- [x] **T9** La vista dibuja la malla; «View → Water Grid Values» como preferencia — RF-15
+  - Hecho cuando: `test_water_window.py` (vista: triángulos y valores con su unidad) en verde.
+- [x] **T10** «Water raises its factor of safety» en el panel y en «Wedge Information»; la fuerza de agua por
+  junta a la vista — RF-9, RF-18
+  - Hecho cuando: `test_water_window.py` (panel e información) en verde.
+- [x] **T11** Tiempos: malla de 1000 puntos con la placa delgada local — RNF
+  - Hecho cuando: `test_water_timing.py` en verde.
+- [x] **T12** Validación final — todos los RF
+  - Hecho cuando: cada RF tiene su test en verde, la lista UX de la spec está marcada y la suite entera pasa.
+
+RF que pasan a otras specs (decisión 17 de la spec): los contornos 3D de RF-15 (011), las notas en el informe de
+RF-13 (014).
+
+## Validación (2026-12-08)
+
+Dependencias duras comprobadas otra vez contra la etiqueta fijada (`v0.1.2`, sin `--dev-core`): C-006 y C-007 «Hecho»
+en el roadmap de OGR-CoreBlock y su código en la etiqueta (C-007 con la `v0.1.2` por la decisión de la propietaria
+para las specs 003 y 004, **confirmada por ella para esta el 2026-12-08**); I-005 e I-006 en `spec/completed/` y «Hecho» en
+el roadmap. Suite entera: **566 pasados, 0 fallos, 0 omitidos**, en paralelo y en serie (`--serial`), con los 8 de
+tiempos al final. La regla 9 y la cabecera SPDX, comprobadas también sobre los ficheros nuevos aún sin versionar.
+
+| RF | Test que lo cubre | Resultado |
+|---|---|---|
+| RF-1 | `test_water_model` (tipos, datos de todos, «Sin agua» por defecto), `test_water_pressure` (tipo del otro modo), `test_water_window` (página, tipos grises con su motivo en túnel y en pozo) | verde |
+| RF-2 | `test_water_pressure` (constante en puntos; fuerza u·A a 1e-12), `test_wedges_water` (u·A en cada junta de cada cuña) | verde |
+| RF-3 | `test_water_pressure` (γw·(zw − y); fuerza bajo el freático y cortada por él, 15 γw, a 1e-12), `test_wedges_water` (subir el freático 1 m suma γw·A en cada junta) | verde |
+| RF-4 | `test_water_pressure` (línea piezométrica: techo, voladizo, anillo, horizontal fuera; del terreno y, sin ella, de truncamiento) | verde |
+| RF-5 | `test_water_pressure` (cuña de techo del §7: integral cerrada γw·A·(a/3 − h/6), error 1,3e-5), `test_water_model`, `test_water_window` (casilla solo en sus tipos; al proyecto) | verde |
+| RF-6 | `test_water_pressure` (exacta en lineales; polígonos de cada junta = su área), `test_wedges_water` (ni caras de recorte ni libres) | verde |
+| RF-7 | `test_water_pressure` (nota por encima de 5°, ninguna a 5° ni sin tipos de la sección; la presión no cambia con el plunge) | verde |
+| RF-8 | `test_water_pressure` (profundidad bajo el frente de techo, z₀ de cada cuña, plano del terreno o de truncamiento), `test_wedges_water` (Tutorial 17) | verde |
+| RF-9 | `test_wedges_water` (dato del resultado), `test_api_water`, `test_water_window` («Joint Water Force» en «Wedge Information») | verde |
+| RF-10 | `test_water_model` (parte `water`), `test_api_water`, `test_water_window` (menú, buscador, diálogo, unidad por tipo, un paso que se deshace) | verde |
+| RF-11 | `test_coordinates` (tres columnas), `test_api_water` (leer y exportar), `test_water_window` (pegar, importar y exportar en las unidades del proyecto) | verde |
+| RF-12 | `test_water_interpolation` (campo lineal en seis métodos a 1e-9, placa delgada cerrada a 1e-12, local con 10 vecinos, Chugh y Chugh modificado a mano, Shepard a mano, lineal por cota) | verde |
+| RF-13 | `test_water_interpolation` (secundarios fuera de la envolvente, un punto, puntos alineados), `test_wedges_water` (nota con N de M puntos) | verde |
+| RF-14 | `test_water_pressure` (presión de poro, altura total y de presión) | verde |
+| RF-15 | `test_water_window` (triángulos, valores con su unidad según la preferencia, «Zoom All»); el 3D pasa a la 011 | verde (2D) |
+| RF-16 | `test_water_pressure` (γw de la spec 003 cambia la presión; la constante no lo usa) | verde |
+| RF-17 | `test_water_pressure` (sin superficie, superficie que no encaja, malla vacía, pozo sin longitud, sin plano, otro modo), `test_wedges_water` (notas en el resultado) | verde |
+| RF-18 | `test_wedges_water` (techo que cae en seco y el agua sujeta: FS 0 → 0,637), `test_water_window` (panel e información) | verde |
+| RF-19 | `test_water_model` (v7 byte a byte, v6 y v1 convertidas con «Sin agua»), `test_project_file` y los de formato de las specs 001–006 | verde |
+| RF-20 | `test_api_water` (agua en `joints_set`, parcial con valores por defecto, error por su ruta; operaciones de la malla) | verde |
+| RF-21 | `test_water_model`, `test_api_water` (rechazo con las filas), `test_water_window` (OK gris diciendo las filas) | verde |
+| RNF rendimiento | `test_water_timing` (malla de 1000 puntos, placa delgada local: girar el eje ~79 ms, cambiar la malla ~85 ms, < 400 ms) | verde |
+
+Validación numérica: Tutorial 17 del programa de referencia reproducido en **todos** los números de sus tres capturas
+con agua (FS, fuerzas resistente y motora, presión necesaria y las doce fuerzas de agua por junta) y en seco, a media
+unidad de la última cifra publicada (`test_wedges_water`); analíticos de la fuerza a 1e-12 y de la presión nula en el
+contorno a 1,3e-5 (`test_water_pressure`); interpolación contra soluciones cerradas (`test_water_interpolation`).
+La presión nula en el contorno no tiene número de la referencia (decisión 6): queda validada solo contra su integral
+cerrada.
+
+Lista UX, mirando capturas offscreen (`QT_QPA_FONTDIR=C:/Windows/Fonts`) en inglés y español, tema claro y oscuro,
+a 1366×768: la ventana con la malla y sus valores y el panel («The water raises its factor of safety»), la página
+«Water Pressure» de las propiedades, el diálogo de la malla y «Wedge Information» con las fuerzas de agua y la fila
+«Water and FS». Todas las casillas cumplen:
+
+- [x] La acción está en un menú y en el buscador de órdenes.
+- [x] Lo deshabilitado dice por qué.
+- [x] Cada número lleva su unidad.
+- [x] Cambiar un dato recalcula y redibuja.
+- [x] Las entradas numéricas seleccionan al entrar y validan en línea.
+- [x] Se lee entero en español e inglés a 1366×768, en tema claro y oscuro.
+
+Anomalía de la spec 002 (regla 6), arreglada a petición de la propietaria (2026-12-08): los botones de la tabla de
+coordenadas salían en inglés («OK», «Cancel») con el programa en español; ahora pasan por `tr()` en la tabla, y la de
+la malla los hereda (`test_section_commands`, botones en español).
+
+**Veredicto: completa.** La propietaria dio por buenas las capturas y las decisiones de la reevaluación el
+2026-12-08 y la spec pasó a `spec/completed/`.

@@ -42,7 +42,8 @@ def joints_get(workspace: Workspace, project_id: str) -> dict:
 
 def _property(item: Any) -> Any:
     """A property as the API takes it: ``key`` and ``name`` are needed; the rest, when left out, takes the
-    defaults of OGR-CoreBlock 005 (as a property added in the common editor), a parameter list per model."""
+    defaults of OGR-CoreBlock 005 (as a property added in the common editor), a parameter list per model, and no
+    water (spec 007, RF-20); a ``water`` given in part takes the defaults of the data it leaves out."""
 
     if not isinstance(item, Mapping):
         return item  # the reading says what is wrong, by its path
@@ -54,7 +55,16 @@ def _property(item: Any) -> Any:
         parameters.update({k: list(v) if isinstance(v, (list, tuple)) else v for k, v in given.items()})
     elif given is not None:
         parameters = given
-    return {"colour": DEFAULT_COLOUR, "model": "mohr_coulomb", "waviness": 0.0, **dict(item), "parameters": parameters}
+    from ogr_infrablock.core.water.model import WaterPressure, write_water
+
+    water = write_water(WaterPressure())
+    given_water = item.get("water")
+    if isinstance(given_water, Mapping):
+        water.update(given_water)
+    elif given_water is not None:
+        water = given_water
+    return {"colour": DEFAULT_COLOUR, "model": "mohr_coulomb", "waviness": 0.0, **dict(item), "parameters": parameters,
+            "water": water}
 
 
 def joints_value(current: Joints, joints: Sequence[Mapping[str, Any]] | None = None,

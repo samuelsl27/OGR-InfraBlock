@@ -114,6 +114,28 @@ MESSAGES: dict[str, str] = {
     "wedge.cut_failed": "The surfaces could not be cut out of wedge [{number}]: it is given whole",
     "wedge.too_light": "Lighter than the minimum wedge size",
     "wedge.too_sharp": "Apex angle smaller than that of the minimum wedge size",
+    # the grid of water pressures (spec 007, RF-10, RF-21)
+    "water.points": "{path}: the points of the grid are a list of rows x, y, value",
+    "water.point": "{path}: a point of the grid is three finite numbers: x, y and its value",
+    "water.too_many": "{path}: the grid has {count} points: at most {limit} are allowed",
+    "water.same_place": "{path}: rows {first} and {second} of the grid are at the same place with different values",
+    "table.line_n": "Line {line}: write {count} numbers separated by a comma, a semicolon, a tab or spaces",
+    # the water of the wedges (spec 007, RF-7, RF-13, RF-17)
+    "water.mode": "The water pressure «{type}» of the joint property «{name}» is for {mode}: its joints have no water",
+    "water.no_surface": "The joint property «{name}» takes the ground or the truncation surface as its piezometric "
+                        "line, and there is none: its joints have no water",
+    "water.surface_ignored": "The joint property «{name}» takes the {surface} as its piezometric line, and it does "
+                             "not fit the section: its joints have no water",
+    "water.no_plane": "The joint property «{name}» takes the ground plane or the truncation plane at the roof end as "
+                      "its phreatic surface, and neither is on: its joints have no water",
+    "water.no_length": "The joint property «{name}» measures the depth from the roof end, and the shaft has no "
+                       "length: tick Tunnel Length in Input Data; its joints have no water",
+    "water.empty_grid": "The joint property «{name}» takes the water pressure grid, which has no points: its joints "
+                        "have no water",
+    "water.plunge": "The axis plunges {plunge}°: the water pressure is taken in the section as in a horizontal "
+                    "tunnel, with the Y of the section as the elevation",
+    "water.secondary": "The interpolation method gave no value at {count} of {total} points of the joints: the "
+                       "secondary methods were used there",
     # the wedges (spec 005)
     "wedge.prismatic": "The pyramid of its joints holds the direction of the axis: an infinitely long (prismatic) "
                        "wedge, which is not computed",

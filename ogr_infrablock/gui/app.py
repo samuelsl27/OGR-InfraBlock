@@ -43,6 +43,8 @@ GRID_KEY = "grid"
 GRID_DEFAULTS = {"visible": True, "style": "lines", "spacing": None, "colour": None}
 #: spec 005, RF-22: the data the panel and the table of the wedges show, a preference of the user
 WEDGE_FIELDS_KEY = "wedge_fields"
+#: spec 007, RF-15: whether the view writes the values of the points of the water pressure grid
+WATER_VALUES_KEY = "water_grid_values"
 
 
 def preferences() -> Preferences:
@@ -97,6 +99,17 @@ class InfraBlockApp:
 
     def set_wedge_fields(self, keys) -> None:
         self._set(WEDGE_FIELDS_KEY, json.dumps(list(keys)))
+        for window in self.windows():
+            window.refresh()
+
+    def water_grid_values(self) -> bool:
+        """Spec 007, RF-15: whether the view writes the values of the points of the grid (not by default, as the
+        reference program)."""
+
+        return self._get(WATER_VALUES_KEY) == "true"
+
+    def set_water_grid_values(self, on: bool) -> None:
+        self._set(WATER_VALUES_KEY, "true" if on else "false")
         for window in self.windows():
             window.refresh()
 

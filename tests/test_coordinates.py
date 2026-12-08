@@ -53,3 +53,21 @@ def test_written_tables_have_the_unit_in_the_header_and_come_back_the_same():
     feet = write_table([(x / 0.3048, y / 0.3048) for x, y in points], "ft")
     back = [(x * 0.3048, y * 0.3048) for x, y in read_table(feet)]
     assert all(abs(a - b) < 1e-12 for p, q in zip(back, points) for a, b in zip(p, q))
+
+
+def test_spec_007_rf11_a_table_of_three_columns_is_read_and_written_the_same_way():
+    from ogr_infrablock.core.section.coordinates import write_rows
+
+    assert read_table("x;y;valor\n1,5;2;30\n3\t4\t5", columns=3) == [(1.5, 2.0, 30.0), (3.0, 4.0, 5.0)]
+    assert read_table("1 2 3\n4 5 6", columns=3) == [(1.0, 2.0, 3.0), (4.0, 5.0, 6.0)]
+    try:
+        read_table("1,2,3\n4,5\n", columns=3)
+    except TableError as error:
+        assert error.line == 2 and error.said.english == \
+            "Line 2: write 3 numbers separated by a comma, a semicolon, a tab or spaces"
+    else:
+        raise AssertionError("a row of two numbers was read as three")
+    rows = [(0.1, 2.0, 98.1), (264.5, 303.0, 1e-3)]
+    text = write_rows(rows, ("X (m)", "Y (m)", "Pore pressure (kPa)"))
+    assert text.splitlines()[0] == "X (m),Y (m),Pore pressure (kPa)"
+    assert read_table(text, columns=3) == rows

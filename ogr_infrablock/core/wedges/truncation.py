@@ -178,6 +178,13 @@ def active_cuts(project) -> tuple[list[Cut], list]:
     return cuts, notes
 
 
+def surface_misfit(kind: str, surface, section) -> object:
+    """Why the surface of ``kind`` does not fit ``section`` (vertices), or None (spec 006, RF-26): what spec 007
+    asks before taking it as a piezometric line."""
+
+    return _misfit(kind, tuple(surface.vertices), bool(surface.closed), tuple(tuple(p) for p in section))
+
+
 @lru_cache(maxsize=64)
 def _misfit(kind: str, vertices: tuple, closed: bool, section: tuple):
     """Why a surface does not fit a section, or None: the same answer for the same values, kept for the
