@@ -6,8 +6,8 @@ En orden de dependencia. Cada tarea ≤ 30 min, tests primero, y se marca
 Hasta T32, sin la `v0.1.0` de OGR-CoreBlock, la suite se corrió con el núcleo del árbol
 (`--dev-core`; decisión de la propietaria del 2026-12-07). En PowerShell:
 `$env:QT_QPA_PLATFORM='offscreen'; $env:PYTHONPATH='..\..\CoreBlock\OGR-CoreBlock'; .venv\Scripts\python tests\_runner.py --dev-core`.
-Desde T32 (2026-12-08) se corre con la `v0.1.0` instalada, sin `--dev-core`. T31 espera a la etiqueta
-de OGR-CoreBlock que fije `ogr-gui` v0.2.1 (sección «Dependencias» de la spec).
+Desde T32 (2026-12-08) se corre con el núcleo fijado e instalado, sin `--dev-core`; desde T31, la
+`v0.1.1` (con `ogr-gui` v0.2.1).
 
 La propietaria pidió el 2026-12-07 seguir de la spec a la implementación en la misma sesión: las
 tareas se hacen una tras otra, cada una con la suite en verde antes de la siguiente.
@@ -215,12 +215,19 @@ tareas se hacen una tras otra, cada una con la suite en verde antes de la siguie
   - Hecha el 2026-12-07 contra el árbol del núcleo (`1fd1c74`, `--dev-core`): 94 tests en verde en
     paralelo y en serie. El registro de la serie se llama ahora `ogr-infrablock-serial-run.json`.
 
-- [ ] **T31** Buscador de órdenes — RF-28, RF-29
-  - Hace: conectarlo a la tabla de acciones y a los motivos; «Ver > Buscar orden…», Ctrl+K y botón.
+- [x] **T31** Buscador de órdenes — RF-28, RF-29, RF-34
+  - Hace: conectarlo a la tabla de acciones y a los motivos; «Ver > Buscar orden...», Ctrl+K y botón.
   - Tests primero: «calculo» encuentra «Calcular» en español y «compute» en inglés; un reciente
     aparece; una deshabilitada sale con su motivo y no se ejecuta; Escape cierra solo el buscador;
     responde tras cerrar un diálogo.
   - Hecho cuando: `test_command_search` está en verde.
+  - Hecha el 2026-12-08. Primero se subió la fijación a OGR-CoreBlock `v0.1.1`, compatible, que trae
+    `ogr-gui` v0.2.1; en el `.venv` se reinstalaron solo esos dos paquetes (`--no-deps`), con
+    `pip check` limpio. La acción es la de `ogr_ui.command_search.install` (texto, Ctrl+K de la
+    ventana, *tooltip*): la tabla de acciones la declara (`find_command`, «Ver» y barra) y la ventana
+    la toma en lugar de crearla; cada acción propia lleva su clave inglesa en `tr_key`. El inventario
+    la marca como solo de la interfaz. `test_command_search`: 5 tests; la suite, **100 pasados, 0
+    fallos, 0 saltados**, en serie y en paralelo, sin `--dev-core`.
 
 - [x] **T32** Fijar la `v0.1.0` de OGR-CoreBlock — RF-1
   - Hace: `pip install -e ".[mcp]"` normal, la suite sin `--dev-core`, y avisar a OGR-CoreBlock para su
@@ -272,7 +279,7 @@ tareas se hacen una tras otra, cada una con la suite en verde antes de la siguie
 | RF-31 | T13, T14 |
 | RF-32 | T20 |
 | RF-33 | T24 |
-| RF-34 | T13, T23 |
+| RF-34 | T13, T23, T31 |
 | RF-35 | T10, T26 |
 
 ## Notas de la implementación (2026-12-07)

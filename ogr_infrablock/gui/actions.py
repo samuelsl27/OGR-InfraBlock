@@ -3,8 +3,8 @@
 """Every action of the window, declared once (spec 001, RF-17, RF-29 to RF-31, RF-34; plan,
 «Acciones declaradas en una tabla»).
 
-The menus, the tool bar, the inventory of the API (``gui.inventory``) and, when it arrives from
-OGR-GUI, the command search are built from this table, so an action can never be forgotten outside
+The menus, the tool bar, the inventory of the API (``gui.inventory``) and the command search of
+OGR-GUI (which reads the menus) are built from this table, so an action can never be forgotten outside
 a menu (rule 3). The texts are English keys of ``tr()``; the shortcuts are the window's, so they
 answer wherever the focus is (B7).
 """
@@ -59,7 +59,12 @@ ACTIONS: tuple[ActionSpec, ...] = (
     ActionSpec("undo", "Undo", "edit", "Ctrl+Z", "Undo the last change of the model", toolbar=True),
     ActionSpec("redo", "Redo", "edit", "Ctrl+Y", "Redo the change undone last", toolbar=True),
     ActionSpec("history", "History…", "edit", "", "Every change of the model, to go back to any of them"),
-    ActionSpec("show_toolbar", "Toolbar", "view", "", "Show or hide the toolbar", checkable=True),
+    # OGR-GUI's command search (RF-28): the window takes its action, with this text, Ctrl+K and this
+    # tip; the three dots are OGR-GUI's
+    ActionSpec("find_command", "Find Command...", "view", "Ctrl+K", "Find a menu command by its name and run it.",
+               toolbar=True),
+    ActionSpec("show_toolbar", "Toolbar", "view", "", "Show or hide the toolbar", checkable=True,
+               separator_before=True),
     ActionSpec("show_status_bar", "Status Bar", "view", "", "Show or hide the status bar", checkable=True),
     ActionSpec("compute", "Compute", "analysis", "F9", "Compute the results that do not belong to the model",
                toolbar=True),

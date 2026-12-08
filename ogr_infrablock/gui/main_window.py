@@ -16,7 +16,7 @@ from PySide6.QtCore import Qt
 from PySide6.QtGui import QAction, QKeySequence
 from PySide6.QtWidgets import QLabel, QMainWindow, QMenu, QMessageBox, QToolButton
 
-from ogr_ui import disabled_reasons
+from ogr_ui import command_search, disabled_reasons
 from ogr_ui.background import TaskCancelled, run_task
 from ogr_ui.i18n import tr
 from ogr_ui.widgets.status_bar import ElidingStatusBar
@@ -70,7 +70,17 @@ class MainWindow(QMainWindow):
 
     def _build_actions(self) -> None:
         for spec in ACTIONS:
+            if spec.key == "find_command":
+                # OGR-GUI's command search (RF-28): its action already has the text, Ctrl+K as a
+                # shortcut of the window and its tip; a window rebuilt in another language gets a new one
+                action = command_search.install(self).action
+                action.setData(spec.key)
+                action.setProperty("tip", action.statusTip() or tr(spec.tip))
+                self.actions_by_key[spec.key] = action
+                continue
             action = QAction(tr(spec.text), self)
+            # its English name for the command search, whatever the language shown (RF-28)
+            action.setProperty(command_search.TR_KEY, spec.text)
             if spec.shortcut:
                 action.setShortcut(QKeySequence(spec.shortcut))
                 # the window's shortcut: it answers wherever the focus is in the window (B7, RF-34)

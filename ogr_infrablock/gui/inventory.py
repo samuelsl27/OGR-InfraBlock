@@ -35,6 +35,7 @@ INVENTORY: dict[str, Entry] = {
     "undo": Entry(("undo",)),
     "redo": Entry(("redo",)),
     "history": Entry(("history", "history_go_to")),
+    "find_command": Entry(interface_only="finds and runs the window's own commands: what each does is its own entry"),
     "show_toolbar": Entry(interface_only="shows or hides a part of the window"),
     "show_status_bar": Entry(interface_only="shows or hides a part of the window"),
     "compute": Entry(("compute",)),
