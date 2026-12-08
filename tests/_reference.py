@@ -1,7 +1,9 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 # Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
 """External data the tests contrast with (rule 1): numbers transcribed from the reference program's
-examples, which are private and never published (``../Referencias/``; rule 9: not named).
+examples, which are private and never published (``../Referencias/``; rule 9: not named). Spec 005
+transcribed the results of two of its tutorials as its batch calculation writes them, with all their
+figures (decision 4 of its re-evaluation).
 
 The section of its quick-start tutorial (spec 002, non-functional requirement; spec 005 uses it for
 its table of wedges): 17 vertices in metres, as its example file stores them — a box with a stepped
@@ -10,7 +12,11 @@ from 303 to 320 (its capture 052)."""
 
 from __future__ import annotations
 
+import math
 from pathlib import Path
+
+#: an infinitely stable wedge (the reference writes 3.4e38)
+INF = math.inf
 
 QUICK_START_SECTION: tuple[tuple[float, float], ...] = (
     (264.5, 303.0),
@@ -40,3 +46,212 @@ def private_examples(pattern: str) -> list[Path]:
 
     root = Path(__file__).resolve().parent.parent.parent / "Referencias" / "Ejemplos"
     return sorted(root.glob(f"*/*/tutorials/{pattern}")) if root.is_dir() else []
+
+
+#: its quick-start tutorial computed in batch (MN, MPa, m, m², m³, degrees; INF when stable; the joint
+#: values J1, J2, J3; None where it gives none): every wedge it forms, by its number
+QUICK_START_WEDGES: dict[int, dict] = {
+    1: {"fs": INF, "volume": 89.02373520032029, "weight": 2.4036408504086477, "z_length": 9.653934785048703, "exposed_area": 66.00071429281834, "pressure": 0.0, "resisting": 0.0, "driving": 0.0, "shear": 0.0, "apex_height": 4.9972443650966625, "apex_angle": 79.10660535086872, "mode": 'Stable', "trend_plunge": 'N/A', "code": '000', "area": (38.974061395680394, 28.835702896662177, 42.68495815900147), "persistence": (13.44829867898246, 9.994488730193403, 13.44829867898243), "trace": (16.95364260662468, 9.994488730193403, 18.599522883969584), "normal": (None, None, None), "strength": (None, None, None)},
+    3: {"fs": 1.05931639781969, "volume": 36.972222222318806, "weight": 0.9982500000026078, "z_length": 12.268905788154687, "exposed_area": 42.77996026178596, "pressure": 0.0, "resisting": 0.6922717688811333, "driving": 0.653508026785938, "shear": 0.653508026785938, "apex_height": 2.5927248643506573, "apex_angle": 79.10660535086915, "mode": 'Sliding on J1&J3', "trend_plunge": '330.00/40.89', "code": '010', "area": (8.523436238007484, 31.809897095324068, 23.286460857312445), "persistence": (6.407595812371524, 13.445298406454878, 14.200938936093861), "trace": (6.407595812371524, 13.445298406454878, 14.20093893609386), "normal": (0.5704285714300562, 0.0, 0.5704285714300685), "strength": (0.0, 0.0, 0.0)},
+    6: {"fs": 0.21013831273059977, "volume": 77.90385397102911, "weight": 2.103404057217786, "z_length": 15.728827651368993, "exposed_area": 70.39212248567486, "pressure": 0.025947291504244675, "resisting": 0.3827882337310145, "driving": 1.8216013479738669, "shear": 1.8216013479738669, "apex_height": 3.3238923864068965, "apex_angle": 79.10660535087017, "mode": 'Sliding on J2', "trend_plunge": '150.00/60.00', "code": '101', "area": (14.06131353106155, 52.28093047749101, 38.344260182253805), "persistence": (9.041238949915023, 17.236971658917692, 18.690939096174844), "trace": (9.360020357929876, 17.236971658917692, 19.312888828823578), "normal": (0.0, 1.0517020286088805, 0.0), "strength": (0.0, 0.0, 0.0)},
+    8: {"fs": 0.0, "volume": 39.14782639214835, "weight": 1.0569913125880055, "z_length": 10.09970137802592, "exposed_area": 34.9111089797278, "pressure": 0.031820274082909744, "resisting": 0.0, "driving": 1.0569913125880055, "shear": 0.0, "apex_height": 3.847338787057514, "apex_angle": 79.10660535086876, "mode": 'Falling', "trend_plunge": '0.00/90.00', "code": '111', "area": (21.042205983578803, 26.260817957017412, 19.132061428804498), "persistence": (12.740519391906961, 11.312925607713836, 10.217838743874992), "trace": (14.42155987546261, 11.473411919517437, 10.655051744747034), "normal": (0.0, 0.0, 0.0), "strength": (0.0, 0.0, 0.0)},
+    9: {"fs": 0.751533727998471, "volume": 43.980028526576234, "weight": 1.1874607702175584, "z_length": 0.0, "exposed_area": 48.027908897238376, "pressure": 0.004978158248747224, "resisting": 0.7728556364459179, "driving": 1.0283711930058452, "shear": 1.0283711930058452, "apex_height": 2.7471544901527762, "apex_angle": 79.10660535086915, "mode": 'Sliding on J1', "trend_plunge": '30.00/60.00', "code": '011', "area": (35.712114512860126, 9.569032243729813, 26.143082269144138), "persistence": (14.24613633193426, 6.78924935270719, 15.046784832082675), "trace": (14.24613633193426, 6.78924935270719, 15.046784832082675), "normal": (0.5937303851087727, 0.0, 0.0), "strength": (0.0, 0.0, 0.0)},
+    10: {"fs": 0.6353985330421232, "volume": 43.98018008133401, "weight": 1.1874648621960182, "z_length": 0.0, "exposed_area": 48.02801923298102, "pressure": 0.005473731904996108, "resisting": 0.49394498751583316, "driving": 0.7773782308733903, "shear": 0.7773782308733903, "apex_height": 2.747157645705191, "apex_angle": 79.10660535086963, "mode": 'Sliding on J2&J3', "trend_plunge": '210.00/40.89', "code": '100', "area": (35.71219655522528, 9.569054226912908, 26.143142328309487), "persistence": (14.246152695932267, 6.789257151261128, 15.046802115755321), "trace": (14.246152695932267, 6.789257151261128, 15.046802115755321), "normal": (0.0, 0.678551349826272, 0.678551349826275), "strength": (0.0, 0.0, 0.0)},
+}
+
+#: the shear strength of each joint of those wedges (J1, J2, J3, MN) as its information viewer gives it, three
+#: decimals (capture 075): its batch results write 0 for every joint («strength» above), a fault of that output
+QUICK_START_SHEAR_STRENGTH: dict[int, tuple[float, float, float]] = {
+    1: (0.0, 0.0, 0.0), 3: (0.485, 0.0, 0.208), 6: (0.0, 0.383, 0.0), 8: (0.0, 0.0, 0.0), 9: (0.773, 0.0, 0.0),
+    10: (0.0, 0.247, 0.247),
+}
+
+#: its tutorial of joint combinations computed in batch: for each combination of three of its five joints
+#: (in lexicographic order) and each wedge number, the wedge it forms, as above without the joint values
+COMBINATIONS_WEDGES: dict[tuple[int, int, int], dict[int, dict]] = {
+    (1, 2, 3): {
+        1: {"fs": INF, "volume": 70.04863310595296, "weight": 1.8913130938607299, "z_length": 10.702513182777764, "exposed_area": 61.48712291761987, "pressure": 0.0, "resisting": 0.0, "driving": 0.0, "shear": 0.0, "apex_height": 3.4322371168955432, "apex_angle": 108.43494882292194, "mode": 'Stable', "trend_plunge": 'N/A', "code": '000'},
+        2: {"fs": 34.515254635494536, "volume": 0.1829644401592534, "weight": 0.004940039884299842, "z_length": 3.222398549481378, "exposed_area": 1.3713018063216786, "pressure": 0.0, "resisting": 0.07625292979990533, "driving": 0.0022092529985709253, "shear": 0.0022092529985709253, "apex_height": 0.44883420112301387, "apex_angle": 71.56505117707793, "mode": 'Sliding on J1&J2', "trend_plunge": '120.00/26.57', "code": '001'},
+        4: {"fs": 7.678061806175216, "volume": 4.17550360870291, "weight": 0.11273859743497858, "z_length": 12.266761522665425, "exposed_area": 11.5394733497065, "pressure": 0.0, "resisting": 0.6120814720477884, "driving": 0.07971822674773354, "shear": 0.07971822674773354, "apex_height": 1.215505503009731, "apex_angle": 71.56505117707793, "mode": 'Sliding on J1', "trend_plunge": '180.00/45.00', "code": '011'},
+        5: {"fs": 34.49072066028766, "volume": 0.1846002425324292, "weight": 0.004984206548375589, "z_length": 3.3361028441149636, "exposed_area": 1.381633724267615, "pressure": 0.0, "resisting": 0.07687998643288817, "driving": 0.0022290049312134893, "shear": 0.0022290049312134893, "apex_height": 0.45058406117940636, "apex_angle": 71.56505117707795, "mode": 'Sliding on J2&J3', "trend_plunge": '360.00/26.57', "code": '100'},
+        7: {"fs": 5.92683272841714, "volume": 6.851496870826995, "weight": 0.18499041551232887, "z_length": 9.451096070775003, "exposed_area": 14.75267283395185, "pressure": 0.0, "resisting": 0.7752770007820842, "driving": 0.13080797726328525, "shear": 0.13080797726328525, "apex_height": 1.509072011229751, "apex_angle": 71.56505117707796, "mode": 'Sliding on J3', "trend_plunge": '300.00/45.00', "code": '110'},
+        8: {"fs": 4.722927452336723, "volume": 3.6350453901593096, "weight": 0.09814622553430136, "z_length": 4.96527358448887, "exposed_area": 10.01064605676961, "pressure": 0.0, "resisting": 0.46353750291918333, "driving": 0.09814622553430136, "shear": 0.0, "apex_height": 1.211942399179887, "apex_angle": 108.43494882292198, "mode": 'Falling', "trend_plunge": '0.00/90.00', "code": '111'},
+        9: {"fs": 0.7002075382097089, "volume": 85.57541004699993, "weight": 2.310536071268998, "z_length": 0.0, "exposed_area": 55.5303986358206, "pressure": 0.007336699524466535, "resisting": 1.1439960819589279, "driving": 1.6337957241704335, "shear": 1.6337957241704335, "apex_height": 4.623165625456094, "apex_angle": 71.56505117707799, "mode": 'Sliding on J2', "trend_plunge": '60.00/45.00', "code": '101'},
+        10: {"fs": 1.7714005244496496, "volume": 60.75185525856145, "weight": 1.640300091981159, "z_length": 0.0, "exposed_area": 44.191406948483106, "pressure": 0.0, "resisting": 1.2994365432660495, "driving": 0.7335645018338058, "shear": 0.7335645018338058, "apex_height": 4.1242308937606795, "apex_angle": 71.56505117707799, "mode": 'Sliding on J1&J3', "trend_plunge": '240.00/26.57', "code": '010'},
+    },
+    (1, 2, 4): {
+        1: {"fs": INF, "volume": 0.0038079474782311273, "weight": 0.00010281458191224043, "z_length": 1.1615888315700833, "exposed_area": 0.13512612146181557, "pressure": 0.0, "resisting": 0.0, "driving": 0.0, "shear": 0.0, "apex_height": 0.09131609649518631, "apex_angle": 36.463729648832995, "mode": 'Stable', "trend_plunge": 'N/A', "code": '000'},
+        2: {"fs": 37.1703227076525, "volume": 0.10411993865635476, "weight": 0.0028112383437215783, "z_length": 2.39004322009857, "exposed_area": 0.8569892253644565, "pressure": 0.0, "resisting": 0.046731422074697354, "driving": 0.001257224007503073, "shear": 0.001257224007503073, "apex_height": 0.4155315203916698, "apex_angle": 37.76124390703502, "mode": 'Sliding on J1&J2', "trend_plunge": '120.00/26.57', "code": '001'},
+        3: {"fs": INF, "volume": 1.1144085709723432, "weight": 0.030089031416253267, "z_length": 22.933243353812667, "exposed_area": 3.002955069515643, "pressure": 0.0, "resisting": 0.0, "driving": 0.0, "shear": 0.0, "apex_height": 1.2558655918313455, "apex_angle": 36.46372964883299, "mode": 'Stable', "trend_plunge": 'N/A', "code": '010'},
+        6: {"fs": 4.158513076103367, "volume": 15.834558419105853, "weight": 0.42753307731585805, "z_length": 9.78376785110758, "exposed_area": 18.33673636448402, "pressure": 0.0, "resisting": 1.2566910534318163, "driving": 0.30219721098228886, "shear": 0.30219721098228886, "apex_height": 3.011676063885506, "apex_angle": 36.46372964883299, "mode": 'Sliding on J2&J3', "trend_plunge": '62.23/44.98', "code": '101'},
+        7: {"fs": 5.225673969589963, "volume": 4.0918400241782535, "weight": 0.11047968065281284, "z_length": 6.985618381640084, "exposed_area": 9.576692228787186, "pressure": 0.0, "resisting": 0.5232393919019888, "driving": 0.1001285948849666, "shear": 0.1001285948849666, "apex_height": 1.41308304199702, "apex_angle": 37.761243907035066, "mode": 'Sliding on J3', "trend_plunge": '360.00/65.00', "code": '110'},
+        8: {"fs": 16.095684361845986, "volume": 0.19241636066842135, "weight": 0.0051952417380473764, "z_length": 5.919742874451654, "exposed_area": 1.851305533643982, "pressure": 0.0, "resisting": 0.08362097119909873, "driving": 0.0051952417380473764, "shear": 0.0, "apex_height": 0.34850157547718374, "apex_angle": 36.463729648833, "mode": 'Falling', "trend_plunge": '0.00/90.00', "code": '111'},
+        9: {"fs": 0.7401970386723241, "volume": 223.69168549607025, "weight": 6.039675508393897, "z_length": 0.0, "exposed_area": 72.51072089860673, "pressure": 0.013030221048842772, "resisting": 3.159960692707612, "driving": 4.269080430766877, "shear": 4.269080430766877, "apex_height": 9.254839121329232, "apex_angle": 36.46372964883299, "mode": 'Sliding on J2&J3', "trend_plunge": '62.23/44.98', "code": '101'},
+        10: {"fs": INF, "volume": 124.39619216987882, "weight": 3.358697188586728, "z_length": 0.0, "exposed_area": 49.035098573050995, "pressure": 0.0, "resisting": 0.0, "driving": 0.0, "shear": 0.0, "apex_height": 7.610641915069702, "apex_angle": 36.46372964883295, "mode": 'Stable', "trend_plunge": 'N/A', "code": '010'},
+    },
+    (1, 2, 5): {
+        2: {"fs": INF, "volume": 14042.988964014772, "weight": 379.1607020283988, "z_length": 37.00702968618033, "exposed_area": 278.3973161875918, "pressure": 0.0, "resisting": 0.0, "driving": 0.0, "shear": 0.0, "apex_height": 223.3017991188191, "apex_angle": 2.5606459690392267, "mode": 'Stable', "trend_plunge": 'N/A', "code": '001'},
+        7: {"fs": 1.6373522506574931, "volume": 14543.832799781914, "weight": 392.6834855941117, "z_length": 35.417624011292176, "exposed_area": 214.00321598119902, "pressure": 0.0, "resisting": 317.4963869904002, "driving": 193.90841943931537, "shear": 193.90841943931537, "apex_height": 227.06299257120847, "apex_angle": 2.560645969038942, "mode": 'Sliding on J1&J3', "trend_plunge": '124.60/29.59', "code": '110'},
+        9: {"fs": 1.6373522506574858, "volume": 150.58712230599212, "weight": 4.065852302261788, "z_length": 0.0, "exposed_area": 18.981157806421116, "pressure": 0.0, "resisting": 3.287363648745382, "driving": 2.0077314746569206, "shear": 2.0077314746569206, "apex_height": 23.800516887602633, "apex_angle": 2.560645969039084, "mode": 'Sliding on J1&J3', "trend_plunge": '124.60/29.59', "code": '110'},
+        10: {"fs": INF, "volume": 150.57493470942416, "weight": 4.065523237154452, "z_length": 0.0, "exposed_area": 18.980133647069486, "pressure": 0.0, "resisting": 0.0, "driving": 0.0, "shear": 0.0, "apex_height": 23.799874781072386, "apex_angle": 2.5606459690392267, "mode": 'Stable', "trend_plunge": 'N/A', "code": '001'},
+    },
+    (1, 3, 4): {
+        1: {"fs": INF, "volume": 0.06442873901006961, "weight": 0.0017395759532718796, "z_length": 21.400835365827287, "exposed_area": 0.7825841283543571, "pressure": 0.0, "resisting": 0.0, "driving": 0.0, "shear": 0.0, "apex_height": 0.28476097259918, "apex_angle": 36.46372964883299, "mode": 'Stable', "trend_plunge": 'N/A', "code": '000'},
+        3: {"fs": INF, "volume": 1.4100175871239076, "weight": 0.03807047485234551, "z_length": 4.900752655894615, "exposed_area": 4.001081320257693, "pressure": 0.0, "resisting": 0.0, "driving": 0.0, "shear": 0.0, "apex_height": 1.1770696767712219, "apex_angle": 36.46372964883302, "mode": 'Stable', "trend_plunge": 'N/A', "code": '010'},
+        4: {"fs": 12.953727379576362, "volume": 1.3143601866451995, "weight": 0.03548772503942039, "z_length": 9.864660811414282, "exposed_area": 6.202366869591957, "pressure": 0.0, "resisting": 0.3250557961773677, "driving": 0.025093611024257813, "shear": 0.025093611024257813, "apex_height": 0.6969029808036037, "apex_angle": 47.128092056766675, "mode": 'Sliding on J1', "trend_plunge": '180.00/45.00', "code": '011'},
+        5: {"fs": 39.604305778932186, "volume": 0.027686347404734274, "weight": 0.0007475313799278254, "z_length": 2.366091553515966, "exposed_area": 0.4920130689277507, "pressure": 0.0, "resisting": 0.020934222480747378, "driving": 0.0005285845078967019, "shear": 0.0005285845078967019, "apex_height": 0.1903857851882792, "apex_angle": 47.128092056766675, "mode": 'Sliding on J2', "trend_plunge": '300.00/45.00', "code": '100'},
+        6: {"fs": 2.017724979067428, "volume": 57.5352522994272, "weight": 1.5534518120845344, "z_length": 15.333565811586896, "exposed_area": 46.86114115564623, "pressure": 0.0, "resisting": 2.2155445520226835, "driving": 1.0980409000272604, "shear": 1.0980409000272604, "apex_height": 4.058922689092594, "apex_angle": 36.463729648832974, "mode": 'Sliding on J2&J3', "trend_plunge": '297.77/44.98', "code": '101'},
+        8: {"fs": 8.998909255158997, "volume": 0.5279387205194952, "weight": 0.01425434545402637, "z_length": 5.774596067167363, "exposed_area": 3.0559087040665722, "pressure": 0.0, "resisting": 0.1282735612324715, "driving": 0.01425434545402637, "shear": 0.0, "apex_height": 0.5767860300130684, "apex_angle": 36.46372964883303, "mode": 'Falling', "trend_plunge": '0.00/90.00', "code": '111'},
+        9: {"fs": INF, "volume": 50.42535345948376, "weight": 1.3614845434060614, "z_length": 0.0, "exposed_area": 26.28015809327687, "pressure": 0.0, "resisting": 0.0, "driving": 0.0, "shear": 0.0, "apex_height": 5.756284259840564, "apex_angle": 36.463729648832974, "mode": 'Stable', "trend_plunge": 'N/A', "code": '010'},
+        10: {"fs": 0.7401970386723229, "volume": 53.30568181027854, "weight": 1.4392534088775206, "z_length": 0.0, "exposed_area": 27.271624455648876, "pressure": 0.005208123783681455, "resisting": 0.7530179713426066, "driving": 1.0173209726605774, "shear": 1.0173209726605774, "apex_height": 5.863862113931075, "apex_angle": 36.46372964883299, "mode": 'Sliding on J2&J3', "trend_plunge": '297.77/44.98', "code": '101'},
+    },
+    (1, 3, 5): {
+        1: {"fs": 1184.2403114541432, "volume": 0.0019454488289330912, "weight": 5.2527118381193466e-05, "z_length": 0.8929644614869573, "exposed_area": 0.14828933837581174, "pressure": 0.0, "resisting": 0.005913180129337553, "driving": 4.993226520111181e-06, "shear": 4.993226520111181e-06, "apex_height": 0.04112216046653553, "apex_angle": 105.83090132879781, "mode": 'Sliding on J2&J3', "trend_plunge": '215.48/5.45', "code": '000'},
+        3: {"fs": 31.16403426184441, "volume": 0.23654665650402348, "weight": 0.006386759725608634, "z_length": 4.118784820565595, "exposed_area": 1.9831960021594959, "pressure": 0.0, "resisting": 0.09951859945551773, "driving": 0.003193379862804317, "shear": 0.003193379862804317, "apex_height": 0.41212205607060565, "apex_angle": 30.39690917346484, "mode": 'Sliding on J3', "trend_plunge": '135.00/30.00', "code": '010'},
+        4: {"fs": 2.354160584368825, "volume": 61.59477520395942, "weight": 1.6630589305069043, "z_length": 22.200434205100766, "exposed_area": 55.723842815784394, "pressure": 0.0, "resisting": 2.7683992629177245, "driving": 1.175960247274279, "shear": 1.175960247274279, "apex_height": 3.9662249497154023, "apex_angle": 30.2017093081958, "mode": 'Sliding on J1', "trend_plunge": '180.00/45.00', "code": '011'},
+        5: {"fs": INF, "volume": 125.11167080050332, "weight": 3.3780151116135895, "z_length": 32.82939269526736, "exposed_area": 118.70616935142678, "pressure": 0.0, "resisting": 0.0, "driving": 0.0, "shear": 0.0, "apex_height": 3.7561251661529043, "apex_angle": 30.201709308195788, "mode": 'Stable', "trend_plunge": 'N/A', "code": '100'},
+        6: {"fs": 6.483904815232621, "volume": 8.90806416843523, "weight": 0.2405177325477512, "z_length": 12.486082807717324, "exposed_area": 21.56439416626035, "pressure": 0.0, "resisting": 1.1027288421688728, "driving": 0.17007171968012774, "shear": 0.17007171968012774, "apex_height": 1.3862150541628335, "apex_angle": 30.396909173464916, "mode": 'Sliding on J2', "trend_plunge": '300.00/45.00', "code": '101'},
+        8: {"fs": 38.292885977807295, "volume": 0.061035893982018946, "weight": 0.0016479691375145115, "z_length": 3.4982006846579603, "exposed_area": 1.4585649146199642, "pressure": 0.0, "resisting": 0.06310549427778862, "driving": 0.0016479691375145115, "shear": 0.0, "apex_height": 0.14030141340713492, "apex_angle": 105.83090132879796, "mode": 'Falling', "trend_plunge": '0.00/90.00', "code": '111'},
+        9: {"fs": 1.637352250657488, "volume": 43.369129456996234, "weight": 1.1709664953388983, "z_length": 0.0, "exposed_area": 24.1497497259805, "pressure": 0.0, "resisting": 0.9467615654741081, "driving": 0.578227174448217, "shear": 0.578227174448217, "apex_height": 5.3875253303771515, "apex_angle": 30.201709308195813, "mode": 'Sliding on J1&J3', "trend_plunge": '124.60/29.59', "code": '110'},
+        10: {"fs": 1.7714005244496493, "volume": 41.39310150393317, "weight": 1.1176137406061954, "z_length": 0.0, "exposed_area": 23.410506508512036, "pressure": 0.0, "resisting": 0.8853673439997806, "driving": 0.49981205931665423, "shear": 0.49981205931665423, "apex_height": 5.304426218486476, "apex_angle": 30.201709308195774, "mode": 'Sliding on J1&J2', "trend_plunge": '240.00/26.57', "code": '001'},
+    },
+    (1, 4, 5): {
+        1: {"fs": INF, "volume": 0.008765300079781435, "weight": 0.00023666310215409873, "z_length": 1.371786275459184, "exposed_area": 0.27453118166776763, "pressure": 0.0, "resisting": 0.0, "driving": 0.0, "shear": 0.0, "apex_height": 0.10950652872163275, "apex_angle": 41.01283904802027, "mode": 'Stable', "trend_plunge": 'N/A', "code": '000'},
+        2: {"fs": INF, "volume": 72.37322029746159, "weight": 1.9540769480314628, "z_length": 30.79645156735936, "exposed_area": 45.59989755504063, "pressure": 0.0, "resisting": 0.0, "driving": 0.0, "shear": 0.0, "apex_height": 6.401975535680461, "apex_angle": 19.425264348292824, "mode": 'Stable', "trend_plunge": 'N/A', "code": '001'},
+        3: {"fs": 567.4406958978744, "volume": 0.00017626011199124107, "weight": 4.759023023763509e-06, "z_length": 1.0497505504410154, "exposed_area": 0.036823209466963935, "pressure": 0.0, "resisting": 0.0013502316681992007, "driving": 2.3795115118817805e-06, "shear": 2.3795115118817805e-06, "apex_height": 0.016026959251282356, "apex_angle": 20.704811054635485, "mode": 'Sliding on J3', "trend_plunge": '135.00/30.00', "code": '010'},
+        6: {"fs": 142.69550760177682, "volume": 0.003721339113691824, "weight": 0.00010047615606967924, "z_length": 1.7525754763207502, "exposed_area": 0.2651242029548383, "pressure": 0.0, "resisting": 0.012994184355003095, "driving": 9.10623226574604e-05, "shear": 9.10623226574604e-05, "apex_height": 0.046672527517260746, "apex_angle": 20.70481105463543, "mode": 'Sliding on J2', "trend_plunge": '0.00/65.00', "code": '101'},
+        7: {"fs": 1.956386942899202, "volume": 360.3618991537395, "weight": 9.729771277150967, "z_length": 23.621022066150804, "exposed_area": 99.66706599956332, "pressure": 0.0, "resisting": 9.399644225567366, "driving": 4.80459362074758, "shear": 4.80459362074758, "apex_height": 11.64602058543166, "apex_angle": 19.425264348292842, "mode": 'Sliding on J1&J3', "trend_plunge": '124.60/29.59', "code": '110'},
+        8: {"fs": 14.146776755767645, "volume": 0.41330553988534235, "weight": 0.011159249576904243, "z_length": 6.719458372190986, "exposed_area": 3.557978947065667, "pressure": 0.0, "resisting": 0.15786741252635886, "driving": 0.011159249576904243, "shear": 0.0, "apex_height": 0.40025739226075047, "apex_angle": 41.012839048019835, "mode": 'Falling', "trend_plunge": '0.00/90.00', "code": '111'},
+        9: {"fs": 1.6373522506574856, "volume": 57.26119634420533, "weight": 1.5460523012935439, "z_length": 0.0, "exposed_area": 22.888788432708694, "pressure": 0.0, "resisting": 1.250029700169934, "driving": 0.7634458007847605, "shear": 0.7634458007847605, "apex_height": 7.505141197737347, "apex_angle": 19.425264348292824, "mode": 'Sliding on J1&J3', "trend_plunge": '124.60/29.59', "code": '110'},
+        10: {"fs": INF, "volume": 57.15256388871691, "weight": 1.5431192249953567, "z_length": 0.0, "exposed_area": 22.85983046107318, "pressure": 0.0, "resisting": 0.0, "driving": 0.0, "shear": 0.0, "apex_height": 7.500392094250979, "apex_angle": 19.425264348292824, "mode": 'Stable', "trend_plunge": 'N/A', "code": '001'},
+    },
+    (2, 3, 4): {
+        1: {"fs": 277.2454677956381, "volume": 0.0009105564810992922, "weight": 2.458502498968089e-05, "z_length": 0.2622670582673752, "exposed_area": 0.06549741953788685, "pressure": 0.0, "resisting": 0.0030482466645100834, "driving": 1.0994757421091524e-05, "shear": 1.0994757421091524e-05, "apex_height": 0.04199121864580657, "apex_angle": 50.04563494572621, "mode": 'Sliding on J1&J2', "trend_plunge": '0.00/26.57', "code": '000'},
+        2: {"fs": INF, "volume": 218.03416170529997, "weight": 5.886922366043099, "z_length": 14.681856561696751, "exposed_area": 84.19476216134491, "pressure": 0.0, "resisting": 0.0, "driving": 0.0, "shear": 0.0, "apex_height": 8.079027114354018, "apex_angle": 38.43494882292198, "mode": 'Stable', "trend_plunge": 'N/A', "code": '001'},
+        4: {"fs": 15.546024631566771, "volume": 1.1130383257019227, "weight": 0.030052034793951913, "z_length": 4.67246465500666, "exposed_area": 4.5993560484856175, "pressure": 0.0, "resisting": 0.3302280541838955, "driving": 0.021241961338035922, "shear": 0.021241961338035922, "apex_height": 0.7981337375675914, "apex_angle": 50.045634945725986, "mode": 'Sliding on J1&J3', "trend_plunge": '62.23/44.98', "code": '011'},
+        5: {"fs": 36.06318109165823, "volume": 0.023181089813964707, "weight": 0.0006258894249770471, "z_length": 1.4762053862350195, "exposed_area": 0.37862540921757826, "pressure": 0.0, "resisting": 0.015960505737496456, "driving": 0.00044257065667421884, "shear": 0.00044257065667421884, "apex_height": 0.2084454537481305, "apex_angle": 50.04563494572577, "mode": 'Sliding on J2', "trend_plunge": '300.00/45.00', "code": '100'},
+        7: {"fs": 1.0032093127938755, "volume": 174.58732906870233, "weight": 4.713857884854963, "z_length": 17.931814126518095, "exposed_area": 66.86008781096652, "pressure": 0.0, "resisting": 4.285916953748732, "driving": 4.272206108028164, "shear": 4.272206108028164, "apex_height": 8.671531721164884, "apex_angle": 38.43494882292198, "mode": 'Sliding on J3', "trend_plunge": '0.00/65.00', "code": '110'},
+        8: {"fs": 57.93172590757868, "volume": 0.004241081613397535, "weight": 0.00011450920356173344, "z_length": 0.5639012063259903, "exposed_area": 0.18298921268508764, "pressure": 0.0, "resisting": 0.006633715794633474, "driving": 0.00011450920356173344, "shear": 0.0, "apex_height": 0.07798186406023881, "apex_angle": 50.04563494572594, "mode": 'Falling', "trend_plunge": '0.00/90.00', "code": '111'},
+        9: {"fs": 0.7002075382097097, "volume": 26.61546906577766, "weight": 0.7186176647759968, "z_length": 0.0, "exposed_area": 25.31503619741627, "pressure": 0.005005392136340377, "resisting": 0.3558030550367914, "driving": 0.5081394238435485, "shear": 0.5081394238435485, "apex_height": 3.154109935876068, "apex_angle": 38.43494882292202, "mode": 'Sliding on J1', "trend_plunge": '60.00/45.00', "code": '010'},
+        10: {"fs": 0.740197038672324, "volume": 26.621391456099364, "weight": 0.7187775693146828, "z_length": 0.0, "exposed_area": 25.31879140622332, "pressure": 0.002801602935326962, "resisting": 0.37606471782758377, "driving": 0.5080602841942238, "shear": 0.5080602841942238, "apex_height": 3.1543438660609833, "apex_angle": 50.04563494572585, "mode": 'Sliding on J2&J3', "trend_plunge": '297.77/44.98', "code": '101'},
+    },
+    (2, 3, 5): {
+        1: {"fs": INF, "volume": 38.71333661671504, "weight": 1.0452600886513062, "z_length": 21.057305394962096, "exposed_area": 61.51125324481065, "pressure": 0.0, "resisting": 0.0, "driving": 0.0, "shear": 0.0, "apex_height": 1.8924116374076865, "apex_angle": 106.46665861686967, "mode": 'Stable', "trend_plunge": 'N/A', "code": '000'},
+        2: {"fs": 4.40723825503923, "volume": 65.34170253171582, "weight": 1.7642259683563273, "z_length": 17.101780240359794, "exposed_area": 50.143249069714116, "pressure": 0.0, "resisting": 3.477248570487329, "driving": 0.7889858385830282, "shear": 0.7889858385830282, "apex_height": 4.550298294523596, "apex_angle": 44.71059262138645, "mode": 'Sliding on J1&J2', "trend_plunge": '0.00/26.57', "code": '001'},
+        4: {"fs": 34.21078956680245, "volume": 0.06509874937232088, "weight": 0.0017576662330526637, "z_length": 3.3016079660411983, "exposed_area": 1.3901002358124075, "pressure": 0.0, "resisting": 0.04251914366224694, "driving": 0.0012428577124541662, "shear": 0.0012428577124541662, "apex_height": 0.1555630906922466, "apex_angle": 44.71059262138668, "mode": 'Sliding on J1', "trend_plunge": '60.00/45.00', "code": '011'},
+        5: {"fs": 1071.9721430054412, "volume": 0.0019272365264749042, "weight": 5.203538621482241e-05, "z_length": 0.8276397895655991, "exposed_area": 0.13287731924346202, "pressure": 0.0, "resisting": 0.005302491416967671, "driving": 4.94648247304385e-06, "shear": 4.94648247304385e-06, "apex_height": 0.043705905903714155, "apex_angle": 44.710592621386866, "mode": 'Sliding on J2&J3', "trend_plunge": '215.48/5.45', "code": '100'},
+        7: {"fs": 3.274967880840026, "volume": 115.71684988978775, "weight": 3.124354947024269, "z_length": 17.743308549997078, "exposed_area": 61.29760911221609, "pressure": 0.0, "resisting": 5.116081049924061, "driving": 1.5621774735121345, "shear": 1.5621774735121345, "apex_height": 6.051399818235005, "apex_angle": 44.71059262138645, "mode": 'Sliding on J3', "trend_plunge": '135.00/30.00', "code": '110'},
+        8: {"fs": 12.377032774379282, "volume": 0.5955599391165074, "weight": 0.0160801183561457, "z_length": 8.066144921201033, "exposed_area": 4.277456968608696, "pressure": 0.0, "resisting": 0.19902415190991324, "driving": 0.0160801183561457, "shear": 0.0, "apex_height": 0.48481496552017544, "apex_angle": 106.46665861686961, "mode": 'Falling', "trend_plunge": '0.00/90.00', "code": '111'},
+        9: {"fs": 0.7002075382097093, "volume": 71.29478272288966, "weight": 1.924959133518021, "z_length": 0.0, "exposed_area": 43.501920197483905, "pressure": 0.007802465510937329, "resisting": 0.9530886507503004, "driving": 1.3611516568175737, "shear": 1.3611516568175737, "apex_height": 4.916664533374775, "apex_angle": 45.043213469880314, "mode": 'Sliding on J1', "trend_plunge": '60.00/45.00', "code": '011'},
+        10: {"fs": 9.117893520341466, "volume": 59.30586284556982, "weight": 1.601258296830385, "z_length": 0.0, "exposed_area": 38.47704223827063, "pressure": 0.0, "resisting": 1.3878853816916341, "driving": 0.1522155724450331, "shear": 0.1522155724450331, "apex_height": 4.623993378569686, "apex_angle": 44.710592621386475, "mode": 'Sliding on J2&J3', "trend_plunge": '215.48/5.45', "code": '100'},
+    },
+    (2, 4, 5): {
+        2: {"fs": 120.61603793330018, "volume": 0.0017709781649428817, "weight": 4.781641045345781e-05, "z_length": 1.7525754763207435, "exposed_area": 0.15621895748507764, "pressure": 0.0, "resisting": 0.005767425977088518, "driving": 4.781641045345781e-05, "shear": 0.0, "apex_height": 0.03846084916470637, "apex_angle": 23.50358573284765, "mode": 'Falling', "trend_plunge": '0.00/90.00', "code": '001'},
+        3: {"fs": 68.83985611498566, "volume": 0.03390390457459891, "weight": 0.0009154054235141706, "z_length": 3.0086151349479935, "exposed_area": 0.5107726132669652, "pressure": 0.0, "resisting": 0.030296894288817974, "driving": 0.00044010687991869114, "shear": 0.00044010687991869114, "apex_height": 0.23240167832862976, "apex_angle": 34.11549067538777, "mode": 'Sliding on J1&J3', "trend_plunge": '116.75/28.74', "code": '010'},
+        4: {"fs": 1.3588828079381874, "volume": 143.22483446733472, "weight": 3.8670705306180375, "z_length": 11.224029054514782, "exposed_area": 66.0251709204377, "pressure": 0.0, "resisting": 3.7143671380228778, "driving": 2.733397697229411, "shear": 2.733397697229411, "apex_height": 8.169214000056717, "apex_angle": 23.503585732847682, "mode": 'Sliding on J1&J2', "trend_plunge": '62.23/44.98', "code": '011'},
+        5: {"fs": INF, "volume": 377.6059353065556, "weight": 10.195360253277, "z_length": 16.734191420281256, "exposed_area": 119.71618050263498, "pressure": 0.0, "resisting": 0.0, "driving": 0.0, "shear": 0.0, "apex_height": 9.939746473450784, "apex_angle": 23.503585732847714, "mode": 'Stable', "trend_plunge": 'N/A', "code": '100'},
+        6: {"fs": 9.56000934831566, "volume": 1.3140462886596518, "weight": 0.0354792497938106, "z_length": 10.76308933794423, "exposed_area": 5.780157170244899, "pressure": 0.0, "resisting": 0.307403251298511, "driving": 0.032155120366348926, "shear": 0.032155120366348926, "apex_height": 0.7825904415331588, "apex_angle": 34.11549067538776, "mode": 'Sliding on J2', "trend_plunge": '360.00/65.00', "code": '101'},
+        9: {"fs": 0.7401970386723234, "volume": 197.50808822763221, "weight": 5.332718382146069, "z_length": 0.0, "exposed_area": 54.99375710527893, "pressure": 0.01516965341295766, "resisting": 2.790080435520294, "driving": 3.769375301101995, "shear": 3.769375301101995, "apex_height": 10.774391419531135, "apex_angle": 23.5035857328477, "mode": 'Sliding on J1&J2', "trend_plunge": '62.23/44.98', "code": '011'},
+        10: {"fs": INF, "volume": 141.34223882816917, "weight": 3.8162404483605674, "z_length": 0.0, "exposed_area": 43.99852441563563, "pressure": 0.0, "resisting": 0.0, "driving": 0.0, "shear": 0.0, "apex_height": 9.637294025565598, "apex_angle": 23.503585732847732, "mode": 'Stable', "trend_plunge": 'N/A', "code": '100'},
+    },
+    (3, 4, 5): {
+        1: {"fs": INF, "volume": 71.26106276321934, "weight": 1.9240486946069222, "z_length": 29.225078181050947, "exposed_area": 92.73975218894138, "pressure": 0.0, "resisting": 0.0, "driving": 0.0, "shear": 0.0, "apex_height": 2.3197214087635767, "apex_angle": 71.79767626959007, "mode": 'Stable', "trend_plunge": 'N/A', "code": '000'},
+        2: {"fs": 5.132384407392305, "volume": 15.72241981070041, "weight": 0.42450533488891107, "z_length": 18.01094578552411, "exposed_area": 27.495029652466332, "pressure": 0.0, "resisting": 1.540590911872409, "driving": 0.3001706009498151, "shear": 0.3001706009498151, "apex_height": 1.9280646755176143, "apex_angle": 48.302496201427836, "mode": 'Sliding on J1', "trend_plunge": '300.00/45.00', "code": '001'},
+        3: {"fs": 490.93733837812346, "volume": 0.01420394252329497, "weight": 0.0003835064481289642, "z_length": 1.8810293859577591, "exposed_area": 0.4457111647164664, "pressure": 0.0, "resisting": 0.01789766712273151, "driving": 3.645611307923497e-05, "shear": 3.645611307923497e-05, "apex_height": 0.1078680219142899, "apex_angle": 50.792157740090964, "mode": 'Sliding on J1&J3', "trend_plunge": '215.48/5.45', "code": '010'},
+        6: {"fs": 17.588445266972933, "volume": 0.5388664281828522, "weight": 0.014549393560937011, "z_length": 5.500028580866282, "exposed_area": 5.021151455503566, "pressure": 0.0, "resisting": 0.23192526143246886, "driving": 0.013186228680938123, "shear": 0.013186228680938123, "apex_height": 0.3566123992425983, "apex_angle": 50.792157740091106, "mode": 'Sliding on J2', "trend_plunge": '360.00/65.00', "code": '101'},
+        7: {"fs": 6.121664931725622, "volume": 28.70509374517395, "weight": 0.7750375311196966, "z_length": 14.164390462919348, "exposed_area": 35.515782225351956, "pressure": 0.0, "resisting": 2.372260037513328, "driving": 0.3875187655598486, "shear": 0.3875187655598486, "apex_height": 2.59299767158095, "apex_angle": 48.302496201427836, "mode": 'Sliding on J3', "trend_plunge": '135.00/30.00', "code": '110'},
+        8: {"fs": 5.603145274714077, "volume": 3.7901604084832625, "weight": 0.10233433102904808, "z_length": 11.870581010374583, "exposed_area": 12.742982978635062, "pressure": 0.0, "resisting": 0.5733941233464369, "driving": 0.10233433102904808, "shear": 0.0, "apex_height": 1.0248100507866418, "apex_angle": 71.79767626959021, "mode": 'Falling', "trend_plunge": '0.00/90.00', "code": '111'},
+        9: {"fs": 2.690446799181282, "volume": 43.045595035046674, "weight": 1.1622310659462602, "z_length": 0.0, "exposed_area": 27.29041390444546, "pressure": 0.0, "resisting": 1.0029955540167088, "driving": 0.372798880216448, "shear": 0.372798880216448, "apex_height": 4.731946739880861, "apex_angle": 48.30249620142785, "mode": 'Sliding on J2&J3', "trend_plunge": '80.91/18.71', "code": '100'},
+        10: {"fs": 0.7401970386723232, "volume": 48.184127916043636, "weight": 1.3009714537331782, "z_length": 0.0, "exposed_area": 29.421195386159496, "pressure": 0.004363776426552411, "resisting": 0.6806687959341617, "driving": 0.9195778426175062, "shear": 0.9195778426175062, "apex_height": 4.913205661797554, "apex_angle": 48.30249620142788, "mode": 'Sliding on J1&J2', "trend_plunge": '297.77/44.98', "code": '011'},
+    },
+}
+
+#: the section of its tutorial of joint combinations: 85 vertices in metres, as its example file stores them
+#: (from a DXF of a horseshoe with a curved floor)
+COMBINATIONS_SECTION: tuple[tuple[float, float], ...] = (
+    (11.691288, 4.646752),
+    (12.047736, 4.834144),
+    (12.374544, 5.069424),
+    (12.665344, 5.348),
+    (12.914432, 5.6644208),
+    (13.116952, 6.0124936),
+    (13.268928, 6.3854144),
+    (13.367392, 6.7758896),
+    (13.4104, 7.1762832),
+    (13.397184, 7.578768),
+    (13.327928, 7.975464),
+    (13.204, 8.358624),
+    (13.058624, 8.764512),
+    (12.89264, 9.162424),
+    (12.724928, 9.544616),
+    (12.559864, 9.913048),
+    (12.380568, 10.274768),
+    (12.187328, 10.629232),
+    (11.980424, 10.975904),
+    (11.760176, 11.314256),
+    (11.52692, 11.643776),
+    (11.281008, 11.96396),
+    (11.022808, 12.27432),
+    (10.75272, 12.574392),
+    (10.471152, 12.863712),
+    (10.178528, 13.141848),
+    (9.875344, 13.405832),
+    (9.56188, 13.654824),
+    (9.238528, 13.89084),
+    (8.905832, 14.113488),
+    (8.564336, 14.3224),
+    (8.214616, 14.5172),
+    (7.85724, 14.6976),
+    (7.492824, 14.86328),
+    (7.121952, 15.014),
+    (6.74524, 15.14952),
+    (6.363328, 15.26952),
+    (5.9768472, 15.37384),
+    (5.586432, 15.4624),
+    (5.1927336, 15.53496),
+    (4.7964072, 15.59136),
+    (4.398112, 15.6316),
+    (3.998504, 15.6556),
+    (3.598256, 15.66328),
+    (3.174672, 15.64504),
+    (2.753608, 15.59552),
+    (2.33736, 15.51504),
+    (1.928216, 15.40384),
+    (1.528424, 15.26272),
+    (1.140176, 15.0924),
+    (0.7656, 14.89384),
+    (0.40676, 14.668),
+    (0.0656159999999997, 14.41632),
+    (-0.25596, 14.14),
+    (-0.529624, 13.849632),
+    (-0.786664, 13.544448),
+    (-1.026272, 13.2254),
+    (-1.247712, 12.89348),
+    (-1.45028, 12.549728),
+    (-1.620536, 12.189768),
+    (-1.749744, 11.812216),
+    (-1.870432, 11.431856),
+    (-1.98252, 11.048872),
+    (-2.085968, 10.663464),
+    (-2.18072, 10.275832),
+    (-2.266728, 9.88616),
+    (-2.343952, 9.494656),
+    (-2.412336, 9.101512),
+    (-2.471864, 8.706928),
+    (-2.522504, 8.311104),
+    (-2.564224, 7.914248),
+    (-2.597, 7.516544),
+    (-2.6072, 7.118068),
+    (-2.556744, 6.7225376),
+    (-2.45212, 6.3377712),
+    (-2.29536, 5.9711416),
+    (-2.089464, 5.6296776),
+    (-1.838376, 5.319928),
+    (-1.546912, 5.047824),
+    (-1.220656, 4.818576),
+    (-0.865872000000001, 4.6366),
+    (-0.489352, 4.50536),
+    (-0.0983120000000002, 4.427392),
+    (10.917848, 4.429296),
+    (11.312192, 4.510912),
+)

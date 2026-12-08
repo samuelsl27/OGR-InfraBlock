@@ -1,0 +1,383 @@
+# Spec 005 — Cuñas de perímetro y de frente
+
+> Estado: aprobada (2026-12-08) tras la reevaluación. La propietaria pidió reevaluarla contra el
+> código, la bibliografía y la documentación, y seguir con plan, tareas e implementación hasta
+> completarla. Contestó las cuatro dudas que eran suyas (la longitud finita, el rendimiento, el
+> analizador y el caso de contraste) y corrigió el requisito de rendimiento a la vista de las medidas; el
+> resto de las respuestas están en «Decisiones de la reevaluación», con su evidencia, para su revisión.
+>
+> **Hecha (2026-12-08).** Validada con 446 tests en verde (`tasks.md`, «Validación»); la propietaria dio
+> por buenas las capturas y las decisiones de la reevaluación (5 a 10) y la cerró.
+
+## Dependencias
+
+> **Se comprueban antes de empezar cualquier fase de esta spec** (clarificación,
+> plan, tareas, implementación), como dice la regla 10 de `AGENTS.md`. Si una
+> dependencia **dura** no está hecha, no se empieza: se avisa a la propietaria
+> con la lista de lo que falta. Una **blanda** no bloquea: la spec se hace sin
+> ella y la conecta cuando llega (el plan dice cómo). Antes del plan, además, la
+> spec se **reevalúa** contra el estado actual del código y de las specs de las
+> que depende (`/sdd-clarify`): el software avanza y lo escrito hoy puede haber
+> quedado atrás.
+
+Fase 3 del roadmap de Block (`../../00_ROADMAP.md` desde la carpeta del
+repositorio; no se versiona).
+
+| Dependencia | Dónde | Tipo | Hecha cuando |
+|---|---|---|---|
+| C-004 Poliedros convexos y teoría de bloques | OGR-CoreBlock | **dura** | hecha en OGR-CoreBlock (roadmap «Hecho») **y** la etiqueta de OGR-CoreBlock que fija este repositorio es `v0.1.0` o posterior |
+| C-005 Resistencia de juntas | OGR-CoreBlock | **dura** | hecha en OGR-CoreBlock (roadmap «Hecho») **y** la etiqueta de OGR-CoreBlock que fija este repositorio es `v0.1.0` o posterior |
+| C-006 Equilibrio de bloque rígido | OGR-CoreBlock | **dura** | hecha en OGR-CoreBlock (roadmap «Hecho») **y** la etiqueta de OGR-CoreBlock que fija este repositorio es `v0.1.0` o posterior |
+| I-002 Sección de la excavación | este repositorio | **dura** | `002-seccion-de-la-excavacion` está en `spec/completed/` y marcada en el roadmap («Hecho») |
+| I-003 Eje de la excavación y modo de análisis | este repositorio | **dura** | `003-eje-y-modo-de-analisis` está en `spec/completed/` y marcada en el roadmap («Hecho») |
+| I-004 Juntas y combinaciones | este repositorio | **dura** | `004-juntas-y-combinaciones` está en `spec/completed/` y marcada en el roadmap («Hecho») |
+| Partes convexas en lote en `geometry.block` | OGR-CoreBlock | blanda (decisión 2) | OGR-CoreBlock la publica en una etiqueta y este repositorio la fija: el requisito de rendimiento con 200 vértices baja de 600 a 100 ms |
+
+Comprobada el 2026-12-08: C-004 (2026-12-06), C-005 y C-006 (2026-12-07) están «Hecho» en el roadmap de
+OGR-CoreBlock con la versión 0.1.0, y la etiqueta fijada en `pyproject.toml` es `v0.1.1`; I-002, I-003 e
+I-004 están en `spec/completed/` y el roadmap las marca «Hecho» (2026-12-08). El mapa del roadmap de Block
+(fila I-005: C-004, C-005, C-006; I-002–I-004) coincide con esta tabla.
+
+La necesitan (dependencia dura): I-006, I-007, I-008, I-009, I-010, I-011, I-012, I-013, I-014, I-015.
+
+Última reevaluación: 2026-12-08 (`/sdd-clarify`), contra las specs 001 a 004 terminadas y su código
+(anfitrión del cálculo `core/project/compute.py`, formato 4, `core.excavation.calculation`,
+`core.excavation.naming`, `core.joints.calculation`, `core.joints.combinations`, la barra de estado y el
+panel del eje), OGR-CoreBlock `v0.1.1` (`geometry.block` con `BlockLayout` y partes convexas,
+`geometry.code_half_spaces`, `mechanics.block_equilibrium`, `strength.StrengthModel`,
+`ui.colours.BLOCK_PALETTE`, `ui.stereonet`), las specs 009, 010, 011 y 014 en borrador, el manual de
+teoría del programa de referencia (§1, §2.1.3, §7 y §9), su ayuda («Wedge Information», «Wedge
+Numbering», «Tunnel Length», «End Wedge Computation», «Scaling Wedges Overview»), el análisis de su
+interfaz y los resultados por lotes de sus tutoriales 01 y 04 (`../Referencias/`).
+
+## Contexto y objetivo
+
+Es el cálculo central del programa. Tres planos de junta dividen el espacio en 2³ = 8 combinaciones
+de semiespacios; cada una puede formar, con la superficie de la excavación, un bloque tetraédrico
+(Goodman y Shi 1985, teoría de bloques; Hoek y Brown 1980). En un túnel de sección constante e
+infinitamente largo se forman como mucho seis cuñas de perímetro, más una en cada frente. El
+programa de referencia numera las de perímetro 1–8 por su **código de juntas** (000–111, 1 = semiespacio
+inferior de la junta; número = código + 1) y las de frente 9 y 10, calcula siempre la **cuña máxima**
+de cada código y da de cada una volumen, peso, longitud z, área expuesta, FS, modo, dirección de
+deslizamiento, fuerzas y presión de sostenimiento necesaria para el FS de diseño (análisis de
+interfaz del programa de referencia, `../Referencias/`, capturas 050, 055, 070–075, 113; su ayuda,
+«Wedge Information», «Wedge Numbering»; su manual de teoría, secciones de geometría y fuerzas). Esta
+spec define la geometría propia de la excavación (qué cuñas existen, de qué tamaño y dónde) y los
+datos de resultado. Los poliedros, sus áreas, trazas y códigos son de OGR-CoreBlock (spec 004); el
+equilibrio, los modos y la presión necesaria, de su spec 006; la resistencia de junta, de su spec 005.
+Aquí solo se les da la geometría de la excavación y se presentan los resultados.
+
+Trae también el **analizador de combinaciones** que pasó de la spec 004: las cuñas de cada terna de
+juntas cuando hay más de tres.
+
+## Usuarios / actores
+
+- Geotécnico que identifica las cuñas que caen o deslizan y cuánta presión necesitan.
+- Revisor que compara con un cálculo a mano o con otro programa.
+- Las specs de sostenimiento (009), escalado (010), vistas (011), probabilístico (012), orientación (013)
+  e informe (014), que parten de estas cuñas.
+
+## Historias de usuario
+
+- H1: Como geotécnico quiero ver todas las cuñas posibles con su nombre, su FS y su modo nada más
+  dibujar la sección.
+- H2: Como geotécnico quiero la presión de sostenimiento que necesita cada cuña para el FS de diseño.
+- H3: Como revisor quiero, por cada junta de cada cuña, su área, su traza, su persistencia y las
+  fuerzas normal, de agua y resistente, para comprobar a mano el FS.
+- H4: Como geotécnico quiero saber, para cada tramo del perímetro, la mayor cuña que puede apoyarse
+  en él.
+- H5: Como geotécnico con más de tres familias quiero calcular las cuñas de todas las ternas y quedarme
+  con la más desfavorable.
+
+## Requisitos funcionales (EARS)
+
+**Cuñas de perímetro**
+
+- **RF-1** (ubicuo): EL SISTEMA formará, para cada uno de los ocho códigos de juntas de la terna
+  elegida (spec 004), la cuña de perímetro como la parte de la roca encerrada por los tres semiespacios
+  del código y la superficie de la excavación extruida a lo largo del eje (spec 003): la componente de
+  la pirámide de juntas, menos la excavación, que contiene su vértice.
+- **RF-2** (ubicuo): EL SISTEMA calculará de cada código la cuña de mayor volumen (máximo bloque clave,
+  Goodman y Shi 1985, cap. 8, como lo aplica el manual de teoría del programa de referencia, §7): su
+  vértice es el de la menor traslación de la proyección de la pirámide de juntas sobre el plano de la
+  sección que contiene la sección entera; sus dos lados tocan la sección.
+- **RF-3** (ubicuo): EL SISTEMA numerará las cuñas de perímetro con el código de juntas más uno (000 →
+  1 … 111 → 8), con «1» para el semiespacio inferior de cada junta, dejará sin número los códigos que no
+  formen cuña y dirá por qué no la forman: la pirámide de juntas contiene la dirección del eje (cuña
+  prismática, infinitamente larga, que no se calcula: decisión 7) o no cabe más que en un punto de la
+  sección.
+- **RF-4** (ubicuo): EL SISTEMA colocará el vértice de todas las cuñas de perímetro en el plano z = 0
+  (spec 003, RF-3).
+- **RF-5** (ubicuo): EL SISTEMA aceptará secciones no convexas: la cuña máxima de cada código es una
+  sola (la del contorno convexo de la sección, que toca en los mismos puntos) e incluye la roca de las
+  entrantes de la sección que queden entre sus juntas, cuya superficie es también cara expuesta
+  (decisión 5).
+- **RF-6** (pasa a la spec 010, decisión 1): limitar la longitud z de cada cuña a la del túnel es
+  escalarla; lo hace la spec 010 con el resto del escalado y su regla de posición. Hasta entonces la
+  longitud finita de la spec 003 no mueve ningún número y la cuña es la máxima.
+- **RF-7** (ubicuo): EL SISTEMA dará a cada cuña su nombre por sector (spec 003, RF-9 a RF-11:
+  `naming.perimeter_name` con la dirección del centroide de la sección al de la cuña, y
+  `naming.end_name`).
+
+**Cuñas de frente**
+
+- **RF-8** (estado): MIENTRAS esté activo el cálculo de cuñas de frente (spec 003, RF-14), EL SISTEMA
+  formará en cada frente (plano perpendicular al eje) la cuña de la terna cuyo código tiene las tres
+  aristas de su pirámide hacia el frente, con el mayor triángulo de esa forma que cabe dentro de la
+  sección como cara expuesta, y las numerará 9 (frente del lado +Z: cercano o techo) y 10 (frente del
+  lado −Z: lejano o fondo).
+- **RF-9** (ubicuo): EL SISTEMA dará de cada cuña de frente su código de juntas, sin que su número
+  dependa de él, y longitud z nula; la cuña de frente no depende de la longitud del túnel (decisión 8).
+
+**Datos de cada cuña**
+
+- **RF-10** (ubicuo): EL SISTEMA dará de cada cuña: nombre y número, FS, volumen, peso, longitud z
+  (la extensión a lo largo del eje de su cara expuesta), área expuesta en la excavación, presión de
+  sostenimiento necesaria, fuerza resistente, fuerza motora, fuerza de corte (la motora cuando
+  desliza, cero si cae, se levanta o es estable), altura de vértice, ángulo de vértice, modo de rotura,
+  orientaciones de las juntas de deslizamiento, dirección de deslizamiento (Este, Norte, Arriba y
+  trend/plunge) y código de juntas. El parámetro de escala y el parámetro que la escala son de la spec
+  010.
+- **RF-11** (ubicuo): EL SISTEMA dará por cada junta de cada cuña: área, persistencia (mayor
+  distancia entre dos puntos de la cara), longitud de traza (la suma de sus aristas sobre la superficie
+  3D de la excavación, no proyectada), fuerza normal, fuerza de agua (cero hasta la spec 007) y
+  resistencia al corte.
+- **RF-12** (ubicuo): EL SISTEMA definirá la altura de vértice de una cuña de perímetro como la menor
+  distancia, en el plano de la sección, del vértice de la cuña al contorno de la excavación, y la de una
+  cuña de frente como la distancia de su vértice al plano del frente; y el ángulo de vértice como el
+  menor ángulo entre la línea de intersección de dos juntas y el plano de la tercera.
+- **RF-13** (ubicuo): EL SISTEMA calculará FS, modo, fuerzas y presión necesaria con el equilibrio de
+  bloque de OGR-CoreBlock (spec 006), entregándole las caras de junta (normales hacia fuera de la cuña,
+  áreas y resistencia de cálculo: `design_wedge_joints`, spec 004), el peso, el sismo y el FS de diseño
+  de la spec 003 (`equilibrium_arguments`) y, como superficie de apoyo del sostenimiento, la suma
+  Σ aₖ·n̂ₖ de los polígonos de su cara expuesta con sus normales hacia la excavación.
+- **RF-14** (ubicuo): EL SISTEMA definirá la presión de sostenimiento necesaria como la presión
+  uniforme, normal a la superficie de la excavación sobre la cara expuesta y pasiva, que lleva la cuña
+  al FS de diseño, y será cero si la cuña ya lo alcanza; si ninguna presión la alcanza, lo dirá.
+- **RF-15** (ubicuo): EL SISTEMA expresará los modos con los nombres de OGR-CoreBlock: estable sin
+  condiciones, cae, se levanta, desliza sobre la junta i, desliza por la intersección de las juntas
+  i y j (i y j, los números de las juntas: J1…).
+- **RF-16** (ubicuo): EL SISTEMA mostrará el FS de una cuña infinitamente estable como «Stable»/
+  «Estable», nunca como un número grande, y la dejará fuera de medias y estadísticas.
+- **RF-17** (no deseado): SI una cuña no es válida (de volumen menor que 1e-9 m³, o por debajo del
+  tamaño mínimo de la spec 003, RF-18), ENTONCES EL SISTEMA la listará en gris con el motivo. El filtro
+  de modos y de códigos que la invalida también lo añade la spec 010.
+- **RF-18** (no deseado): SI la terna tiene juntas paralelas (spec 004, RF-29), ENTONCES EL SISTEMA no
+  formará ninguna cuña y lo dirá con el mensaje de la spec 004.
+- **RF-19** (estado): MIENTRAS actúe un sismo (spec 003, RF-19 y RF-20), EL SISTEMA escribirá junto al
+  resultado de cada cuña el coeficiente de cálculo y la dirección aplicados («k = 0.1 hacia 090/00» o
+  «en la dirección de deslizamiento»).
+
+**Por tramo de perímetro**
+
+- **RF-20** (ubicuo): EL SISTEMA dará, para cada tramo de la sección (spec 002, RF-22), qué cuñas
+  válidas de perímetro se apoyan en él y, de ellas, la mayor altura de vértice, el mayor peso y la mayor
+  presión necesaria.
+
+**Resultado y presentación**
+
+- **RF-21** (ubicuo): EL SISTEMA registrará las cuñas como el análisis «wedges» («Wedges»/«Cuñas») del
+  anfitrión del cálculo (spec 001), activo por defecto, cuyo resultado se guarda con el proyecto; el
+  formato pasa a la versión 5 y un fichero de la 4 se abre con el análisis activo.
+- **RF-22** (ubicuo): EL SISTEMA mostrará las cuñas en un panel «Wedges»/«Cuñas» (lista con nombre,
+  número y los campos elegidos, un aviso para lo que no forma cuña) y en la ventana «Wedge
+  Information»/«Información de cuñas» con la tabla completa (una columna por cuña, una fila por dato y
+  por dato de cada junta), con el mismo filtro de campos («Filter Wedge Info...»/«Filtrar datos de
+  cuñas...»), las unidades del proyecto junto a cada dato y «Copy»/«Copiar» como texto con tabuladores.
+  El panel lateral definitivo y el informe son de las specs 011 y 014, que toman estos datos.
+- **RF-23** (ubicuo): EL SISTEMA destacará la cuña de menor FS y la de mayor presión necesaria en la
+  lista y en la barra de estado.
+- **RF-24** (ubicuo): EL SISTEMA dará a cada cuña un color estable ligado a su número, el mismo en
+  todas las vistas, la lista y el informe.
+- **RF-25** (ubicuo): EL SISTEMA dará en la API leer las cuñas («wedges_get») y los datos de una
+  («wedge_get» con su número), en unidades internas y con los mensajes en inglés.
+
+**Analizador de combinaciones** (de la spec 004, sus antiguos RF-16 a RF-26)
+
+- **RF-26** (estado): MIENTRAS haya más de tres juntas, EL SISTEMA habilitará «Combination
+  Analyzer...»/«Analizador de combinaciones...» en el menú «Joints»/«Juntas»; con tres, estará
+  deshabilitado con su motivo.
+- **RF-27** (evento): CUANDO el usuario pulse «Compute Combinations»/«Calcular combinaciones», EL
+  SISTEMA calculará las cuñas de cada terna (`combinations.all_combinations`, spec 004) con el resto
+  del modelo igual, en segundo plano con progreso y Cancelar (spec 001, RF-22), y listará una fila por
+  terna y cuña; el diálogo dice antes cuántas ternas son.
+- **RF-28** (ubicuo): EL SISTEMA mostrará en cada fila la terna, la cuña (nombre y número), su FS, la
+  presión necesaria para el FS de diseño, el peso, el volumen y el modo de rotura.
+- **RF-29** (ubicuo): EL SISTEMA ordenará la lista por un criterio principal y uno secundario
+  («Sort By»/«Ordenar por», «Then By»/«Después por»), entre presión necesaria, FS, peso, volumen y
+  altura de vértice, ascendente o descendente, y la filtrará por cuñas: todas (por defecto), de
+  perímetro, de frente o una por su nombre.
+- **RF-30** (evento): CUANDO el usuario elija una fila, EL SISTEMA resaltará esa terna en la
+  estereográfica del analizador; CUANDO pulse «Use selected combination»/«Usar la combinación
+  elegida», EL SISTEMA pondrá esa terna en el modelo (con deshacer, `joints_combination` de la spec 004)
+  y recalculará.
+- **RF-31** (ubicuo): EL SISTEMA dará un resumen «la más desfavorable» con la terna y la cuña de mayor
+  presión necesaria y la de menor FS.
+- **RF-32** (ubicuo): EL SISTEMA permitirá copiar la lista (texto con tabuladores) y exportarla a CSV;
+  la lista vive mientras el proyecto está abierto, no se guarda en el fichero, y se marca desfasada si
+  el modelo cambia (decisión 3).
+
+## Requisitos no funcionales
+
+**Validación numérica**
+
+- **Tutorial 01 del programa de referencia** (sección de 17 vértices de `tests/_reference.py`, trend 45,
+  J1 60/030 rugosa φ 35° c 0,01 MPa, J2 60/150 y J3 60/270 lisas φ 20°, γ 0,027 MN/m³; los resultados
+  por lotes de su tutorial 12, con todas sus cifras): las cuñas 1, 3, 6 y 8 campo a campo (volumen,
+  peso, longitud z, área expuesta, altura de vértice, ángulo de vértice, FS, presión, fuerzas
+  resistente, motora y de corte, modo, dirección, código, y área, persistencia, traza, fuerza normal y
+  resistencia de cada junta) a 1e-9 relativo; las de frente 9 y 10 con su modo, código y FS a 1e-4, y
+  volumen, área y altura de vértice iguales o mayores que los de la referencia y a menos de 1e-4
+  relativo (la referencia no llega al máximo exacto: decisión 6). Con FS de diseño 1,5 (capturas 120 y
+  121): presión de la cuña 6, 0,042 MPa, y de la 8, 0,048 MPa (a 0,001).
+- **Tutorial 04 del programa de referencia** (sección de 85 vértices de un DXF, cinco juntas, trend 60,
+  φ 35°; las diez ternas de sus resultados por lotes): de cada cuña de perímetro de cada terna, altura
+  de vértice a 1e-9 relativo y volumen a 1e-9, salvo nueve con la lámina de la decisión 6 (c), en que el
+  de la referencia es mayor en menos de 5e-4, y dos de menos de 1e-4 m³ que la referencia no forma; de
+  cada cuña de frente, modo y FS a 1e-9 y volumen igual o mayor y a menos de 2e-3 relativo. Es también el contraste del analizador: cada fila igual a calcular esa terna a mano.
+- **Manual de teoría del programa de referencia, ejemplo de cálculo** (§7): túnel cuadrado de 3 × 3 m,
+  eje hacia el norte y horizontal, juntas 45/000, 45/060 y 45/300: cuña de techo de código 011 con volumen
+  3,375 m³ y área de cada junta 5,5114 m² (1e-4 relativo).
+- **Ejemplo de tensiones del mismo manual** (§9), sin tensiones: cuadrado de 5 × 5 m, juntas 45/180,
+  45/060, 45/300: cuña de techo de volumen 5,208 m³ y área de junta 5,103 m² (1e-3 relativo).
+- **Simetría**: sección circular con las juntas por defecto da seis cuñas simétricas dos a dos
+  (captura 113: volúmenes y FS iguales en las parejas, a 1e-9 relativo); girar 180° el trend intercambia
+  izquierda y derecha y los frentes sin cambiar los FS (spec 003).
+- **Analítica**: en un túnel de techo plano, la cuña de techo es una pirámide cuya base es su cara
+  expuesta en el techo, y su volumen es V = A·h/3 con A el área expuesta y h la altura de vértice
+  (1e-12 relativo); con tres juntas de igual buzamiento β separadas 120° en dirección, la base de la
+  cuña de techo de código 111 es un triángulo equilátero y h = r·tan β, con r el radio de su círculo
+  inscrito.
+
+**Otros**
+
+- Rendimiento: las cuñas de perímetro y de frente de una sección circular de 200 vértices se calculan
+  en menos de 600 ms, y las de una de 40 vértices en menos de 100 ms (decisión 2). Los 100 ms para 200
+  vértices llegan con la dependencia blanda de OGR-CoreBlock.
+- Por lotes: el analizador calcula cada terna con la misma función que la terna del modelo (igualdad
+  exacta); las specs 012 y 013 reusan esa función.
+- API: «calcular cuñas» es `compute` y «datos de la cuña n» `wedge_get` (spec 015 las expone). Idiomas
+  EN/ES.
+
+## UX
+
+Guía de interfaz (`spec/constitution/guia-de-interfaz.md`): B4 (color de cuña estable: RF-24), B5
+(crítico destacado: RF-23), B6 (cuñas no válidas en gris con motivo: RF-17; analizador deshabilitado con
+motivo: RF-26), B11 (el FS infinito no deforma estadísticas: RF-16), B12 (unidades junto a cada dato:
+RF-22).
+
+- [x] Los colores de cuñas coinciden con el resto de vistas y se distinguen sin color (número).
+- [x] Cada número lleva su unidad o criterio.
+- [x] Lo no válido dice por qué.
+- [x] Toda acción está en un menú y en el buscador de órdenes.
+- [x] Se lee entero en español e inglés a 1366×768, en tema claro y oscuro.
+
+## Casos límite
+
+- Cuña prismática (la pirámide de juntas contiene la dirección del eje): no se calcula y se dice por
+  qué (RF-3).
+- Una junta perpendicular al eje: no forma cuña de perímetro con ese código.
+- Cuña que toca dos tramos no contiguos de una sección no convexa: una sola cuña con dos caras
+  expuestas (RF-5).
+- Cuña de volumen menor que 1e-9 m³: no válida («demasiado pequeña»).
+- Seis cuñas exactas con dos códigos vacíos; menos de seis con secciones muy irregulares o con
+  esquinas más cerradas que la pirámide.
+- Juntas paralelas: ninguna cuña (RF-18).
+- Sin sección: ninguna cuña, y el resultado lo dice (no es un fallo del cálculo).
+- Pozo vertical: nombres por puntos cardinales y frentes «Roof» [9] y «Bottom» [10] (spec 003).
+- Cuña de frente cuya pirámide no tiene las tres aristas hacia el frente: no se forma y se dice.
+
+## Fuera de alcance
+
+- El equilibrio, la resistencia y la presión necesaria como fórmulas (OGR-CoreBlock 005 y 006).
+- Agua, superficies, tensiones, sostenimiento, escalado (también por longitud), filtros de modos
+  (specs 006 a 010).
+- Bloques no tetraédricos de más de tres juntas y cuñas prismáticas.
+- El panel lateral de vistas y las vistas 3D (spec 011); el informe (spec 014).
+
+## Criterios de finalización
+
+- Todos los RF con su test en verde y la suite entera en verde.
+- Tutorial 01 y Tutorial 04 reproducidos dentro de la tolerancia; ejemplos del manual de teoría y casos
+  analíticos en verde.
+- Demostración manual de la lista de cuñas, la tabla completa y el analizador en los dos idiomas.
+
+## Recibido de la spec 003 (reevaluación del 2026-12-08)
+
+La 003 trae los datos generales de la excavación, el convenio de ejes y las funciones que los
+traducen (`ogr_infrablock.core.excavation`); esta spec los **aplica** a sus cuñas (decisión de la
+propietaria del 2026-12-08):
+
+- Nombre de cada cuña (RF-7) con `naming.perimeter_name` y `naming.end_name` (003, RF-9 a RF-11).
+- Equilibrio con `calculation.equilibrium_arguments` (peso de cálculo, sismo y su dirección, FS de
+  diseño), `design_joints` y `design_water_force` (003, RF-16, RF-17, RF-19, RF-20, RF-24): RF-13.
+- Longitud finita: pasa a la 010 (decisión 1).
+- Tamaño mínimo (RF-17) con `calculation.size_problem` (003, RF-18).
+- El antiguo RF-21 de la 003 (dirección y coeficiente del sismo junto al resultado): RF-19.
+- Validación: los nombres de la tabla del Tutorial 01 (Floor [1], Lower Right [3], Lower Left [6],
+  Roof [8], Near End [9], Far End [10]) y la simetría del convenio.
+
+## Recibido de la spec 004 (reevaluación del 2026-12-08)
+
+- Las tres juntas de la terna con `calculation.wedge_joints` y `design_wedge_joints` (004, RF-15 y
+  RF-30); las paralelas con `combinations.parallel_pairs` y el mensaje de la 004 (RF-18).
+- El analizador: RF-26 a RF-32, con `combinations.all_combinations` y `joints_combination`.
+- Los colores de las caras de junta de cada cuña son los de la 004 (`gui.joint_values.joint_colour`).
+
+## Decisiones de la reevaluación
+
+1. **La longitud finita pasa a la 010** (propietaria, 2026-12-08). Limitar la longitud z es escalar la
+   cuña, y dónde queda una cuña escalada es la regla de posición de la 010 (su RF-7). La 005 da siempre
+   la cuña máxima; la 003 y la 010 lo dicen.
+2. **Rendimiento** (propietaria, 2026-12-08, dos veces). Con OGR-CoreBlock `v0.1.1`, `geometry.block`
+   calcula las partes convexas de una en una (~1,5 ms cada una; en lote serían ~0,04 ms) y su
+   `_persistence` crece con el cuadrado del número de partes; una cuña de techo en un círculo de 200
+   vértices tiene ~60 partes. Medido con el código terminado: 386 ms en el mejor de cinco intentos y
+   505 ms de mediana con 200 vértices, 59/68 ms con 40, 127/135 ms con 100 y 3,8 s con 400. Se pide a
+   OGR-CoreBlock (`../../Promps/`) y, mientras, el requisito es 600 ms para 200 vértices y 100 ms para
+   40 (la propietaria corrigió los 400 ms primeros a la vista de las medidas). El test de tiempos de la
+   spec 002 (mover un vértice de una sección de 400) mide la sección sola, sin calcular las cuñas. El
+   de esta spec mide el cálculo en un Python propio, como un programa recién abierto: en el proceso que
+   ha corrido la suite entera el mismo cálculo tarda hasta el doble (medido en serie y en paralelo).
+3. **Analizador** (propietaria, 2026-12-08). La lista no se guarda (como en la referencia: su ayuda,
+   «the results of the Combination Analyzer are not saved»); vive con el proyecto abierto y se marca
+   desfasada si el modelo cambia. Se exporta a CSV y se copia con tabuladores, que cualquier hoja de
+   cálculo pega: no hay librería de hojas de cálculo instalada ni hace falta una dependencia nueva.
+4. **Caso de contraste** (propietaria, 2026-12-08). Las coordenadas del Tutorial 01 ya están transcritas
+   en `tests/_reference.py` (spec 002); las del Tutorial 04 y los números de los resultados por lotes de
+   los dos se transcriben igual (solo números, sin nombres: regla 9). La traza de J2 de la cuña 1 que el
+   análisis de interfaz apuntó como 13,45 m es 9,9945 m en los resultados por lotes: era un error de
+   transcripción de las notas, no de la referencia.
+5. **Método de la cuña máxima** (evidencia). La proyección de la pirámide de juntas sobre el plano de la
+   sección es un cono plano; si mide 180° o más (la pirámide contiene la dirección del eje) la cuña es
+   prismática. Si no, el vértice es el de la menor traslación del cono que contiene la sección: cada
+   lado toca el contorno convexo en un vértice. Un rayo desde fuera del contorno convexo que lo toca,
+   toca la sección (entra por su contorno o por la tapa de una entrante y entonces tropieza con la
+   sección dentro), así que la posición es la misma para una sección no convexa, y la cuña es la
+   componente de la pirámide menos la excavación: incluye la roca de las entrantes entre el vértice y la
+   excavación. Reproduce el ejemplo del §7 del manual (3,375 m³, 5,5114 m²), el del §9 (5,208 m³) y las
+   cuatro cuñas de perímetro del Tutorial 01, con solera escalonada, a 1e-12.
+6. **Diferencias con la referencia** (evidencia, para la validación). (a) Sus cuñas de frente quedan entre
+   1e-5 y 1e-3 por debajo del triángulo máximo exacto (las dos del Tutorial 01, simétricas, le salen con
+   volúmenes distintos: 43,98003 y 43,98018 m³; el exacto es 43,98333): su búsqueda es numérica. (b) En
+   el Tutorial 04 no forma dos cuñas de 6,5e-5 y 4,6e-6 m³ (un umbral que su ayuda no da). (c) En nueve
+   cuñas del Tutorial 04 añade una lámina delgada a lo largo de una arista tangente a la sección: su
+   volumen supera al exacto en menos de 5e-4 y sus longitudes z, trazas y persistencias son mucho mayores;
+   la altura de vértice coincide a 1e-15, así que el vértice es el mismo. (d)
+   Su ángulo de vértice en algunas cuñas del Tutorial 04 no es el mínimo que define su ayuda (108,43° =
+   180° − 71,57°; 37,76° en vez de 36,46°). (e) Sus resultados por lotes
+   escriben 0 en la resistencia al corte de cada junta: se toma la de su visor de información (tres cifras).
+   Esta spec sigue las definiciones de RF-10 a RF-12 y valida donde la referencia las cumple.
+7. **Cuñas prismáticas**: no se calculan, como el programa de referencia por defecto («Prismatic Wedges
+   Computed: No» en su informe); el código se lista sin número con su motivo.
+8. **Cuñas de frente y longitud**: la cuña de frente está en la roca delante del frente, no en el
+   túnel: la longitud no la recorta (la antigua duda de la 003 se cierra así).
+9. **El panel de cuñas** es un panel acoplable como el del eje de la 003, hasta que la 011 traiga el
+   panel lateral; la ventana «Wedge Information» hace de tabla completa hasta el informe de la 014. El
+   filtro de campos es una preferencia del usuario, no del proyecto (como en la referencia).
+10. **Formato 5**: registrar el análisis «wedges» añade su clave a `settings.analyses`; un fichero de la
+    versión 4 se convierte con el análisis activo (spec 001, RF-8).
+
+## Dudas abiertas
+
+(ninguna)

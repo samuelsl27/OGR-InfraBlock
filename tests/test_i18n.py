@@ -23,9 +23,13 @@ from ogr_infrablock.api.ops.excavation import STEPS as EXCAVATION_STEPS
 from ogr_infrablock.api.ops.joints import STEPS as JOINT_STEPS
 from ogr_infrablock.api.ops.section import STEPS as SECTION_STEPS
 from ogr_infrablock.api.ops.settings import STEP
+from ogr_infrablock.api.ops.wedges import COLUMNS, FAILURE_MODES, WORDS
 from ogr_infrablock.core.excavation.naming import NAMES as WEDGE_NAMES
 from ogr_infrablock.core.messages import MESSAGES, TYPE_NAMES
+from ogr_infrablock.core.project.compute import ANALYSES
 from ogr_infrablock.gui.actions import ACTIONS, MENUS
+from ogr_infrablock.gui.combination_analyzer import FILTER_TEXTS, SORT_TEXTS, WORST_TEXTS
+from ogr_infrablock.gui.wedge_fields import FIELDS
 from ogr_infrablock.gui.import_joints import KIND_TEXTS
 from ogr_infrablock.gui.input_data import DIRECTION_TEXTS
 from ogr_infrablock.gui.section_commands import LETTER_WORDS
@@ -55,6 +59,13 @@ EXCEPTIONS: dict[tuple[str, str], str] = {
     ("gui/coordinate_table.py", "X ({})"): "the letter of an axis and the symbol of its unit, the same in every language",
     ("gui/coordinate_table.py", "Y ({})"): "the letter of an axis and the symbol of its unit, the same in every language",
     ("gui/joints_tab.py", "J{}"): "the name of a joint by its number (J1), the same in every language (spec 004, RF-5)",
+    ("api/ops/wedges.py", "J{}"): "the name of a joint by its number (J1), the same in every language (spec 004, RF-5)",
+    ("gui/combination_analyzer.py", "J{}"): "the name of a joint by its number (J1), the same in every language "
+                                            "(spec 004, RF-5)",
+    ("gui/combination_analyzer.py", "j{}"): "the key of a joint in the stereonet, never shown",
+    ("gui/wedge_fields.py", "J{} {}"): "a joint by its number and its orientation (J1 45/180), the same in every "
+                                       "language (spec 004, RF-5)",
+    ("gui/wedge_fields.py", "{} — J{}"): "a datum already translated and the number of a joint (spec 004, RF-5)",
     ("gui/joints_tab.py", "j{}"): "the key of a joint in the stereonet, never shown",
     ("gui/joints_window.py", '<span style="color:{}">&#9632;</span> J{}: {}'):
         "a square of the colour of a joint, its name by its number (J1) and its orientation: the same in every "
@@ -84,6 +95,10 @@ def declared_keys(messages=MESSAGES) -> set[str]:
     keys |= set(SECTION_STEPS.values()) | set(LETTER_WORDS.values())
     keys |= set(WEDGE_NAMES) | set(EXCAVATION_STEPS.values()) | set(DIRECTION_TEXTS.values())
     keys |= set(MODE_TEXTS.values()) | set(JOINT_STEPS.values()) | set(KIND_TEXTS.values())
+    keys |= {analysis.name for analysis in ANALYSES.values()}
+    keys |= {header for _, header, _ in COLUMNS} | set(FAILURE_MODES.values()) | set(WORDS)
+    keys |= {item.text for item in FIELDS} | set(SORT_TEXTS.values()) | set(FILTER_TEXTS.values())
+    keys |= set(WORST_TEXTS.values())
     return keys
 
 
@@ -108,11 +123,12 @@ def test_every_key_has_its_spanish_and_none_is_left_over():
 
 def test_no_key_has_two_spanish_texts_in_two_dictionaries():
     # spec 002: «File» of a dialog once hid «File» of the menu bar
-    from ogr_infrablock.i18n import es_excavation, es_joints, es_messages, es_project, es_section, es_window
+    from ogr_infrablock.i18n import es_excavation, es_joints, es_messages, es_project, es_section, es_wedges, es_window
 
     seen: dict[str, str] = {}
     clashes = []
-    for table in (es_messages.ES, es_window.ES, es_project.ES, es_section.ES, es_excavation.ES, es_joints.ES):
+    for table in (es_messages.ES, es_window.ES, es_project.ES, es_section.ES, es_excavation.ES, es_joints.ES,
+                  es_wedges.ES):
         for key, value in table.items():
             if key in seen and seen[key] != value:
                 clashes.append(key)

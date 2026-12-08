@@ -45,6 +45,7 @@ from ogr_infrablock.api.ops.section import (
     section_template,
 )
 from ogr_infrablock.api.ops.settings import settings_get, settings_set
+from ogr_infrablock.api.ops.wedges import combinations_compute, wedge_get, wedges_get
 from ogr_infrablock.api.workspace import ApiError
 from ogr_infrablock.core.messages import say
 
@@ -86,6 +87,10 @@ OPERATIONS: dict[str, Callable] = {
     "joints_import_read": joints_import_read,
     "joints_import": joints_import,
     "input_data_set": input_data_set,
+    # spec 005: the wedges and the combination analyzer
+    "wedges_get": wedges_get,
+    "wedge_get": wedge_get,
+    "combinations_compute": combinations_compute,
 }
 
 

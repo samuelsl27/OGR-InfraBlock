@@ -1,0 +1,132 @@
+# Tareas 005 — Cuñas de perímetro y de frente
+
+En orden de dependencia. Cada tarea ≤ 30 min, tests primero, y se marca `[x]` al terminarla con la
+suite en verde. Una tarea cada vez. Plan aprobado el 2026-12-08 (la propietaria pidió seguir hasta
+completar la spec).
+
+**Preparación**
+
+- [x] **T1** Petición a OGR-CoreBlock (partes convexas en lote), roadmap («en curso»), nota en la spec
+  010 (recibe la longitud finita) y datos de contraste en `tests/_reference.py` (sección del Tutorial 04,
+  tablas por lotes de los tutoriales 01 y 04, solo números). — RNF, decisión 1
+  - Hecho cuando: el prompt está en `../../Promps/`, el roadmap dice «en curso» y la suite pasa con los
+    datos nuevos.
+
+**Núcleo (sin Qt)**
+
+- [x] **T2** `core/wedges/perimeter.py`: aristas de la pirámide de un código, cono proyectado,
+  prismáticas, vértice por los dos lados, región 2D (cadena cercana, entrantes) y su triangulación. —
+  RF-1, RF-2, RF-3, RF-4, RF-5
+  - Hecho cuando: `test_wedges_perimeter.py` da el vértice del manual §7 a 1e-12, dos códigos
+    prismáticos con las juntas por defecto en túnel horizontal, la región con la entrante del Tutorial 01
+    y una esquina más cerrada que el cono sin cuña.
+- [x] **T3** Disposición de partes convexas y medidas con `geometry.block`: volumen, áreas, trazas,
+  persistencias, área expuesta, tramos, longitud z, altura y ángulo de vértice. — RF-10, RF-11, RF-12
+  - Hecho cuando: el manual §7 (3,375 m³, 5,5114 m²) y §9 (5,208 m³, 5,103 m²), V = A·h/3 y h = r·tan β
+    a 1e-12, y la geometría de las cuñas 1, 3, 6 y 8 del Tutorial 01 a 1e-9.
+- [x] **T4** `core/wedges/ends.py`: código de frente, triángulo máximo (programa lineal y poda de
+  entrantes), cuña de frente. — RF-8, RF-9, RF-12
+  - Hecho cuando: `test_wedges_ends.py` da el triángulo exacto en un cuadrado, uno que esquiva una
+    entrante y las cuñas 9 y 10 del Tutorial 01 (≥ referencia, a 1e-4).
+- [x] **T5** `core/wedges/compute.py`: equilibrio en lote, modos, fuerzas, presión, fuerza de corte,
+  validez, nombres, sismo, tramos, críticas y `data`; sin sección y juntas paralelas. — RF-7, RF-10,
+  RF-13 a RF-20, RF-23
+  - Hecho cuando: `test_wedges_compute.py` da el Tutorial 01 entero (FS, fuerzas, modos, direcciones,
+    presiones a 1e-9; frentes a 1e-4), 0,042 y 0,048 MPa con FS de diseño 1,5, la simetría del círculo y
+    del giro de 180°, el pozo y las cuñas no válidas con su motivo.
+- [x] **T6** Análisis «wedges» registrado y formato 5 (migración y `format_v5.ogrib`); los tests de la
+  001 a la 004 que suponen ningún análisis registrado. — RF-21
+  - Hecho cuando: el proyecto por defecto calcula sus cuñas, el v5 vuelve byte a byte, los v1–v4 abren
+    con el análisis activo y el resultado se guarda y se lee.
+- [x] **T7** Tutorial 04: las diez ternas (perímetro y frentes). — RNF
+  - Hecho cuando: `test_wedges_reference04.py` pasa con las tolerancias de la spec.
+- [x] **T8** `core/wedges/combinations.py`: todas las ternas con cancelar y progreso, ordenar por dos
+  criterios, filtrar, la más desfavorable y CSV. — RF-27 a RF-29, RF-31, RF-32
+  - Hecho cuando: `test_wedges_combinations.py` da cada fila igual a la terna sola, el orden y el filtro,
+    la más desfavorable y el CSV, y un cancelar que para.
+
+**API**
+
+- [x] **T9** `api/ops/wedges.py`: `wedges_get`, `wedge_get`, `combinations_compute`. — RF-25, RF-27
+  - Hecho cuando: `test_api_wedges.py` lee las cuñas del proyecto por defecto, una cuña por su número, el
+    error de un número sin cuña y las filas del analizador.
+
+**Ventana**
+
+- [x] **T10** Colores y campos (`wedge_colours.py`, `wedge_fields.py`), panel «Wedges», crítico en la lista
+  y en la barra de estado, acciones del menú e inventario. — RF-16, RF-17, RF-22, RF-23, RF-24
+  - Hecho cuando: `test_wedges_panel.py` lista las cuñas del proyecto por defecto con su color y número,
+    una no válida en gris con su motivo, «Estable» en vez de un número y la de menor FS destacada.
+- [x] **T11** Ventana «Wedge Information» y «Filter Wedge Info...»: tabla completa con unidades,
+  copiar, filtro compartido con el panel. — RF-19, RF-22
+  - Hecho cuando: `test_wedge_info.py` da la tabla en kPa y en MPa, el texto copiado y un campo quitado
+    del filtro que desaparece del panel y de la tabla.
+- [x] **T12** Diálogo «Combination Analyzer»: deshabilitado con tres juntas, calcular en segundo plano,
+  ordenar, filtrar, estereográfica, usar con deshacer, la más desfavorable, copiar y exportar CSV,
+  desfasada si cambia el modelo. — RF-26 a RF-32
+  - Hecho cuando: `test_combination_analyzer.py` lo prueba con cinco juntas y el gris con tres.
+- [x] **T13** Textos en español (`i18n/es_wedges.py`) y rendimiento (`test_wedges_timing.py`). — RNF
+  - Hecho cuando: el test de textos pasa y el de tiempos da < 600 ms con 200 vértices y < 100 ms con 40
+    (decisión 2, corregida por la propietaria el 2026-12-08).
+
+- [x] **T14** Validación final — todos los RF
+  - Hecho cuando: cada RF tiene su test en verde, la lista UX de la spec está marcada y la suite entera
+    pasa.
+
+Todos los RF de la spec aparecen en alguna tarea salvo RF-6, que pasa a la spec 010 (decisión 1).
+Desviación del plan: el bloque de OGR-CoreBlock y sus medidas quedaron en `core/wedges/solid.py` (las
+comparten las cuñas de perímetro y de frente), anotado en el plan.
+
+## Validación (2026-12-08)
+
+Dependencias duras comprobadas otra vez contra la etiqueta fijada (`v0.1.1`, sin `--dev-core`): C-004, C-005 y
+C-006 «Hecho»; I-002, I-003 e I-004 en `spec/completed/`. Suite entera: **446 pasados, 0 fallos, 0 omitidos**,
+en serie (`--serial`) y en paralelo, con los 6 de tiempos al final (cuñas de 200 vértices < 600 ms y de 40 <
+100 ms en un Python propio). La regla 9 y la cabecera SPDX, comprobadas también sobre los ficheros nuevos aún
+sin versionar.
+
+| RF | Test que lo cubre | Resultado |
+|---|---|---|
+| RF-1 | `test_wedges_solid` (manual §7 y §9, techo plano), `test_wedges_compute` (Tutorial 01 a 1e-9), `test_wedges_reference04` | verde |
+| RF-2 | `test_wedges_perimeter` (vértice del §7 a 1e-12), `test_wedges_solid`, `test_wedges_reference04` (altura de vértice a 1e-9 en las 10 ternas) | verde |
+| RF-3 | `test_wedges_perimeter` (código, dos prismáticas complementarias, esquina sin cuña), `test_wedges_compute` (códigos no formados), `test_wedges_panel` (el motivo en el panel) | verde |
+| RF-4 | `test_wedges_compute` (vértices de perímetro en z = 0; frentes a cada lado) | verde |
+| RF-5 | `test_wedges_perimeter` (la solera escalonada y su entrante), `test_wedges_solid` y `test_wedges_compute` (cuña 1 del Tutorial 01) | verde |
+| RF-6 | pasa a la spec 010 (decisión 1), anotado en su spec | — |
+| RF-7 | `test_wedges_compute` (nombres del Tutorial 01, giro de 180°, pozo) | verde |
+| RF-8 | `test_wedges_ends` (código de cada frente, triángulo exacto, entrante esquivada, Tutorial 01), `test_wedges_reference04` (20 cuñas de frente) | verde |
+| RF-9 | `test_wedges_ends` (longitud z nula), `test_wedges_compute` (códigos 011 y 100 de 9 y 10) | verde |
+| RF-10 | `test_wedges_compute` (todos los campos del Tutorial 01), `test_wedge_info` (tabla) | verde |
+| RF-11 | `test_wedges_solid` (áreas, persistencias, trazas a 1e-9), `test_wedges_compute` (fuerzas normales y resistencias) | verde |
+| RF-12 | `test_wedges_perimeter` (ángulo de vértice 79,1066°), `test_wedges_solid` y `test_wedges_ends` (alturas) | verde |
+| RF-13 | `test_wedges_compute` (FS, fuerzas, modos y presión del Tutorial 01; sismo) | verde |
+| RF-14 | `test_wedges_compute` (presiones a 1e-9; 0,042 y 0,048 MPa con FS de diseño 1,5, pasiva) | verde |
+| RF-15 | `test_wedges_compute` (modos y juntas), `test_wedge_info` (texto del modo) | verde |
+| RF-16 | `test_wedges_compute` (FS infinito; nunca la crítica), `test_wedges_panel` y `test_wedge_info` («Stable»/«Estable») | verde |
+| RF-17 | `test_wedges_compute` y `test_wedges_panel` (tamaño mínimo: gris con motivo) | verde |
+| RF-18 | `test_wedges_compute` (juntas paralelas, sin sección) | verde |
+| RF-19 | `test_wedges_compute` (coeficiente y dirección; dirección de deslizamiento), `test_wedges_panel` (texto bajo la lista) | verde |
+| RF-20 | `test_wedges_compute` (tramos del Tutorial 01) | verde |
+| RF-21 | `test_wedges_analysis` (registro, guardar y leer, v5 byte a byte, v4 convertido), tests de formato de las specs 001–004 | verde |
+| RF-22 | `test_wedges_panel`, `test_wedge_info` (tabla, unidades kPa/MPa, copiar, filtro compartido) | verde |
+| RF-23 | `test_wedges_compute` (críticas), `test_wedges_panel` (negrita, marca y barra de estado) | verde |
+| RF-24 | `test_wedges_panel` (diez colores distintos, el del icono), `test_wedge_info` (cabeceras) | verde |
+| RF-25 | `test_api_wedges` (`wedges_get`, `wedge_get`, rechazo sin calcular, número sin cuña) | verde |
+| RF-26 | `test_combination_analyzer` (gris con motivo con tres juntas), `test_joints_window` (menú) | verde |
+| RF-27 | `test_wedges_combinations` (cada fila igual a su terna sola; cancelar), `test_api_wedges`, `test_combination_analyzer` | verde |
+| RF-28 | `test_combination_analyzer`, `test_api_wedges` (columnas) | verde |
+| RF-29 | `test_wedges_combinations` (dos criterios, filtros), `test_combination_analyzer` | verde |
+| RF-30 | `test_combination_analyzer` (estereográfica, usar con deshacer) | verde |
+| RF-31 | `test_wedges_combinations`, `test_combination_analyzer` | verde |
+| RF-32 | `test_combination_analyzer` (copiar, CSV, desfasada) | verde |
+
+Validación numérica: Tutorial 01 (cuñas 1, 3, 6, 8 a 1e-9; 9 y 10 a 1e-4, iguales o mayores), Tutorial 04 (diez
+ternas), manual de teoría §7 y §9, analíticas y simetrías: en verde con las tolerancias de la spec.
+
+Lista UX, mirando capturas offscreen (`QT_QPA_FONTDIR=C:/Windows/Fonts`) en inglés y español, tema claro y
+oscuro, a 1366×768: la ventana con el panel de cuñas del Tutorial 01, «Información de cuñas», «Filtrar datos de
+cuñas» y el analizador con cinco juntas. Todas las casillas cumplen. En la validación se encontró y corrigió
+un fallo propio: un triángulo de frente de tamaño nulo en una rama de la poda dividía por cero.
+
+**Veredicto: completa.** La propietaria dio por buenas las capturas y las decisiones de la reevaluación el
+2026-12-08 y la spec pasó a `spec/completed/`.

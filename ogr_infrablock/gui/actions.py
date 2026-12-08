@@ -84,6 +84,11 @@ ACTIONS: tuple[ActionSpec, ...] = (
     # spec 003: the panel of the axis (RF-4, RF-5), until spec 011 brings the side panel
     ActionSpec("show_axis_panel", "Axis Panel", "view", "", "Show or hide the panel of the tunnel axis",
                checkable=True),
+    # spec 005: the panel of the wedges (RF-22), until spec 011 brings the side panel, and its data
+    ActionSpec("show_wedges_panel", "Wedges Panel", "view", "", "Show or hide the panel of the wedges",
+               checkable=True),
+    ActionSpec("filter_wedge_info", "Filter Wedge Info...", "view", "",
+               "Choose the data the panel and the table of the wedges show"),
     ActionSpec("compute", "Compute", "analysis", "F9", "Compute the results that do not belong to the model",
                toolbar=True),
     ActionSpec("auto_compute", "Auto Compute", "analysis", "",
@@ -94,6 +99,9 @@ ACTIONS: tuple[ActionSpec, ...] = (
     # spec 003: the general data of the excavation; Ctrl+D, the shortcut of the reference program
     ActionSpec("input_data", "Input Data...", "analysis", "Ctrl+D",
                "Axis, length, unit weights, seismic force and minimum wedge size of the excavation"),
+    # spec 005: every datum of every wedge (RF-22); Ctrl+I, the shortcut of the reference program
+    ActionSpec("wedge_info", "Wedge Information...", "analysis", "Ctrl+I",
+               "Every datum of every wedge in a table you can copy", separator_before=True),
     # spec 002: the section of the excavation (the menu «Geometry», decision 26 of its re-evaluation)
     ActionSpec("add_section", "Add Opening Section", "geometry", "",
                "Draw the section with the mouse or by coordinates; it replaces the one there is"),
@@ -130,6 +138,9 @@ ACTIONS: tuple[ActionSpec, ...] = (
     ActionSpec("previous_combination", "Previous Joint Combination", "joints", "",
                "Go to the previous combination of three joints", separator_before=True),
     ActionSpec("next_combination", "Next Joint Combination", "joints", "", "Go to the next combination of three joints"),
+    # spec 005: the wedges of every combination of three joints (RF-26)
+    ActionSpec("combination_analyzer", "Combination Analyzer...", "joints", "",
+               "The wedges of every combination of three joints, sorted, and the worst"),
     ActionSpec("about", "About OGR InfraBlock", "help", "", "The versions of the program and of its parts"),
 )
 

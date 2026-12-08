@@ -90,6 +90,14 @@ MESSAGES: dict[str, str] = {
     "standard.none": "There is no design standard «{name}»",
     "wedge.too_light": "Lighter than the minimum wedge size",
     "wedge.too_sharp": "Apex angle smaller than that of the minimum wedge size",
+    # the wedges (spec 005)
+    "wedge.prismatic": "The pyramid of its joints holds the direction of the axis: an infinitely long (prismatic) "
+                       "wedge, which is not computed",
+    "wedge.no_room": "The pyramid of its joints touches the section at a single point: no wedge forms",
+    "wedge.no_end": "No end wedge [{number}] forms: no code has the three edges of its pyramid towards the face",
+    "wedge.too_small": "Smaller than 1e-9 m³: too small to be a wedge",
+    "wedge.unknown": "There is no wedge {number}: the wedges are {numbers}",
+    "wedge.not_computed": "The wedges are not computed for the model in use: compute first",
     # the joints and the combination (spec 004)
     "field.range_below": "{path}: must be at least {minimum} and less than {maximum}",
     "joints.too_few": "{path}: at least three joints are needed: there are {count}",

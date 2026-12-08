@@ -31,7 +31,8 @@ def test_the_menu_joints_has_its_entries_in_order_and_each_is_reachable():
         window = _window(app)
         texts = [a.text() for a in window.menus["joints"].actions() if not a.isSeparator()]
         assert texts == ["Joint Orientations...", "Joint Properties...", "Import Joints...",
-                         "Previous Joint Combination", "Next Joint Combination"]
+                         "Previous Joint Combination", "Next Joint Combination",
+                         "Combination Analyzer..."]  # spec 005, RF-26
         assert menus.unreachable(window, window.actions_by_key) == []
         assert menus.silent_disabled(window, window.actions_by_key) == []
 
@@ -101,7 +102,8 @@ def test_in_spanish_the_menu_and_the_tabs_read_in_spanish():
         (window,) = app.windows()
         texts = [a.text() for a in window.menus["joints"].actions() if not a.isSeparator()]
         assert texts == ["Orientaciones de juntas...", "Propiedades de junta...", "Importar juntas...",
-                         "Combinación de juntas anterior", "Combinación de juntas siguiente"]
+                         "Combinación de juntas anterior", "Combinación de juntas siguiente",
+                         "Analizador de combinaciones..."]
         window.actions_by_key["joint_orientations"].trigger()
         qapp().processEvents()
         dialog = window.input_dialog

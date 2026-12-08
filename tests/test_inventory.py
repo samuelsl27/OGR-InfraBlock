@@ -34,9 +34,10 @@ def test_every_operation_is_used_by_some_action_or_is_for_agents():
     # validating a file without opening it, the summary, reading the section and checking vertices
     # without a project (spec 002) are for the API and the MCP server: the window has the document
     # spec 004: joints_set is for agents (the window puts its joints with input_data_set, in one step with the
-    # rest of «Input Data»); excavation_set is the panel of the axis's (spec 003), which is not an action
+    # rest of «Input Data»); excavation_set is the panel of the axis's (spec 003), which is not an action;
+    # spec 005: wedge_get, one wedge by its number, is for agents (the window shows them all)
     assert set(OPERATIONS) - used == {"project_validate", "project_summary", "section_get", "section_check",
-                                      "joints_set", "excavation_set"}
+                                      "joints_set", "excavation_set", "wedge_get"}
 
 
 def test_the_same_edit_by_the_window_and_by_the_api_leaves_the_same_document():

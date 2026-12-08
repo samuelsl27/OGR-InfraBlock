@@ -130,3 +130,13 @@ def open_joints_path(window) -> str:
     path, _ = file_folders.get_open_file_name(window, tr("Import Joints"),
                                               tr("All files (*)") + ";;" + tr("CSV tables (*.csv)"))
     return path
+
+
+def save_csv_path(window, name: str) -> str:
+    """Spec 005, RF-32: the CSV file to export the list of the combination analyzer to, or ''; with the
+    extension when the user left it out."""
+
+    path, _ = file_folders.get_save_file_name(window, tr("Export CSV"), tr("CSV files (*.csv)"), name)
+    if path and not path.lower().endswith(".csv"):
+        path += ".csv"
+    return path

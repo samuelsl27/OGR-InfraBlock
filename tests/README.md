@@ -18,5 +18,7 @@ Helpers beside the tests (not tests themselves):
 |---|---|
 | `_shared.py` | The root of the repository |
 | `_fakes.py` | Analyses that exist only in the tests (spec 001 registers none) |
+| `_reference.py` | Numbers transcribed from the reference program's examples (rule 1): sections and the batch results of two tutorials |
+| `_wedge_projects.py` | The projects of the tests of the wedges (spec 005): the two tutorials built on the default project |
 | `_gui.py` | A program with empty preferences, the questions of the window answered by the test |
 | `data/format_v<N>.ogrib` | The sample of each version of the project format: it must keep opening |

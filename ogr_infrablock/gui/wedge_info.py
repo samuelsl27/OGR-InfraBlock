@@ -1,0 +1,162 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+"""«Analysis > Wedge Information...» and «View > Filter Wedge Info...» (spec 005, RF-10, RF-11, RF-16, RF-17,
+RF-19, RF-22, RF-24).
+
+«Wedge Information» is not modal: it stays beside the window and follows its changes. A table with a column per
+wedge (its name and number, the square of its colour) and a row per datum chosen, a datum of each joint in a row
+per joint, every value in the units of the project with its unit (B12). «Copy» puts the table on the clipboard
+as text with tabs, which a spreadsheet pastes. Until spec 014 brings the report, it is the full table of the
+wedges.
+
+«Filter Wedge Info...» chooses the data the panel and the table show (the same filter for both, a preference of
+the user): a box per datum, «Select All», «Clear All» and «Defaults».
+"""
+
+from __future__ import annotations
+
+from PySide6.QtCore import QSize, Qt
+from PySide6.QtGui import QGuiApplication
+from PySide6.QtWidgets import (
+    QCheckBox,
+    QDialog,
+    QDialogButtonBox,
+    QGridLayout,
+    QHBoxLayout,
+    QLabel,
+    QPushButton,
+    QTableWidget,
+    QTableWidgetItem,
+    QVBoxLayout,
+)
+
+from ogr_ui.dialog_size import open_at_content_size
+from ogr_ui.i18n import tr
+
+from ogr_infrablock.gui.wedge_colours import wedge_colour
+from ogr_infrablock.gui.wedge_fields import DEFAULT_FIELDS, FIELDS, rows_of, value_text, wedge_title
+from ogr_infrablock.gui.wedges_panel import seismic_text, swatch
+
+
+class WedgeInfoWindow(QDialog):
+    """``refresh()`` shows the wedges of the window as they are now."""
+
+    def __init__(self, window) -> None:
+        super().__init__(window)
+        self.window_ = window
+        self.setWindowTitle(tr("Wedge Information"))
+        layout = QVBoxLayout(self)
+        self.state = QLabel()
+        self.state.setObjectName("wedge_info_state")
+        self.state.setWordWrap(True)
+        layout.addWidget(self.state)
+        self.table = QTableWidget()
+        self.table.setObjectName("wedge_info_table")
+        self.table.setEditTriggers(QTableWidget.EditTrigger.NoEditTriggers)
+        layout.addWidget(self.table, 1)
+        self.seismic = QLabel()
+        layout.addWidget(self.seismic)
+        row = QHBoxLayout()
+        self.copy_button = QPushButton(tr("Copy"))
+        self.copy_button.setToolTip(tr("Copy the table as text with tabs, which a spreadsheet pastes"))
+        self.copy_button.clicked.connect(self.copy)
+        self.filter_button = QPushButton(tr("Filter Wedge Info..."))
+        self.filter_button.clicked.connect(lambda: window.do_filter_wedge_info())
+        row.addWidget(self.copy_button)
+        row.addWidget(self.filter_button)
+        row.addStretch(1)
+        buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Close)
+        buttons.button(QDialogButtonBox.StandardButton.Close).setText(tr("Close"))
+        buttons.rejected.connect(self.close)
+        row.addWidget(buttons)
+        layout.addLayout(row)
+        self.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose)
+        self.refresh()
+        open_at_content_size(self, QSize(720, 480))
+
+    def refresh(self) -> None:
+        data, current = self.window_.wedges_result()
+        units = self.window_.document.project.units
+        wedges = data["wedges"] if data else []
+        numbers = data["combination"] if data else (1, 2, 3)
+        rows = rows_of(self.window_.wedge_fields(), numbers)
+        self.table.clear()
+        self.table.setColumnCount(len(wedges))
+        self.table.setRowCount(len(rows))
+        self.table.setVerticalHeaderLabels([label for label, _, _ in rows])
+        for column, wedge in enumerate(wedges):
+            header = QTableWidgetItem(swatch(wedge_colour(wedge["number"])), wedge_title(wedge))
+            if not wedge["valid"]:
+                header.setToolTip(tr("Not valid"))
+            self.table.setHorizontalHeaderItem(column, header)
+            for row, (_, item, joint) in enumerate(rows):
+                self.table.setItem(row, column, QTableWidgetItem(value_text(wedge, item, units, joint)))
+        self.table.resizeColumnsToContents()
+        if data is None:
+            self.state.setText(tr("The wedges are not computed: use Compute (F9) or Auto Compute"))
+        elif not current:
+            self.state.setText(tr("Out of date: the model has changed since they were computed"))
+        else:
+            self.state.setText("")
+        self.state.setVisible(bool(self.state.text()))
+        seismic = seismic_text(data.get("seismic") if data else None, units)
+        self.seismic.setText(seismic)
+        self.seismic.setVisible(bool(seismic))
+
+    def text(self) -> str:
+        """The table as text: the header of the wedges, then a line per datum, separated by tabs."""
+
+        columns = self.table.columnCount()
+        lines = ["\t".join([""] + [self.table.horizontalHeaderItem(c).text() for c in range(columns)])]
+        for row in range(self.table.rowCount()):
+            cells = [self.table.verticalHeaderItem(row).text()]
+            cells += [self.table.item(row, c).text() for c in range(columns)]
+            lines.append("\t".join(cells))
+        return "\n".join(lines) + "\n"
+
+    def copy(self) -> None:
+        QGuiApplication.clipboard().setText(self.text())
+        self.window_.statusBar().showMessage(tr("The table of the wedges is on the clipboard"), 5000)
+
+
+class FieldFilterDialog(QDialog):
+    """The data the panel and the table of the wedges show; ``chosen()`` once accepted."""
+
+    def __init__(self, window, keys) -> None:
+        super().__init__(window)
+        self.setWindowTitle(tr("Filter Wedge Info"))
+        layout = QVBoxLayout(self)
+        layout.addWidget(QLabel(tr("The data the panel and the table of the wedges show:")))
+        grid = QGridLayout()
+        self.boxes: dict[str, QCheckBox] = {}
+        half = (len(FIELDS) + 1) // 2
+        for index, item in enumerate(FIELDS):
+            box = QCheckBox(tr(item.text))
+            box.setObjectName(f"field_{item.key}")
+            box.setChecked(item.key in keys)
+            self.boxes[item.key] = box
+            grid.addWidget(box, index % half, index // half)
+        layout.addLayout(grid)
+        row = QHBoxLayout()
+        for text, keys_of in ((tr("Select All"), lambda: [f.key for f in FIELDS]), (tr("Clear All"), lambda: []),
+                              (tr("Defaults"), lambda: list(DEFAULT_FIELDS))):
+            button = QPushButton(text)
+            button.clicked.connect(lambda _=False, k=keys_of: self.set_keys(k()))
+            row.addWidget(button)
+        row.addStretch(1)
+        layout.addLayout(row)
+        buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Ok | QDialogButtonBox.StandardButton.Cancel)
+        buttons.button(QDialogButtonBox.StandardButton.Ok).setText(tr("OK"))
+        buttons.button(QDialogButtonBox.StandardButton.Cancel).setText(tr("Cancel"))
+        buttons.accepted.connect(self.accept)
+        buttons.rejected.connect(self.reject)
+        layout.addWidget(buttons)
+        self.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose)
+        open_at_content_size(self, QSize(420, 360))
+
+    def set_keys(self, keys) -> None:
+        for key, box in self.boxes.items():
+            box.setChecked(key in keys)
+
+    def chosen(self) -> list[str]:
+        return [key for key, box in self.boxes.items() if box.isChecked()]

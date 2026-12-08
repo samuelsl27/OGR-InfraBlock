@@ -41,6 +41,8 @@ DEFAULTS_KEY = "project_defaults"
 #: the grid of the view of the section (spec 002, RF-23): a preference of the user, not of a project
 GRID_KEY = "grid"
 GRID_DEFAULTS = {"visible": True, "style": "lines", "spacing": None, "colour": None}
+#: spec 005, RF-22: the data the panel and the table of the wedges show, a preference of the user
+WEDGE_FIELDS_KEY = "wedge_fields"
 
 
 def preferences() -> Preferences:
@@ -80,6 +82,23 @@ class InfraBlockApp:
                 window.recompute()  # what became out of date while it was off (RF-20)
             else:
                 window.refresh()
+
+    def wedge_fields(self) -> list[str]:
+        """Spec 005, RF-22: the keys of the data of a wedge the panel and the table show."""
+
+        from ogr_infrablock.gui.wedge_fields import DEFAULT_FIELDS
+
+        text = self._get(WEDGE_FIELDS_KEY)
+        try:
+            value = json.loads(text) if text else None
+        except (TypeError, ValueError):
+            value = None
+        return [str(k) for k in value] if isinstance(value, list) else list(DEFAULT_FIELDS)
+
+    def set_wedge_fields(self, keys) -> None:
+        self._set(WEDGE_FIELDS_KEY, json.dumps(list(keys)))
+        for window in self.windows():
+            window.refresh()
 
     def recent_files(self) -> list[str]:
         value = self._get(RECENT_KEY, [])
