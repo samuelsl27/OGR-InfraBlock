@@ -24,7 +24,7 @@ repositorio; no se versiona).
 | C-001 Esqueleto del paquete, runner de tests y reglas del repositorio | OGR-CoreBlock | **dura** | hecha en OGR-CoreBlock (roadmap «Hecho») **y** la etiqueta de OGR-CoreBlock que fija este repositorio es `v0.1.0` o posterior |
 | C-012 Unidades | OGR-CoreBlock | **dura** | hecha en OGR-CoreBlock (roadmap «Hecho») **y** la etiqueta de OGR-CoreBlock que fija este repositorio es `v0.1.0` o posterior |
 | Runner y comprobación de la regla 9 como piezas del paquete (`ogr_coreblock.testing`), petición de S-001 que cita esta spec (cambio de C-001) | OGR-CoreBlock | **dura** para RF-1 y RF-2 | la petición está respondida en `../../Promps/` y la etiqueta que fija este repositorio la incluye |
-| Buscador de órdenes común, petición de S-001 que cita esta spec | OGR-GUI (llega por el extra `[gui]` de OGR-CoreBlock) | **dura** para RF-28 | OGR-GUI lo publica en una etiqueta, OGR-CoreBlock la fija en su `[gui]` y la etiqueta de OGR-CoreBlock que fija este repositorio la incluye |
+| Buscador de órdenes común, petición de S-001 que cita esta spec, y la de I-001 que se suma a ella (2026-12-07, en `../../Promps/`) | OGR-GUI (llega por el extra `[gui]` de OGR-CoreBlock) | **dura** para RF-28 | OGR-GUI lo publica en una etiqueta, OGR-CoreBlock la fija en su `[gui]` y la etiqueta de OGR-CoreBlock que fija este repositorio la incluye |
 
 C-009 (normas de diseño) deja de ser dependencia de esta spec: la norma de diseño va con el FS de
 diseño a la spec I-003, que ya la tiene como blanda (decisión 15). C-002 (orientaciones) no es
@@ -43,6 +43,12 @@ cierra sin la `v0.1.0` fijada.]
 `ogr_coreblock.testing` en su árbol (`2026_12_07_coreblock_avisa_infrablock_testing.md`). Falta que
 la `v0.1.0` lo traiga etiquetado; la etiqueta espera a que la suite de este programa y la de OGR
 SupraBlock pasen con `runner.cli` contra el árbol que se etiquete.]
+
+[2026-12-08: OGR-CoreBlock etiquetó la `v0.1.0` (con C-001, C-012 y `ogr_coreblock.testing`) y este
+repositorio la tiene instalada: esas tres dependencias duras cuentan como hechas (T32). OGR-GUI
+publicó el buscador de órdenes en `ogr-gui` v0.2.1 (su respuesta está en `../../Promps/`), pero la
+`v0.1.0` de OGR-CoreBlock fija `ogr-gui` v0.2.0: RF-28 espera a la etiqueta de OGR-CoreBlock que
+suba esa fijación (T31).]
 
 Última reevaluación: 2026-12-07 (`/sdd-clarify`), contra C-001, C-002, C-009 y C-012 terminadas y
 sus avisos a OGR InfraBlock en `../../Promps/`; OGR-GUI `v0.2.0` (`ogr_ui`); la spec S-001 de OGR

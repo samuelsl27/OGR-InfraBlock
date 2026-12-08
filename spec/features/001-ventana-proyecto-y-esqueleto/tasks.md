@@ -3,10 +3,11 @@
 En orden de dependencia. Cada tarea ≤ 30 min, tests primero, y se marca
 `[x]` al terminarla con la suite en verde. Una tarea cada vez.
 
-Mientras no exista la `v0.1.0` de OGR-CoreBlock, la suite se corre con el núcleo del árbol
+Hasta T32, sin la `v0.1.0` de OGR-CoreBlock, la suite se corrió con el núcleo del árbol
 (`--dev-core`; decisión de la propietaria del 2026-12-07). En PowerShell:
 `$env:QT_QPA_PLATFORM='offscreen'; $env:PYTHONPATH='..\..\CoreBlock\OGR-CoreBlock'; .venv\Scripts\python tests\_runner.py --dev-core`.
-Las tareas T30–T32 esperan a las piezas pedidas y a la etiqueta (sección «Dependencias» de la spec).
+Desde T32 (2026-12-08) se corre con la `v0.1.0` instalada, sin `--dev-core`. T31 espera a la etiqueta
+de OGR-CoreBlock que fije `ogr-gui` v0.2.1 (sección «Dependencias» de la spec).
 
 La propietaria pidió el 2026-12-07 seguir de la spec a la implementación en la misma sesión: las
 tareas se hacen una tras otra, cada una con la suite en verde antes de la siguiente.
@@ -193,10 +194,12 @@ tareas se hacen una tras otra, cada una con la suite en verde antes de la siguie
   - Hecho cuando: los comandos de `AGENTS.md` funcionan tal como están escritos y la suite está en
     verde.
 
-- [ ] **T29** Demostración manual — RF-5, RF-13–RF-18, RF-33
+- [x] **T29** Demostración manual — RF-5, RF-13–RF-18, RF-33
   - Hace: capturas del flujo nuevo → ajustes → guardar → abrir otro → deshacer, en los dos idiomas y
     los dos temas, a 1366×768.
   - Hecho cuando: las capturas están en el informe de la tarea y la propietaria las ha visto.
+  - Hecha el 2026-12-07: la propietaria vio y aceptó las capturas (ventana, ajustes e historial; cada
+    menú en inglés con tema claro y en español con tema oscuro).
 
 ## Esperan a las piezas pedidas y a la etiqueta
 
@@ -219,10 +222,17 @@ tareas se hacen una tras otra, cada una con la suite en verde antes de la siguie
     responde tras cerrar un diálogo.
   - Hecho cuando: `test_command_search` está en verde.
 
-- [ ] **T32** Fijar la `v0.1.0` de OGR-CoreBlock — RF-1
+- [x] **T32** Fijar la `v0.1.0` de OGR-CoreBlock — RF-1
   - Hace: `pip install -e ".[mcp]"` normal, la suite sin `--dev-core`, y avisar a OGR-CoreBlock para su
     `docs/consumidores.md`.
   - Hecho cuando: la suite está en verde sin `--dev-core` y la fila de consumidores está pedida.
+  - Hecha el 2026-12-08. `pyproject.toml` ya fijaba `v0.1.0`; el `.venv` tiene `ogr-coreblock` 0.1.0 de
+    esa etiqueta (`5f81f42`) y `ogr-gui` 0.2.0, sin editable, y `pip check` limpio. Suite sin
+    `PYTHONPATH` ni `--dev-core`: **95 pasados, 0 fallos, 0 saltados**, en serie y en paralelo. Los
+    tests del runner ya no dependen del árbol del núcleo: el que comprueba la negativa usa una copia
+    del núcleo con otra versión, y el de un núcleo sin `ogr_coreblock.testing`, uno inventado. Uno
+    nuevo comprueba la corrida con el núcleo fijado, sin aviso `DEV CORE`. Fila de consumidores
+    pedida en `../../Promps/2026_12_08_infrablock_avisa_coreblock_consumidores_v0.1.1.md`.
 
 - [ ] **T33** Validación final — todos los RF
   - Hecho cuando: cada RF tiene su test en verde, la lista UX de la spec está marcada y la suite
@@ -282,3 +292,4 @@ tareas se hacen una tras otra, cada una con la suite en verde antes de la siguie
 - **T29.** Capturas hechas sin pantalla con las fuentes de Windows (ventana y ajustes en inglés con
   tema claro, en español con tema oscuro, e historial): falta que la propietaria las vea y que se
   recorra el flujo a mano, también abrir un fichero desde el explorador con el programa abierto.
+  La propietaria las aceptó el 2026-12-07; la captura del menú «File» se rehízo con las fuentes.

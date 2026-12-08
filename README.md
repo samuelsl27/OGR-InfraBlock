@@ -21,8 +21,7 @@ python -m pip install -e ".[mcp]"
 python -m ogr_infrablock [project.ogrib …]
 ```
 
-Until OGR CoreBlock publishes its first tag, install with `--no-deps` and run
-against its source tree, as [`AGENTS.md`](AGENTS.md) explains.
+This installs the OGR CoreBlock tag the program pins (`pyproject.toml`).
 
 ## For contributors
 

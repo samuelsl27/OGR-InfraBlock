@@ -13,5 +13,5 @@ def test_version_is_written_once_and_matches_the_metadata():
     try:
         installed = importlib.metadata.version("ogr-infrablock")
     except importlib.metadata.PackageNotFoundError as missing:
-        raise AssertionError("ogr-infrablock is not installed: python -m pip install --no-deps -e .") from missing
+        raise AssertionError("ogr-infrablock is not installed: python -m pip install -e \".[mcp]\"") from missing
     assert ogr_infrablock.__version__ == installed

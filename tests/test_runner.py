@@ -23,15 +23,22 @@ from ogr_coreblock.testing import runner
 TESTS = Path(__file__).resolve().parent
 ROOT = TESTS.parent
 WRAPPER = TESTS / "_runner.py"
+#: the version of the core this repository pins (pyproject.toml)
+PINNED = _runner.CONFIG["pinned"]["ogr_coreblock"]
 
 
 def _core_tree() -> Path | None:
-    """The OGR-CoreBlock tree this process uses, if it is a tree (``--dev-core``)."""
+    """A tree of OGR-CoreBlock: the one this process uses (``--dev-core``), or else the clone beside
+    this repository in the Block folder (``../../CoreBlock/OGR-CoreBlock``), if there is one."""
 
     import ogr_coreblock
 
-    tree = Path(ogr_coreblock.__file__).resolve().parent.parent
-    return tree if (tree / ".git").exists() else None
+    used = Path(ogr_coreblock.__file__).resolve().parent.parent
+    beside = ROOT.parent.parent / "CoreBlock" / "OGR-CoreBlock"
+    for tree in (used, beside):
+        if (tree / ".git").exists() and (tree / "ogr_coreblock" / "testing" / "runner.py").is_file():
+            return tree
+    return None
 
 
 def _run(args: list[str], pythonpath: str | None) -> subprocess.CompletedProcess:
@@ -60,7 +67,7 @@ def _on_one_test(args: list[str], pythonpath: str | None) -> subprocess.Complete
 def test_the_wrapper_says_what_this_repository_is():
     assert _runner.CONFIG["own"] == ("ogr_infrablock",)
     assert _runner.CONFIG["shared"] == ("ogr_coreblock",)
-    # the pin is read from pyproject.toml, not written twice
+    # the pin is read from pyproject.toml, not written twice; this line moves with it, on purpose
     assert _runner.CONFIG["pinned"] == {"ogr_coreblock": "0.1.0"}
     assert _runner.CONFIG["label"] == "ogr-infrablock"
 
@@ -79,31 +86,57 @@ def test_with_dev_core_it_runs_and_says_so_before_the_first_test_and_after_the_t
     totals = [i for i, line in enumerate(lines) if "Passed: 1" in line]
     assert len(notes) == 2 and totals, done.stdout
     assert notes[0] < first_test < totals[0] < notes[1], done.stdout
-    assert "pinned 0.1.0" in lines[notes[0]] and "not evidence of a version" in lines[notes[0]]
+    assert f"pinned {PINNED}" in lines[notes[0]] and "not evidence of a version" in lines[notes[0]]
+
+
+def test_with_the_pinned_core_installed_it_runs_with_no_dev_core_note():
+    # The run that counts as evidence of a version (task T32): the core of the environment, no
+    # PYTHONPATH, no --dev-core.
+    from importlib.metadata import version
+
+    if version("ogr-coreblock") != PINNED:
+        raise unittest.SkipTest("the environment has not the pinned core installed")
+    done = _on_one_test(["--serial"], pythonpath=None)
+    assert done.returncode == 0, done.stdout + done.stderr
+    lines = done.stdout.splitlines()
+    assert lines[0].startswith(f"tree: {ROOT}"), done.stdout
+    assert lines[1].startswith(f"shared: ogr_coreblock {PINNED}"), done.stdout
+    assert not any("DEV CORE" in line for line in lines), done.stdout
+    assert any("Passed: 1" in line for line in lines), done.stdout
 
 
 def test_without_dev_core_a_core_that_is_not_the_pinned_one_is_refused():
-    tree = _core_tree()
-    if tree is None:
-        raise unittest.SkipTest("not run against an OGR-CoreBlock tree (--dev-core)")
+    # A copy of the core this process uses, saying another version, before it on PYTHONPATH.
     import ogr_coreblock
 
-    if ogr_coreblock.__version__ == "0.1.0":
-        raise unittest.SkipTest("the core's tree already says 0.1.0, the pinned version")
-    done = _on_one_test(["--serial"], pythonpath=str(tree))
+    folder = Path(tempfile.mkdtemp(prefix="ogr-infrablock-othercore-"))
+    try:
+        copy = folder / "ogr_coreblock"
+        shutil.copytree(Path(ogr_coreblock.__file__).resolve().parent, copy,
+                        ignore=shutil.ignore_patterns("__pycache__"))
+        init = copy / "__init__.py"
+        text = init.read_text(encoding="utf-8")
+        init.write_text(text.replace(f'__version__ = "{ogr_coreblock.__version__}"', '__version__ = "9.9.9"'),
+                        encoding="utf-8")
+        assert runner.declared_version(copy) == "9.9.9"
+        done = _on_one_test(["--serial"], pythonpath=str(folder))
+    finally:
+        shutil.rmtree(folder, ignore_errors=True)
     assert done.returncode == runner.REFUSED, done.stdout + done.stderr
-    assert "Not run" in done.stdout and "pins 0.1.0" in done.stdout, done.stdout
+    assert "Not run" in done.stdout and f"is 9.9.9, but this repository pins {PINNED}" in done.stdout, done.stdout
     assert "test_passes" not in done.stdout
 
 
-def test_without_the_core_it_is_refused_and_says_how_to_go_on():
-    # Without PYTHONPATH the program sees only the installed core: none until v0.1.0 is pinned
-    # (installed with --no-deps). The wrapper must not pass in silence.
-    env = {k: v for k, v in os.environ.items() if k != "PYTHONPATH"}
-    has_it = subprocess.run([sys.executable, "-c", "import ogr_coreblock.testing.runner"],
-                            capture_output=True, env=env, timeout=60).returncode == 0
-    if has_it:
-        raise unittest.SkipTest("the installed core has ogr_coreblock.testing (task T32)")
-    done = _on_one_test([], pythonpath=None)
+def test_a_core_without_the_runner_is_refused_and_says_how_to_go_on():
+    # A core older than ogr_coreblock.testing, or none: the wrapper must not pass in silence. A
+    # made-up ogr_coreblock without ``testing`` stands before the installed one on PYTHONPATH.
+    folder = Path(tempfile.mkdtemp(prefix="ogr-infrablock-oldcore-"))
+    try:
+        (folder / "ogr_coreblock").mkdir()
+        (folder / "ogr_coreblock" / "__init__.py").write_text('__version__ = "0.0.1"\n', encoding="utf-8")
+        done = _on_one_test([], pythonpath=str(folder))
+    finally:
+        shutil.rmtree(folder, ignore_errors=True)
     assert done.returncode == runner.REFUSED, done.stdout + done.stderr
-    assert "--dev-core" in done.stderr and "test_passes" not in done.stdout
+    assert "ogr_coreblock.testing" in done.stderr and "--dev-core" in done.stderr, done.stderr
+    assert "test_passes" not in done.stdout

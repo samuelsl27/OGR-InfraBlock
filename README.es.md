@@ -18,8 +18,7 @@ python -m pip install -e ".[mcp]"
 python -m ogr_infrablock [proyecto.ogrib …]
 ```
 
-Mientras OGR CoreBlock no publique su primera etiqueta, se instala con
-`--no-deps` y se corre contra su árbol, como dice [`AGENTS.md`](AGENTS.md).
+Así se instala la etiqueta de OGR CoreBlock que fija el programa (`pyproject.toml`).
 
 El contrato de trabajo está en [`AGENTS.md`](AGENTS.md) y la constitución en
 [`spec/constitution/`](spec/constitution/).

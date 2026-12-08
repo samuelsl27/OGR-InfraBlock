@@ -42,21 +42,21 @@ python -m ogr_infrablock                              # abrir la aplicación
 
 En PowerShell: `$env:QT_QPA_PLATFORM='offscreen'; .venv\Scripts\python tests\_runner.py`.
 
-**Mientras no exista la `v0.1.0` de OGR-CoreBlock** (spec 001, decisión de la
-propietaria del 2026-12-07) el programa se instala sin dependencias y todo se
-corre contra el árbol del núcleo:
+Cada corrida empieza con `tree:` y `shared:`; se niega con el código 2 si el
+núcleo no es la versión fijada en `pyproject.toml` (hoy la `v0.1.0`), y si no
+hay núcleo lo dice, con cómo seguir, y sale con el mismo código.
+
+**Contra el árbol del núcleo** (para probar un cambio de OGR-CoreBlock que aún
+no tiene etiqueta; nunca vale como evidencia de una versión):
 
 ```bash
-python -m pip install --no-deps -e .                  # el .venv lleva las versiones de OGR SupraBlock
 PYTHONPATH=../../CoreBlock/OGR-CoreBlock QT_QPA_PLATFORM=offscreen python tests/_runner.py --dev-core
 PYTHONPATH=../../CoreBlock/OGR-CoreBlock python -m ogr_infrablock
 ```
 
 En PowerShell: `$env:QT_QPA_PLATFORM='offscreen'; $env:PYTHONPATH='..\..\CoreBlock\OGR-CoreBlock';
 .venv\Scripts\python tests\_runner.py --dev-core`. El runner dice `DEV CORE` antes del primer
-test y después de los totales: una corrida así no vale como evidencia de una versión. Cada corrida
-empieza con `tree:` y `shared:`; sin `--dev-core` se niega con el código 2 si el núcleo no es la
-versión fijada, y si no hay núcleo lo dice, con cómo seguir, y sale con el mismo código.
+test y después de los totales.
 
 El runner es el de OGR-CoreBlock (`ogr_coreblock.testing.runner`; `tests/_runner.py` solo dice
 qué es este repositorio): en

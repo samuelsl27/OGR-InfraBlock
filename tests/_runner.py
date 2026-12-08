@@ -34,7 +34,9 @@ except ImportError as error:  # no core, or one older than ogr_coreblock.testing
     _MISSING = f"{error.__class__.__name__}: {error}"
 
 #: how to go on when there is no core to run with
-HOW = ("Until OGR-CoreBlock v0.1.0 is pinned and installed, run against its tree:\n"
+HOW = ("Install the core this repository pins:\n"
+       "  python -m pip install -e \".[mcp]\"\n"
+       "or, to try a tree of the core being changed, run against it:\n"
        "  PYTHONPATH=../../CoreBlock/OGR-CoreBlock python tests/_runner.py --dev-core\n"
        "(PowerShell: $env:PYTHONPATH='..\\..\\CoreBlock\\OGR-CoreBlock'; "
        ".venv\\Scripts\\python tests\\_runner.py --dev-core)")
