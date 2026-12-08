@@ -45,10 +45,11 @@ def test_a_result_is_saved_with_the_project_and_read_back():
     assert floor["number"] == 1 and floor["fs"] == math.inf
 
 
-def test_the_sample_of_version_5_goes_and_comes_back_and_version_4_opens_with_the_wedges_active():
-    current = (DATA / "format_v5.ogrib").read_bytes()
-    loaded = fileformat.from_bytes(current, UNIT_KEYS)
-    assert loaded.converted_from is None
-    assert fileformat.to_bytes(loaded.project, loaded.results, "0.0.0", "0.0.0") == current
+def test_the_sample_of_version_5_opens_and_version_4_opens_with_the_wedges_active():
+    # spec 006 raised the format to version 6: the sample of version 5 opens converted, as the current one
+    sample = fileformat.from_bytes((DATA / "format_v5.ogrib").read_bytes(), UNIT_KEYS)
+    assert sample.converted_from == 5 and dict(sample.project.section("settings").analyses) == {"wedges": True}
+    current = (DATA / "format_v6.ogrib").read_bytes()
+    assert fileformat.to_bytes(sample.project, sample.results, "0.0.0", "0.0.0") == current
     old = fileformat.from_bytes((DATA / "format_v4.ogrib").read_bytes(), UNIT_KEYS)
     assert old.converted_from == 4 and dict(old.project.section("settings").analyses) == {"wedges": True}

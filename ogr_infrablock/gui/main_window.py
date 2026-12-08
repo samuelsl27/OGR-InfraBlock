@@ -27,6 +27,7 @@ from ogr_infrablock.core.project.compute import ANALYSES
 from ogr_infrablock.core.project.document import State
 from ogr_infrablock.gui import questions
 from ogr_infrablock.gui.actions import ACTIONS, gate, menus_in_use
+from ogr_infrablock.gui.boundaries_window import BoundariesWindow
 from ogr_infrablock.gui.excavation_window import ExcavationWindow
 from ogr_infrablock.gui.history_dialog import HistoryDialog, step_names
 from ogr_infrablock.gui.joints_window import JointsWindow
@@ -36,7 +37,7 @@ from ogr_infrablock.gui.section_window import SectionWindow
 from ogr_infrablock.gui.wedges_window import WedgesWindow
 
 
-class MainWindow(SectionWindow, ExcavationWindow, JointsWindow, WedgesWindow, QMainWindow):
+class MainWindow(SectionWindow, BoundariesWindow, ExcavationWindow, JointsWindow, WedgesWindow, QMainWindow):
     def __init__(self, app, project_id: str) -> None:
         super().__init__()
         self.app = app
@@ -190,6 +191,7 @@ class MainWindow(SectionWindow, ExcavationWindow, JointsWindow, WedgesWindow, QM
                  tr("The results already belong to the model"))
         self.actions_by_key["auto_compute"].setChecked(self.app.auto_compute)
         self._show_section()
+        self._show_boundaries()
         self._show_excavation()
         self._show_joints()
         self._show_wedges()

@@ -1,7 +1,8 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 # Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
 """Read a 2D DXF, import one of its closed contours as the section, and export the section (spec 002,
-RF-26 to RF-30, RF-36). Coordinates go and come in metres; ``unit`` is that of the drawing."""
+RF-26 to RF-30, RF-36); import a polyline as the ground or the truncation surface and export them in their
+layers (spec 006, RF-24, RF-30). Coordinates go and come in metres; ``unit`` is that of the drawing."""
 
 from __future__ import annotations
 
@@ -11,10 +12,15 @@ from ogr_infrablock.api.ops.section import STEPS, put, section_in
 from ogr_infrablock.api.workspace import ApiError, Workspace
 from ogr_infrablock.core.messages import FieldError, say
 from ogr_infrablock.core.section import dxf
+from ogr_infrablock.core.section.boundaries import GROUND, TRUNCATION
 from ogr_infrablock.core.section.model import check, section_of
 
 #: the layer of the section in an exported DXF (RF-30; a file format, the same in every language)
 SECTION_LAYER = "SECTION"
+#: the layers of the surfaces (spec 006, RF-24)
+SURFACE_LAYERS = {GROUND: "GROUND_SURFACE", TRUNCATION: "TRUNCATION_SURFACE"}
+#: what an import may be (spec 006, RF-30)
+TARGETS = ("section", GROUND, TRUNCATION)
 
 
 def _unit(unit: str) -> str:
@@ -54,13 +60,50 @@ def dxf_read(workspace: Workspace, path: str, unit: str = "m", tolerance: float 
     return result
 
 
+def _number(value, count: int, path: str, code: str) -> int:
+    if isinstance(value, bool) or not isinstance(value, int) or not 1 <= value <= count:
+        raise FieldError(code, path, number=value)
+    return value
+
+
+def _surface_import(workspace: Workspace, project_id: str, found, target: str, contour: int | None,
+                    chain: int | None, compute: bool | None) -> dict:
+    """Spec 006, RF-30: the open chain number ``chain`` (or, for a truncation surface, the closed contour
+    ``contour``) as the surface ``target``, checked as when it is drawn, in one step «Import DXF»."""
+
+    from ogr_infrablock.api.ops.boundaries import _checked, put_surface
+
+    if contour is not None and chain is not None:
+        raise FieldError("dxf.one_piece", "chain")
+    if contour is not None:
+        if target == GROUND:
+            raise FieldError("surface.ground_closed_dxf", "contour")
+        points, closed = found.closed[_number(contour, len(found.closed), "contour", "dxf.no_contour") - 1], True
+    else:
+        if chain is None:
+            if len(found.open) != 1:
+                raise ApiError(say("dxf.choose_chain", count=len(found.open)))
+            chain = 1
+        points, closed = found.open[_number(chain, len(found.open), "chain", "dxf.no_chain") - 1], False
+    project = workspace.get(project_id).project
+    checked = _checked(project, target, points, closed)
+    return put_surface(workspace, project_id, target, checked.surface, STEPS["dxf"], compute, checked.notes)
+
+
 def dxf_import(workspace: Workspace, project_id: str, path: str, contour: int | None = None, unit: str = "m",
-               tolerance: float | None = None, compute: bool | None = None) -> dict:
+               tolerance: float | None = None, compute: bool | None = None, target: str = "section",
+               chain: int | None = None) -> dict:
     """RF-26–RF-29: the closed contour number ``contour`` (from 1; it may be left out when there is
-    only one) of the DXF at ``path`` as the section, in one step «Import DXF»."""
+    only one) of the DXF at ``path`` as the section, in one step «Import DXF». Spec 006, RF-30: with
+    ``target`` «ground» or «truncation», the open chain number ``chain`` (from 1; it may be left out when
+    there is only one) or, for a truncation surface, a closed ``contour``, as that surface."""
 
     workspace.get(project_id)
+    if target not in TARGETS:
+        raise FieldError("field.choice", "target", found=str(target), allowed=", ".join(TARGETS))
     _, found = _contours(path, unit, tolerance)
+    if target != "section":
+        return _surface_import(workspace, project_id, found, target, contour, chain, compute)
     if not found.closed:
         raise ApiError(say("dxf.no_closed"))
     if contour is None:
@@ -76,8 +119,18 @@ def dxf_import(workspace: Workspace, project_id: str, path: str, contour: int | 
 
 
 def dxf_export(workspace: Workspace, project_id: str, path: str) -> dict:
-    """RF-30: the section in a DXF R12 at ``path``, closed, in the layer «SECTION»."""
+    """RF-30: the section in a DXF R12 at ``path``, closed, in the layer «SECTION»; spec 006, RF-24: and the
+    surfaces there are, in the layers «GROUND_SURFACE» (open) and «TRUNCATION_SURFACE» (open or closed)."""
 
     section = section_in(workspace, project_id)
-    dxf.save_dxf(Path(path), {SECTION_LAYER: section.vertices})
-    return {"project_id": project_id, "path": str(path), "layers": [SECTION_LAYER]}
+    boundaries = workspace.get(project_id).project.section("boundaries")
+    layers = {SECTION_LAYER: section.vertices}
+    open_layers = []
+    for kind in (GROUND, TRUNCATION):
+        surface = boundaries.surface(kind)
+        if surface is not None:
+            layers[SURFACE_LAYERS[kind]] = surface.vertices
+            if not surface.closed:
+                open_layers.append(SURFACE_LAYERS[kind])
+    dxf.save_dxf(Path(path), layers, open_layers)
+    return {"project_id": project_id, "path": str(path), "layers": list(layers)}

@@ -23,7 +23,7 @@ from ogr_ui.themes import theme_color
 from ogr_infrablock.gui.said import said_of as message_of
 from ogr_infrablock.gui.said import text_of
 from ogr_infrablock.gui.wedge_colours import wedge_colour
-from ogr_infrablock.gui.wedge_fields import value_text, wedge_title
+from ogr_infrablock.gui.wedge_fields import truncated_text, value_text, wedge_title
 
 #: the side of the square of colour of each wedge, in pixels
 SWATCH = 12
@@ -122,6 +122,9 @@ class WedgesPanel(QDockWidget):
             text = "  ·  ".join(parts)
             if marks:
                 text += "  ◀ " + ", ".join(marks)
+            cut = truncated_text(wedge)
+            if cut:  # spec 006, RF-21: always in view, whatever the fields chosen (B11)
+                text += "\n" + tr("Truncated by {what}").format(what=cut)
             if not wedge["valid"]:
                 text += "\n" + tr("Not valid: {reason}").format(reason=said_of(wedge["reason"]))
             item = QListWidgetItem(swatch(wedge_colour(wedge["number"])), text)

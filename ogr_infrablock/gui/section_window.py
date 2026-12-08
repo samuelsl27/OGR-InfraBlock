@@ -178,7 +178,7 @@ class SectionWindow:
         for letter, key in LETTER_ACTIONS.items():
             if key in self.actions_by_key:
                 gate(self.actions_by_key[key], letter in letters,
-                     tr("Only while drawing a section") if command is None
+                     tr("Only while drawing a section or a surface") if command is None
                      else tr("Not at this step of the command"))
         gate(self.actions_by_key["cancel_command"], command is not None, tr("No drawing command is running"))
         gate(self.actions_by_key["finish_command"], command is not None and command.can_finish(),
@@ -300,7 +300,9 @@ class SectionWindow:
             return
         if first["units_proposed"] and first["units_proposed"] != "m":
             first = self._read_dxf(path, first["units_proposed"]) or first
-        dialog = DxfImportDialog(self, path, lambda unit, tol: self._read_dxf(path, unit, tol), self.units(), first)
+        dialog = DxfImportDialog(self, path, lambda unit, tol: self._read_dxf(path, unit, tol), self.units(), first,
+                                 lambda kind, vertices, closed: self.run("surface_check", kind=kind,
+                                                                         vertices=vertices, closed=closed))
         dialog.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose)
         dialog.accepted.connect(lambda: self._put_dxf(dialog.values()))
         self.dxf_dialog = dialog
@@ -310,8 +312,11 @@ class SectionWindow:
         done = self.run("dxf_import", compute=False, **values)
         if done is not None:
             self.changed()
-            self.said_by(done, tr("The section was replaced: Ctrl+Z brings back the previous one")
-                         if done["replaced"] else "")
+            if values.get("target", "section") == "section":
+                replaced = tr("The section was replaced: Ctrl+Z brings back the previous one")
+            else:
+                replaced = tr("The surface was replaced: Ctrl+Z brings back the previous one")
+            self.said_by(done, replaced if done["replaced"] else "")
 
     def do_export_dxf(self) -> None:
         """RF-30: the section in a DXF R12, in the layer «SECTION»."""

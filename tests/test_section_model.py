@@ -126,7 +126,7 @@ def test_the_section_is_the_second_part_of_the_model_and_a_new_project_has_the_d
 
 
 def test_the_sample_of_version_2_opens_and_saves_as_the_sample_of_the_current_version():
-    # spec 003 raised the format to version 3, spec 004 to version 4 and spec 005 to version 5: the sample of
+    # spec 003 raised the format to version 3, spec 004 to version 4, spec 005 to version 5 and spec 006 to version 6: the sample of
     # version 2 keeps its section and is saved in the current version, with the defaults of the analysis, the
     # excavation and the joints, and the analysis «wedges» active
     data = (DATA / "format_v2.ogrib").read_bytes()
@@ -134,7 +134,7 @@ def test_the_sample_of_version_2_opens_and_saves_as_the_sample_of_the_current_ve
     assert loaded.converted_from == 2
     assert loaded.project.section("section") == default_section()
     again = fileformat.to_bytes(loaded.project, loaded.results, "0.0.0", "0.0.0")
-    assert again == (DATA / "format_v5.ogrib").read_bytes()
+    assert again == (DATA / "format_v6.ogrib").read_bytes()
     assert b'"format_version": 2' in data
 
 

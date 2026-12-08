@@ -1,13 +1,15 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 # Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
 """«Import DXF...»: what a 2D DXF gives and which of its closed contours is the section (spec 002,
-RF-26 to RF-29).
+RF-26 to RF-29), or which of its pieces is the ground or the truncation surface (spec 006, RF-30).
 
 The unit of the drawing (proposed by its header) and the tolerance to join ends read it again; the
 closed contours are listed and drawn small, the chosen one in the accent colour. With more than one,
 none is chosen until the user chooses (RF-28); with none, the gap of the longest chain is said, in the
-length unit of the project (RF-29); what was not read is counted (RF-27). The surfaces of spec 006 will
-be chosen here too. Opened with ``open()``.
+length unit of the project (RF-29); what was not read is counted (RF-27). «Import as» chooses what the
+piece becomes (spec 006, RF-30): the section lists the closed contours, the ground surface the open polylines
+and the truncation surface both, each checked as when it is drawn, with the reason it cannot be next to it.
+Opened with ``open()``.
 """
 
 from __future__ import annotations
@@ -40,7 +42,8 @@ class DrawingPreview(QWidget):
         self.setMinimumSize(260, 220)
         self.closed: list = []
         self.open: list = []
-        self.chosen: int | None = None
+        #: the piece chosen: («closed» or «open», its index), or None
+        self.chosen: tuple[str, int] | None = None
 
     def paintEvent(self, event) -> None:  # noqa: N802 (Qt API)
         painter = QPainter(self)
@@ -61,7 +64,7 @@ class DrawingPreview(QWidget):
                 for index, piece in enumerate(pieces):
                     colour = theme_color("muted") if kind == "open" else theme_color("ink")
                     width = 1.0
-                    if kind == "closed" and index == self.chosen:
+                    if (kind, index) == self.chosen:
                         colour, width = theme_color("accent"), 2.2
                     painter.setPen(QPen(QColor(colour), width))
                     path = QPainterPath(at(piece[0]))
@@ -73,12 +76,26 @@ class DrawingPreview(QWidget):
         painter.end()
 
 
+#: what an import may be (spec 006, RF-30), with the English of the combo box
+TARGET_TEXTS = {"section": "Section", "ground": "Ground surface", "truncation": "Truncation surface"}
+
+
 class DxfImportDialog(QDialog):
     def __init__(self, parent, path: str, read: Callable[[str, float | None], dict | None], units: Units,
-                 first: dict) -> None:
+                 first: dict, check: Callable[[str, list, bool], dict | None] | None = None) -> None:
+        """``check(kind, vertices, closed)``: whether a piece makes that surface with the section of the
+        project (the API's ``surface_check``), for «Import as» (spec 006)."""
+
         super().__init__(parent)
         self.setWindowTitle(tr("Import DXF"))
         self.path, self.read, self.units, self.result = path, read, units, first
+        self.check = check
+        #: the pieces listed: («closed» or «open», index, vertices, why it cannot be imported or "")
+        self.entries: list[tuple[str, int, list, str]] = []
+        self.target = QComboBox()
+        for key, text in TARGET_TEXTS.items():
+            if key == "section" or check is not None:
+                self.target.addItem(tr(text), key)
         self.unit = QComboBox()
         for key in UNITS:
             self.unit.addItem(key, key)
@@ -96,18 +113,21 @@ class DxfImportDialog(QDialog):
         form.addRow(tr("Drawing"), QLabel(Path(path).name))
         form.addRow(tr("Unit of the drawing"), self.unit)
         form.addRow(tr("Tolerance to join ends"), self.tolerance)
+        form.addRow(tr("Import as"), self.target)
         middle = QHBoxLayout()
         middle.addWidget(self.contours, 1)
         middle.addWidget(self.preview, 1)
         layout = QVBoxLayout(self)
         layout.addLayout(form)
-        layout.addWidget(QLabel(tr("Closed contours")))
+        self.list_label = QLabel(tr("Closed contours"))
+        layout.addWidget(self.list_label)
         layout.addLayout(middle, 1)
         layout.addWidget(self.message)
         layout.addWidget(self.buttons)
         self.unit.currentIndexChanged.connect(self._read_again)
         self.tolerance.editingFinished.connect(self._read_again)
         self.contours.currentRowChanged.connect(self._chosen)
+        self.target.currentIndexChanged.connect(lambda *_: self._fill())
         self._fill()
         self._sized = False
 
@@ -129,19 +149,35 @@ class DxfImportDialog(QDialog):
 
     def _fill(self) -> None:
         result = self.result
+        target = self.target.currentData()
         blocked = self.contours.blockSignals(True)
         self.contours.clear()
-        for number, contour in enumerate(result["contours"], 1):
-            text = tr("Contour {number}: {count} vertices").format(number=number, count=contour["count"])
-            if not contour["valid"]:
-                text += " — " + text_of(said_of(contour["message"]))
+        self.entries = []
+        if target in ("section", "truncation"):
+            for index, contour in enumerate(result["contours"]):
+                if target == "section":
+                    why = "" if contour["valid"] else text_of(said_of(contour["message"]))
+                else:
+                    why = self._why(target, contour["vertices"], True)
+                self.entries.append(("closed", index, contour["vertices"], why))
+        if target in ("ground", "truncation"):
+            for index, chain in enumerate(result["open"]):
+                self.entries.append(("open", index, chain, self._why(target, chain, False)))
+        for kind, index, points, why in self.entries:
+            template = tr("Contour {number}: {count} vertices") if kind == "closed" \
+                else tr("Polyline {number}: {count} vertices")
+            text = template.format(number=index + 1, count=len(points))
+            if why:
+                text += " — " + why
             self.contours.addItem(text)
+        self.list_label.setText({"section": tr("Closed contours"), "ground": tr("Open polylines"),
+                                 "truncation": tr("Closed contours and open polylines")}[target])
         self.preview.closed = [c["vertices"] for c in result["contours"]]
         self.preview.open = result["open"]
         self.preview.chosen = None
-        if len(result["contours"]) == 1:
+        if len(self.entries) == 1:
             self.contours.setCurrentRow(0)
-            self.preview.chosen = 0
+            self.preview.chosen = self.entries[0][:2]
         self.contours.blockSignals(blocked)
         said = []
         if "message" in result:
@@ -162,20 +198,30 @@ class DxfImportDialog(QDialog):
         self.preview.update()
         self._gate()
 
+    def _why(self, kind: str, points: list, closed: bool) -> str:
+        """Why a piece cannot be the surface ``kind`` (spec 006, RF-30), or ""."""
+
+        checked = self.check(kind, [list(p) for p in points], closed) if self.check is not None else None
+        if checked is None or checked["valid"]:
+            return ""
+        return text_of(said_of(checked["message"]))
+
     def _chosen(self, row: int) -> None:
-        self.preview.chosen = row if row >= 0 else None
+        self.preview.chosen = self.entries[row][:2] if 0 <= row < len(self.entries) else None
         self.preview.update()
         self._gate()
 
     def problem(self) -> str:
-        if not self.result["contours"]:
-            return tr("There is no closed contour to import")
+        target = self.target.currentData()
+        if not self.entries:
+            if target == "section":
+                return tr("There is no closed contour to import")
+            return tr("There is no open polyline to import") if target == "ground" else tr("There is nothing to import")
         row = self.contours.currentRow()
         if row < 0:
-            return tr("Choose the contour that is the section")
-        if not self.result["contours"][row]["valid"]:
-            return text_of(said_of(self.result["contours"][row]["message"]))
-        return ""
+            return tr("Choose the contour that is the section") if target == "section" \
+                else tr("Choose the piece that is the surface")
+        return self.entries[row][3]
 
     def _gate(self) -> None:
         reason = self.problem()
@@ -188,5 +234,8 @@ class DxfImportDialog(QDialog):
             super().accept()
 
     def values(self) -> dict:
-        return {"path": self.path, "contour": self.contours.currentRow() + 1, "unit": self.unit.currentData(),
-                "tolerance": self.result["tolerance"]}
+        kind, index, _, _ = self.entries[self.contours.currentRow()]
+        values = {"path": self.path, "unit": self.unit.currentData(), "tolerance": self.result["tolerance"],
+                  "target": self.target.currentData()}
+        values["contour" if kind == "closed" else "chain"] = index + 1
+        return values

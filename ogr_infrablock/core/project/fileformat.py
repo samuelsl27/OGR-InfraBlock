@@ -47,8 +47,8 @@ FORMAT = "ogrib"
 SUFFIX = ".ogrib"
 #: the version this program writes (2: the section of the excavation, spec 002; 3: the settings of the
 #: analysis and the data of the excavation, spec 003; 4: the joints, spec 004; 5: the analysis «wedges»,
-#: spec 005)
-CURRENT_VERSION = 5
+#: spec 005; 6: the surfaces and planes that bound the wedges, spec 006)
+CURRENT_VERSION = 6
 
 
 def _add_the_section(document: dict) -> dict:
@@ -98,9 +98,20 @@ def _add_the_wedges(document: dict) -> dict:
     return document
 
 
+def _add_the_boundaries(document: dict) -> dict:
+    """5 → 6 (spec 006, RF-27): a file of version 5 has no surfaces nor planes; it takes the default part
+    (none of them), as every part that is missing (spec 001, RF-8)."""
+
+    model = document.get("model")
+    if isinstance(model, dict) and "boundaries" not in model:
+        part = SECTIONS["boundaries"]
+        document["model"] = {**model, "boundaries": part.write(part.default())}
+    return document
+
+
 #: version n → the step that turns a file of version n into one of version n + 1
 MIGRATIONS: dict[int, Callable[[dict], dict]] = {1: _add_the_section, 2: _add_the_excavation, 3: _add_the_joints,
-                                                 4: _add_the_wedges}
+                                                 4: _add_the_wedges, 5: _add_the_boundaries}
 
 _ENVELOPE = ("format", "format_version", "written_by", "units", "model", "results")
 _RESULT = ("model_fingerprint", "program", "ogr_coreblock", "data")

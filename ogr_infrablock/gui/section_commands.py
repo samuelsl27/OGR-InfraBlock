@@ -420,3 +420,145 @@ class DeleteVertices(PickVertices):
         if self.window.run("section_delete_vertices", vertices=self.numbers(), compute=False) is not None:
             self.window.changed()
             self.window.end_command()
+
+
+# ------------------------------------------------------------ the surfaces (spec 006, RF-1, RF-9, RF-24)
+
+
+class DrawSurface(DrawSection):
+    """Spec 006, RF-1, RF-9: the vertices of the ground surface or of the truncation surface (``kind``), with
+    the tools of the section: points, typed points, the table, arcs; Enter finishes an open one (two vertices
+    or more). The truncation surface may also close, with «c» or a click on its first vertex, or be a circle.
+    Put, it replaces the one there was (RF-8)."""
+
+    def __init__(self, window, kind: str) -> None:
+        super().__init__(window)
+        self.kind = kind
+
+    @property
+    def closes(self) -> bool:
+        return self.kind == "truncation"
+
+    def prompt(self) -> str:
+        if self.stage is not None:
+            return super().prompt()
+        text = tr("Enter a vertex of the ground surface") if self.kind == "ground" \
+            else tr("Enter a vertex of the truncation surface")
+        return prompt_text(text, self.letters(), enter=self.can_finish())
+
+    def letters(self) -> tuple[str, ...]:
+        if self.stage is not None:
+            return ()
+        letters = []
+        if self.points:
+            letters.append("u")
+        if self.closes and len(self.points) >= 3:
+            letters.append("c")
+        letters.append("t")
+        if not self.points and self.closes:
+            letters.append("i")  # a closed truncation surface round the section
+        if self.points:
+            letters.append("a")
+        return tuple(letters)
+
+    def can_finish(self) -> bool:
+        return self.stage is None and len(self.points) >= 2
+
+    def point(self, x: float, y: float) -> None:
+        if self.stage is None and not (self.closes and len(self.points) >= 3):
+            self.window.mark_crossings(())
+            self.points.append((float(x), float(y)))
+            self.changed()
+            return
+        super().point(x, y)
+
+    def _circle_point(self, point: Point) -> None:
+        from ogr_infrablock.core.section.templates import circle, circle_segments
+
+        self.given.append(point)
+        if self.options["method"] == "centre_point" and len(self.given) < 2:
+            self.changed()
+            return
+        centre = self.given[0]
+        radius = self.options.get("radius") or math.hypot(point[0] - centre[0], point[1] - centre[1])
+        if radius <= 0.0:
+            self.given.pop()
+            self.changed()
+            return
+        conversion = {k: self.options[k] for k in ("segments", "length") if k in self.options}
+        n, _ = circle_segments(radius, **conversion)
+        if self.window.put_surface(self.kind, circle(centre, radius, n), closed=True):
+            self.window.end_command()
+        else:
+            self.stage, self.given = None, []
+            self.changed()
+
+    def take_table(self, points: list[Point]) -> None:
+        """The vertices of the table; a truncation surface whose first is its last closes, any other is put
+        open."""
+
+        from ogr_infrablock.core.section.geometry import diagonal
+
+        points = [(float(x), float(y)) for x, y in points]
+        closes = (self.closes and len(points) >= 4
+                  and math.hypot(points[0][0] - points[-1][0], points[0][1] - points[-1][1]) <= 1e-9 * diagonal(points))
+        self.points = points[:-1] if closes else points
+        if closes:
+            self.close()
+        elif len(self.points) >= 2:
+            self.finish()
+        else:
+            self.changed()
+
+    def close(self) -> None:
+        if self.window.put_surface(self.kind, self.points, closed=True):
+            self.window.end_command()
+        else:
+            self.changed()
+
+    def finish(self) -> None:
+        if not self.can_finish():
+            return
+        if self.window.put_surface(self.kind, self.points, closed=False):
+            self.window.end_command()
+        else:
+            self.changed()
+
+
+class MoveSurface(Command):
+    """Spec 006, RF-24: the surface of ``kind`` moves by a base point and a second point, or by a typed
+    displacement ``@dx, dy`` or distance and angle ``@d<a`` from the base. One step."""
+
+    def __init__(self, window, kind: str) -> None:
+        super().__init__(window)
+        self.kind = kind
+        self.base: Point | None = None
+
+    def prompt(self) -> str:
+        if self.base is None:
+            return prompt_text(tr("Enter the base point"), ())
+        return prompt_text(tr("Enter the second point"), ())
+
+    def reference(self) -> Point | None:
+        return self.base
+
+    def preview(self) -> list[Point]:
+        return [self.base] if self.base is not None else []
+
+    def rubber(self) -> bool:
+        return self.base is not None
+
+    def point(self, x: float, y: float) -> None:
+        if self.base is None:
+            self.base = (float(x), float(y))
+            self.changed()
+            return
+        dx, dy = float(x) - self.base[0], float(y) - self.base[1]
+        done = self.window.run("surface_move", kind=self.kind, dx=dx, dy=dy, compute=False)
+        if done is not None:
+            self.window.changed()
+            self.window.said_by(done)
+            self.window.end_command()
+        else:
+            self.base = None
+            self.changed()

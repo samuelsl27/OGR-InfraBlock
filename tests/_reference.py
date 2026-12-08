@@ -255,3 +255,34 @@ COMBINATIONS_SECTION: tuple[tuple[float, float], ...] = (
     (10.917848, 4.429296),
     (11.312192, 4.510912),
 )
+
+# ------------------------------------------------------------ spec 006: the ground and truncation surfaces
+
+#: the section of its tutorial of the ground surface (that of its tutorial of scaling): 15 vertices in metres,
+#: as its example file stores them — a box 7 m wide with an arched roof, x from 44 to 51, y from 51 to 57.659
+GROUND_TUTORIAL_SECTION: tuple[tuple[float, float], ...] = (
+    (44.0, 56.0), (44.0, 51.0), (51.0, 51.0), (51.0, 56.0), (50.598, 56.492), (50.122, 56.912), (49.585, 57.251),
+    (49.0, 57.5), (48.25, 57.606), (47.5, 57.659), (46.75, 57.606), (46.0, 57.5), (45.415, 57.251),
+    (44.878, 56.912), (44.402, 56.492),
+)
+#: its ground surfaces: first the line it types, then that of its DXF moved so that its left end is at (7, 71),
+#: the 9 vertices its example file stores
+GROUND_TUTORIAL_LINE: tuple[tuple[float, float], ...] = ((25.0, 65.0), (70.0, 65.0))
+GROUND_TUTORIAL_DXF: tuple[tuple[float, float], ...] = (
+    (86.72, 40.3289999999999), (69.397, 40.3289999999999), (64.422, 51.4129999999999), (54.03, 59.7269999999999),
+    (43.0955097653813, 61.9841803416278), (38.348, 66.402), (34.066, 68.481), (20.336, 71.0), (7.0, 71.0),
+)
+#: the weights (MN, three decimals as its captures give them) of its wedges without the surface, with the line
+#: and with the DXF: only the roof wedge [8] changes
+GROUND_TUTORIAL_WEIGHTS: dict[str, dict[int, float]] = {
+    "none": {1: 5.029, 4: 0.011, 5: 0.011, 8: 4.082},
+    "line": {1: 5.029, 4: 0.011, 5: 0.011, 8: 3.341},
+    "dxf": {1: 5.029, 4: 0.011, 5: 0.011, 8: 2.157},
+}
+#: its tutorial of truncation (the quick-start section and joints): the truncation surface it types, the
+#: distance of its end truncation planes (m) and the weights (MN) of the roof wedge [8] and the near end wedge
+#: [9] before and after; its far end wedge [10] (0.248 MN after) is not taken: decision 9 of spec 006
+TRUNCATION_TUTORIAL_LINE: tuple[tuple[float, float], ...] = ((260.0, 321.0), (280.0, 321.0))
+TRUNCATION_TUTORIAL_PLANES = 0.5
+TRUNCATION_TUTORIAL_WEIGHTS: dict[str, dict[int, float]] = {"before": {8: 1.057, 9: 1.187, 10: 1.187},
+                                                            "after": {8: 0.719, 9: 0.538}}
