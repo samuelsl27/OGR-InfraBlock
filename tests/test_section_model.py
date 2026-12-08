@@ -125,13 +125,16 @@ def test_the_section_is_the_second_part_of_the_model_and_a_new_project_has_the_d
     assert default_project("metric_kpa").section("section") == default_section()
 
 
-def test_the_sample_of_version_2_opens_and_saves_to_the_same_bytes():
+def test_the_sample_of_version_2_opens_and_saves_as_the_sample_of_version_3():
+    # spec 003 raised the format to version 3: the sample of version 2 keeps its section and is saved
+    # in version 3, with the defaults of the analysis and the excavation (test_excavation_model.py)
     data = (DATA / "format_v2.ogrib").read_bytes()
     with analyses():
         loaded = fileformat.from_bytes(data, UNIT_KEYS)
-        assert loaded.converted_from is None
+        assert loaded.converted_from == 2
         assert loaded.project.section("section") == default_section()
-        assert fileformat.to_bytes(loaded.project, loaded.results, "0.0.0", "0.0.0") == data
+        again = fileformat.to_bytes(loaded.project, loaded.results, "0.0.0", "0.0.0")
+    assert again == (DATA / "format_v3.ogrib").read_bytes()
     assert b'"format_version": 2' in data
 
 

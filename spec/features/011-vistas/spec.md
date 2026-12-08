@@ -103,7 +103,9 @@ se dice qué muestran en una excavación.
   nombre y FS arriba y sus datos filtrados (spec 001, RF-8) abajo, con las cámaras enlazadas o
   independientes.
 - **RF-11** (ubicuo): EL SISTEMA mostrará en «Cuñas de frente» las dos cuñas de frente con la
-  excavación y sus datos, y en «Frontal y perspectiva» la sección de frente junto a una perspectiva.
+  excavación y sus datos, y en «Frontal y perspectiva» la sección de frente junto a una perspectiva;
+  mientras no se calculen las cuñas de frente («Calcular cuñas de frente» desmarcado, spec 003, RF-14),
+  dejará estas vistas deshabilitadas con su motivo (recibido de la spec 003, su antiguo RF-15).
 
 **Visibilidad, traslación y animación**
 

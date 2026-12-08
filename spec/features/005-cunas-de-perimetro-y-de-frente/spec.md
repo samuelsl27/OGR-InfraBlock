@@ -202,6 +202,26 @@ deforma estadísticas: RF-16), B12 (unidades junto a cada dato: RF-19).
   teoría y casos analíticos en verde.
 - Demostración manual de la lista de cuñas y la tabla completa en los dos idiomas.
 
+## Recibido de la spec 003 (reevaluación del 2026-12-08)
+
+La 003 trae los datos generales de la excavación, el convenio de ejes y las funciones que los
+traducen (`ogr_infrablock.core.excavation`); esta spec los **aplica** a sus cuñas (decisión de la
+propietaria del 2026-12-08). Se tendrá en cuenta al reevaluarla:
+
+- Nombre de cada cuña (su RF-7) con `naming.perimeter_name` y `naming.end_name` (003, RF-9 a RF-11).
+- Equilibrio con `calculation.equilibrium_arguments` (peso de cálculo, sismo y su dirección, FS de
+  diseño), `design_joints` y `design_water_force` (003, RF-16, RF-17, RF-19, RF-20, RF-24).
+- Longitud finita (su RF-6) con `calculation.length_limit`, el límite de extensión a lo largo de Z del
+  escalado de OGR-CoreBlock 013 (003, RF-13).
+- Tamaño mínimo (su RF-17) con `calculation.size_problem` (003, RF-18).
+- Pasa a esta spec el antiguo RF-21 de la 003: escribir junto al resultado de una cuña con sismo la
+  dirección y el coeficiente aplicados.
+- Pasan a su validación los nombres de la tabla del Tutorial 01 (Floor [1], Lower Right [3], Lower Left
+  [6], Roof [8], Near End [9], Far End [10]) y la simetría del convenio (girar 180° el trend intercambia
+  izquierda y derecha y los frentes sin cambiar los FS).
+- Pasa a sus dudas: cómo se recorta, con longitud finita, una cuña de frente más profunda que la
+  longitud del túnel.
+
 ## Dudas abiertas
 
 - [NECESITA ACLARACIÓN: las coordenadas exactas de la sección del Tutorial 01 están en su fichero

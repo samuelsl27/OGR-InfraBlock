@@ -32,7 +32,8 @@ def test_the_dialog_is_ctrl_j_and_has_no_analysis_page_without_analyses():
         assert action.shortcut().toString() == "Ctrl+J"
         dialog = _open(window)
         titles = [dialog.tree.topLevelItem(i).text(0) for i in range(dialog.tree.topLevelItemCount())]
-        assert titles == ["Units"] and dialog.page("Analysis") is None
+        # spec 003 brings «Excavation» and «Design» (RF-7, RF-14, RF-16, RF-23)
+        assert titles == ["Units", "Excavation", "Design"] and dialog.page("Analysis") is None
         dialog.reject()
 
 
@@ -124,3 +125,63 @@ def test_the_users_defaults_reach_new_projects_and_can_be_forgotten():
         dialog.reject()
         assert app.user_defaults() is None
         assert app.new_project().document.project.units == "metric_kpa"
+
+
+# ------------------------------------------------------------ spec 003, T11: «Excavation» and «Design»
+
+
+def test_the_mode_the_end_wedges_the_design_fs_and_the_standard_are_one_step():
+    with program() as app:
+        window = app.new_project()
+        dialog = _open(window)
+        excavation, design = dialog.page("Excavation"), dialog.page("Design")
+        assert [excavation.mode.itemText(i) for i in range(2)] == ["Tunnel", "Vertical Shaft"]
+        assert excavation.end_wedges.isChecked() and excavation.end_wedges.text() == "Compute end wedges"
+        excavation.mode.setCurrentIndex(excavation.mode.findData("shaft"))
+        excavation.end_wedges.setChecked(False)
+        design.design_fs.set_internal(1.5)
+        names = [design.editor.list.item(i).text() for i in range(design.editor.list.count())]
+        design.editor.list.setCurrentRow(names.index("Eurocode 7, Design Approach 2"))
+        assert not design.editor.over_design_note.isHidden()  # the FS is an over-design factor (RF-24)
+        dialog.accept()
+        options = window.document.project.section("analysis")
+        assert (options.mode, options.end_wedges, options.design_fs) == ("shaft", False, 1.5)
+        assert options.standard.name == "eurocode_7_da2"
+        assert window.document.history.steps() == ["Project settings"]
+        assert not window.axis_panel.plunge.isEnabled()  # the mode reaches the panel (RF-8)
+
+
+def test_a_standard_of_the_user_is_kept_in_the_project_and_a_bad_fs_greys_ok():
+    with program() as app:
+        window = app.new_project()
+        dialog = _open(window)
+        design = dialog.page("Design")
+        added = design.editor.add()
+        dialog.accept()
+        options = window.document.project.section("analysis")
+        assert options.standard == added and options.standards == (added,)
+        dialog = _open(window)
+        design = dialog.page("Design")
+        assert design.editor.current().name == added.name
+        design.design_fs.lineEdit().setText("0")
+        assert not dialog.ok.isEnabled() and design.warning.text() == "Must be greater than 0"
+        dialog.reject()
+
+
+def test_the_defaults_of_the_user_keep_the_analysis_and_the_factory_ones_put_it_back():
+    with program() as app:
+        window = app.new_project()
+        dialog = _open(window)
+        dialog.page("Excavation").mode.setCurrentIndex(dialog.page("Excavation").mode.findData("shaft"))
+        dialog.page("Design").design_fs.set_internal(1.3)
+        dialog.make_default.trigger()
+        dialog.reject()
+        second = app.new_project().document.project.section("analysis")
+        assert (second.mode, second.design_fs) == ("shaft", 1.3)
+        dialog = _open(window)
+        dialog.page("Excavation").mode.setCurrentIndex(1)
+        dialog.restore.trigger()
+        assert dialog.page("Excavation").mode.currentData() == "tunnel"
+        assert dialog.page("Design").design_fs.internal_value() == 1.0
+        assert dialog.page("Design").editor.current().name == "none"
+        dialog.reject()

@@ -61,7 +61,8 @@ ES: dict[str, str] = {
     "Auto Compute": "Cálculo automático",
     "Compute again after every change of the model": "Vuelve a calcular después de cada cambio del modelo",
     "Project Settings...": "Ajustes del proyecto...",
-    "Units and analyses of the project": "Unidades y análisis del proyecto",
+    "Units, analyses, mode, end wedges and design of the project":
+        "Unidades, análisis, modo, cuñas de frente y diseño del proyecto",
     "About OGR InfraBlock": "Acerca de OGR InfraBlock",
     "The versions of the program and of its parts": "Las versiones del programa y de sus partes",
     "Bring this project's window to the front": "Trae al frente la ventana de este proyecto",

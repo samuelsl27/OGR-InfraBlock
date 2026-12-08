@@ -15,7 +15,7 @@ necesita para construirse (dependencia dura).
 |---|---|---|---|---|
 | 001 | Ventana, proyecto `.ogrib` y esqueleto | C-001, C-012; `ogr_coreblock.testing` y buscador de órdenes (peticiones de S-001) | 1 | **Hecho** (2026-12-08), con OGR-CoreBlock `v0.1.1`; en `spec/completed/` |
 | 002 | Sección de la excavación | — | 1 | **Hecho** (2026-12-08), con OGR-CoreBlock `v0.1.1`; en `spec/completed/` |
-| 003 | Eje y modo de análisis | C-002 | 2 | borrador |
+| 003 | Eje y modo de análisis | C-002, C-009, C-016c (norma de diseño, decisión del 2026-12-08) | 2 | **Hecho** (2026-12-08), con OGR-CoreBlock `v0.1.1`; en `spec/completed/` |
 | 004 | Juntas y combinaciones | C-002, C-005, C-014, C-016a | 3 | borrador |
 | 005 | Cuñas de perímetro y de frente | C-004, C-005, C-006 | 3 | borrador |
 | 011 | Vistas | C-014, C-015 | 3 | borrador |
@@ -28,6 +28,11 @@ necesita para construirse (dependencia dura).
 | 012 | Análisis probabilístico | C-010, C-016c | 6 | borrador |
 | 013 | Orientación del túnel | — | 6 | borrador |
 | 015 | API, MCP, lotes y automatización | — | 7 | borrador |
+
+## Pendiente sin spec
+
+- Plantilla de proyecto «Intersección» de galerías (pospuesta de la spec 003, su RF-22, el
+  2026-12-08): necesita una spec propia cuando se decida si entra en la 0.x.
 
 ## Hecho
 

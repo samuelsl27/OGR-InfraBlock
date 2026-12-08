@@ -26,7 +26,9 @@ from ogr_ui.user_prefs import Preferences
 
 import ogr_infrablock
 from ogr_infrablock.api.ops import call
+from ogr_infrablock.api.ops.settings import analysis_data
 from ogr_infrablock.api.workspace import Workspace
+from ogr_infrablock.core.excavation.model import ANALYSIS
 from ogr_infrablock.core.messages import ProjectError, say
 from ogr_infrablock.gui import questions
 from ogr_infrablock.gui.main_window import MainWindow, text_of
@@ -105,6 +107,13 @@ class InfraBlockApp:
         """«Make current settings the default» with the values of the dialog (RF-26)."""
 
         stored = {"units": values["units"], "settings": {"analyses": dict(values.get("analyses", {}))}}
+        # spec 003, RF-28: the mode, the end wedges, the design FS and the standard are settings too
+        changes = {key: values.get(key) for key in ("mode", "end_wedges", "design_fs", "design_standard", "standards")}
+        if any(v is not None for v in changes.values()):
+            try:
+                stored["analysis"] = analysis_data(ANALYSIS.write(ANALYSIS.default()), **changes)
+            except ProjectError:
+                pass  # a standard that is not there is not stored: the defaults are not trusted
         self._set(DEFAULTS_KEY, json.dumps(stored))
 
     def forget_user_defaults(self) -> None:

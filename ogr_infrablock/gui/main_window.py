@@ -27,13 +27,14 @@ from ogr_infrablock.core.project.compute import ANALYSES
 from ogr_infrablock.core.project.document import State
 from ogr_infrablock.gui import questions
 from ogr_infrablock.gui.actions import ACTIONS, gate, menus_in_use
+from ogr_infrablock.gui.excavation_window import ExcavationWindow
 from ogr_infrablock.gui.history_dialog import HistoryDialog, step_names
 from ogr_infrablock.gui.project_settings import ProjectSettingsDialog
 from ogr_infrablock.gui.said import text_of
 from ogr_infrablock.gui.section_window import SectionWindow
 
 
-class MainWindow(SectionWindow, QMainWindow):
+class MainWindow(SectionWindow, ExcavationWindow, QMainWindow):
     def __init__(self, app, project_id: str) -> None:
         super().__init__()
         self.app = app
@@ -50,6 +51,7 @@ class MainWindow(SectionWindow, QMainWindow):
         self._build_toolbar()
         self._build_status_bar()
         self._build_view()
+        self._build_axis_panel()
         self.reasons = disabled_reasons.install(self)
         self.resize(1100, 700)
         self.refresh()
@@ -185,6 +187,7 @@ class MainWindow(SectionWindow, QMainWindow):
                  tr("The results already belong to the model"))
         self.actions_by_key["auto_compute"].setChecked(self.app.auto_compute)
         self._show_section()
+        self._show_excavation()
         self._show_calculation()
         if self.history_dialog is not None:
             self.history_dialog.refresh()

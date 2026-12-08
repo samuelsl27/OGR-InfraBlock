@@ -1,0 +1,205 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+"""«Analysis → Input Data...» (spec 003, RF-12, RF-17–RF-20, RF-25; plan, «Datos de entrada»).
+
+Tabs, as the reference program has them; this spec brings «General» (the axis, the length of the tunnel,
+the unit weights, the seismic force and the minimum wedge size) and spec 004 will add the joints. Each
+optional group is a box that enables its fields when ticked. Opened with ``open()``, never ``exec()``;
+accepted, the window applies :meth:`values` through the API in one step «Input data». OK is grey with
+the reason while a value is bad (B6). Numbers in the units of the project (B12), with ``ValueBox``.
+"""
+
+from __future__ import annotations
+
+from PySide6.QtCore import QSize
+from PySide6.QtWidgets import (
+    QComboBox,
+    QDialog,
+    QDialogButtonBox,
+    QFormLayout,
+    QGroupBox,
+    QLabel,
+    QTabWidget,
+    QVBoxLayout,
+    QWidget,
+)
+
+from ogr_coreblock.ui.editors import Units, ValueBox
+from ogr_coreblock.units import Quantity
+from ogr_ui.dialog_size import open_at_content_size
+from ogr_ui.i18n import tr
+from ogr_ui.themes import theme_color
+
+from ogr_infrablock.gui.axis_panel import TURNS
+
+#: RF-20: the ways of giving the direction of the seismic force, by their key
+DIRECTION_TEXTS = {"sliding": "Sliding direction", "local": "Local X, Y, Z", "north_east_down": "North, East, Down",
+                   "trend_plunge": "Trend and plunge"}
+
+
+class InputDataDialog(QDialog):
+    """``excavation`` is what ``excavation_get`` gives; ``units`` those of the project."""
+
+    def __init__(self, parent, excavation: dict, units: Units) -> None:
+        super().__init__(parent)
+        self.setWindowTitle(tr("Input Data"))
+        self._units = units
+        self._shaft = excavation["mode"] == "shaft"
+        self.tabs = QTabWidget()
+        self.tabs.addTab(self._general(excavation), tr("General"))
+        self.reason_label = QLabel()
+        self.reason_label.setWordWrap(True)
+        self.reason_label.setStyleSheet(f"color: {theme_color('error')};")
+        self.reason_label.setVisible(False)
+        self.buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Ok | QDialogButtonBox.StandardButton.Cancel)
+        self.buttons.button(QDialogButtonBox.StandardButton.Ok).setText(tr("OK"))
+        self.buttons.button(QDialogButtonBox.StandardButton.Cancel).setText(tr("Cancel"))
+        self.buttons.accepted.connect(self.accept)
+        self.buttons.rejected.connect(self.reject)
+        layout = QVBoxLayout(self)
+        layout.addWidget(self.tabs, 1)
+        layout.addWidget(self.reason_label)
+        layout.addWidget(self.buttons)
+        for group in (self.length_group, self.seismic_group, self.size_group):
+            group.toggled.connect(self.gate)
+        self._show_direction()
+        self.gate()
+        open_at_content_size(self, QSize(460, 560))
+
+    # -------------------------------------------------------- the tab «General»
+
+    def _box(self, value: float, quantity: Quantity, **limits) -> ValueBox:
+        box = ValueBox(units=self._units, quantity=quantity, **limits)
+        box.set_internal(value)
+        box.reason_changed.connect(self.gate)
+        return box
+
+    def _general(self, data: dict) -> QWidget:
+        page = QWidget()
+        layout = QVBoxLayout(page)
+
+        axis = QGroupBox(tr("Tunnel Axis Orientation"))
+        form = QFormLayout(axis)
+        self.trend = self._box(data["trend"], Quantity.ANGLE, minimum=-TURNS, maximum=TURNS)
+        self.plunge = self._box(90.0 if self._shaft else data["plunge"], Quantity.ANGLE, minimum=0.0, maximum=90.0)
+        self.plunge.setEnabled(not self._shaft)
+        form.addRow(tr("Trend"), self.trend)
+        form.addRow(tr("Plunge"), self.plunge)
+        self.shaft_note = QLabel(tr("Vertical shaft: the plunge is 90°; the trend orients the Y axis of the section")
+                                 if self._shaft else "")
+        self.shaft_note.setWordWrap(True)
+        self.shaft_note.setVisible(self._shaft)
+        form.addRow(self.shaft_note)
+        layout.addWidget(axis)
+
+        self.length_group = QGroupBox(tr("Tunnel Length"))
+        self.length_group.setCheckable(True)
+        self.length_group.setChecked(data["length"]["on"])
+        form = QFormLayout(self.length_group)
+        self.length = self._box(data["length"]["value"], Quantity.LENGTH, minimum=0.0, include_minimum=False)
+        form.addRow(tr("Length"), self.length)
+        layout.addWidget(self.length_group)
+
+        weights = QGroupBox(tr("Unit Weight"))
+        form = QFormLayout(weights)
+        self.rock = self._box(data["unit_weight"]["rock"], Quantity.UNIT_WEIGHT, minimum=0.0, include_minimum=False)
+        self.water = self._box(data["unit_weight"]["water"], Quantity.UNIT_WEIGHT, minimum=0.0, include_minimum=False)
+        form.addRow(tr("Rock"), self.rock)
+        form.addRow(tr("Water"), self.water)
+        layout.addWidget(weights)
+
+        layout.addWidget(self._seismic(data["seismic"]))
+
+        self.size_group = QGroupBox(tr("Minimum Wedge Size"))
+        self.size_group.setCheckable(True)
+        self.size_group.setChecked(data["minimum_size"]["on"])
+        form = QFormLayout(self.size_group)
+        self.size_weight = self._box(data["minimum_size"]["weight"], Quantity.WEIGHT, minimum=0.0)
+        self.size_angle = self._box(data["minimum_size"]["apex_angle"], Quantity.ANGLE, minimum=0.0, maximum=90.0)
+        form.addRow(tr("Weight"), self.size_weight)
+        form.addRow(tr("Minimum apex angle"), self.size_angle)
+        layout.addWidget(self.size_group)
+        layout.addStretch(1)
+        return page
+
+    def _seismic(self, data: dict) -> QGroupBox:
+        self.seismic_group = QGroupBox(tr("Seismic Force"))
+        self.seismic_group.setCheckable(True)
+        self.seismic_group.setChecked(data["on"])
+        self.seismic_form = form = QFormLayout(self.seismic_group)
+        self.direction = QComboBox()
+        for key, text in DIRECTION_TEXTS.items():
+            self.direction.addItem(tr(text), key)
+        self.direction.setCurrentIndex(self.direction.findData(data["direction"]))
+        self.direction.currentIndexChanged.connect(self._show_direction)
+        form.addRow(tr("Direction"), self.direction)
+        self.seismic_coefficient = self._box(data["coefficient"], Quantity.DIMENSIONLESS, minimum=0.0)
+        form.addRow(tr("Seismic coefficient"), self.seismic_coefficient)
+        self.local = [self._box(v, Quantity.DIMENSIONLESS) for v in data["local"]]
+        for label, box in zip((tr("Coefficient along X"), tr("Coefficient along Y"), tr("Coefficient along Z")),
+                              self.local):
+            form.addRow(label, box)
+        self.ned = [self._box(v, Quantity.DIMENSIONLESS) for v in data["north_east_down"]]
+        for label, box in zip((tr("Coefficient to the North"), tr("Coefficient to the East"),
+                               tr("Coefficient downwards")), self.ned):
+            form.addRow(label, box)
+        self.seismic_trend = self._box(data["trend"], Quantity.ANGLE, minimum=-TURNS, maximum=TURNS)
+        self.seismic_plunge = self._box(data["plunge"], Quantity.ANGLE, minimum=-90.0, maximum=90.0)
+        form.addRow(tr("Trend of the force"), self.seismic_trend)
+        form.addRow(tr("Plunge of the force"), self.seismic_plunge)
+        return self.seismic_group
+
+    def _show_direction(self, *_args) -> None:
+        """RF-20: the fields of the direction chosen; the others keep their values, hidden."""
+
+        key = self.direction.currentData()
+        shown = {self.seismic_coefficient: key in ("sliding", "trend_plunge"),
+                 self.seismic_trend: key == "trend_plunge", self.seismic_plunge: key == "trend_plunge"}
+        shown.update({box: key == "local" for box in self.local})
+        shown.update({box: key == "north_east_down" for box in self.ned})
+        for box, visible in shown.items():
+            self.seismic_form.setRowVisible(box, visible)
+        self.gate()
+
+    # -------------------------------------------------------- checking and the values
+
+    def ok_button(self):
+        return self.buttons.button(QDialogButtonBox.StandardButton.Ok)
+
+    def problem(self) -> str:
+        """Why the values cannot be accepted (the first box enabled and shown with a bad value), or ""."""
+
+        for box in self.findChildren(ValueBox):
+            if box.isEnabled() and not box.isHidden() and box.invalid_reason():
+                return box.invalid_reason()
+        return ""
+
+    def gate(self, *_args) -> None:
+        reason = self.problem()
+        self.ok_button().setEnabled(not reason)
+        self.ok_button().setToolTip(reason)
+        self.reason_label.setText(reason)
+        self.reason_label.setVisible(bool(reason))
+
+    def accept(self) -> None:
+        if self.problem():
+            return
+        super().accept()
+
+    def values(self) -> dict:
+        """What ``excavation_set`` takes (internal units); the plunge only out of a shaft (RF-8)."""
+
+        values = {"trend": self.trend.internal_value(),
+                  "length_on": self.length_group.isChecked(), "length": self.length.internal_value(),
+                  "rock_unit_weight": self.rock.internal_value(), "water_unit_weight": self.water.internal_value(),
+                  "seismic": {"on": self.seismic_group.isChecked(), "direction": self.direction.currentData(),
+                              "coefficient": self.seismic_coefficient.internal_value(),
+                              "local": [box.internal_value() for box in self.local],
+                              "north_east_down": [box.internal_value() for box in self.ned],
+                              "trend": self.seismic_trend.internal_value(),
+                              "plunge": self.seismic_plunge.internal_value()},
+                  "minimum_size": {"on": self.size_group.isChecked(), "weight": self.size_weight.internal_value(),
+                                   "apex_angle": self.size_angle.internal_value()}}
+        if not self._shaft:
+            values["plunge"] = self.plunge.internal_value()
+        return values

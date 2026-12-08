@@ -12,7 +12,7 @@ from __future__ import annotations
 
 from typing import Callable
 
-from PySide6.QtCore import QSize, Qt
+from PySide6.QtCore import QSize, Qt, Signal
 from PySide6.QtWidgets import (
     QCheckBox,
     QComboBox,
@@ -30,8 +30,12 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+from ogr_coreblock.design import STANDARDS, DesignStandard
+from ogr_coreblock.ui.editors import DesignStandardEditor, Units, ValueBox
+from ogr_coreblock.units import Quantity
 from ogr_ui.dialog_size import open_at_content_size
 from ogr_ui.i18n import tr
+from ogr_ui.themes import theme_color
 from ogr_infrablock.api import units as unit_systems
 from ogr_infrablock.core.messages import say
 from ogr_infrablock.core.project.compute import ANALYSES
@@ -108,10 +112,89 @@ class AnalysisPage(QWidget):
         return ""
 
 
-#: the pages of the dialog, in order; each spec adds its own
-PAGES: list[Callable[[dict], QWidget]] = [UnitsPage, AnalysisPage]
-#: the factory settings «Restore original program defaults» puts back (RF-26)
-FACTORY = {"units": unit_systems.DEFAULT_UNITS}
+#: spec 003, RF-7: the modes of analysis, by their key
+MODE_TEXTS = {"tunnel": "Tunnel", "shaft": "Vertical Shaft"}
+
+
+class ExcavationPage(QWidget):
+    """Spec 003, RF-7, RF-14: tunnel or vertical shaft, and whether the end wedges are computed."""
+
+    title = "Excavation"
+    changed = Signal()
+
+    def __init__(self, settings: dict) -> None:
+        super().__init__()
+        layout = QFormLayout(self)
+        self.mode = QComboBox()
+        for key, text in MODE_TEXTS.items():
+            self.mode.addItem(tr(text), key)
+        layout.addRow(tr("Analysis mode"), self.mode)
+        self.end_wedges = QCheckBox(tr("Compute end wedges"))
+        layout.addRow(self.end_wedges)
+        self.set_values(settings)
+
+    def set_values(self, settings: dict) -> None:
+        self.mode.setCurrentIndex(self.mode.findData(settings["mode"]))
+        self.end_wedges.setChecked(settings["end_wedges"])
+
+    def values(self) -> dict:
+        return {"mode": self.mode.currentData(), "end_wedges": self.end_wedges.isChecked()}
+
+    def problem(self) -> str:
+        return ""
+
+
+class DesignPage(QWidget):
+    """Spec 003, RF-16, RF-23, RF-24: the design factor of safety and the design standard, with the
+    editor of OGR-CoreBlock (spec 016c), which says that with a standard the factor of safety is an
+    over-design factor."""
+
+    title = "Design"
+    changed = Signal()
+
+    def __init__(self, settings: dict) -> None:
+        super().__init__()
+        layout = QVBoxLayout(self)
+        form = QFormLayout()
+        self.design_fs = ValueBox(units=Units(), quantity=Quantity.SAFETY_FACTOR, minimum=0.0, include_minimum=False)
+        self.design_fs.reason_changed.connect(lambda *_: self.changed.emit())
+        form.addRow(tr("Design factor of safety"), self.design_fs)
+        layout.addLayout(form)
+        mine = tuple(DesignStandard(s["name"], tuple(s["factors"])) for s in settings["standards"])
+        self.editor = DesignStandardEditor(mine, settings["design_standard"]["name"])
+        self.editor.changed.connect(self.changed.emit)
+        # the long names of the standards would make «Start from» wider than the screen of the guide (1366)
+        self.editor.base_combo.setSizeAdjustPolicy(QComboBox.SizeAdjustPolicy.AdjustToMinimumContentsLengthWithIcon)
+        self.editor.base_combo.setMinimumContentsLength(18)
+        layout.addWidget(self.editor, 1)
+        self.warning = QLabel()
+        self.warning.setWordWrap(True)
+        self.warning.setStyleSheet(f"color: {theme_color('error')};")
+        layout.addWidget(self.warning)
+        self.set_values(settings)
+
+    def set_values(self, settings: dict) -> None:
+        self.design_fs.set_internal(settings["design_fs"])
+        name = settings["design_standard"]["name"]
+        names = [s.name for s in list(STANDARDS.values()) + list(self.editor.values().standards)]
+        if name in names:
+            self.editor.list.setCurrentRow(names.index(name))
+
+    def values(self) -> dict:
+        choice = self.editor.values()
+        return {"design_fs": self.design_fs.internal_value(), "design_standard": choice.selected.name,
+                "standards": [{"name": s.name, "factors": list(s.factors)} for s in choice.standards]}
+
+    def problem(self) -> str:
+        return self.design_fs.invalid_reason() or self.editor.invalid_reason()
+
+
+#: the pages of the dialog, in order; each spec adds its own (spec 003: «Excavation» and «Design»)
+PAGES: list[Callable[[dict], QWidget]] = [UnitsPage, AnalysisPage, ExcavationPage, DesignPage]
+#: the factory settings «Restore original program defaults» puts back (RF-26; spec 003, RF-7, RF-14,
+#: RF-16, RF-23: a tunnel, end wedges computed, design FS 1 and no standard; the user's standards stay)
+FACTORY = {"units": unit_systems.DEFAULT_UNITS, "mode": "tunnel", "end_wedges": True, "design_fs": 1.0,
+           "design_standard": {"name": "none"}}
 
 
 class ProjectSettingsDialog(QDialog):
@@ -137,6 +220,8 @@ class ProjectSettingsDialog(QDialog):
             QTreeWidgetItem(self.tree, [tr(page.title)])
             for box in getattr(page, "boxes", {}).values():
                 box.toggled.connect(self._check)
+            if hasattr(page, "changed"):
+                page.changed.connect(self._check)
         self.tree.currentItemChanged.connect(lambda *_: self.stack.setCurrentIndex(
             self.tree.indexOfTopLevelItem(self.tree.currentItem())))
         self.tree.setCurrentItem(self.tree.topLevelItem(0))
@@ -186,7 +271,7 @@ class ProjectSettingsDialog(QDialog):
         self.ok.setToolTip(first)
 
     def restore_factory(self) -> None:
-        values = {"units": FACTORY["units"], "analyses": {key: True for key in ANALYSES}}
+        values = {**FACTORY, "analyses": {key: True for key in ANALYSES}}
         for page in self.pages:
             page.set_values(values)
         self._check()

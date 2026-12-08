@@ -76,6 +76,20 @@ MESSAGES: dict[str, str] = {
     "table.empty": "There are no coordinates in the text",
     "field.positive": "{path}: must be greater than 0",
     "field.at_least": "{path}: must be at least {minimum}",
+    # the axis of the excavation and the mode of analysis (spec 003)
+    "field.between": "{path}: must be from {minimum} to {maximum}",
+    "excavation.three": "{path}: three numbers are needed",
+    "excavation.shaft_plunge": "{path}: in vertical shaft mode the plunge is 90°: only the trend can be changed",
+    "standard.factors": "{path}: a design standard has {count} partial factors",
+    "standard.unknown": "{path}: there is no predefined design standard «{found}»",
+    "standard.factor": "{path}: a partial factor must be a finite number greater than 0 (that of the "
+                       "favourable variable actions may be 0)",
+    "standard.name": "{path}: a design standard of the user needs a name that is not that of a predefined one",
+    "standard.duplicate": "{path}: two design standards are called «{name}»",
+    "standard.not_listed": "{path}: the standard chosen, «{name}», is not among the standards of the project",
+    "standard.none": "There is no design standard «{name}»",
+    "wedge.too_light": "Lighter than the minimum wedge size",
+    "wedge.too_sharp": "Apex angle smaller than that of the minimum wedge size",
     # the API (RF-35)
     "api.no_project": "There is no open project «{project_id}»",
     "api.unsaved": "The project has unsaved changes",

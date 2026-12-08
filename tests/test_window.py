@@ -62,7 +62,9 @@ def test_the_file_menu_has_the_shortcuts_of_the_spec():
                   "snap": "Shift+F9", "ortho": "F8", "osnap": "F3",
                   # spec 002, RF-4, RF-5: the option letters of the drawing commands, and Escape
                   "draw_undo": "U", "draw_close": "C", "draw_table": "T", "draw_circle": "I", "draw_arc": "A",
-                  "cancel_command": "Esc"}
+                  "cancel_command": "Esc",
+                  # spec 003, RF-25: «Input Data», as the reference program
+                  "input_data": "Ctrl+D"}
         have = {key: window.actions_by_key[key].shortcut().toString() for key in wanted}
         assert have == wanted
         others = [a.shortcut().toString() for key, a in window.actions_by_key.items() if key not in wanted]

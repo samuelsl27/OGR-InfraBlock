@@ -85,6 +85,24 @@ ES: dict[str, str] = {
     "There are no coordinates in the text": "No hay coordenadas en el texto",
     "{path}: must be greater than 0": "{path}: debe ser mayor que 0",
     "{path}: must be at least {minimum}": "{path}: debe ser al menos {minimum}",
+    # the axis of the excavation and the mode of analysis (spec 003)
+    "{path}: must be from {minimum} to {maximum}": "{path}: debe estar entre {minimum} y {maximum}",
+    "{path}: three numbers are needed": "{path}: hacen falta tres números",
+    "{path}: in vertical shaft mode the plunge is 90°: only the trend can be changed":
+        "{path}: en modo pozo vertical el plunge es 90°: solo se puede cambiar el trend",
+    "{path}: a design standard has {count} partial factors": "{path}: una norma de diseño tiene {count} coeficientes parciales",
+    "{path}: there is no predefined design standard «{found}»": "{path}: no hay ninguna norma de diseño predefinida «{found}»",
+    "{path}: a partial factor must be a finite number greater than 0 (that of the favourable variable actions "
+    "may be 0)": "{path}: un coeficiente parcial debe ser un número finito mayor que 0 (el de las acciones "
+                 "variables favorables puede ser 0)",
+    "{path}: a design standard of the user needs a name that is not that of a predefined one":
+        "{path}: una norma de diseño del usuario necesita un nombre que no sea el de una predefinida",
+    "{path}: two design standards are called «{name}»": "{path}: dos normas de diseño se llaman «{name}»",
+    "{path}: the standard chosen, «{name}», is not among the standards of the project":
+        "{path}: la norma elegida, «{name}», no está entre las normas del proyecto",
+    "There is no design standard «{name}»": "No hay ninguna norma de diseño «{name}»",
+    "Lighter than the minimum wedge size": "Más ligera que el tamaño mínimo de cuña",
+    "Apex angle smaller than that of the minimum wedge size": "Ángulo de vértice menor que el del tamaño mínimo de cuña",
     # the API
     "There is no open project «{project_id}»": "No hay ningún proyecto abierto «{project_id}»",
     "The project has unsaved changes": "El proyecto tiene cambios sin guardar",

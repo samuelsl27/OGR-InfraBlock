@@ -19,13 +19,16 @@ from ogr_ui.testing import texts
 
 import ogr_infrablock
 from ogr_infrablock.api import units as unit_systems
+from ogr_infrablock.api.ops.excavation import STEPS as EXCAVATION_STEPS
 from ogr_infrablock.api.ops.section import STEPS as SECTION_STEPS
 from ogr_infrablock.api.ops.settings import STEP
+from ogr_infrablock.core.excavation.naming import NAMES as WEDGE_NAMES
 from ogr_infrablock.core.messages import MESSAGES, TYPE_NAMES
 from ogr_infrablock.gui.actions import ACTIONS, MENUS
+from ogr_infrablock.gui.input_data import DIRECTION_TEXTS
 from ogr_infrablock.gui.section_commands import LETTER_WORDS
 from ogr_infrablock.gui.app import apply_saved_look, preferences
-from ogr_infrablock.gui.project_settings import PAGES
+from ogr_infrablock.gui.project_settings import MODE_TEXTS, PAGES
 from ogr_infrablock.i18n import install, spanish
 
 from pathlib import Path
@@ -57,6 +60,7 @@ IDENTICAL = {
     "X: {x}   Y: {y} {unit}": "the coordinates of the cursor: letters of the axes and fields",
     "{path}: {reason}": "only fields and a colon (spec 002: a section in a file refused by its path)",
     "{name}[*] — OGR InfraBlock": "the name of the program is a proper name",
+    "General": "the same word in Spanish (the first tab of «Input Data», spec 003)",
 }
 
 
@@ -71,6 +75,8 @@ def declared_keys(messages=MESSAGES) -> set[str]:
     keys |= {unit_systems.label(key) for key in unit_systems.UNIT_KEYS} | set(unit_systems.LISTED.values())
     keys |= {STEP} | {page.title for page in PAGES}
     keys |= set(SECTION_STEPS.values()) | set(LETTER_WORDS.values())
+    keys |= set(WEDGE_NAMES) | set(EXCAVATION_STEPS.values()) | set(DIRECTION_TEXTS.values())
+    keys |= set(MODE_TEXTS.values())
     return keys
 
 
@@ -95,11 +101,11 @@ def test_every_key_has_its_spanish_and_none_is_left_over():
 
 def test_no_key_has_two_spanish_texts_in_two_dictionaries():
     # spec 002: «File» of a dialog once hid «File» of the menu bar
-    from ogr_infrablock.i18n import es_messages, es_project, es_section, es_window
+    from ogr_infrablock.i18n import es_excavation, es_messages, es_project, es_section, es_window
 
     seen: dict[str, str] = {}
     clashes = []
-    for table in (es_messages.ES, es_window.ES, es_project.ES, es_section.ES):
+    for table in (es_messages.ES, es_window.ES, es_project.ES, es_section.ES, es_excavation.ES):
         for key, value in table.items():
             if key in seen and seen[key] != value:
                 clashes.append(key)

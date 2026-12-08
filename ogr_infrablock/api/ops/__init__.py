@@ -14,6 +14,7 @@ from typing import Callable
 
 from ogr_infrablock.api.ops.compute import compute
 from ogr_infrablock.api.ops.dxf import dxf_export, dxf_import, dxf_read
+from ogr_infrablock.api.ops.excavation import excavation_get, excavation_set
 from ogr_infrablock.api.ops.history import history, history_go_to, redo, undo
 from ogr_infrablock.api.ops.project import (
     project_close,
@@ -67,6 +68,9 @@ OPERATIONS: dict[str, Callable] = {
     "dxf_read": dxf_read,
     "dxf_import": dxf_import,
     "dxf_export": dxf_export,
+    # spec 003: the axis and the data of the excavation (its settings go with «settings_set»)
+    "excavation_get": excavation_get,
+    "excavation_set": excavation_set,
 }
 
 

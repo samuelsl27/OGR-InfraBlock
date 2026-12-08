@@ -81,13 +81,19 @@ ACTIONS: tuple[ActionSpec, ...] = (
     ActionSpec("show_toolbar", "Toolbar", "view", "", "Show or hide the toolbar", checkable=True,
                separator_before=True),
     ActionSpec("show_status_bar", "Status Bar", "view", "", "Show or hide the status bar", checkable=True),
+    # spec 003: the panel of the axis (RF-4, RF-5), until spec 011 brings the side panel
+    ActionSpec("show_axis_panel", "Axis Panel", "view", "", "Show or hide the panel of the tunnel axis",
+               checkable=True),
     ActionSpec("compute", "Compute", "analysis", "F9", "Compute the results that do not belong to the model",
                toolbar=True),
     ActionSpec("auto_compute", "Auto Compute", "analysis", "",
                "Compute again after every change of the model", checkable=True),
     # Ctrl+J: the shortcut of the reference program (decision 7)
     ActionSpec("project_settings", "Project Settings...", "analysis", "Ctrl+J",
-               "Units and analyses of the project", toolbar=True, separator_before=True),
+               "Units, analyses, mode, end wedges and design of the project", toolbar=True, separator_before=True),
+    # spec 003: the general data of the excavation; Ctrl+D, the shortcut of the reference program
+    ActionSpec("input_data", "Input Data...", "analysis", "Ctrl+D",
+               "Axis, length, unit weights, seismic force and minimum wedge size of the excavation"),
     # spec 002: the section of the excavation (the menu «Geometry», decision 26 of its re-evaluation)
     ActionSpec("add_section", "Add Opening Section", "geometry", "",
                "Draw the section with the mouse or by coordinates; it replaces the one there is"),
