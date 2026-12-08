@@ -5,7 +5,7 @@
 Rule 9: no versioned file names the company of the reference program, its programs or its file
 extensions. Rule 4: every Python file and every YAML file of the continuous integration starts with
 the two lines of the suite's licence. Both checks are OGR-CoreBlock's (``ogr_coreblock.testing``),
-the same in the three Block repositories: the list of rule 9 is assembled there from fragments, and
+the same in the three Block repositories: the list of rule 9 is kept there only as fingerprints, and
 no line is exempt. The two cases on a made-up folder check that this repository uses them as they
 are meant to be used.
 """
@@ -31,7 +31,7 @@ def test_no_versioned_file_names_the_reference_program():
 def test_a_forbidden_name_is_found_with_its_line():
     folder = Path(tempfile.mkdtemp(prefix="ogr-infrablock-rule9-"))
     try:
-        company = "Roc" + "science"  # assembled here, so this file never carries it whole
+        company = rule9.sample()  # a made-up forbidden name, so this file never carries one
         bad = folder / "notes.md"
         bad.write_text("clean line\nas the " + company + " manual says\n", encoding="utf-8")
         good = folder / "fine.md"
