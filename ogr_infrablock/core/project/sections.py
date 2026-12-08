@@ -6,7 +6,7 @@ RF-23, RF-24; plan, «El modelo es un valor inmutable … de secciones registrad
 Each spec brings its own section: its key under ``model`` in the file, its default values, the
 reading that checks every field and names it by its path, the writing, what stays out of the
 fingerprint of the model, and the format version in which it appeared. Spec 001 brings
-``settings``; spec 002 will bring the excavation section, 003 the axis, 004 the joints, and so on. A section's value is
+``settings``; spec 002 brings the excavation section (``core.section.model``, registered by ``core.project.model``), 003 will bring the axis, 004 the joints, and so on. A section's value is
 immutable.
 
 The unit system is not a section: it is a field of the project, outside the fingerprint of the model

@@ -45,10 +45,23 @@ from ogr_infrablock.core.project.sections import (
 
 FORMAT = "ogrib"
 SUFFIX = ".ogrib"
-#: the version this program writes
-CURRENT_VERSION = 1
+#: the version this program writes (2: the section of the excavation, spec 002)
+CURRENT_VERSION = 2
+
+
+def _add_the_section(document: dict) -> dict:
+    """1 → 2 (spec 002, RF-37): a file of version 1 has no section; it takes the default one, as
+    every part that is missing (spec 001, RF-8)."""
+
+    model = document.get("model")
+    if isinstance(model, dict) and "section" not in model:
+        part = SECTIONS["section"]
+        document["model"] = {**model, "section": part.write(part.default())}
+    return document
+
+
 #: version n → the step that turns a file of version n into one of version n + 1
-MIGRATIONS: dict[int, Callable[[dict], dict]] = {}
+MIGRATIONS: dict[int, Callable[[dict], dict]] = {1: _add_the_section}
 
 _ENVELOPE = ("format", "format_version", "written_by", "units", "model", "results")
 _RESULT = ("model_fingerprint", "program", "ogr_coreblock", "data")

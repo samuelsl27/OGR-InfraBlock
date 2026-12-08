@@ -13,7 +13,12 @@ from types import MappingProxyType
 from typing import Any, Mapping
 
 from ogr_infrablock.core.messages import FieldError
-from ogr_infrablock.core.project.sections import SECTIONS
+from ogr_infrablock.core.project.sections import SECTIONS, register
+from ogr_infrablock.core.section.model import SECTION
+
+# the parts of the model each spec brings, in the order of the work flow (after «settings», which
+# registers itself): spec 002, the section of the excavation
+register(SECTION)
 
 
 @dataclass(frozen=True)

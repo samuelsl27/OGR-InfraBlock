@@ -13,6 +13,7 @@ from __future__ import annotations
 from typing import Callable
 
 from ogr_infrablock.api.ops.compute import compute
+from ogr_infrablock.api.ops.dxf import dxf_export, dxf_import, dxf_read
 from ogr_infrablock.api.ops.history import history, history_go_to, redo, undo
 from ogr_infrablock.api.ops.project import (
     project_close,
@@ -21,6 +22,18 @@ from ogr_infrablock.api.ops.project import (
     project_save,
     project_summary,
     project_validate,
+)
+from ogr_infrablock.api.ops.section import (
+    section_add_vertex,
+    section_check,
+    section_cleanup,
+    section_delete,
+    section_delete_vertices,
+    section_get,
+    section_move_vertices,
+    section_set,
+    section_simplify,
+    section_template,
 )
 from ogr_infrablock.api.ops.settings import settings_get, settings_set
 from ogr_infrablock.api.workspace import ApiError
@@ -40,6 +53,20 @@ OPERATIONS: dict[str, Callable] = {
     "history_go_to": history_go_to,
     "undo": undo,
     "redo": redo,
+    # spec 002: the section of the excavation
+    "section_get": section_get,
+    "section_set": section_set,
+    "section_template": section_template,
+    "section_delete": section_delete,
+    "section_check": section_check,
+    "section_add_vertex": section_add_vertex,
+    "section_move_vertices": section_move_vertices,
+    "section_delete_vertices": section_delete_vertices,
+    "section_simplify": section_simplify,
+    "section_cleanup": section_cleanup,
+    "dxf_read": dxf_read,
+    "dxf_import": dxf_import,
+    "dxf_export": dxf_export,
 }
 
 

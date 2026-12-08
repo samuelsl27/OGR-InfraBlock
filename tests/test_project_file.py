@@ -56,14 +56,16 @@ _DELETE = object()
 # ------------------------------------------------------------ T5: version 1 (RF-6, RF-7)
 
 
-def test_the_sample_of_version_1_opens_and_saves_to_the_same_bytes():
+def test_the_sample_of_version_1_still_opens_and_saves_in_the_current_version():
+    # spec 002 raised the format to version 2 (the section): version 1 is converted, and the sample
+    # of the current version goes and comes back byte for byte (test_section_model.py)
     data = (DATA / "format_v1.ogrib").read_bytes()
     with analyses():
         loaded = fileformat.from_bytes(data, UNIT_KEYS)
-        assert loaded.converted_from is None and loaded.project.units == "metric_kpa"
+        assert loaded.converted_from == 1 and loaded.project.units == "metric_kpa"
         assert dict(loaded.written_by) == {"program": "0.0.0", "ogr_coreblock": "0.0.0"}
         again = fileformat.to_bytes(loaded.project, loaded.results, "0.0.0", "0.0.0")
-    assert again == data
+    assert again == (DATA / "format_v2.ogrib").read_bytes()
 
 
 def test_a_project_with_results_goes_and_comes_back_byte_for_byte():
@@ -74,7 +76,7 @@ def test_a_project_with_results_goes_and_comes_back_byte_for_byte():
         loaded = fileformat.from_bytes(first, UNIT_KEYS)
         assert loaded.project == project
         assert fileformat.to_bytes(loaded.project, loaded.results, "0.1.0", "0.1.0") == first
-        assert first.endswith(b"}\n") and first.startswith(b'{\n  "format": "ogrib",\n  "format_version": 1,')
+        assert first.endswith(b"}\n") and first.startswith(b'{\n  "format": "ogrib",\n  "format_version": 2,')
 
 
 def test_an_infinite_result_is_written_as_text_and_read_back_as_the_number():
@@ -105,11 +107,11 @@ def test_each_refusal_names_the_field_or_the_version():
         assert _refused(b"{ not json").said.code == "file.not_json"
         assert _refused(b"\xff\xfe\x00broken").said.code in ("file.not_text", "file.not_json")
         assert _refused(b'{"format": "other"}').said.code == "file.not_project"
-        newer = _refused(_file(format_version=2))
+        newer = _refused(_file(format_version=fileformat.CURRENT_VERSION + 1))
         assert newer.said.code == "file.newer" and "later OGR InfraBlock" in newer.said.english
         assert _refused(_file(format_version="1")).said.code == "field.version"
-        unknown = _refused(_file(model__section={"vertices": []}))
-        assert isinstance(unknown, FieldError) and unknown.path == "model.section"
+        unknown = _refused(_file(model__axis={"trend": 0}))  # spec 003 is not there yet
+        assert isinstance(unknown, FieldError) and unknown.path == "model.axis"
         missing = _refused(_file(written_by=_DELETE))
         assert isinstance(missing, FieldError) and missing.path == "written_by"
         deep = _refused(_file(model__settings__analyses__perimeter="yes"))

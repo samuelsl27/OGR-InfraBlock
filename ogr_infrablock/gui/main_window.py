@@ -20,7 +20,7 @@ from ogr_ui import command_search, disabled_reasons
 from ogr_ui.background import TaskCancelled, run_task
 from ogr_ui.i18n import tr
 from ogr_ui.resources.icons import icon
-from ogr_ui.widgets.status_bar import ElidingStatusBar
+from ogr_ui.widgets.status_bar import OgrStatusBar
 from ogr_infrablock.api.ops import call
 from ogr_infrablock.core.messages import ProjectError, Said, Term, say
 from ogr_infrablock.core.project.compute import ANALYSES
@@ -29,15 +29,11 @@ from ogr_infrablock.gui import questions
 from ogr_infrablock.gui.actions import ACTIONS, gate, menus_in_use
 from ogr_infrablock.gui.history_dialog import HistoryDialog, step_names
 from ogr_infrablock.gui.project_settings import ProjectSettingsDialog
+from ogr_infrablock.gui.said import text_of
+from ogr_infrablock.gui.section_window import SectionWindow
 
 
-def text_of(said: Said) -> str:
-    """A message of the core in the language of the interface."""
-
-    return said.render(tr)
-
-
-class MainWindow(QMainWindow):
+class MainWindow(SectionWindow, QMainWindow):
     def __init__(self, app, project_id: str) -> None:
         super().__init__()
         self.app = app
@@ -53,6 +49,7 @@ class MainWindow(QMainWindow):
         self._build_menus()
         self._build_toolbar()
         self._build_status_bar()
+        self._build_view()
         self.reasons = disabled_reasons.install(self)
         self.resize(1100, 700)
         self.refresh()
@@ -137,7 +134,9 @@ class MainWindow(QMainWindow):
         self.actions_by_key["show_toolbar"].setChecked(True)
 
     def _build_status_bar(self) -> None:
-        bar = ElidingStatusBar(self)
+        # the drawing status bar of OGR-GUI: an ElidingStatusBar with SNAP, GRID, ORTHO, OSNAP, the
+        # coordinates and the X,Y entry (spec 002, RF-24, RF-35; plan, «La ventana usa OgrStatusBar»)
+        bar = OgrStatusBar(self)
         self.setStatusBar(bar)
         #: the state of the calculation (RF-32)
         self.calc_label = QLabel()
@@ -185,6 +184,7 @@ class MainWindow(QMainWindow):
             gate(self.actions_by_key["compute"], bool(document.out_of_date()),
                  tr("The results already belong to the model"))
         self.actions_by_key["auto_compute"].setChecked(self.app.auto_compute)
+        self._show_section()
         self._show_calculation()
         if self.history_dialog is not None:
             self.history_dialog.refresh()
@@ -217,6 +217,8 @@ class MainWindow(QMainWindow):
             return call(self.app.workspace, name, project_id=self.project_id, **arguments)
         except ProjectError as error:
             self.statusBar().showMessage(text_of(error.said), 10000)
+            # a section refused because it crosses itself: where, in the view (spec 002, RF-19)
+            self.mark_crossings(getattr(error, "crossings", ()))
             return None
 
     def changed(self) -> None:

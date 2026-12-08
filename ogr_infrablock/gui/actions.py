@@ -52,6 +52,10 @@ ACTIONS: tuple[ActionSpec, ...] = (
                "Open the folder of the project's file in the file explorer"),
     ActionSpec("save", "Save", "file", "Ctrl+S", "Save the project", toolbar=True, separator_before=True),
     ActionSpec("save_as", "Save As...", "file", "Ctrl+Shift+S", "Save the project in another file"),
+    # spec 002: the section in 2D DXF (RF-26 to RF-30)
+    ActionSpec("import_dxf", "Import DXF...", "file", "", "Take the section from a closed contour of a 2D DXF",
+               separator_before=True),
+    ActionSpec("export_dxf", "Export DXF...", "file", "", "Write the section to a 2D DXF"),
     ActionSpec("close", "Close", "file", "Ctrl+W", "Close this project", separator_before=True),
     ActionSpec("preferences", "Preferences...", "file", "", "Language and theme of the program",
                separator_before=True),
@@ -63,6 +67,17 @@ ACTIONS: tuple[ActionSpec, ...] = (
     # tip; the three dots are OGR-GUI's
     ActionSpec("find_command", "Find Command...", "view", "Ctrl+K", "Find a menu command by its name and run it.",
                toolbar=True),
+    # spec 002: the view of the section (RF-35)
+    ActionSpec("zoom_all", "Zoom All", "view", "", "Frame the whole section in the view", separator_before=True),
+    ActionSpec("view_limits", "View Limits...", "view", "", "Frame a rectangle given by its corners"),
+    ActionSpec("grid", "Grid", "view", "", "Show or hide the grid of the view", checkable=True, separator_before=True),
+    ActionSpec("grid_options", "Grid Options...", "view", "", "Style, spacing and colour of the grid"),
+    # the snaps of OGR-GUI (RF-24): F9 stays «Compute» (the owner's decision of 2026-12-08)
+    ActionSpec("snap", "Snap", "view", "Shift+F9", "Snap to vertices, segments, the grid and extension lines",
+               checkable=True, separator_before=True),
+    ActionSpec("ortho", "Ortho", "view", "F8", "Draw only horizontal and vertical segments", checkable=True),
+    ActionSpec("osnap", "Object Snap", "view", "F3", "Extension lines from the vertices near the cursor",
+               checkable=True),
     ActionSpec("show_toolbar", "Toolbar", "view", "", "Show or hide the toolbar", checkable=True,
                separator_before=True),
     ActionSpec("show_status_bar", "Status Bar", "view", "", "Show or hide the status bar", checkable=True),
@@ -73,6 +88,32 @@ ACTIONS: tuple[ActionSpec, ...] = (
     # Ctrl+J: the shortcut of the reference program (decision 7)
     ActionSpec("project_settings", "Project Settings...", "analysis", "Ctrl+J",
                "Units and analyses of the project", toolbar=True, separator_before=True),
+    # spec 002: the section of the excavation (the menu «Geometry», decision 26 of its re-evaluation)
+    ActionSpec("add_section", "Add Opening Section", "geometry", "",
+               "Draw the section with the mouse or by coordinates; it replaces the one there is"),
+    ActionSpec("section_template", "Section Template...", "geometry", "",
+               "A circular, horseshoe or D-shaped section with its dimensions; it replaces the one there is"),
+    ActionSpec("delete_section", "Delete Opening Section", "geometry", "", "Delete the section (Undo brings it back)"),
+    ActionSpec("add_vertices", "Add Vertices", "geometry", "", "Add vertices on the segments of the section",
+               separator_before=True),
+    ActionSpec("move_vertices", "Move Vertices", "geometry", "",
+               "Move the vertices chosen by two points, a displacement, a distance and angle, or to a point"),
+    ActionSpec("delete_vertices", "Delete Vertices", "geometry", "", "Delete the vertices chosen"),
+    ActionSpec("simplify", "Simplify Boundary...", "geometry", "",
+               "Remove the vertices nearly in line with their neighbours", separator_before=True),
+    ActionSpec("cleanup", "Geometry Cleanup...", "geometry", "",
+               "Join vertices that nearly repeat and remove the collinear ones"),
+    # the options of a drawing command: their letter is their shortcut, while a command takes them
+    ActionSpec("draw_undo", "Undo Vertex", "geometry", "U", "Take back the last vertex drawn",
+               separator_before=True),
+    ActionSpec("draw_close", "Close Section", "geometry", "C", "Close the section drawn and put it in the project"),
+    ActionSpec("draw_table", "Coordinate Table...", "geometry", "T",
+               "Type or paste the vertices in a table, or import them from a text file"),
+    ActionSpec("draw_circle", "Circle...", "geometry", "I", "Make the section a circle, by its centre and a point "
+               "or its radius"),
+    ActionSpec("draw_arc", "Arc...", "geometry", "A", "Draw an arc from the last vertex"),
+    ActionSpec("finish_command", "Finish Command", "geometry", "", "End the command running, as Enter does"),
+    ActionSpec("cancel_command", "Cancel Command", "geometry", "Esc", "Stop the drawing command running"),
     ActionSpec("about", "About OGR InfraBlock", "help", "", "The versions of the program and of its parts"),
 )
 

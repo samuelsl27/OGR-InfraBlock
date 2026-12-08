@@ -19,9 +19,11 @@ from ogr_ui.testing import texts
 
 import ogr_infrablock
 from ogr_infrablock.api import units as unit_systems
+from ogr_infrablock.api.ops.section import STEPS as SECTION_STEPS
 from ogr_infrablock.api.ops.settings import STEP
 from ogr_infrablock.core.messages import MESSAGES, TYPE_NAMES
 from ogr_infrablock.gui.actions import ACTIONS, MENUS
+from ogr_infrablock.gui.section_commands import LETTER_WORDS
 from ogr_infrablock.gui.app import apply_saved_look, preferences
 from ogr_infrablock.gui.project_settings import PAGES
 from ogr_infrablock.i18n import install, spanish
@@ -41,11 +43,19 @@ EXCEPTIONS: dict[tuple[str, str], str] = {
     ("core/project/model.py", "defaults.{}"): _PATH,
     ("core/project/sections.py", "{}.analyses"): _PATH,
     ("core/project/sections.py", "{}.analyses.{}"): _PATH,
+    ("core/section/model.py", "{}.vertices"): _PATH,
+    ("core/section/coordinates.py", "X ({}),Y ({})"): "the header of a text file of coordinates: a file format, "
+                                                       "the same in every language",
     ("gui/main_window.py", "do_{}"): "the name of the method an action calls",
+    ("gui/coordinate_table.py", "X ({})"): "the letter of an axis and the symbol of its unit, the same in every language",
+    ("gui/coordinate_table.py", "Y ({})"): "the letter of an axis and the symbol of its unit, the same in every language",
 }
 #: Spanish entries equal to their English key, with the reason
 IDENTICAL = {
     "{quantity}: {unit}": "only fields and a colon",
+    "Circular": "the same word in Spanish (a template of section, spec 002)",
+    "X: {x}   Y: {y} {unit}": "the coordinates of the cursor: letters of the axes and fields",
+    "{path}: {reason}": "only fields and a colon (spec 002: a section in a file refused by its path)",
     "{name}[*] — OGR InfraBlock": "the name of the program is a proper name",
 }
 
@@ -60,6 +70,7 @@ def declared_keys(messages=MESSAGES) -> set[str]:
     keys |= {title for _, title in MENUS}
     keys |= {unit_systems.label(key) for key in unit_systems.UNIT_KEYS} | set(unit_systems.LISTED.values())
     keys |= {STEP} | {page.title for page in PAGES}
+    keys |= set(SECTION_STEPS.values()) | set(LETTER_WORDS.values())
     return keys
 
 
@@ -80,6 +91,20 @@ def test_every_key_has_its_spanish_and_none_is_left_over():
     assert left_over == [], left_over
     identical = texts.identical_translations(spanish(), IDENTICAL)
     assert identical == [], identical
+
+
+def test_no_key_has_two_spanish_texts_in_two_dictionaries():
+    # spec 002: «File» of a dialog once hid «File» of the menu bar
+    from ogr_infrablock.i18n import es_messages, es_project, es_section, es_window
+
+    seen: dict[str, str] = {}
+    clashes = []
+    for table in (es_messages.ES, es_window.ES, es_project.ES, es_section.ES):
+        for key, value in table.items():
+            if key in seen and seen[key] != value:
+                clashes.append(key)
+            seen[key] = value
+    assert clashes == [], clashes
 
 
 def test_a_message_of_the_core_without_its_spanish_is_named():
@@ -103,7 +128,7 @@ def test_spanish_rebuilds_the_window_with_the_same_project_and_history():
         qapp().processEvents()
         (new,) = app.windows()
         assert new is not window and new.project_id == project_id and new.document is document
-        assert [a.text() for a in new.menuBar().actions()] == ["Archivo", "Editar", "Ver", "Análisis", "Ventana",
+        assert [a.text() for a in new.menuBar().actions()] == ["Archivo", "Editar", "Ver", "Análisis", "Geometría", "Ventana",
                                                                "Ayuda"]
         assert new.actions_by_key["undo"].text() == "Deshacer: Ajustes del proyecto"
         assert new.document.history.steps() == ["Project settings"] and new.isWindowModified()

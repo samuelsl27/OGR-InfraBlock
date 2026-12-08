@@ -36,6 +36,9 @@ FILE_STEM = "ogr-infrablock"
 RECENT_KEY, RECENT_MAX = "recent_files", 8
 AUTO_COMPUTE_KEY = "auto_compute"
 DEFAULTS_KEY = "project_defaults"
+#: the grid of the view of the section (spec 002, RF-23): a preference of the user, not of a project
+GRID_KEY = "grid"
+GRID_DEFAULTS = {"visible": True, "style": "lines", "spacing": None, "colour": None}
 
 
 def preferences() -> Preferences:
@@ -106,6 +109,35 @@ class InfraBlockApp:
 
     def forget_user_defaults(self) -> None:
         self._set(DEFAULTS_KEY, None)
+
+    def grid(self) -> dict:
+        """The grid of the view (spec 002, RF-23): shown, «lines» or «dots», spacing in metres (None:
+        automatic) and colour (None: the theme's). A stored value that is not valid is not trusted."""
+
+        grid = dict(GRID_DEFAULTS)
+        try:
+            stored = json.loads(self._get(GRID_KEY) or "{}")
+        except (TypeError, ValueError):
+            stored = {}
+        if isinstance(stored, dict):
+            if isinstance(stored.get("visible"), bool):
+                grid["visible"] = stored["visible"]
+            if stored.get("style") in ("lines", "dots"):
+                grid["style"] = stored["style"]
+            spacing = stored.get("spacing")
+            if isinstance(spacing, (int, float)) and not isinstance(spacing, bool) and spacing > 0:
+                grid["spacing"] = float(spacing)
+            if isinstance(stored.get("colour"), str) and stored["colour"].startswith("#"):
+                grid["colour"] = stored["colour"]
+        return grid
+
+    def set_grid(self, changes: dict) -> None:
+        """Change the grid, remember it and show it in every window."""
+
+        grid = {**self.grid(), **changes}
+        self._set(GRID_KEY, json.dumps(grid))
+        for window in self.windows():
+            window.apply_grid()
 
     # -------------------------------------------------------- projects (RF-5, RF-13, RF-16)
 

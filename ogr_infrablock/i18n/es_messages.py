@@ -40,6 +40,51 @@ ES: dict[str, str] = {
         "Se ha cancelado el cálculo: los resultados que se ven no corresponden al modelo",
     "{analysis}: analysis disabled in the project settings":
         "{analysis}: análisis desactivado en los ajustes del proyecto",
+    # the section of the excavation (spec 002)
+    "The section needs at least three vertices: it has {count}":
+        "La sección necesita al menos tres vértices: tiene {count}",
+    "The section has {count} vertices: at most {limit} are allowed":
+        "La sección tiene {count} vértices: se admiten {limit} como máximo",
+    "The section has no area: its vertices are on a line": "La sección no tiene área: sus vértices están en una recta",
+    "The section crosses itself: segments {first} and {second} meet":
+        "La sección se corta a sí misma: los tramos {first} y {second} se encuentran",
+    "{path}: a vertex is two finite numbers, x and y": "{path}: un vértice son dos números finitos, x e y",
+    "{count} repeated vertices were removed": "Se han quitado {count} vértices repetidos",
+    "The section has {count} vertices: above {limit} the calculation and the drawing may be slow":
+        "La sección tiene {count} vértices: por encima de {limit} el cálculo y el dibujo pueden ir lentos",
+    "The X and Y of the section differ by more than four orders of magnitude, which may cause numerical problems: "
+    "move it nearer the origin with Move Vertices":
+        "Las X y las Y de la sección difieren en más de cuatro órdenes de magnitud, lo que puede dar problemas "
+        "numéricos: acércala al origen con «Mover vértices»",
+    "{path}: {reason}": "{path}: {reason}",
+    "There is no section: draw one or use a template": "No hay sección: dibújala o usa una plantilla",
+    "{path}: there is no vertex {number}": "{path}: no hay ningún vértice {number}",
+    "{count} vertices were removed": "Se han quitado {count} vértices",
+    "{joined} vertices were joined and {removed} collinear vertices removed":
+        "Se han unido {joined} vértices y se han quitado {removed} vértices colineales",
+    "The circle was made with {minimum} segments, the fewest allowed":
+        "El círculo se ha hecho con {minimum} segmentos, el mínimo que se admite",
+    "{path}: the floor must be below the centre and above the bottom of the circle (0 < h < R)":
+        "{path}: la solera debe quedar por debajo del centro y por encima del fondo del círculo (0 < h < R)",
+    "{path}: the three points of the arc are on a line": "{path}: los tres puntos del arco están en una recta",
+    "{path}: the radius must be at least half the distance between the ends of the arc":
+        "{path}: el radio debe ser al menos la mitad de la distancia entre los extremos del arco",
+    "{path}: the centre cannot be the start of the arc": "{path}: el centro no puede ser el inicio del arco",
+    "The file is a binary DXF: save it from the drawing program as a DXF in text (ASCII) form":
+        "El fichero es un DXF binario: guárdalo desde el programa de dibujo como DXF de texto (ASCII)",
+    "The file is not a DXF": "El fichero no es un DXF",
+    "The DXF cannot be read at line {line}": "El DXF no se puede leer en la línea {line}",
+    "No set of entities of the drawing forms a closed contour":
+        "Ningún conjunto de entidades del dibujo forma un contorno cerrado",
+    "The drawing has {count} closed contours: choose which is the section":
+        "El dibujo tiene {count} contornos cerrados: elige cuál es la sección",
+    "{path}: there is no contour {number}": "{path}: no hay ningún contorno {number}",
+    "Line {line}: write two numbers, x and y, separated by a comma, a semicolon, a tab or spaces":
+        "Línea {line}: escribe dos números, x e y, separados por una coma, un punto y coma, un tabulador o "
+        "espacios",
+    "There are no coordinates in the text": "No hay coordenadas en el texto",
+    "{path}: must be greater than 0": "{path}: debe ser mayor que 0",
+    "{path}: must be at least {minimum}": "{path}: debe ser al menos {minimum}",
     # the API
     "There is no open project «{project_id}»": "No hay ningún proyecto abierto «{project_id}»",
     "The project has unsaved changes": "El proyecto tiene cambios sin guardar",

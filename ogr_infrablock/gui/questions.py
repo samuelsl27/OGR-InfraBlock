@@ -81,3 +81,40 @@ def reveal(folder) -> None:
     """«Open File Location»: the folder in the system's file explorer (RF-17)."""
 
     QDesktopServices.openUrl(QUrl.fromLocalFile(str(folder)))
+
+
+# ------------------------------------------------------------ spec 002: tables of coordinates and DXF
+
+
+def open_text_path(window) -> str:
+    """A text file of coordinates to import into the table (spec 002, RF-6), or ''."""
+
+    path, _ = file_folders.get_open_file_name(window, tr("Import Coordinates"),
+                                              tr("Text files (*.txt *.csv *.dat);;All files (*)"))
+    return path
+
+
+def save_text_path(window) -> str:
+    """Where to export the table of coordinates (spec 002, RF-6), or ''; ``.csv`` when left out."""
+
+    path, _ = file_folders.get_save_file_name(window, tr("Export Coordinates"), tr("Comma-separated text (*.csv)"),
+                                              "coordinates.csv")
+    if path and "." not in path.replace("\\", "/").rsplit("/", 1)[-1]:
+        path += ".csv"
+    return path
+
+
+def open_dxf_path(window) -> str:
+    """A DXF to import the section from (spec 002, RF-26), or ''."""
+
+    path, _ = file_folders.get_open_file_name(window, tr("Import DXF"), tr("DXF drawings (*.dxf)"))
+    return path
+
+
+def save_dxf_path(window, name: str) -> str:
+    """Where to export the section as DXF (spec 002, RF-30), or ''; ``.dxf`` when left out."""
+
+    path, _ = file_folders.get_save_file_name(window, tr("Export DXF"), tr("DXF drawings (*.dxf)"), name)
+    if path and not path.lower().endswith(".dxf"):
+        path += ".dxf"
+    return path

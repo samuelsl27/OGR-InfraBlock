@@ -1,0 +1,384 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+"""The view of the section (spec 002, RF-19, RF-23 to RF-25, RF-35; plan, «La vista de la sección es
+un QWidget pintado con QPainter»).
+
+It draws what the window gives it — the section, the polyline being drawn, the vertices chosen, the
+points where a refused section crosses itself — over a grid, with Y up. The wheel zooms about the
+cursor, the middle button drags the drawing, «Zoom All» frames the section and «View Limits...» a
+rectangle. It never edits the model: a click, a window drawn with the mouse or Enter are signals the
+window passes to the drawing command running (``gui.section_commands``), with the point already
+snapped by the snap engine of OGR-GUI (``ogr_ui.canvas.SnapEngine``).
+
+Until spec 011 brings the selector of views, this is the central widget of the window; it does not
+rely on being so.
+"""
+
+from __future__ import annotations
+
+import math
+
+from PySide6.QtCore import QPointF, QRectF, Qt, Signal
+from PySide6.QtGui import QColor, QPainter, QPainterPath, QPen, QPolygonF
+from PySide6.QtWidgets import QWidget
+
+from ogr_ui.canvas import SnapEngine, SnapKind, SnapSettings, SnapShape
+from ogr_ui.canvas.snap_engine import SnapPoint
+from ogr_ui.themes import theme_color
+
+#: the rectangle a view with nothing to show frames (metres)
+EMPTY_FRAME = (-10.0, -10.0, 10.0, 10.0)
+#: the room left around what is framed, as a fraction of its size
+MARGIN = 0.1
+#: one notch of the wheel zooms by this factor
+WHEEL_STEP = 1.2
+#: a press that moves more than this (pixels) draws a window instead of picking a point
+DRAG_PX = 4
+#: a click this near a vertex (pixels) is on it
+PICK_PX = 8
+#: the automatic grid: 1, 2 or 5 × 10ᵏ, with at least this many pixels between lines (plan, «Rejilla»)
+AUTO_GRID_PX = 40
+#: a grid whose lines would be closer than this (pixels) is not drawn (RF-23)
+HIDDEN_GRID_PX = 4
+
+
+class SectionView(QWidget):
+    """The drawing of the section. World coordinates are metres (internal units)."""
+
+    #: the snapped point under the cursor
+    cursor_moved = Signal(float, float)
+    #: a left click, at the snapped point
+    picked = Signal(float, float)
+    #: a window drawn with the left button (x0, y0, x1, y1), in metres
+    window_picked = Signal(float, float, float, float)
+    #: Enter pressed in the view
+    finished = Signal()
+
+    def __init__(self, parent=None) -> None:
+        super().__init__(parent)
+        self.setObjectName("section_view")
+        self.setMouseTracking(True)
+        self.setFocusPolicy(Qt.FocusPolicy.StrongFocus)
+        self.setMinimumSize(200, 150)
+        #: what is drawn
+        self.section: tuple = ()
+        self.preview: list = []
+        self.selected: set[int] = set()
+        self.markers: list = []
+        self.empty_text = ""
+        #: the snapped point under the cursor and how it was snapped
+        self.cursor: SnapPoint | None = None
+        self.snap_kind = SnapKind.NONE
+        self.extension_lines: list = []
+        #: draw a line from the last point of ``preview`` to the cursor
+        self.rubber = False
+        #: whether a press and drag draws a window (choosing vertices)
+        self.windows_enabled = False
+        self.engine = SnapEngine(SnapSettings(snap=True, ortho=False, osnap=False))
+        #: the grid (RF-23): shown, «dots» or «lines», spacing (None: automatic) and colour (None: the theme's)
+        self.grid_visible = True
+        self.grid_style = "lines"
+        self.grid_spacing: float | None = None
+        self.grid_colour: str | None = None
+        # the transform: pixels per metre and the world point at the centre of the widget
+        self.scale = 1.0
+        self.centre = (0.0, 0.0)
+        self._frame = EMPTY_FRAME
+        self._auto_frame = True
+        self._pan_from: QPointF | None = None
+        self._press: QPointF | None = None
+        self._band: QRectF | None = None
+
+    # -------------------------------------------------------- what to show
+
+    def set_section(self, vertices) -> None:
+        """The section to draw (a tuple of points, empty for none); the view frames it when it has
+        not been zoomed or moved by hand since it was last framed."""
+
+        self.section = tuple(vertices)
+        self.markers = []
+        if self._auto_frame:
+            self.fit()
+        self.update()
+
+    # -------------------------------------------------------- the transform
+
+    def to_screen(self, x: float, y: float) -> QPointF:
+        return QPointF(self.width() / 2.0 + (x - self.centre[0]) * self.scale,
+                       self.height() / 2.0 - (y - self.centre[1]) * self.scale)
+
+    def to_world(self, point) -> tuple[float, float]:
+        return (self.centre[0] + (point.x() - self.width() / 2.0) / self.scale,
+                self.centre[1] - (point.y() - self.height() / 2.0) / self.scale)
+
+    def pick_tolerance(self) -> float:
+        """How near (metres) a click must be to a vertex to be on it: :data:`PICK_PX` pixels."""
+
+        return PICK_PX / self.scale
+
+    def visible_rect(self) -> tuple[float, float, float, float]:
+        """(x min, y min, x max, y max) of what the view shows, in metres."""
+
+        x0, y1 = self.to_world(QPointF(0.0, 0.0))
+        x1, y0 = self.to_world(QPointF(float(self.width()), float(self.height())))
+        return x0, y0, x1, y1
+
+    def _apply_frame(self) -> None:
+        x0, y0, x1, y1 = self._frame
+        w, h = max(x1 - x0, 1e-9), max(y1 - y0, 1e-9)
+        width, height = max(self.width(), 1), max(self.height(), 1)
+        self.scale = min(width / w, height / h)
+        self.centre = ((x0 + x1) / 2.0, (y0 + y1) / 2.0)
+
+    def show_rect(self, x0: float, y0: float, x1: float, y1: float) -> None:
+        """RF-25: the view contains the rectangle (in both directions of the window), centred on it."""
+
+        self._frame = (min(x0, x1), min(y0, y1), max(x0, x1), max(y0, y1))
+        self._auto_frame = False
+        self._apply_frame()
+        self.update()
+
+    def fit(self) -> None:
+        """RF-35, «Zoom All»: frame the section and what is being drawn, with a margin."""
+
+        points = list(self.section) + list(self.preview)
+        if points:
+            xs, ys = [p[0] for p in points], [p[1] for p in points]
+            x0, y0, x1, y1 = min(xs), min(ys), max(xs), max(ys)
+            size = max(x1 - x0, y1 - y0, 1e-6)
+            dx, dy = MARGIN * size, MARGIN * size
+            self._frame = (x0 - dx, y0 - dy, x1 + dx, y1 + dy)
+        else:
+            self._frame = EMPTY_FRAME
+        self._auto_frame = True
+        self._apply_frame()
+        self.update()
+
+    def zoom_at(self, at, factor: float) -> None:
+        """Zoom by ``factor`` keeping the world point under ``at`` (screen) where it is."""
+
+        before = self.to_world(at)
+        self.scale *= factor
+        after = self.to_world(at)
+        self.centre = (self.centre[0] + before[0] - after[0], self.centre[1] + before[1] - after[1])
+        self._auto_frame = False
+        self.update()
+
+    def resizeEvent(self, event) -> None:  # noqa: N802 (Qt API)
+        super().resizeEvent(event)
+        if self._auto_frame:
+            self._apply_frame()  # what was framed stays framed in the new size
+        self.update()
+
+    # -------------------------------------------------------- the grid (RF-23)
+
+    def grid_step(self) -> float:
+        """The spacing of the grid in metres: the one given, or the first of 1, 2, 5 × 10ᵏ with at
+        least :data:`AUTO_GRID_PX` pixels between lines."""
+
+        if self.grid_spacing:
+            return float(self.grid_spacing)
+        raw = AUTO_GRID_PX / self.scale
+        power = 10.0 ** math.floor(math.log10(raw))
+        for step in (1.0, 2.0, 5.0, 10.0):
+            if step * power >= raw:
+                return step * power
+        return 10.0 * power
+
+    def grid_shown(self) -> bool:
+        """Whether the grid is drawn: on, and its lines no closer than :data:`HIDDEN_GRID_PX`."""
+
+        return self.grid_visible and self.grid_step() * self.scale >= HIDDEN_GRID_PX
+
+    def grid_pen_colour(self) -> QColor:
+        return QColor(self.grid_colour or theme_color("grid_minor"))
+
+    # -------------------------------------------------------- snapping (RF-24)
+
+    def snap_shapes(self) -> list:
+        shapes = []
+        if self.section:
+            shapes.append(SnapShape.polyline([SnapPoint(*p) for p in self.section], closed=True))
+        if self.preview:
+            shapes.append(SnapShape.polyline([SnapPoint(*p) for p in self.preview], closed=False))
+        return shapes
+
+    def snapped(self, world: tuple[float, float]) -> SnapPoint:
+        """The point the engine gives for ``world`` with the indicators as they are; the grid is
+        snapped to only while it is drawn."""
+
+        settings = self.engine.settings
+        step = self.grid_step()
+        settings.grid_h = settings.grid_v = step
+        keep = settings.grid_tolerance_px
+        if not self.grid_shown():
+            settings.grid_tolerance_px = 0.0
+        try:
+            result = self.engine.resolve(SnapPoint(*world), self.snap_shapes(), self.scale)
+        finally:
+            settings.grid_tolerance_px = keep
+        self.snap_kind = result.kind
+        self.extension_lines = list(result.extension_lines)
+        return result.point
+
+    def set_reference(self, point) -> None:
+        """The point ORTHO locks to (the last vertex drawn), or None."""
+
+        self.engine.set_reference(None if point is None else SnapPoint(*point))
+
+    # -------------------------------------------------------- the mouse and the keys
+
+    def wheelEvent(self, event) -> None:  # noqa: N802 (Qt API)
+        notches = event.angleDelta().y() / 120.0
+        if notches:
+            self.zoom_at(event.position(), WHEEL_STEP ** notches)
+        event.accept()
+
+    def mousePressEvent(self, event) -> None:  # noqa: N802 (Qt API)
+        self.setFocus()
+        if event.button() == Qt.MouseButton.MiddleButton:
+            self._pan_from = event.position()
+        elif event.button() == Qt.MouseButton.LeftButton:
+            self._press = event.position()
+            self._band = None
+        event.accept()
+
+    def mouseMoveEvent(self, event) -> None:  # noqa: N802 (Qt API)
+        at = event.position()
+        if self._pan_from is not None:
+            dx, dy = at.x() - self._pan_from.x(), at.y() - self._pan_from.y()
+            self.centre = (self.centre[0] - dx / self.scale, self.centre[1] + dy / self.scale)
+            self._pan_from = at
+            self._auto_frame = False
+        if self._press is not None and self.windows_enabled:
+            if (at - self._press).manhattanLength() > DRAG_PX:
+                self._band = QRectF(self._press, at).normalized()
+        self.cursor = self.snapped(self.to_world(at))
+        self.cursor_moved.emit(self.cursor.x, self.cursor.y)
+        self.update()
+
+    def mouseReleaseEvent(self, event) -> None:  # noqa: N802 (Qt API)
+        if event.button() == Qt.MouseButton.MiddleButton:
+            self._pan_from = None
+        elif event.button() == Qt.MouseButton.LeftButton and self._press is not None:
+            band, self._band, self._press = self._band, None, None
+            if band is not None:
+                x0, y1 = self.to_world(band.topLeft())
+                x1, y0 = self.to_world(band.bottomRight())
+                self.window_picked.emit(x0, y0, x1, y1)
+            else:
+                point = self.snapped(self.to_world(event.position()))
+                self.picked.emit(point.x, point.y)
+        self.update()
+        event.accept()
+
+    def keyPressEvent(self, event) -> None:  # noqa: N802 (Qt API)
+        if event.key() in (Qt.Key.Key_Return, Qt.Key.Key_Enter):
+            self.finished.emit()
+            event.accept()
+            return
+        super().keyPressEvent(event)
+
+    def leaveEvent(self, event) -> None:  # noqa: N802 (Qt API)
+        self.cursor = None
+        self.update()
+        super().leaveEvent(event)
+
+    # -------------------------------------------------------- painting
+
+    def paintEvent(self, event) -> None:  # noqa: N802 (Qt API)
+        painter = QPainter(self)
+        painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+        painter.fillRect(self.rect(), QColor(theme_color("canvas_bg")))
+        if self.grid_shown():
+            self._paint_grid(painter)
+        ink = QColor(theme_color("ink"))
+        accent = QColor(theme_color("accent"))
+        if self.section:
+            polygon = QPolygonF([self.to_screen(x, y) for x, y in self.section])
+            fill = QColor(ink)
+            fill.setAlpha(24)
+            painter.setBrush(fill)
+            painter.setPen(QPen(ink, 1.6))
+            painter.drawPolygon(polygon)
+            painter.setBrush(Qt.BrushStyle.NoBrush)
+            for index, (x, y) in enumerate(self.section):
+                at = self.to_screen(x, y)
+                chosen = index in self.selected
+                painter.setPen(QPen(accent if chosen else ink, 1.2))
+                painter.setBrush(accent if chosen else Qt.BrushStyle.NoBrush)
+                size = 7.0 if chosen else 5.0
+                painter.drawRect(QRectF(at.x() - size / 2, at.y() - size / 2, size, size))
+            painter.setBrush(Qt.BrushStyle.NoBrush)
+        elif self.empty_text and not self.preview:
+            painter.setPen(QColor(theme_color("muted")))
+            painter.drawText(self.rect(), Qt.AlignmentFlag.AlignCenter, self.empty_text)
+        if self.preview:
+            painter.setPen(QPen(accent, 1.6))
+            path = QPainterPath(self.to_screen(*self.preview[0]))
+            for x, y in self.preview[1:]:
+                path.lineTo(self.to_screen(x, y))
+            painter.drawPath(path)
+            for x, y in self.preview:
+                at = self.to_screen(x, y)
+                painter.drawRect(QRectF(at.x() - 2.5, at.y() - 2.5, 5.0, 5.0))
+            if self.rubber and self.cursor is not None:
+                painter.setPen(QPen(accent, 1.0, Qt.PenStyle.DashLine))
+                painter.drawLine(self.to_screen(*self.preview[-1]), self.to_screen(self.cursor.x, self.cursor.y))
+        self._paint_markers(painter)
+        self._paint_snap(painter, accent)
+        if self._band is not None:
+            painter.setPen(QPen(accent, 1.0, Qt.PenStyle.DashLine))
+            band_fill = QColor(accent)
+            band_fill.setAlpha(30)
+            painter.setBrush(band_fill)
+            painter.drawRect(self._band)
+        painter.end()
+
+    def _paint_grid(self, painter: QPainter) -> None:
+        step = self.grid_step()
+        x0, y0, x1, y1 = self.visible_rect()
+        colour = self.grid_pen_colour()
+        i0, i1 = math.floor(x0 / step), math.ceil(x1 / step)
+        j0, j1 = math.floor(y0 / step), math.ceil(y1 / step)
+        if self.grid_style == "dots":
+            painter.setPen(QPen(colour, 2.0))
+            for i in range(i0, i1 + 1):
+                for j in range(j0, j1 + 1):
+                    painter.drawPoint(self.to_screen(i * step, j * step))
+            return
+        painter.setPen(QPen(colour, 1.0))
+        for i in range(i0, i1 + 1):
+            painter.drawLine(self.to_screen(i * step, y0), self.to_screen(i * step, y1))
+        for j in range(j0, j1 + 1):
+            painter.drawLine(self.to_screen(x0, j * step), self.to_screen(x1, j * step))
+
+    def _paint_markers(self, painter: QPainter) -> None:
+        """RF-19: a cross where a refused section crosses itself."""
+
+        if not self.markers:
+            return
+        painter.setPen(QPen(QColor(theme_color("error")), 2.4))
+        for x, y in self.markers:
+            at = self.to_screen(x, y)
+            painter.drawLine(at + QPointF(-7, -7), at + QPointF(7, 7))
+            painter.drawLine(at + QPointF(-7, 7), at + QPointF(7, -7))
+            painter.drawEllipse(at, 10.0, 10.0)
+
+    def _paint_snap(self, painter: QPainter, accent: QColor) -> None:
+        if self.cursor is None:
+            return
+        at = self.to_screen(self.cursor.x, self.cursor.y)
+        if self.extension_lines:
+            painter.setPen(QPen(QColor(theme_color("error")), 1.0, Qt.PenStyle.DotLine))
+            for a, b in self.extension_lines:
+                painter.drawLine(self.to_screen(a.x, a.y), self.to_screen(b.x, b.y))
+        painter.setPen(QPen(accent, 1.4))
+        painter.setBrush(Qt.BrushStyle.NoBrush)
+        if self.snap_kind == SnapKind.VERTEX:
+            painter.drawRect(QRectF(at.x() - 6, at.y() - 6, 12, 12))
+        elif self.snap_kind in (SnapKind.LINE, SnapKind.EXTENSION):
+            painter.drawLine(at + QPointF(-6, -6), at + QPointF(6, 6))
+            painter.drawLine(at + QPointF(-6, 6), at + QPointF(6, -6))
+        elif self.snap_kind == SnapKind.GRID:
+            painter.drawEllipse(at, 5.0, 5.0)

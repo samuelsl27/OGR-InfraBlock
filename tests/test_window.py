@@ -41,10 +41,10 @@ def test_the_program_starts_with_the_default_project_and_every_action_in_a_menu(
         assert menus.unreachable(window, window.actions_by_key) == []
         assert menus.silent_disabled(window, window.actions_by_key) == []
         assert menus.silent_disabled(window) == []
-        assert _menu_titles(window) == ["File", "Edit", "View", "Analysis", "Window", "Help"]
+        assert _menu_titles(window) == ["File", "Edit", "View", "Analysis", "Geometry", "Window", "Help"]
         file_menu = [a.text() for a in window.menus["file"].actions() if not a.isSeparator()]
-        assert file_menu == ["New", "Open...", "Open Recent", "Open File Location", "Save", "Save As...", "Close",
-                             "Preferences...", "Exit"]
+        assert file_menu == ["New", "Open...", "Open Recent", "Open File Location", "Save", "Save As...",
+                             "Import DXF...", "Export DXF...", "Close", "Preferences...", "Exit"]  # DXF: spec 002
         # an entry that opens a dialog ends in three dots, as in OGR-GUI (decision of 2026-12-08)
         texts = [a.text() for menu in window.menus.values() for a in menu.actions()]
         assert not [t for t in texts if "…" in t], texts
@@ -57,7 +57,12 @@ def test_the_file_menu_has_the_shortcuts_of_the_spec():
         window = app.new_project()
         wanted = {"new": "Ctrl+N", "open": "Ctrl+O", "save": "Ctrl+S", "save_as": "Ctrl+Shift+S", "close": "Ctrl+W",
                   "exit": "Ctrl+Q", "undo": "Ctrl+Z", "redo": "Ctrl+Y", "compute": "F9", "project_settings": "Ctrl+J",
-                  "find_command": "Ctrl+K"}
+                  "find_command": "Ctrl+K",
+                  # spec 002, RF-24: the snaps (F9 stays «Compute»)
+                  "snap": "Shift+F9", "ortho": "F8", "osnap": "F3",
+                  # spec 002, RF-4, RF-5: the option letters of the drawing commands, and Escape
+                  "draw_undo": "U", "draw_close": "C", "draw_table": "T", "draw_circle": "I", "draw_arc": "A",
+                  "cancel_command": "Esc"}
         have = {key: window.actions_by_key[key].shortcut().toString() for key in wanted}
         assert have == wanted
         others = [a.shortcut().toString() for key, a in window.actions_by_key.items() if key not in wanted]
@@ -359,7 +364,7 @@ def test_shortcuts_answer_with_the_focus_anywhere_and_after_a_dialog():
         assert QTest.qWaitForWindowActive(window)
         # a widget of the window that is not a text field (a text field keeps Ctrl+Z for its own text)
         editor = QPushButton("child", window)
-        window.setCentralWidget(editor)
+        window.toolbar.addWidget(editor)  # the central widget is the view of the section (spec 002)
         editor.setFocus()
         qapp().processEvents()
         window.apply_settings({"units": "metric_mpa"})

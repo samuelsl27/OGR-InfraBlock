@@ -46,6 +46,36 @@ MESSAGES: dict[str, str] = {
     "compute.failed": "{analysis}: the calculation failed: {reason}",
     "compute.cancelled": "The calculation was cancelled: the results shown are out of date",
     "compute.disabled": "{analysis}: analysis disabled in the project settings",
+    # the section of the excavation (spec 002, RF-18 to RF-22, RF-34)
+    "section.too_few": "The section needs at least three vertices: it has {count}",
+    "section.too_many": "The section has {count} vertices: at most {limit} are allowed",
+    "section.no_area": "The section has no area: its vertices are on a line",
+    "section.crosses": "The section crosses itself: segments {first} and {second} meet",
+    "section.not_point": "{path}: a vertex is two finite numbers, x and y",
+    "section.repeated": "{count} repeated vertices were removed",
+    "section.many": "The section has {count} vertices: above {limit} the calculation and the drawing may be slow",
+    "section.far": "The X and Y of the section differ by more than four orders of magnitude, which may cause "
+                   "numerical problems: move it nearer the origin with Move Vertices",
+    "section.invalid": "{path}: {reason}",
+    "section.none": "There is no section: draw one or use a template",
+    "section.no_vertex": "{path}: there is no vertex {number}",
+    "section.simplified": "{count} vertices were removed",
+    "section.cleaned": "{joined} vertices were joined and {removed} collinear vertices removed",
+    "section.circle_min": "The circle was made with {minimum} segments, the fewest allowed",
+    "section.depth": "{path}: the floor must be below the centre and above the bottom of the circle (0 < h < R)",
+    "section.arc_line": "{path}: the three points of the arc are on a line",
+    "section.arc_radius": "{path}: the radius must be at least half the distance between the ends of the arc",
+    "section.arc_centre": "{path}: the centre cannot be the start of the arc",
+    "dxf.binary": "The file is a binary DXF: save it from the drawing program as a DXF in text (ASCII) form",
+    "dxf.not_dxf": "The file is not a DXF",
+    "dxf.malformed": "The DXF cannot be read at line {line}",
+    "dxf.no_closed": "No set of entities of the drawing forms a closed contour",
+    "dxf.choose": "The drawing has {count} closed contours: choose which is the section",
+    "dxf.no_contour": "{path}: there is no contour {number}",
+    "table.line": "Line {line}: write two numbers, x and y, separated by a comma, a semicolon, a tab or spaces",
+    "table.empty": "There are no coordinates in the text",
+    "field.positive": "{path}: must be greater than 0",
+    "field.at_least": "{path}: must be at least {minimum}",
     # the API (RF-35)
     "api.no_project": "There is no open project «{project_id}»",
     "api.unsaved": "The project has unsaved changes",
@@ -63,7 +93,8 @@ TYPE_NAMES = {dict: "an object", list: "a list", str: "a text", bool: "true or f
 
 @dataclass(frozen=True)
 class Said:
-    """A message: its code and its fields. ``english`` writes it."""
+    """A message: its code and its fields. ``english`` writes it. A field that is itself a message
+    (the reason a section in a file is refused, spec 002) is written in the same language."""
 
     code: str
     fields: Mapping[str, object] = field(default_factory=dict)
@@ -79,12 +110,13 @@ class Said:
     def render(self, translate: Callable[[str], str]) -> str:
         """The message with ``translate`` applied to its template and to its :class:`Term` fields."""
 
-        values = {k: translate(v) if isinstance(v, Term) else v for k, v in self.fields.items()}
+        values = {k: translate(v) if isinstance(v, Term) else v.render(translate) if isinstance(v, Said) else v
+                  for k, v in self.fields.items()}
         return translate(self.template).format(**values)
 
     def as_dict(self) -> dict:
         return {"code": self.code, "message": self.english,
-                "fields": {k: str(v) for k, v in self.fields.items()}}
+                "fields": {k: v.english if isinstance(v, Said) else str(v) for k, v in self.fields.items()}}
 
 
 def say(code: str, **fields) -> Said:

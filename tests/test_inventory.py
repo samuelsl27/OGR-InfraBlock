@@ -31,8 +31,9 @@ def test_every_operation_named_exists_and_every_reason_is_said():
 
 def test_every_operation_is_used_by_some_action_or_is_for_agents():
     used = {name for entry in INVENTORY.values() for name in entry.operations}
-    # validating a file without opening it and the summary are for the API and the MCP server
-    assert set(OPERATIONS) - used == {"project_validate", "project_summary"}
+    # validating a file without opening it, the summary, reading the section and checking vertices
+    # without a project (spec 002) are for the API and the MCP server: the window has the document
+    assert set(OPERATIONS) - used == {"project_validate", "project_summary", "section_get", "section_check"}
 
 
 def test_the_same_edit_by_the_window_and_by_the_api_leaves_the_same_document():
@@ -49,3 +50,27 @@ def test_the_same_edit_by_the_window_and_by_the_api_leaves_the_same_document():
             assert document_fingerprint(by_window.project) == document_fingerprint(by_api.project)
             assert by_window.history.steps() == by_api.history.steps() == ["Project settings"]
             assert by_window.states() == by_api.states()
+
+
+def test_a_section_drawn_by_the_window_and_put_by_the_api_leave_the_same_document():
+    # spec 002, RF-36
+    vertices = [(0.0, 0.0), (6.0, 0.0), (6.0, 4.0), (3.0, 6.0), (0.0, 4.0)]
+    with program() as app:
+        window = app.new_project()
+        window.actions_by_key["add_section"].trigger()
+        for x, y in vertices:
+            window.view.picked.emit(x, y)
+        window.actions_by_key["draw_close"].trigger()
+        window.actions_by_key["section_template"].trigger()
+        window.template_dialog.accept()
+        by_window = window.document
+        workspace = Workspace()
+        pid = call(workspace, "project_new")["project_id"]
+        call(workspace, "section_set", project_id=pid, vertices=[list(p) for p in vertices])
+        call(workspace, "section_template", project_id=pid, kind="circular")
+        by_api = workspace.get(pid)
+        assert by_window.history.steps() == by_api.history.steps() == ["Add section", "Section template"]
+        for step in (2, 1):
+            by_window.history.go_to(step)
+            by_api.history.go_to(step)
+            assert document_fingerprint(by_window.project) == document_fingerprint(by_api.project)
