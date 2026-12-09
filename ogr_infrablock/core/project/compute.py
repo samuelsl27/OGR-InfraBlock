@@ -2,8 +2,8 @@
 # Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
 """The host of the calculation (spec 001, RF-12, RF-19, RF-21, RF-22, RF-27).
 
-Each analysis (perimeter and end wedges: spec 005; field stress: 008; probabilistic: 012; tunnel
-orientation: 013) registers itself here with its key, its name, whether it may take long and its ``compute``. The engine computes the active
+Each analysis (perimeter and end wedges: spec 005, the field stress of spec 008 included in it; probabilistic:
+012; tunnel orientation: 013) registers itself here with its key, its name, whether it may take long and its ``compute``. The engine computes the active
 ones, keeps the error of each apart, and stamps every result with the fingerprint of the model and
 the versions of the program and of OGR-CoreBlock that made it. A result whose stamp differs from the
 model in use, or from the versions in use, is out of date (decision of the owner of 2026-12-06).

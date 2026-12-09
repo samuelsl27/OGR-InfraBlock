@@ -24,7 +24,7 @@ necesita para construirse (dependencia dura).
 | 009 | Sostenimiento de perímetro y frentes | C-008, C-016b | 4 | borrador |
 | 010 | Escalado y filtros | C-013 | 4 | borrador |
 | 014 | Informe y exportación | — | 5 | borrador |
-| 008 | Tensiones in situ | C-005, C-006 | 5 | borrador |
+| 008 | Tensiones in situ | C-005, C-006 (y I-006, I-007 en la reevaluación) | 5 | **Hecho** (2026-12-09), con OGR-CoreBlock `v0.1.2`; en `spec/completed/`. RF-10 pasa a la 009; RF-19 y RF-20 a la 011; la variabilidad a la 012 |
 | 012 | Análisis probabilístico | C-010, C-016c | 6 | borrador |
 | 013 | Orientación del túnel | — | 6 | borrador |
 | 015 | API, MCP, lotes y automatización | — | 7 | borrador |

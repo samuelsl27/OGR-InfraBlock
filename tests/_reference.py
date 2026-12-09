@@ -314,3 +314,37 @@ SHAFT_TUTORIAL: dict = {
         7: {"fs": 0.020, "resisting": 0.028, "driving": 1.388, "pressure": 0.148, "water": (0.439, 1.252, 0.426)}},
     (100.0, 0.0): {2: {"fs": 0.041}, 4: {"fs": 0.092}, 5: {"fs": 0.099}, 7: {"fs": 0.031}},
 }
+
+# ------------------------------------------------------------ spec 008: the field stress
+
+#: the section of its tutorial of field stress: the 15 vertices of its example file (m), a horseshoe 7 m wide with a
+#: flat floor, from (44, 56) down the left wall
+STRESS_TUTORIAL_SECTION: tuple[tuple[float, float], ...] = (
+    (44.0, 56.0), (44.0, 51.0), (51.0, 51.0), (51.0, 56.0), (50.598, 56.492), (50.122, 56.912), (49.585, 57.251),
+    (49.0, 57.5), (48.25, 57.606), (47.5, 57.659), (46.75, 57.606), (46.0, 57.5), (45.415, 57.251), (44.878, 56.912),
+    (44.402, 56.492))
+#: its axis (trend, plunge), joints (dip, dip direction), all of one property (φ 30°, no cohesion nor tensile
+#: strength), γ 0.027 MN/m³
+STRESS_TUTORIAL_AXIS = (120.0, 0.0)
+STRESS_TUTORIAL_JOINTS = ((70.0, 36.0), (85.0, 144.0), (47.0, 264.0))
+#: its field (MPa, compression positive; trend, plunge) and the discretisation of its file: 100 elements and 100
+#: sample points
+STRESS_TUTORIAL_FIELD = {"sigma1": 1.0, "sigma1_trend": 0.0, "sigma1_plunge": 90.0, "sigma2": 0.85, "sigma3": 0.75,
+                         "sigma3_trend": 90.0, "sigma3_plunge": 0.0}
+STRESS_TUTORIAL_DISCRETISATION = (100, 100)
+#: its results (its table, three decimals), by wedge — Floor [1], Lower Right [4], Lower Left [5], Roof [8]: the factor
+#: of safety without field stress, with it (the larger, its default), and with «report only the stressed factor of
+#: safety»
+STRESS_TUTORIAL: dict[int, dict[str, float]] = {
+    1: {"without": INF, "with": INF, "stressed_only": 1.337},
+    4: {"without": 0.210, "with": 0.729, "stressed_only": 0.729},
+    5: {"without": 0.964, "with": 0.964, "stressed_only": 0.746},
+    8: {"without": 0.000, "with": 1.165, "stressed_only": 1.165},
+}
+#: the example of its theory manual (§9): a square tunnel of 5 m towards the North, joints 45/180, 45/060 and 45/300
+#: (φ 25°, nothing else), γ 2.7 t/m³ (taken as 27 kN/m³ with stresses ten times its t/m²), and a stress tensor
+#: imposed on the faces (t/m², x East, y up, z South): 200, 100, 200. Its roof wedge: 5.208 m³, faces of 5.103 m², a
+#: normal stress of 150 on each, a resultant of the stresses (0, −1623.75, 0) and FS 0.46
+MANUAL_STRESS_SECTION: tuple[tuple[float, float], ...] = ((-2.5, 0.0), (2.5, 0.0), (2.5, 5.0), (-2.5, 5.0))
+MANUAL_STRESS_JOINTS = ((45.0, 180.0), (45.0, 60.0), (45.0, 300.0))
+MANUAL_STRESS = {"volume": 5.208, "area": 5.103, "normal_stress": 150.0, "resultant": 1623.75, "fs": 0.46}

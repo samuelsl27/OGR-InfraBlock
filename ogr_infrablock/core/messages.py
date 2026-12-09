@@ -136,6 +136,31 @@ MESSAGES: dict[str, str] = {
                     "tunnel, with the Y of the section as the elevation",
     "water.secondary": "The interpolation method gave no value at {count} of {total} points of the joints: the "
                        "secondary methods were used there",
+    # the field stress (spec 008, RF-5, RF-9, RF-12)
+    "stress.whole": "{path}: must be a whole number from {minimum} to {maximum}",
+    "stress.sigma2_above": "{path}: σ2 cannot be greater than σ1",
+    "stress.sigma3_above": "{path}: σ3 cannot be greater than σ2",
+    "stress.not_perpendicular": "{path}: the lines of σ1 and σ3 must be perpendicular: they make {angle}°",
+    "stress.ratios": "{path}: the minor horizontal stress ratio cannot be greater than the major one",
+    # what the field stress does to the wedges (spec 008, RF-7, RF-17, RF-22, RF-23; decision 20)
+    "stress.ends": "The field stress does not act on the end wedges: the stress analysis is that of the section, "
+                   "as if the excavation were infinitely long",
+    "stress.pressure": "The required support pressure is computed without the field stress",
+    "stress.plunge": "The axis plunges {plunge}°: the depth of the gravitational field stress is taken in the "
+                     "section as in a horizontal excavation; its change along the axis is not represented",
+    "stress.shaft": "The gravitational field stress does not apply to a vertical shaft, whose section gives no "
+                    "depth: the wedges have no field stress",
+    "stress.cover": "The ground is nearer the section than its size: the stress analysis, that of an infinite "
+                    "medium, does not represent the ground surface",
+    "stress.short": "The excavation is less than three times as long as it is wide: the end effects, which are not "
+                    "computed, change the stresses around it",
+    "stress.segments": "The section has {segments} segments, more than the {elements} elements asked: the stress "
+                       "analysis uses one per segment",
+    # the stresses through the API (spec 008, RF-24)
+    "stress.not_used": "The project does not use the field stress: tick «Use stresses in analysis» in «Field Stress»",
+    "stress.not_perimeter": "There is no perimeter wedge [{number}]: the field stress acts only on the perimeter "
+                            "wedges",
+    "stress.no_section": "There is no section: the stresses around it cannot be computed",
     # the wedges (spec 005)
     "wedge.prismatic": "The pyramid of its joints holds the direction of the axis: an infinitely long (prismatic) "
                        "wedge, which is not computed",

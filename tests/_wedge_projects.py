@@ -79,3 +79,41 @@ def with_boundaries(project, **changes):
     """``project`` with these fields of its part «boundaries» changed (spec 006)."""
 
     return project.with_section("boundaries", replace(project.section("boundaries"), **changes))
+
+
+def with_stress(project, constant=None, gravitational=None, **changes):
+    """``project`` with its field stress (spec 008) used and these data changed: ``constant`` and ``gravitational``
+    are dicts of the fields of each type (the constant one in MPa, as the reference writes it)."""
+
+    from ogr_infrablock.core.stress.model import FieldStress
+
+    value = project.section("stress")
+    if constant is not None:
+        values = {k: (v * MEGA if k in ("sigma1", "sigma2", "sigma3") else v) for k, v in constant.items()}
+        value = replace(value, constant=replace(value.constant, **values))
+    if gravitational is not None:
+        value = replace(value, gravitational=replace(value.gravitational, **gravitational))
+    changes.setdefault("use", True)
+    return project.with_section("stress", replace(value, **changes) if isinstance(value, FieldStress) else value)
+
+
+def stress_tutorial(elements=None, points=None, **changes):
+    """The tutorial of field stress (``_reference.py``) with its field used and the discretisation of its file (100
+    elements and 100 sample points) unless ``elements`` and ``points`` say otherwise; ``changes`` change the field
+    stress (``with_stress``)."""
+
+    from _reference import (
+        STRESS_TUTORIAL_AXIS,
+        STRESS_TUTORIAL_DISCRETISATION,
+        STRESS_TUTORIAL_FIELD,
+        STRESS_TUTORIAL_JOINTS,
+        STRESS_TUTORIAL_SECTION,
+    )
+
+    trend, plunge = STRESS_TUTORIAL_AXIS
+    project = project_with(STRESS_TUTORIAL_SECTION, [(dip, direction, "p1") for dip, direction in STRESS_TUTORIAL_JOINTS],
+                           properties=(joint_property("p1", 0.0, 30.0),), trend=trend, plunge=plunge)
+    default_elements, default_points = STRESS_TUTORIAL_DISCRETISATION
+    changes.setdefault("constant", STRESS_TUTORIAL_FIELD)
+    return with_stress(project, elements=elements or default_elements, sample_points=points or default_points,
+                       **changes)

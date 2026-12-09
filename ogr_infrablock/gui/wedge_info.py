@@ -34,7 +34,15 @@ from ogr_ui.dialog_size import open_at_content_size
 from ogr_ui.i18n import tr
 
 from ogr_infrablock.gui.wedge_colours import wedge_colour
-from ogr_infrablock.gui.wedge_fields import DEFAULT_FIELDS, FIELDS, rows_of, truncated_text, value_text, wedge_title
+from ogr_infrablock.gui.wedge_fields import (
+    DEFAULT_FIELDS,
+    FIELDS,
+    rows_of,
+    stress_text,
+    truncated_text,
+    value_text,
+    wedge_title,
+)
 from ogr_infrablock.gui.wedges_panel import seismic_text, swatch
 
 
@@ -84,7 +92,10 @@ class WedgeInfoWindow(QDialog):
         # 007, RF-18 (B11): a row with the wedges whose factor of safety the water raises, when there is any
         cut = any(truncated_text(wedge) for wedge in wedges)
         raised = any(wedge.get("water_raises_fs") for wedge in wedges)
-        extra = ([tr("Truncated By")] if cut else []) + ([tr("Water and FS")] if raised else [])
+        # spec 008, RF-17, RF-18 (B11): a row with the factors of safety with and without the field stress
+        stressed = any(stress_text(wedge, data) for wedge in wedges)
+        extra = ([tr("Truncated By")] if cut else []) + ([tr("Water and FS")] if raised else []) + \
+            ([tr("Field Stress")] if stressed else [])
         self.table.clear()
         self.table.setColumnCount(len(wedges))
         self.table.setRowCount(len(rows) + len(extra))
@@ -101,6 +112,9 @@ class WedgeInfoWindow(QDialog):
             if raised:
                 text = tr("The water raises its factor of safety") if wedge.get("water_raises_fs") else "—"
                 self.table.setItem(len(rows) + (1 if cut else 0), column, QTableWidgetItem(text))
+            if stressed:
+                self.table.setItem(len(rows) + (1 if cut else 0) + (1 if raised else 0), column,
+                                   QTableWidgetItem(stress_text(wedge, data, cell=True) or "—"))
         self.table.resizeColumnsToContents()
         if data is None:
             self.state.setText(tr("The wedges are not computed: use Compute (F9) or Auto Compute"))

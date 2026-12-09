@@ -45,6 +45,8 @@ GRID_DEFAULTS = {"visible": True, "style": "lines", "spacing": None, "colour": N
 WEDGE_FIELDS_KEY = "wedge_fields"
 #: spec 007, RF-15: whether the view writes the values of the points of the water pressure grid
 WATER_VALUES_KEY = "water_grid_values"
+#: spec 008, RF-1: whether the user hid the warning of the field stress
+STRESS_WARNING_KEY = "field_stress_warning"
 
 
 def preferences() -> Preferences:
@@ -112,6 +114,14 @@ class InfraBlockApp:
         self._set(WATER_VALUES_KEY, "true" if on else "false")
         for window in self.windows():
             window.refresh()
+
+    def field_stress_warning_hidden(self) -> bool:
+        """Spec 008, RF-1: whether the user ticked «Do not show this warning again» (decision 1)."""
+
+        return self._get(STRESS_WARNING_KEY) == "hidden"
+
+    def hide_field_stress_warning(self) -> None:
+        self._set(STRESS_WARNING_KEY, "hidden")
 
     def recent_files(self) -> list[str]:
         value = self._get(RECENT_KEY, [])

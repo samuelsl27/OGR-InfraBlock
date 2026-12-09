@@ -142,6 +142,26 @@ def truncated_text(wedge: dict, words: Callable[[str], str] = tr) -> str:
     return ", ".join(words(CUT_TEXTS[source]) for source in wedge.get("truncated_by", ()) if source in CUT_TEXTS)
 
 
+#: spec 008, RF-17, RF-18: what a wedge says of the field stress (English texts of the interface)
+STRESS_TEXTS = {"end": "No field stress: end wedge",
+                "both": "Field stress: FS {with_stress} with it, {without} without it",
+                "cell_end": "Not applied: end wedge",
+                "cell_both": "FS {with_stress} with it, {without} without it"}
+
+
+def stress_text(wedge: dict, data: dict | None, words: Callable[[str], str] = tr, cell: bool = False) -> str:
+    """Spec 008, RF-17, RF-18: the factors of safety of ``wedge`` with and without the field stress, or that it has
+    none (an end wedge), when the field stress of the result ``data`` acts; "" otherwise (a result written before
+    spec 008 has no such data). ``cell``: in a row «Field Stress» of a table, which already says what it is."""
+
+    if not data or not (data.get("stress") or {}).get("acts") or not wedge.get("valid"):
+        return ""
+    if wedge.get("fs_with_stress") is None:
+        return words(STRESS_TEXTS["cell_end" if cell else "end"])
+    return words(STRESS_TEXTS["cell_both" if cell else "both"]).format(
+        with_stress=fs_text(wedge["fs_with_stress"], words), without=fs_text(wedge["fs_without_stress"], words))
+
+
 def rows_of(fields: tuple[Field, ...], numbers=(1, 2, 3),
             words: Callable[[str], str] = tr) -> list[tuple[str, Field, int | None]]:
     """The rows of the table of the wedges: a field, or a field and each joint of the combination, whose

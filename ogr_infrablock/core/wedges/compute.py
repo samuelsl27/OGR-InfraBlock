@@ -21,6 +21,12 @@ a datum of the wedge (RF-6, RF-9). With water, the same wedges are computed dry 
 factor of safety rises with the water says so (RF-18, B11). What the water cannot do is said in the notes (RF-7,
 RF-13, RF-17).
 
+Spec 008: with the field stress used, the perimeter wedges are computed again with the stresses on their joints
+(``core.wedges.stress``); a wedge gives the larger factor of safety, with or without stresses (or the one with
+them, if the user asks), with the data of the calculation that governs, and both are data of the wedge (RF-15,
+RF-16, RF-18). The end wedges have no field stress (RF-17) and the required support pressure is that without it
+(RF-23); both are said in the notes, with those of the field (RF-7, RF-22; decision 20).
+
 Units: forces and weights in kN, pressures and stresses in kPa, lengths in m, areas in m², volumes in m³,
 angles in degrees; directions in the global axes x East, y North, z up.
 """
@@ -43,9 +49,12 @@ from ogr_infrablock.core.joints.calculation import design_wedge_joints, wedge_jo
 from ogr_infrablock.core.joints.combinations import parallel_pairs
 from ogr_infrablock.core.messages import Said, say
 from ogr_infrablock.core.section import geometry
+from ogr_infrablock.core.stress.field import StressContext, stress_context
+from ogr_infrablock.core.stress.sampling import joint_samples
 from ogr_infrablock.core.water.pressure import PressureField, water_context, water_notes
 from ogr_infrablock.core.wedges import ends, perimeter, truncation
 from ogr_infrablock.core.wedges.solid import cut_solid, measures, perimeter_solid
+from ogr_infrablock.core.wedges.stress import stressed_equilibrium
 from ogr_infrablock.core.wedges.water import DRY, wedge_water
 
 #: RF-17: a wedge of less volume than this (m³) is too small to be a wedge
@@ -88,7 +97,11 @@ class Wedge:
     region once cut (``truncation.Piece``, each side with its kind), empty when no surface cuts it; and
     ``cut_distance``, the distance from the face of the plane that cuts an end wedge.
 
-    Spec 007, RF-18: ``water_raises_fs``, its factor of safety is higher with the water than dry."""
+    Spec 007, RF-18: ``water_raises_fs``, its factor of safety is higher with the water than dry.
+
+    Spec 008, RF-15, RF-18: ``fs_without_stress`` and ``fs_with_stress``, its factors of safety without and with the
+    field stress (None when the stresses are not used, and the one with them for an end wedge); ``stress_governs``,
+    the one with stresses is the one given (and its data those of the wedge)."""
 
     number: int
     kind: str
@@ -121,6 +134,9 @@ class Wedge:
     pieces: tuple = ()
     cut_distance: float | None = None
     water_raises_fs: bool = False
+    fs_without_stress: float | None = None
+    fs_with_stress: float | None = None
+    stress_governs: bool = False
 
     @property
     def code_text(self) -> str:
@@ -146,7 +162,9 @@ class Wedge:
                 "segments": list(self.segments), "apex": list(self.apex),
                 "outline": [list(point) for point in self.outline],
                 "truncated_by": list(self.truncated_by), "pieces": [piece.data() for piece in self.pieces],
-                "cut_distance": self.cut_distance, "water_raises_fs": self.water_raises_fs}
+                "cut_distance": self.cut_distance, "water_raises_fs": self.water_raises_fs,
+                "fs_without_stress": self.fs_without_stress, "fs_with_stress": self.fs_with_stress,
+                "stress_governs": self.stress_governs}
 
 
 @dataclass(frozen=True)
@@ -155,7 +173,8 @@ class WedgeSet:
     ends), the codes that form none with their reason (``not_formed``), a ``note`` when none can be formed
     (no section, parallel joints), the ``seismic`` force applied (RF-19: its design coefficient and its
     direction, None for the direction of sliding), the support of each segment (RF-20) and the critical
-    wedges (RF-23)."""
+    wedges (RF-23). Spec 008: ``stress``, None without field stress, or whether it acts and with how many boundary
+    elements (RF-18)."""
 
     combination: tuple[int, int, int]
     wedges: tuple[Wedge, ...] = ()
@@ -164,6 +183,7 @@ class WedgeSet:
     seismic: tuple[float, tuple[float, float, float] | None] | None = None
     segments: tuple[dict, ...] = ()
     critical: dict = field(default_factory=lambda: {"min_fs": None, "max_pressure": None})
+    stress: dict | None = None
 
     def wedge(self, number: int) -> Wedge | None:
         return next((w for w in self.wedges if w.number == number), None)
@@ -176,7 +196,8 @@ class WedgeSet:
         return {"combination": list(self.combination), "notes": [n.as_dict() for n in self.notes],
                 "seismic": seismic, "wedges": [w.data() for w in self.wedges],
                 "not_formed": [{"code": code, "reason": reason.as_dict()} for code, reason in self.not_formed],
-                "segments": [dict(s) for s in self.segments], "critical": dict(self.critical)}
+                "segments": [dict(s) for s in self.segments], "critical": dict(self.critical),
+                "stress": None if self.stress is None else dict(self.stress)}
 
 
 # ------------------------------------------------------------ the shapes
@@ -322,10 +343,40 @@ def compute_wedges(project) -> WedgeSet:
     if load["seismic"] > 0.0:
         direction = load["seismic_direction"]
         seismic = (float(load["seismic"]), None if direction is None else tuple(float(v) for v in direction))
-    wedges, said = _equilibrium(project, shapes, joints, frame, trend, plunge, centre)
+    stress = stress_context(project)
+    wedges, said = _equilibrium(project, shapes, joints, frame, trend, plunge, centre, stress)
     notes += said
+    notes += _stress_notes(stress, wedges)
+    used = None if not stress.value.use else {"acts": stress.acts, "elements": stress.elements}
     return WedgeSet(combination, tuple(wedges), tuple(not_formed), tuple(notes), seismic,
-                    _segments(wedges, len(section_value.vertices)), _critical(wedges))
+                    _segments(wedges, len(section_value.vertices)), _critical(wedges), used)
+
+
+def perimeter_shapes(project) -> list[_Shape]:
+    """The perimeter wedges of the combination of ``project`` before their equilibrium, cut by its surfaces as
+    :func:`compute_wedges` cuts them: what spec 008 samples the field stress on (``wedge_face_stresses``)."""
+
+    section_value = project.section("section")
+    if section_value is None or parallel_pairs(project.section("joints")):
+        return []
+    frame = axes(*axis_of(project))
+    joints = wedge_joints(project)
+    cuts, _ = truncation.active_cuts(project)
+    shapes, _, _ = _perimeter_shapes(np.asarray(section_value.vertices, dtype=float), frame, joints.normals,
+                                     joints.numbers, cuts)
+    return shapes
+
+
+def _stress_notes(stress: StressContext, wedges: list[Wedge]) -> list[Said]:
+    """Spec 008, decision 20: what the field says (RF-7, RF-22, the cover, a short excavation, the elements) and,
+    when it acts, that the end wedges have none (RF-17) and that the required pressure is without it (RF-23)."""
+
+    notes = list(stress.notes)
+    if stress.acts:
+        if any(w.kind == "end" for w in wedges):
+            notes.append(say("stress.ends"))
+        notes.append(say("stress.pressure"))
+    return notes
 
 
 def _water_fields(project) -> tuple[list, list[Said], object]:
@@ -376,10 +427,11 @@ def _rows(result, rows: slice):
     return type(result)(*(np.asarray(value)[rows] for value in result))
 
 
-def _equilibrium(project, shapes: list[_Shape], joints, frame, trend, plunge, centre) -> tuple[list[Wedge],
-                                                                                               list[Said]]:
+def _equilibrium(project, shapes: list[_Shape], joints, frame, trend, plunge, centre,
+                 stress: StressContext | None = None) -> tuple[list[Wedge], list[Said]]:
     """RF-13 to RF-17: the equilibrium of every wedge in one batch, and its data; spec 007: with the water of its
-    joints, and dry in the same batch when there is water (RF-18)."""
+    joints, and dry in the same batch when there is water (RF-18); spec 008: the perimeter wedges again with the
+    field stress when it acts (RF-13 to RF-16)."""
 
     if not shapes:
         return [], []
@@ -406,21 +458,27 @@ def _equilibrium(project, shapes: list[_Shape], joints, frame, trend, plunge, ce
         design_fs=load["design_fs"], strength_factor=design.strength_factor)
     result = _rows(both, slice(0, n)) if wet else both
     dry = _rows(both, slice(n, 2 * n)) if wet else None
+    reasons = []
+    for i, shape in enumerate(shapes):
+        if shape.reason is not None:
+            reasons.append(shape.reason)
+        elif not measurable[i] or not bool(result.valid[i]):
+            reasons.append(say("wedge.too_small"))
+        else:
+            reasons.append(size_problem(excavation, rock_weight(excavation, shape.size.volume),
+                                        perimeter.apex_angle(shape.pyramid)))
+    eq = _Governing(result, dry)
+    if stress is not None and stress.acts:
+        eq.add_stress(stress, shapes, reasons, normals, areas, joints, design, weights, water, wet, load)
     wedges = []
     for i, shape in enumerate(shapes):
         weight = rock_weight(excavation, shape.size.volume)
         angle = perimeter.apex_angle(shape.pyramid)
-        reason = None
-        if shape.reason is not None:
-            reason = shape.reason
-        elif not measurable[i] or not bool(result.valid[i]):
-            reason = say("wedge.too_small")
-        else:
-            reason = size_problem(excavation, weight, angle)
-        mode = FailureMode(int(result.mode[i])) if reason is None else FailureMode.NONE
-        sliding = tuple(joints.numbers[int(f)] for f in result.faces[i] if f >= 0) if mode in SLIDING else ()
+        reason = reasons[i]
+        mode = FailureMode(int(eq.mode[i])) if reason is None else FailureMode.NONE
+        sliding = tuple(joints.numbers[int(f)] for f in eq.faces[i] if f >= 0) if mode in SLIDING else ()
         moves = mode in (FailureMode.FALLS, FailureMode.LIFTS) + SLIDING
-        driving = float(result.driving_force[i]) if reason is None else math.nan
+        driving = float(eq.driving_force[i]) if reason is None else math.nan
         if shape.kind == "perimeter":
             dx, dy = shape.centre[0] - centre[0], shape.centre[1] - centre[1]
             name = perimeter_name((dx, dy), trend, plunge)
@@ -428,25 +486,87 @@ def _equilibrium(project, shapes: list[_Shape], joints, frame, trend, plunge, ce
             name = end_name(shape.end, plunge)[0]
         faces = tuple(JointFace(joints.numbers[k], float(joints.dip[k]), float(joints.dip_direction[k]),
                                 float(areas[i, k]), float(shape.size.persistence[k]), float(shape.size.trace[k]),
-                                _value(result.normal_force[i, k], reason), _value(waters[i].per_joint[k], reason),
-                                _value(result.shear_resistance[i, k], reason)) for k in range(3))
-        raises = reason is None and dry is not None and bool(dry.valid[i]) and _higher(result.fs[i], dry.fs[i])
+                                _value(eq.normal_force[i, k], reason), _value(waters[i].per_joint[k], reason),
+                                _value(eq.shear_resistance[i, k], reason)) for k in range(3))
+        raises = (reason is None and dry is not None and bool(dry.valid[i])
+                  and _higher(eq.fs[i], eq.dry_fs[i]))
+        with_stress, without_stress = eq.stress_values(i, reason, stress)
         wedges.append(Wedge(
             number=shape.number, kind=shape.kind, end=shape.end, name=name, code=shape.pyramid.code,
             valid=reason is None, reason=reason,
-            fs=float(result.fs[i]) if reason is None else math.nan, mode=int(mode), sliding_joints=sliding,
+            fs=float(eq.fs[i]) if reason is None else math.nan, mode=int(mode), sliding_joints=sliding,
             volume=shape.size.volume, weight=weight, z_length=0.0 if shape.kind == "end" else shape.size.z_length,
             exposed_area=shape.size.exposed_area,
             required_pressure=float(result.required_pressure[i]) if reason is None else math.nan,
-            resisting_force=_value(result.resisting_force[i], reason), driving_force=driving,
+            resisting_force=_value(eq.resisting_force[i], reason), driving_force=driving,
             shear_force=driving if mode in SLIDING else (0.0 if reason is None else math.nan),
             apex_height=shape.apex_height, apex_angle=angle,
-            direction=tuple(float(v) for v in result.direction[i]) if moves else None,
-            trend=float(result.trend[i]) if moves else None, plunge=float(result.plunge[i]) if moves else None,
+            direction=tuple(float(v) for v in eq.direction[i]) if moves else None,
+            trend=float(eq.trend[i]) if moves else None, plunge=float(eq.plunge[i]) if moves else None,
             joints=faces, segments=shape.segments, apex=shape.apex, outline=shape.outline,
             truncated_by=shape.truncated_by, pieces=shape.pieces, cut_distance=shape.cut_distance,
-            water_raises_fs=raises))
+            water_raises_fs=raises, fs_without_stress=without_stress, fs_with_stress=with_stress,
+            stress_governs=bool(eq.governs[i])))
     return wedges, said
+
+
+class _Governing:
+    """The data of each wedge from the calculation that governs (spec 008, RF-15, RF-16; decision 8 of the spec):
+    those of the equilibrium of OGR-CoreBlock, replaced by those with the field stress where these govern."""
+
+    FIELDS = ("mode", "faces", "direction", "trend", "plunge", "normal_force", "shear_resistance", "resisting_force",
+              "driving_force", "fs")
+
+    def __init__(self, result, dry) -> None:
+        for name in self.FIELDS:
+            setattr(self, name, np.array(getattr(result, name), dtype=float if name != "faces" else int))
+        n = len(self.fs)
+        self.unstressed = self.fs.copy()
+        self.stressed = np.full(n, np.nan)
+        self.governs = np.zeros(n, dtype=bool)
+        self.dry_fs = np.array(dry.fs, dtype=float) if dry is not None else self.fs.copy()
+
+    def add_stress(self, stress: StressContext, shapes, reasons, normals, areas, joints, design, weights, water,
+                   wet: bool, load) -> None:
+        """RF-12 to RF-16: the valid perimeter wedges with the field stress on their joints (and dry, with water)."""
+
+        rows = [i for i, s in enumerate(shapes) if s.kind == "perimeter" and reasons[i] is None
+                and s.size.joint_polygons is not None]
+        if not rows:
+            return
+        count = stress.value.sample_points
+        samples = [joint_samples(shapes[i].size.joint_polygons, shapes[i].size.polygon_joint, count) for i in rows]
+        tensors = [stress.at_global_points(s.centroids) for s in samples]
+        cases = [water[rows]] + ([np.zeros_like(water[rows])] if wet else [])
+        runs = [stressed_equilibrium(normals[rows], areas[rows], samples, tensors, joints.model, design.params,
+                                     design.waviness, design.strength_factor, weights[rows], active,
+                                     seismic=load["seismic"], seismic_direction=load["seismic_direction"])
+                for active in cases]
+        only = stress.value.stressed_only
+        for k, i in enumerate(rows):
+            stressed = float(runs[0].fs[k])
+            self.stressed[i] = stressed
+            if only or _higher(stressed, self.unstressed[i]):
+                self.governs[i] = True
+                for name in self.FIELDS:
+                    getattr(self, name)[i] = getattr(runs[0], name)[k]
+            if wet:  # spec 007, RF-18 with the field stress: the factors of safety given, wet and dry (decision 25)
+                dry_stressed = float(runs[1].fs[k])
+                if only or _higher(dry_stressed, self.dry_fs[i]):
+                    self.dry_fs[i] = dry_stressed
+            elif self.governs[i]:
+                self.dry_fs[i] = self.fs[i]
+
+    def stress_values(self, i: int, reason, stress: StressContext | None) -> tuple[float | None, float | None]:
+        """RF-15, RF-18: the factors of safety with and without the field stress of wedge ``i`` (None without it;
+        the one with it None for a wedge it does not act on)."""
+
+        if stress is None or not stress.acts:
+            return None, None
+        without = float(self.unstressed[i]) if reason is None else math.nan
+        if math.isnan(self.stressed[i]) and reason is None:
+            return None, without
+        return (float(self.stressed[i]) if reason is None else math.nan), without
 
 
 def _higher(wet: float, dry: float) -> bool:

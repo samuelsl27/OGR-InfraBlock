@@ -34,12 +34,13 @@ from ogr_infrablock.gui.joints_window import JointsWindow
 from ogr_infrablock.gui.project_settings import ProjectSettingsDialog
 from ogr_infrablock.gui.said import text_of
 from ogr_infrablock.gui.section_window import SectionWindow
+from ogr_infrablock.gui.stress_window import StressWindow
 from ogr_infrablock.gui.water_window import WaterWindow
 from ogr_infrablock.gui.wedges_window import WedgesWindow
 
 
 class MainWindow(SectionWindow, BoundariesWindow, ExcavationWindow, JointsWindow, WedgesWindow, WaterWindow,
-                 QMainWindow):
+                 StressWindow, QMainWindow):
     def __init__(self, app, project_id: str) -> None:
         super().__init__()
         self.app = app
@@ -198,6 +199,7 @@ class MainWindow(SectionWindow, BoundariesWindow, ExcavationWindow, JointsWindow
         self._show_excavation()
         self._show_joints()
         self._show_wedges()
+        self._show_stress()
         self._show_calculation()
         if self.history_dialog is not None:
             self.history_dialog.refresh()

@@ -163,11 +163,11 @@ def test_rf27_the_sample_of_version_6_opens_and_version_5_opens_with_none():
     from ogr_infrablock.core.project import fileformat
     from ogr_infrablock.core.section.boundaries import Boundaries
 
-    # spec 007 raised the format to version 7: the sample of version 6 opens converted, with its boundaries, and is
+    # spec 007 raised the format to version 7 and spec 008 to 8: the sample of version 6 opens converted, with its boundaries, and is
     # saved as the current one
     loaded = fileformat.from_bytes(_sample("format_v6.ogrib"), UNIT_KEYS)
     assert loaded.converted_from == 6 and loaded.project.section("boundaries") == Boundaries()
-    assert fileformat.to_bytes(loaded.project, loaded.results, "0.0.0", "0.0.0") == _sample("format_v7.ogrib")
+    assert fileformat.to_bytes(loaded.project, loaded.results, "0.0.0", "0.0.0") == _sample("format_v8.ogrib")
     old = fileformat.from_bytes(_sample("format_v5.ogrib"), UNIT_KEYS)
     assert old.converted_from == 5 and old.project.section("boundaries") == Boundaries()
 

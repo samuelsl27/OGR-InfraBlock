@@ -54,6 +54,7 @@ from ogr_infrablock.api.ops.section import (
     section_template,
 )
 from ogr_infrablock.api.ops.settings import settings_get, settings_set
+from ogr_infrablock.api.ops.stress import stress_at, stress_get, stress_set, wedge_stress_get
 from ogr_infrablock.api.ops.water import water_grid_export, water_grid_get, water_grid_read, water_grid_set
 from ogr_infrablock.api.ops.wedges import combinations_compute, wedge_get, wedges_get
 from ogr_infrablock.api.workspace import ApiError
@@ -114,6 +115,11 @@ OPERATIONS: dict[str, Callable] = {
     "water_grid_set": water_grid_set,
     "water_grid_read": water_grid_read,
     "water_grid_export": water_grid_export,
+    # spec 008: the field stress, the stresses at points of the section and on the joint faces of a wedge
+    "stress_get": stress_get,
+    "stress_set": stress_set,
+    "stress_at": stress_at,
+    "wedge_stress_get": wedge_stress_get,
 }
 
 

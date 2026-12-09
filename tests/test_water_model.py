@@ -103,7 +103,7 @@ def test_a_bad_water_datum_is_refused_by_its_path():
 
 def test_rf10_the_grid_is_a_part_of_the_model_with_no_points_by_default():
     assert list(SECTIONS)[:7] == ["settings", "section", "analysis", "excavation", "joints", "boundaries", "water"]
-    assert SECTIONS["water"].since == 7 and fileformat.CURRENT_VERSION == 7
+    assert SECTIONS["water"].since == 7 and fileformat.CURRENT_VERSION >= 7
     value = default_project("metric_kpa").section("water")
     assert value == Water() == WATER.default()
     # decision 10: pore pressure and the local thin plate spline
@@ -148,10 +148,11 @@ def test_a_bad_grid_is_refused_by_its_path():
 # ------------------------------------------------------------ the file (RF-19)
 
 
-def test_rf19_the_sample_of_version_7_goes_and_comes_back_and_version_6_opens_without_water():
-    current = (DATA / "format_v7.ogrib").read_bytes()
-    loaded = fileformat.from_bytes(current, UNIT_KEYS)
-    assert loaded.converted_from is None and loaded.project.section("water") == Water()
+def test_rf19_the_sample_of_version_7_opens_and_version_6_opens_without_water():
+    # spec 008 raised the format to version 8: the sample of version 7 opens converted and saves as the current one
+    loaded = fileformat.from_bytes((DATA / "format_v7.ogrib").read_bytes(), UNIT_KEYS)
+    assert loaded.converted_from == 7 and loaded.project.section("water") == Water()
+    current = (DATA / "format_v8.ogrib").read_bytes()
     assert fileformat.to_bytes(loaded.project, loaded.results, "0.0.0", "0.0.0") == current
     old = fileformat.from_bytes((DATA / "format_v6.ogrib").read_bytes(), UNIT_KEYS)
     assert old.converted_from == 6 and old.project.section("water") == Water()

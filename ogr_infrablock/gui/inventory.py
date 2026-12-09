@@ -53,6 +53,7 @@ INVENTORY: dict[str, Entry] = {
     "water_grid_values": Entry(interface_only="the values written in the view are a preference of the user; "
                                               "water_grid_get gives them"),
     "water_grid": Entry(("water_grid_set",)),
+    "field_stress": Entry(("stress_get", "stress_set")),
     "wedge_info": Entry(("wedges_get",)),
     "compute": Entry(("compute",)),
     "auto_compute": Entry(interface_only="a preference of the user: each operation of the API takes «compute»"),

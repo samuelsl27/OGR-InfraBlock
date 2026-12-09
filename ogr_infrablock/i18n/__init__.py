@@ -7,7 +7,8 @@ are split by where the texts are used: the messages of the core (``es_messages``
 (``es_window``), the project and its settings (``es_project``) and the section of the excavation
 (``es_section``, spec 002), the axis and the mode of analysis (``es_excavation``, spec 003), the joints
 (``es_joints``, spec 004), the wedges (``es_wedges``, spec 005), the surfaces and planes that bound
-them (``es_boundaries``, spec 006) and the water in the joints (``es_water``, spec 007).
+them (``es_boundaries``, spec 006), the water in the joints (``es_water``, spec 007) and the field stress
+(``es_stress``, spec 008).
 :func:`install` gives them to
 ``ogr_ui.i18n`` at start; a key OGR-GUI already translates keeps OGR-GUI's translation (the list of
 keys it would change must be empty: a test says so).
@@ -21,6 +22,7 @@ from ogr_infrablock.i18n.es_joints import ES as _JOINTS
 from ogr_infrablock.i18n.es_messages import ES as _MESSAGES
 from ogr_infrablock.i18n.es_project import ES as _PROJECT
 from ogr_infrablock.i18n.es_section import ES as _SECTION
+from ogr_infrablock.i18n.es_stress import ES as _STRESS
 from ogr_infrablock.i18n.es_water import ES as _WATER
 from ogr_infrablock.i18n.es_wedges import ES as _WEDGES
 from ogr_infrablock.i18n.es_window import ES as _WINDOW
@@ -30,7 +32,7 @@ def spanish() -> dict[str, str]:
     """Every Spanish text of the program, by its English key."""
 
     return {**_MESSAGES, **_WINDOW, **_PROJECT, **_SECTION, **_EXCAVATION, **_JOINTS, **_WEDGES, **_BOUNDARIES,
-            **_WATER}
+            **_WATER, **_STRESS}
 
 
 def install() -> list[str]:

@@ -102,6 +102,9 @@ ACTIONS: tuple[ActionSpec, ...] = (
     # spec 003: the general data of the excavation; Ctrl+D, the shortcut of the reference program
     ActionSpec("input_data", "Input Data...", "analysis", "Ctrl+D",
                "Axis, length, unit weights, seismic force and minimum wedge size of the excavation"),
+    # spec 008: the field stress (RF-1 to RF-9, RF-16), in the menu «Analysis» as in the reference program
+    ActionSpec("field_stress", "Field Stress...", "analysis", "",
+               "The stresses around the excavation that clamp the wedges: their field and their analysis"),
     # spec 007: the grid of water pressures (RF-10), in the menu «Analysis» as in the reference program
     ActionSpec("water_grid", "Water Pressure Grid...", "analysis", "",
                "Points of measured or computed water pressures and how they are interpolated"),

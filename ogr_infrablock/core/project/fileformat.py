@@ -48,8 +48,8 @@ SUFFIX = ".ogrib"
 #: the version this program writes (2: the section of the excavation, spec 002; 3: the settings of the
 #: analysis and the data of the excavation, spec 003; 4: the joints, spec 004; 5: the analysis «wedges»,
 #: spec 005; 6: the surfaces and planes that bound the wedges, spec 006; 7: the water of the joint properties and
-#: the grid of water pressures, spec 007)
-CURRENT_VERSION = 7
+#: the grid of water pressures, spec 007; 8: the field stress, spec 008)
+CURRENT_VERSION = 8
 
 
 def _add_the_section(document: dict) -> dict:
@@ -133,9 +133,21 @@ def _add_the_water(document: dict) -> dict:
     return document
 
 
+def _add_the_stress(document: dict) -> dict:
+    """7 → 8 (spec 008, RF-21): a file of version 7 has no field stress; it takes the default part (not used), as
+    every part that is missing (spec 001, RF-8)."""
+
+    model = document.get("model")
+    if isinstance(model, dict) and "stress" not in model and "stress" in SECTIONS:
+        part = SECTIONS["stress"]
+        document["model"] = {**model, "stress": part.write(part.default())}
+    return document
+
+
 #: version n → the step that turns a file of version n into one of version n + 1
 MIGRATIONS: dict[int, Callable[[dict], dict]] = {1: _add_the_section, 2: _add_the_excavation, 3: _add_the_joints,
-                                                 4: _add_the_wedges, 5: _add_the_boundaries, 6: _add_the_water}
+                                                 4: _add_the_wedges, 5: _add_the_boundaries, 6: _add_the_water,
+                                                 7: _add_the_stress}
 
 _ENVELOPE = ("format", "format_version", "written_by", "units", "model", "results")
 _RESULT = ("model_fingerprint", "program", "ogr_coreblock", "data")
