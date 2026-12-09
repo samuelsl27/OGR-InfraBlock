@@ -206,6 +206,13 @@ class FieldStressDialog(FormDialog):
         self.only.setToolTip(tr("Give the factor of safety with stresses even where it is lower than without them "
                                 "(not for design)"))
         form.addRow(self.only)
+        # spec 009, RF-29: the pressures of the perimeter support as tractions on the boundary of the analysis
+        self.pressures = QCheckBox(tr("Apply pressures as boundary conditions"))
+        self.pressures.setObjectName("stress_pressures")
+        self.pressures.setChecked(bool(data.get("pressures_as_boundary", True)))
+        self.pressures.setToolTip(tr("The support pressures on the perimeter push the boundary of the stress analysis "
+                                     "instead of leaving it free"))
+        form.addRow(self.pressures)
         return group
 
     def _type_changed(self, *_args) -> None:
@@ -247,7 +254,7 @@ class FieldStressDialog(FormDialog):
         return {"use": self.use.isChecked(), "type": self.type.currentData(), "constant": self._group(_CONSTANT),
                 "gravitational": self._group(_GRAVITATIONAL), "poisson": self.boxes["poisson"].internal_value(),
                 "elements": self.elements.value(), "sample_points": self.points.value(),
-                "stressed_only": self.only.isChecked()}
+                "stressed_only": self.only.isChecked(), "pressures_as_boundary": self.pressures.isChecked()}
 
 
 def _without_path(error: FieldError) -> str:

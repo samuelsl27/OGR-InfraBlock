@@ -39,6 +39,7 @@ from ogr_infrablock.gui.wedge_fields import (
     FIELDS,
     rows_of,
     stress_text,
+    support_text,
     truncated_text,
     value_text,
     wedge_title,
@@ -94,8 +95,10 @@ class WedgeInfoWindow(QDialog):
         raised = any(wedge.get("water_raises_fs") for wedge in wedges)
         # spec 008, RF-17, RF-18 (B11): a row with the factors of safety with and without the field stress
         stressed = any(stress_text(wedge, data) for wedge in wedges)
+        # spec 009, RF-26 (B11): a row with the factors of safety with and without the support
+        supported = any(support_text(wedge) for wedge in wedges)
         extra = ([tr("Truncated By")] if cut else []) + ([tr("Water and FS")] if raised else []) + \
-            ([tr("Field Stress")] if stressed else [])
+            ([tr("Field Stress")] if stressed else []) + ([tr("Support")] if supported else [])
         self.table.clear()
         self.table.setColumnCount(len(wedges))
         self.table.setRowCount(len(rows) + len(extra))
@@ -115,6 +118,9 @@ class WedgeInfoWindow(QDialog):
             if stressed:
                 self.table.setItem(len(rows) + (1 if cut else 0) + (1 if raised else 0), column,
                                    QTableWidgetItem(stress_text(wedge, data, cell=True) or "—"))
+            if supported:
+                self.table.setItem(len(rows) + len(extra) - 1, column, QTableWidgetItem(support_text(wedge, cell=True)
+                                                                                         or "—"))
         self.table.resizeColumnsToContents()
         if data is None:
             self.state.setText(tr("The wedges are not computed: use Compute (F9) or Auto Compute"))

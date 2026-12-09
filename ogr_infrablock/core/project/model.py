@@ -19,12 +19,13 @@ from ogr_infrablock.core.project.sections import SECTIONS, register
 from ogr_infrablock.core.section.boundaries import BOUNDARIES
 from ogr_infrablock.core.section.model import SECTION
 from ogr_infrablock.core.stress.model import STRESS
+from ogr_infrablock.core.support.model import SUPPORT
 from ogr_infrablock.core.water.model import WATER
 
 # the parts of the model each spec brings, in the order of the work flow (after «settings», which
 # registers itself): spec 002, the section of the excavation; spec 003, the settings of the analysis
 # and the data of the excavation; spec 004, the joints; spec 006, the surfaces and planes that bound the wedges;
-# spec 007, the grid of water pressures; spec 008, the field stress
+# spec 007, the grid of water pressures; spec 008, the field stress; spec 009, the support
 register(SECTION)
 register(ANALYSIS)
 register(EXCAVATION)
@@ -32,6 +33,7 @@ register(JOINTS)
 register(BOUNDARIES)
 register(WATER)
 register(STRESS)
+register(SUPPORT)
 
 
 @dataclass(frozen=True)

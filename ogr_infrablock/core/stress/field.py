@@ -152,6 +152,18 @@ def _notes(project, value: FieldStress, far, elements: bem.Elements) -> list[Sai
     return notes
 
 
+def support_pressures(project, elements: bem.Elements) -> np.ndarray | None:
+    """Spec 009, RF-29: the pressure of the perimeter support on each element (kPa), when the field stress takes the
+    pressures as boundary conditions; None without them."""
+
+    from ogr_infrablock.core.support.layout import Contour, pressure_at
+
+    pressures = project.section("support").pressures
+    if not project.section("stress").pressures_as_boundary or not pressures:
+        return None
+    return pressure_at(Contour(project.section("section").vertices), pressures, elements.centres)
+
+
 def stress_context(project) -> StressContext:
     """RF-2, RF-4, RF-6 to RF-8, RF-11, RF-22: the field stress of ``project``, solved around its section when it
     is used and can act."""
@@ -166,6 +178,6 @@ def stress_context(project) -> StressContext:
         return StressContext(value, False, frame, notes=(reason,), reason=reason)
     far, key = far_field(project, frame)
     boundary = bem.boundary(section.vertices, value.elements, value.poisson)
-    solution = bem.solve(boundary, far, key)
+    solution = bem.solve(boundary, far, key, support_pressures(project, boundary.elements))
     notes = _notes(project, value, far, boundary.elements)
     return StressContext(value, True, frame, solution, tuple(notes), far_key=key)

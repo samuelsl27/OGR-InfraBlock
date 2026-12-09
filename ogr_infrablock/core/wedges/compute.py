@@ -27,6 +27,13 @@ them, if the user asks), with the data of the calculation that governs, and both
 RF-16, RF-18). The end wedges have no field stress (RF-17) and the required support pressure is that without it
 (RF-23); both are said in the notes, with those of the field (RF-7, RF-22; decision 20).
 
+Spec 009: with support installed, the wedges are computed first without it (their factor of safety without support,
+RF-26) and then with it (``core.wedges.support``): the weight of the shotcrete and the active pressures in the active
+forces, the bolts, the shotcrete and the passive pressures in the passive ones; the bolts for the direction each wedge
+moves with the active forces (``sliding_direction``), in every case of the batch (with water, dry too) and with the
+field stress (RF-30). The data of a wedge are those with support, and the bolts that act are a datum of the result
+(RF-25).
+
 Units: forces and weights in kN, pressures and stresses in kPa, lengths in m, areas in m², volumes in m³,
 angles in degrees; directions in the global axes x East, y North, z up.
 """
@@ -34,11 +41,11 @@ angles in degrees; directions in the global axes x East, y North, z up.
 from __future__ import annotations
 
 import math
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from typing import Any
 
 import numpy as np
-from ogr_coreblock.mechanics import FailureMode, block_equilibrium
+from ogr_coreblock.mechanics import FailureMode, block_equilibrium, sliding_direction
 from ogr_coreblock.orientation import Code
 
 from ogr_infrablock.core.excavation.calculation import equilibrium_arguments, rock_weight, size_problem
@@ -55,6 +62,7 @@ from ogr_infrablock.core.water.pressure import PressureField, water_context, wat
 from ogr_infrablock.core.wedges import ends, perimeter, truncation
 from ogr_infrablock.core.wedges.solid import cut_solid, measures, perimeter_solid
 from ogr_infrablock.core.wedges.stress import stressed_equilibrium
+from ogr_infrablock.core.wedges.support import bolt_data, support_context, wedge_loads
 from ogr_infrablock.core.wedges.water import DRY, wedge_water
 
 #: RF-17: a wedge of less volume than this (m³) is too small to be a wedge
@@ -101,7 +109,10 @@ class Wedge:
 
     Spec 008, RF-15, RF-18: ``fs_without_stress`` and ``fs_with_stress``, its factors of safety without and with the
     field stress (None when the stresses are not used, and the one with them for an end wedge); ``stress_governs``,
-    the one with stresses is the one given (and its data those of the wedge)."""
+    the one with stresses is the one given (and its data those of the wedge).
+
+    Spec 009, RF-26: ``fs_unsupported``, its factor of safety without support (None when no support acts on it), and
+    ``supported``, some support acts on it."""
 
     number: int
     kind: str
@@ -137,6 +148,8 @@ class Wedge:
     fs_without_stress: float | None = None
     fs_with_stress: float | None = None
     stress_governs: bool = False
+    fs_unsupported: float | None = None
+    supported: bool = False
 
     @property
     def code_text(self) -> str:
@@ -164,7 +177,8 @@ class Wedge:
                 "truncated_by": list(self.truncated_by), "pieces": [piece.data() for piece in self.pieces],
                 "cut_distance": self.cut_distance, "water_raises_fs": self.water_raises_fs,
                 "fs_without_stress": self.fs_without_stress, "fs_with_stress": self.fs_with_stress,
-                "stress_governs": self.stress_governs}
+                "stress_governs": self.stress_governs, "fs_unsupported": self.fs_unsupported,
+                "supported": self.supported}
 
 
 @dataclass(frozen=True)
@@ -184,6 +198,7 @@ class WedgeSet:
     segments: tuple[dict, ...] = ()
     critical: dict = field(default_factory=lambda: {"min_fs": None, "max_pressure": None})
     stress: dict | None = None
+    bolts: tuple[dict, ...] = ()
 
     def wedge(self, number: int) -> Wedge | None:
         return next((w for w in self.wedges if w.number == number), None)
@@ -197,7 +212,8 @@ class WedgeSet:
                 "seismic": seismic, "wedges": [w.data() for w in self.wedges],
                 "not_formed": [{"code": code, "reason": reason.as_dict()} for code, reason in self.not_formed],
                 "segments": [dict(s) for s in self.segments], "critical": dict(self.critical),
-                "stress": None if self.stress is None else dict(self.stress)}
+                "stress": None if self.stress is None else dict(self.stress),
+                "bolts": [dict(b) for b in self.bolts]}
 
 
 # ------------------------------------------------------------ the shapes
@@ -221,6 +237,7 @@ class _Shape:
     pieces: tuple = ()
     cut_distance: float | None = None
     reason: Said | None = None  # why it is not valid, known before its equilibrium
+    solid: Any = None  # its half-spaces (``solid.Solid``): where spec 009 crosses it with the bolts
 
 
 def _cut_by(size) -> tuple[str, ...]:
@@ -241,7 +258,8 @@ def _perimeter_cut(section, frame, numbers, code, shape, where, cuts):
     if not pieces:
         return None
     try:
-        size = measures(cut_solid(pieces, shape, where.apex, frame, numbers), frame)
+        solid = cut_solid(pieces, shape, where.apex, frame, numbers)
+        size = measures(solid, frame)
     except ValueError:  # a piece the triangulation cannot cut into triangles (plan, «Riesgos»)
         return say("wedge.cut_failed", number=code + 1)
     by = _cut_by(size)
@@ -250,7 +268,7 @@ def _perimeter_cut(section, frame, numbers, code, shape, where, cuts):
     height = max(perimeter.apex_height(section, point) for piece in pieces for point in piece.points)
     segments = tuple(sorted({s for piece in pieces for side in piece.sides if side.kind == truncation.EXCAVATION
                              for s in side.segments}))
-    return size, height, segments, tuple(pieces), by
+    return size, height, segments, tuple(pieces), by, solid
 
 
 def _perimeter_shapes(section, frame, normals, numbers, cuts=()) -> tuple[list[_Shape], list[tuple[str, Said]],
@@ -266,7 +284,8 @@ def _perimeter_shapes(section, frame, normals, numbers, cuts=()) -> tuple[list[_
         if where is None:
             not_formed.append((perimeter.code_text(code), say("wedge.no_room")))
             continue
-        size = measures(perimeter_solid(where, shape, frame, numbers), frame)
+        solid = perimeter_solid(where, shape, frame, numbers)
+        size = measures(solid, frame)
         if size.code != int(Code.OK) and size.code not in (int(Code.FLAT_BLOCK), int(Code.EMPTY_BLOCK)):
             not_formed.append((perimeter.code_text(code), say("wedge.no_room")))
             continue
@@ -276,9 +295,9 @@ def _perimeter_shapes(section, frame, normals, numbers, cuts=()) -> tuple[list[_
         if isinstance(cut, Said):
             notes.append(cut)
         elif cut is not None:
-            size, height, segments, pieces, by = cut
+            size, height, segments, pieces, by, solid = cut
         shapes.append(_Shape(code + 1, "perimeter", None, shape, size, height, (where.apex[0], where.apex[1], 0.0),
-                             where.outline, segments, centre, by, pieces))
+                             where.outline, segments, centre, by, pieces, solid=solid))
     return shapes, not_formed, notes
 
 
@@ -297,7 +316,8 @@ def _end_shapes(section, frame, normals, numbers, planes=None) -> tuple[list[_Sh
         number = 9 if end == "near" else 10
         plane = planes.get(end)
         cut = plane if plane is not None and plane[0] < face.h else None  # beyond the apex it cuts nothing
-        size = measures(ends.end_solid(shape, frame, end, face, numbers, cut=cut), frame)
+        solid = ends.end_solid(shape, frame, end, face, numbers, cut=cut)
+        size = measures(solid, frame)
         height, by, reason = face.h, (), None
         if cut is not None:
             height, by = cut[0], (cut[1],)
@@ -305,7 +325,7 @@ def _end_shapes(section, frame, normals, numbers, planes=None) -> tuple[list[_Sh
                 reason = say("wedge.truncated_away")
         shapes.append(_Shape(number, "end", end, shape, size, height,
                              (face.apex[0], face.apex[1], ends.ENDS[end] * face.h), face.vertices, (), face.apex,
-                             by, (), None if cut is None else float(cut[0]), reason))
+                             by, (), None if cut is None else float(cut[0]), reason, solid))
     return shapes, notes
 
 
@@ -344,12 +364,20 @@ def compute_wedges(project) -> WedgeSet:
         direction = load["seismic_direction"]
         seismic = (float(load["seismic"]), None if direction is None else tuple(float(v) for v in direction))
     stress = stress_context(project)
-    wedges, said = _equilibrium(project, shapes, joints, frame, trend, plunge, centre, stress)
+    wedges, said, bolts = _equilibrium(project, shapes, joints, frame, trend, plunge, centre, stress)
+    support = support_context(project)
+    if support is not None:
+        loads = [wedge_loads(support, s, frame) if s.reason is None else None for s in shapes]
+        if any(load is not None for load in loads):
+            unsupported = wedges
+            wedges, said, bolts = _equilibrium(project, shapes, joints, frame, trend, plunge, centre, stress, loads)
+            wedges = [replace(w, fs_unsupported=(u.fs if load is not None else None), supported=load is not None)
+                      for w, u, load in zip(wedges, unsupported, loads)]
     notes += said
     notes += _stress_notes(stress, wedges)
     used = None if not stress.value.use else {"acts": stress.acts, "elements": stress.elements}
     return WedgeSet(combination, tuple(wedges), tuple(not_formed), tuple(notes), seismic,
-                    _segments(wedges, len(section_value.vertices)), _critical(wedges), used)
+                    _segments(wedges, len(section_value.vertices)), _critical(wedges), used, tuple(bolts))
 
 
 def perimeter_shapes(project) -> list[_Shape]:
@@ -428,13 +456,14 @@ def _rows(result, rows: slice):
 
 
 def _equilibrium(project, shapes: list[_Shape], joints, frame, trend, plunge, centre,
-                 stress: StressContext | None = None) -> tuple[list[Wedge], list[Said]]:
+                 stress: StressContext | None = None, loads=None) -> tuple[list[Wedge], list[Said], list[dict]]:
     """RF-13 to RF-17: the equilibrium of every wedge in one batch, and its data; spec 007: with the water of its
     joints, and dry in the same batch when there is water (RF-18); spec 008: the perimeter wedges again with the
-    field stress when it acts (RF-13 to RF-16)."""
+    field stress when it acts (RF-13 to RF-16); spec 009: with the support ``loads`` of each wedge (None: none),
+    and the data of the bolts that act (RF-25, RF-30)."""
 
     if not shapes:
-        return [], []
+        return [], [], []
     options = project.section("analysis")
     excavation = project.section("excavation")
     design = design_wedge_joints(project)
@@ -450,10 +479,26 @@ def _equilibrium(project, shapes: list[_Shape], joints, frame, trend, plunge, ce
     copies = 2 if wet else 1  # spec 007, RF-18: the same wedges dry, after them
     normals = np.array([s.pyramid.normals for s in shapes])
     exposed = np.array([s.size.exposed for s in shapes])
+    loads = [load if measurable[i] else None for i, load in enumerate(loads)] if loads else [None] * n
+    extra = np.array([load.active if load is not None else np.zeros(3) for load in loads])
+    fixed = np.array([load.passive if load is not None else np.zeros(3) for load in loads])
+    tiled_normals = np.tile(normals, (copies, 1, 1))
+    tiled_weights = np.tile(np.where(measurable, weights, 1.0), copies)
+    active = np.vstack([water + extra, extra])[:copies * n]
+    passive = np.tile(fixed, (copies, 1))
+    if any(load is not None and load.bolts is not None for load in loads):
+        # spec 009, RF-30: the bolts for the direction each case moves with its active forces
+        move = sliding_direction(tiled_normals, tiled_weights, active, seismic=load["seismic"],
+                                 seismic_direction=load["seismic_direction"])
+        direction = np.asarray(move.direction, dtype=float)
+        for i, support in enumerate(loads):
+            if support is not None and support.bolts is not None:
+                cases = [c * n + i for c in range(copies)]
+                passive[cases] += support.bolt_passive(direction[cases])
     both = block_equilibrium(
-        np.tile(normals, (copies, 1, 1)), np.tile(np.where(measurable[:, None], areas, 1.0), (copies, 1)),
-        joints.model, design.params, design.waviness, np.tile(np.where(measurable, weights, 1.0), copies),
-        np.vstack([water, np.zeros_like(water)])[:copies * n], seismic=load["seismic"],
+        tiled_normals, np.tile(np.where(measurable[:, None], areas, 1.0), (copies, 1)),
+        joints.model, design.params, design.waviness, tiled_weights,
+        active, passive, seismic=load["seismic"],
         seismic_direction=load["seismic_direction"], exposed=np.tile(exposed, (copies, 1)),
         design_fs=load["design_fs"], strength_factor=design.strength_factor)
     result = _rows(both, slice(0, n)) if wet else both
@@ -469,8 +514,8 @@ def _equilibrium(project, shapes: list[_Shape], joints, frame, trend, plunge, ce
                                         perimeter.apex_angle(shape.pyramid)))
     eq = _Governing(result, dry)
     if stress is not None and stress.acts:
-        eq.add_stress(stress, shapes, reasons, normals, areas, joints, design, weights, water, wet, load)
-    wedges = []
+        eq.add_stress(stress, shapes, reasons, normals, areas, joints, design, weights, water, wet, load, loads)
+    wedges, bolts = [], []
     for i, shape in enumerate(shapes):
         weight = rock_weight(excavation, shape.size.volume)
         angle = perimeter.apex_angle(shape.pyramid)
@@ -507,7 +552,10 @@ def _equilibrium(project, shapes: list[_Shape], joints, frame, trend, plunge, ce
             truncated_by=shape.truncated_by, pieces=shape.pieces, cut_distance=shape.cut_distance,
             water_raises_fs=raises, fs_without_stress=without_stress, fs_with_stress=with_stress,
             stress_governs=bool(eq.governs[i])))
-    return wedges, said
+        if reason is None and loads[i] is not None and loads[i].bolts is not None:
+            moving = eq.direction[i] if moves else np.full(3, np.nan)
+            bolts += bolt_data(shape.number, loads[i].bolts, moving)
+    return wedges, said, bolts
 
 
 class _Governing:
@@ -527,8 +575,9 @@ class _Governing:
         self.dry_fs = np.array(dry.fs, dtype=float) if dry is not None else self.fs.copy()
 
     def add_stress(self, stress: StressContext, shapes, reasons, normals, areas, joints, design, weights, water,
-                   wet: bool, load) -> None:
-        """RF-12 to RF-16: the valid perimeter wedges with the field stress on their joints (and dry, with water)."""
+                   wet: bool, load, loads=None) -> None:
+        """RF-12 to RF-16: the valid perimeter wedges with the field stress on their joints (and dry, with water);
+        spec 009, RF-30: with their support."""
 
         rows = [i for i, s in enumerate(shapes) if s.kind == "perimeter" and reasons[i] is None
                 and s.size.joint_polygons is not None]
@@ -537,10 +586,22 @@ class _Governing:
         count = stress.value.sample_points
         samples = [joint_samples(shapes[i].size.joint_polygons, shapes[i].size.polygon_joint, count) for i in rows]
         tensors = [stress.at_global_points(s.centroids) for s in samples]
-        cases = [water[rows]] + ([np.zeros_like(water[rows])] if wet else [])
+        supports = [loads[i] if loads else None for i in rows]
+        extra = np.array([s.active if s is not None else np.zeros(3) for s in supports])
+        fixed = np.array([s.passive if s is not None else np.zeros(3) for s in supports])
+
+        def passive(direction):
+            out = fixed.copy()
+            for k, s in enumerate(supports):
+                if s is not None and s.bolts is not None:
+                    out[k] += s.bolt_passive(direction[k])[0]
+            return out
+
+        cases = [water[rows] + extra] + ([extra] if wet else [])
         runs = [stressed_equilibrium(normals[rows], areas[rows], samples, tensors, joints.model, design.params,
                                      design.waviness, design.strength_factor, weights[rows], active,
-                                     seismic=load["seismic"], seismic_direction=load["seismic_direction"])
+                                     seismic=load["seismic"], seismic_direction=load["seismic_direction"],
+                                     passive=passive if any(s is not None for s in supports) else None)
                 for active in cases]
         only = stress.value.stressed_only
         for k, i in enumerate(rows):

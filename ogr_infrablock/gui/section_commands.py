@@ -24,7 +24,9 @@ from ogr_ui.i18n import tr
 Point = tuple[float, float]
 
 #: the word each option letter stands for, in the prompts (English keys of ``tr()``)
-LETTER_WORDS = {"u": "undo", "c": "close", "t": "table", "i": "circle", "a": "arc"}
+LETTER_WORDS = {"u": "undo", "c": "close", "t": "table", "i": "circle", "a": "arc",
+                # spec 009, decision 10: a stretch of the contour being picked turned round
+                "r": "reverse"}
 
 
 def prompt_text(text: str, letters, enter: bool | str = False) -> str:

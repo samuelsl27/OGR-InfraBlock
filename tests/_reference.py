@@ -348,3 +348,29 @@ STRESS_TUTORIAL: dict[int, dict[str, float]] = {
 MANUAL_STRESS_SECTION: tuple[tuple[float, float], ...] = ((-2.5, 0.0), (2.5, 0.0), (2.5, 5.0), (-2.5, 5.0))
 MANUAL_STRESS_JOINTS = ((45.0, 180.0), (45.0, 60.0), (45.0, 300.0))
 MANUAL_STRESS = {"volume": 5.208, "area": 5.103, "normal_stress": 150.0, "resultant": 1623.75, "fs": 0.46}
+
+# ------------------------------------------------------------ spec 009: the support
+
+#: the example of its theory manual (§7): a square tunnel of 3 m towards the North, joints 45/000, 45/060 and 45/300
+#: (φ 35°, nothing else), γ 2.7 t/m³ and a rock bolt of 10 t placed vertically through the centre of the roof wedge,
+#: with the cosine efficiency: its roof wedge of 3.375 m³, faces of 5.5114 m², the efficiency 0.7071 and FS 0.933
+#: (taken here as 27 kN/m³ and 100 kN: the same ratio)
+MANUAL_SUPPORT_SECTION: tuple[tuple[float, float], ...] = ((-1.5, 0.0), (1.5, 0.0), (1.5, 3.0), (-1.5, 3.0))
+MANUAL_SUPPORT_JOINTS = ((45.0, 0.0), (45.0, 60.0), (45.0, 300.0))
+MANUAL_SUPPORT = {"volume": 3.375, "area": 5.5114, "efficiency": 0.7071, "fs": 0.933}
+
+#: its tutorial of perimeter support (the quick-start tutorial with a pattern of 5 m normal to the boundary from the
+#: vertex (277.5, 306) to the vertex (264.5, 303), anticlockwise): the factors of safety of the roof [8], lower left
+#: [6] and lower right [3] wedges in its text and its pictures — a mechanically anchored bolt of 0.1 MN with the
+#: default spacing of 1.5 × 2.5 m and with 2 × 2 m; then a swellex bolt (0.1, 0.05 MN, 0.12 MN/m) at 2 × 2 m with a
+#: layer of shotcrete between the same vertices, of 1 MPa and of 0.5 MPa (10 cm, 0.026 MN/m³)
+SUPPORT_TUTORIAL_POINTS = ((277.5, 306.0), (264.5, 303.0))
+SUPPORT_TUTORIAL: dict[str, dict[int, float]] = {
+    "mechanical 1.5 x 2.5": {8: 0.791, 6: 0.607, 3: 2.511},
+    "mechanical 2 x 2": {8: 0.716, 6: 0.565, 3: 2.379},
+    "swellex 2 x 2, shotcrete 1 MPa": {8: 3.482, 6: 2.379, 3: 7.695},
+    "swellex 2 x 2, shotcrete 0.5 MPa": {8: 2.053, 6: 1.450, 3: 4.927},
+}
+#: the bolt of its picture of a data tip (the first case): 0.08 m in the wedge (2 %), 4.92 m anchored (98 %), tensile,
+#: a support force of 0.088 MN and an efficiency of 0.8754
+SUPPORT_TUTORIAL_BOLT = {"inside": 0.08, "anchored": 4.92, "failure": "tensile", "force": 0.088, "efficiency": 0.8754}

@@ -26,6 +26,8 @@ from ogr_infrablock.api.ops.joints import STEPS as JOINT_STEPS
 from ogr_infrablock.api.ops.section import STEPS as SECTION_STEPS
 from ogr_infrablock.api.ops.settings import STEP
 from ogr_infrablock.api.ops.stress import STEP as STRESS_STEP
+from ogr_infrablock.api.ops.support import ITEM_NAMES as SUPPORT_ITEMS
+from ogr_infrablock.api.ops.support import STEPS as SUPPORT_STEPS
 from ogr_infrablock.api.ops.water import STEP as WATER_STEP
 from ogr_infrablock.api.ops.wedges import COLUMNS, FAILURE_MODES, WORDS
 from ogr_infrablock.core.excavation.naming import NAMES as WEDGE_NAMES
@@ -39,7 +41,10 @@ from ogr_infrablock.gui.combination_analyzer import FILTER_TEXTS, SORT_TEXTS, WO
 from ogr_infrablock.gui.dxf_dialog import TARGET_TEXTS
 from ogr_infrablock.gui.water_grid_dialog import KIND_TEXTS as GRID_KINDS
 from ogr_infrablock.gui.water_grid_dialog import METHOD_TEXTS
-from ogr_infrablock.gui.wedge_fields import CUT_TEXTS, FIELDS, STRESS_TEXTS
+from ogr_infrablock.gui.bolt_info import COLUMNS as BOLT_COLUMNS
+from ogr_infrablock.gui.bolt_info import FAILURE_TEXTS, SOURCE_TEXTS
+from ogr_infrablock.gui.support_dialogs import END_ORIENTATION_TEXTS, END_TEXTS, ORIENTATION_TEXTS, SHAFT_END_TEXTS
+from ogr_infrablock.gui.wedge_fields import CUT_TEXTS, FIELDS, STRESS_TEXTS, SUPPORT_TEXTS
 from ogr_infrablock.gui.import_joints import KIND_TEXTS
 from ogr_infrablock.gui.input_data import DIRECTION_TEXTS
 from ogr_infrablock.gui.section_commands import LETTER_WORDS
@@ -60,6 +65,11 @@ EXCEPTIONS: dict[tuple[str, str], str] = {
     ("core/project/fileformat.py", "results.{}"): _PATH,
     ("core/project/fileformat.py", "{}.data"): _PATH,
     ("core/project/model.py", "defaults.{}"): _PATH,
+    ("gui/support_dialogs.py", "shotcrete{}"): "the key of a new shotcrete property, never shown",
+    ("api/ops/support.py", "bolt_properties[{}]"): _PATH,
+    ("api/ops/support.py", "shotcrete_properties[{}]"): _PATH,
+    ("api/ops/support.py", "items[{}][0]"): _PATH,
+    ("api/ops/support.py", "items[{}][1]"): _PATH,
     ("core/project/sections.py", "{}.analyses"): _PATH,
     ("core/project/sections.py", "{}.analyses.{}"): _PATH,
     ("core/section/model.py", "{}.vertices"): _PATH,
@@ -117,6 +127,11 @@ def declared_keys(messages=MESSAGES) -> set[str]:
     keys |= set(GRID_KINDS.values()) | set(METHOD_TEXTS.values())
     # spec 008: the types of field stress
     keys |= set(STRESS_TYPES.values()) | {STRESS_STEP} | set(STRESS_TEXTS.values())
+    # spec 009: the steps of the support and the names of its items
+    keys |= set(SUPPORT_STEPS.values()) | set(SUPPORT_ITEMS.values())
+    keys |= set(ORIENTATION_TEXTS.values()) | set(END_ORIENTATION_TEXTS.values()) | set(END_TEXTS.values())
+    keys |= set(SHAFT_END_TEXTS.values()) | {text for _, text, _ in BOLT_COLUMNS} | set(FAILURE_TEXTS.values())
+    keys |= set(SOURCE_TEXTS.values()) | set(SUPPORT_TEXTS.values())
     return keys
 
 
@@ -177,7 +192,7 @@ def test_spanish_rebuilds_the_window_with_the_same_project_and_history():
         (new,) = app.windows()
         assert new is not window and new.project_id == project_id and new.document is document
         assert [a.text() for a in new.menuBar().actions()] == ["Archivo", "Editar", "Ver", "Análisis", "Geometría",
-                                                               "Juntas", "Ventana", "Ayuda"]
+                                                               "Juntas", "Sostenimiento", "Ventana", "Ayuda"]
         assert new.actions_by_key["undo"].text() == "Deshacer: Ajustes del proyecto"
         assert new.document.history.steps() == ["Project settings"] and new.isWindowModified()
         assert new.calc_label.text() == "Listo"

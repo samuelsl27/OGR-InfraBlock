@@ -83,6 +83,10 @@ class SectionView(QWidget):
         self.water_points: tuple = ()
         self.water_labels: tuple = ()
         self.preview: list = []
+        #: spec 009, RF-1, RF-2: what the view is — the section, or one of the two support designers — and what the
+        #: designer draws (``support_drawing.Scene``), None in the section
+        self.mode = "section"
+        self.scene = None
         self.selected: set[int] = set()
         self.markers: list = []
         self.empty_text = ""
@@ -184,6 +188,8 @@ class SectionView(QWidget):
 
         points = list(self.section) + list(self.preview) + list(self.ground) + list(self.truncation)
         points += list(self.water_points)  # spec 007, RF-15: the grid is part of the model shown
+        if self.scene is not None:  # spec 009: the wedges and the bolts of a designer
+            points += list(self.scene.extent())
         if points:
             xs, ys = [p[0] for p in points], [p[1] for p in points]
             x0, y0, x1, y1 = min(xs), min(ys), max(xs), max(ys)
@@ -361,6 +367,10 @@ class SectionView(QWidget):
             painter.drawText(self.rect(), Qt.AlignmentFlag.AlignCenter, self.empty_text)
         self._paint_boundaries(painter)
         self._paint_water_grid(painter)
+        if self.scene is not None:
+            from ogr_infrablock.gui.support_drawing import paint_scene
+
+            paint_scene(painter, self, self.scene)
         if self.preview:
             painter.setPen(QPen(accent, 1.6))
             path = QPainterPath(self.to_screen(*self.preview[0]))

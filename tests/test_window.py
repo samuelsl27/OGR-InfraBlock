@@ -41,7 +41,8 @@ def test_the_program_starts_with_the_default_project_and_every_action_in_a_menu(
         assert menus.unreachable(window, window.actions_by_key) == []
         assert menus.silent_disabled(window, window.actions_by_key) == []
         assert menus.silent_disabled(window) == []
-        assert _menu_titles(window) == ["File", "Edit", "View", "Analysis", "Geometry", "Joints", "Window", "Help"]
+        assert _menu_titles(window) == ["File", "Edit", "View", "Analysis", "Geometry", "Joints", "Support", "Window",
+                                    "Help"]
         file_menu = [a.text() for a in window.menus["file"].actions() if not a.isSeparator()]
         assert file_menu == ["New", "Open...", "Open Recent", "Open File Location", "Save", "Save As...",
                              "Import DXF...", "Export DXF...", "Close", "Preferences...", "Exit"]  # DXF: spec 002
@@ -66,7 +67,11 @@ def test_the_file_menu_has_the_shortcuts_of_the_spec():
                   # spec 003, RF-25: «Input Data», as the reference program
                   "input_data": "Ctrl+D",
                   # spec 005, RF-22: «Wedge Information», as the reference program
-                  "wedge_info": "Ctrl+I"}
+                  "wedge_info": "Ctrl+I",
+                  # spec 009, RF-1, RF-2: the section and the two designers, as the reference program; the letter
+                  # that turns round a stretch being picked (decision 10)
+                  "opening_section_view": "Ctrl+1", "perimeter_designer": "Ctrl+7", "end_designer": "Ctrl+8",
+                  "reverse_direction": "R"}
         have = {key: window.actions_by_key[key].shortcut().toString() for key in wanted}
         assert have == wanted
         others = [a.shortcut().toString() for key, a in window.actions_by_key.items() if key not in wanted]

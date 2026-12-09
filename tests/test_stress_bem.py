@@ -189,3 +189,30 @@ def test_rf11_the_boundary_is_factorised_once_and_a_field_solved_once():
     assert one is two and bem.counts()["solved"] == before["solved"] + 1
     # another number of elements or another ν: another boundary
     assert bem.boundary(vertices, 64, 0.25) is not first and bem.boundary(vertices, 32, 0.3) is not first
+
+
+# ------------------------------------------------------------ spec 009, RF-29: the support pressure on the boundary
+
+
+def test_spec009_rf29_a_pressure_in_the_hole_gives_lames_solution():
+    # a circular hole without field pushed from inside with p: σr = p·a²/r², σθ = −p·a²/r² (Lamé; Jaeger, Cook and
+    # Zimmerman 2007), compression positive; and the field superposes (the problem is linear)
+    p = 100.0
+    boundary = bem.boundary(_circle(200), 200, 0.25)
+    solution = bem.solve(boundary, bem.constant_field(np.zeros((3, 3))), pressure=np.full(200, p))
+    for r in (1.02, 1.5, 3.0):
+        theta = np.linspace(0.0, 2.0 * math.pi, 13)[:-1]
+        points = np.column_stack([r * np.cos(theta), r * np.sin(theta)])
+        stress = solution.at(points)
+        c, s = np.cos(theta), np.sin(theta)
+        radial = c * c * stress[:, 0, 0] + 2 * s * c * stress[:, 0, 1] + s * s * stress[:, 1, 1]
+        hoop = s * s * stress[:, 0, 0] - 2 * s * c * stress[:, 0, 1] + c * c * stress[:, 1, 1]
+        expected = p / (r * r)
+        assert np.allclose(radial, expected, rtol=0.02, atol=0.02 * p), (r, radial)
+        assert np.allclose(hoop, -expected, rtol=0.02, atol=0.02 * p), (r, hoop)
+    with_field = bem.solve(boundary, bem.constant_field(FIELD), pressure=np.full(200, p)).at([[1.5, 0.3]])
+    alone = bem.solve(boundary, bem.constant_field(FIELD)).at([[1.5, 0.3]])
+    assert np.allclose(with_field - alone, solution.at([[1.5, 0.3]]), atol=1e-9)
+    # no pressure is the free boundary, and the same solution is kept
+    assert bem.solve(boundary, bem.constant_field(FIELD), ("f",), np.zeros(200)) is \
+        bem.solve(boundary, bem.constant_field(FIELD), ("f",))

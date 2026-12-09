@@ -113,6 +113,9 @@ se dice qué muestran en una excavación.
   perímetro, de frente, las de FS < diseño, o una a una por casillas.
 - **RF-13** (ubicuo): EL SISTEMA tendrá en el panel «Bolt Visibility»/«Bulones visibles» (spec 009,
   RF-27).
+  Recibido de la spec 009 (2026-12-09, su decisión 11): mover los bulones sueltos en la vista 3D (su RF-14) y
+  los bulones dibujados en 3D con su visibilidad (la parte 3D de su RF-27); la 009 da su posición en el resultado
+  («bolts»: cabeza y final de cada bulón que actúa) y en el modelo.
 - **RF-14** (ubicuo): EL SISTEMA tendrá en el panel un deslizador «Wedge Translation»/«Separar cuñas»
   que mueve todas las cuñas en su dirección de deslizamiento, hacia fuera o hacia dentro del hueco,
   con un botón que las devuelve a su sitio, y Mayús/Ctrl con la rueda para moverlas a pasos grandes

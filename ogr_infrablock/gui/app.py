@@ -47,6 +47,9 @@ WEDGE_FIELDS_KEY = "wedge_fields"
 WATER_VALUES_KEY = "water_grid_values"
 #: spec 008, RF-1: whether the user hid the warning of the field stress
 STRESS_WARNING_KEY = "field_stress_warning"
+#: spec 009, RF-25, RF-27: the columns of «Bolt Information» and the bolts the designers draw
+BOLT_FIELDS_KEY = "bolt_fields"
+BOLT_VISIBILITY_KEY = "bolt_visibility"
 
 
 def preferences() -> Preferences:
@@ -112,6 +115,36 @@ class InfraBlockApp:
 
     def set_water_grid_values(self, on: bool) -> None:
         self._set(WATER_VALUES_KEY, "true" if on else "false")
+        for window in self.windows():
+            window.refresh()
+
+    def bolt_fields(self) -> list[str]:
+        """Spec 009, RF-25: the columns of «Bolt Information» (all of them until the user chooses)."""
+
+        from ogr_infrablock.gui.bolt_info import COLUMN_KEYS
+
+        text = self._get(BOLT_FIELDS_KEY)
+        try:
+            value = json.loads(text) if text else None
+        except (TypeError, ValueError):
+            value = None
+        return [str(k) for k in value] if isinstance(value, list) else list(COLUMN_KEYS)
+
+    def set_bolt_fields(self, keys) -> None:
+        self._set(BOLT_FIELDS_KEY, json.dumps(list(keys)))
+        for window in self.windows():
+            window.refresh()
+
+    def bolt_visibility(self) -> str:
+        """Spec 009, RF-27: the bolts the designers draw: those that cross a wedge (by default), all or none."""
+
+        from ogr_infrablock.gui.support_drawing import VISIBILITY
+
+        value = self._get(BOLT_VISIBILITY_KEY)
+        return value if value in VISIBILITY else VISIBILITY[0]
+
+    def set_bolt_visibility(self, value: str) -> None:
+        self._set(BOLT_VISIBILITY_KEY, value)
         for window in self.windows():
             window.refresh()
 

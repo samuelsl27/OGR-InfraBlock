@@ -35,11 +35,12 @@ from ogr_infrablock.gui.project_settings import ProjectSettingsDialog
 from ogr_infrablock.gui.said import text_of
 from ogr_infrablock.gui.section_window import SectionWindow
 from ogr_infrablock.gui.stress_window import StressWindow
+from ogr_infrablock.gui.support_window import SupportWindow
 from ogr_infrablock.gui.water_window import WaterWindow
 from ogr_infrablock.gui.wedges_window import WedgesWindow
 
 
-class MainWindow(SectionWindow, BoundariesWindow, ExcavationWindow, JointsWindow, WedgesWindow, WaterWindow,
+class MainWindow(SupportWindow, SectionWindow, BoundariesWindow, ExcavationWindow, JointsWindow, WedgesWindow, WaterWindow,
                  StressWindow, QMainWindow):
     def __init__(self, app, project_id: str) -> None:
         super().__init__()
@@ -57,6 +58,7 @@ class MainWindow(SectionWindow, BoundariesWindow, ExcavationWindow, JointsWindow
         self._build_toolbar()
         self._build_status_bar()
         self._build_view()
+        self._build_support()
         self._build_axis_panel()
         self._build_wedges_panel()
         self.reasons = disabled_reasons.install(self)
@@ -200,6 +202,7 @@ class MainWindow(SectionWindow, BoundariesWindow, ExcavationWindow, JointsWindow
         self._show_joints()
         self._show_wedges()
         self._show_stress()
+        self._show_support()
         self._show_calculation()
         if self.history_dialog is not None:
             self.history_dialog.refresh()

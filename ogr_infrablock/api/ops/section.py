@@ -108,11 +108,16 @@ def section_template(workspace: Workspace, project_id: str, kind: str, centre: S
 
 
 def section_delete(workspace: Workspace, project_id: str, compute: bool | None = None) -> dict:
-    """RF-15: the project without a section, in one step «Delete section» (what depends on the section,
-    the support of spec 009, will go in the same step)."""
+    """RF-15: the project without a section, in one step «Delete section», and without the support installed on it
+    (spec 009, RF-28, decision 22: its properties stay)."""
 
     section_in(workspace, project_id)
-    return put(workspace, project_id, STEPS["delete"], None, compute)
+    document = workspace.get(project_id)
+    support = document.project.section("support")
+    document.edit(STEPS["delete"], document.project.with_section("section", None)
+                  .with_section("support", support.without_installed()))
+    recompute(workspace, project_id, compute)
+    return {**project_summary(workspace, project_id), "section": describe(None), "notes": [], "replaced": False}
 
 
 # ------------------------------------------------------------ vertices (T10: RF-12–RF-14, RF-16, RF-17)

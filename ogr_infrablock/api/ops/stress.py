@@ -43,14 +43,15 @@ def stress_get(workspace: Workspace, project_id: str) -> dict:
 def stress_set(workspace: Workspace, project_id: str, use: bool | None = None, type: str | None = None,
                constant: dict | None = None, gravitational: dict | None = None, poisson: float | None = None,
                elements: int | None = None, sample_points: int | None = None, stressed_only: bool | None = None,
-               compute: bool | None = None) -> dict:
+               pressures_as_boundary: bool | None = None, compute: bool | None = None) -> dict:
     """RF-2 to RF-6, RF-9, RF-16: change any datum of the field stress in one step «Field stress»; ``constant`` and
     ``gravitational`` change the fields they name and keep the others."""
 
     document = workspace.get(project_id)
     data = STRESS.write(document.project.section("stress"))
     for key, value in (("use", use), ("type", type), ("poisson", poisson), ("elements", elements),
-                       ("sample_points", sample_points), ("stressed_only", stressed_only)):
+                       ("sample_points", sample_points), ("stressed_only", stressed_only),
+                       ("pressures_as_boundary", pressures_as_boundary)):
         if value is not None:
             data[key] = value
     for key, value in (("constant", constant), ("gravitational", gravitational)):

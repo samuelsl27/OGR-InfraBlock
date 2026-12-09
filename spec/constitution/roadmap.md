@@ -21,7 +21,7 @@ necesita para construirse (dependencia dura).
 | 011 | Vistas | C-014, C-015 | 3 | borrador |
 | 006 | Superficies del terreno y truncamiento | C-004 | 4 | **Hecho** (2026-12-08), con OGR-CoreBlock `v0.1.2`; en `spec/completed/`. Los bulones, el agua, la cota del terreno, el 3D y el informe pasan a las 009, 007, 008, 011 y 014 |
 | 007 | Agua | C-006, C-007 (C-007 con la `v0.1.2`: decisión del 2026-12-08) | 4 | **Hecho** (2026-12-08), con OGR-CoreBlock `v0.1.2`; en `spec/completed/`. Los contornos 3D de presión y las notas en el informe pasan a las 011 y 014 |
-| 009 | Sostenimiento de perímetro y frentes | C-008, C-016b | 4 | borrador |
+| 009 | Sostenimiento de perímetro y frentes | C-008, C-016b (con la `v0.1.2`: decisión del 2026-12-09); I-007, I-008 (reevaluación) | 4 | **Hecho** (2026-12-09), con OGR-CoreBlock `v0.1.2`; en `spec/completed/`. RF-14 y los bulones en 3D pasan a la 011; el resumen en el informe, a la 014 |
 | 010 | Escalado y filtros | C-013 | 4 | borrador |
 | 014 | Informe y exportación | — | 5 | borrador |
 | 008 | Tensiones in situ | C-005, C-006 (y I-006, I-007 en la reevaluación) | 5 | **Hecho** (2026-12-09), con OGR-CoreBlock `v0.1.2`; en `spec/completed/`. RF-10 pasa a la 009; RF-19 y RF-20 a la 011; la variabilidad a la 012 |

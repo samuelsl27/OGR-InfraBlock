@@ -285,12 +285,20 @@ class Solution:
 _SOLVED: OrderedDict = OrderedDict()
 
 
-def solve(boundary_: Boundary, far: FarField, key: Hashable | None = None) -> Solution:
+def solve(boundary_: Boundary, far: FarField, key: Hashable | None = None,
+          pressure: np.ndarray | None = None) -> Solution:
     """RF-8: the solution for the initial field ``far`` (a function of points (P, 2) giving its stresses (P, 3, 3),
     compression positive, in the axes of the section): the fictitious tractions and sources whose tractions at the
     centre of each element cancel those of the field (a traction-free boundary). With ``key`` (hashable, what
-    the field is), the solution is kept for the same boundary and key (RF-11)."""
+    the field is), the solution is kept for the same boundary and key (RF-11).
 
+    Spec 009, RF-29: ``pressure`` (N,), kPa, the support pressure on each element: the boundary is no longer free
+    but pushed into the rock, σ·n̂ = −p·n̂ (n̂ out of the rock, tension positive); the key must say it."""
+
+    if pressure is not None and not np.any(pressure):
+        pressure = None
+    if key is not None and pressure is not None:
+        key = (key, tuple(np.round(np.asarray(pressure, dtype=float), 12)))
     if key is not None:
         known = _SOLVED.get((id(boundary_), key))
         if known is not None and known.boundary is boundary_:
@@ -302,6 +310,10 @@ def solve(boundary_: Boundary, far: FarField, key: Hashable | None = None) -> So
     rhs = np.empty(2 * elements.count)
     rhs[0::2] = -(field[:, 0, 0] * nx + field[:, 0, 1] * ny)
     rhs[1::2] = -(field[:, 1, 0] * nx + field[:, 1, 1] * ny)
+    if pressure is not None:
+        p = np.asarray(pressure, dtype=float)
+        rhs[0::2] -= p * nx
+        rhs[1::2] -= p * ny
     traction = lu_solve(boundary_.plane, rhs)
     source = lu_solve(boundary_.antiplane, -(field[:, 2, 0] * nx + field[:, 2, 1] * ny))
     _COUNTS["solved"] += 1

@@ -162,6 +162,21 @@ def stress_text(wedge: dict, data: dict | None, words: Callable[[str], str] = tr
         with_stress=fs_text(wedge["fs_with_stress"], words), without=fs_text(wedge["fs_without_stress"], words))
 
 
+#: spec 009, RF-26: what a wedge says of its support (English texts of the interface)
+SUPPORT_TEXTS = {"line": "Support: FS {with_support} with it, {without} without it",
+                 "cell": "FS {with_support} with it, {without} without it"}
+
+
+def support_text(wedge: dict, words: Callable[[str], str] = tr, cell: bool = False) -> str:
+    """Spec 009, RF-26 (B11): the factors of safety of ``wedge`` with and without its support, when some support
+    acts on it; "" otherwise (a result written before spec 009 has no such data)."""
+
+    if not wedge.get("supported") or not wedge.get("valid") or wedge.get("fs_unsupported") is None:
+        return ""
+    return words(SUPPORT_TEXTS["cell" if cell else "line"]).format(
+        with_support=fs_text(wedge["fs"], words), without=fs_text(wedge["fs_unsupported"], words))
+
+
 def rows_of(fields: tuple[Field, ...], numbers=(1, 2, 3),
             words: Callable[[str], str] = tr) -> list[tuple[str, Field, int | None]]:
     """The rows of the table of the wedges: a field, or a field and each joint of the combination, whose

@@ -48,8 +48,8 @@ SUFFIX = ".ogrib"
 #: the version this program writes (2: the section of the excavation, spec 002; 3: the settings of the
 #: analysis and the data of the excavation, spec 003; 4: the joints, spec 004; 5: the analysis «wedges»,
 #: spec 005; 6: the surfaces and planes that bound the wedges, spec 006; 7: the water of the joint properties and
-#: the grid of water pressures, spec 007; 8: the field stress, spec 008)
-CURRENT_VERSION = 8
+#: the grid of water pressures, spec 007; 8: the field stress, spec 008; 9: the support, spec 009)
+CURRENT_VERSION = 9
 
 
 def _add_the_section(document: dict) -> dict:
@@ -144,10 +144,28 @@ def _add_the_stress(document: dict) -> dict:
     return document
 
 
+def _add_the_support(document: dict) -> dict:
+    """8 → 9 (spec 009, RF-32): a file of version 8 has no support: it takes the default part (the two default
+    properties, nothing installed); and its field stress takes the pressures as boundary conditions (RF-29), which
+    move nothing without pressures."""
+
+    model = document.get("model")
+    if not isinstance(model, dict):
+        return document
+    if "support" not in model and "support" in SECTIONS:
+        part = SECTIONS["support"]
+        model = {**model, "support": part.write(part.default())}
+    stress = model.get("stress")
+    if isinstance(stress, dict) and "pressures_as_boundary" not in stress:
+        model = {**model, "stress": {**stress, "pressures_as_boundary": True}}
+    document["model"] = model
+    return document
+
+
 #: version n → the step that turns a file of version n into one of version n + 1
 MIGRATIONS: dict[int, Callable[[dict], dict]] = {1: _add_the_section, 2: _add_the_excavation, 3: _add_the_joints,
                                                  4: _add_the_wedges, 5: _add_the_boundaries, 6: _add_the_water,
-                                                 7: _add_the_stress}
+                                                 7: _add_the_stress, 8: _add_the_support}
 
 _ENVELOPE = ("format", "format_version", "written_by", "units", "model", "results")
 _RESULT = ("model_fingerprint", "program", "ogr_coreblock", "data")

@@ -161,6 +161,20 @@ MESSAGES: dict[str, str] = {
     "stress.not_perimeter": "There is no perimeter wedge [{number}]: the field stress acts only on the perimeter "
                             "wedges",
     "stress.no_section": "There is no section: the stresses around it cannot be computed",
+    # the support (spec 009)
+    "support.point": "{path}: a point is two finite numbers, x and y",
+    "support.parameters": "{path}: a bolt type has six parameters",
+    "support.no_bolt_property": "{path}: at least one bolt property is needed",
+    "support.no_shotcrete_property": "{path}: at least one shotcrete property is needed",
+    "support.property_key": "{path}: each property needs a key of its own",
+    "support.unknown_property": "{path}: there is no property «{key}»",
+    "support.in_use": "The property «{name}» is used by the support installed: it cannot be deleted",
+    "support.overlap": "The pressure overlaps pressure {number} from ({x0}, {y0}) to ({x1}, {y1}): pressures cannot "
+                       "overlap",
+    "support.no_section": "There is no section: the support is installed on its perimeter",
+    "support.no_item": "{path}: there is no {kind} {number}",
+    "support.kind": "{path}: «{found}» is not one of: {allowed}",
+    "support.no_ends": "The end wedges are not computed: tick «Compute end wedges» in «Project Settings»",
     # the wedges (spec 005)
     "wedge.prismatic": "The pyramid of its joints holds the direction of the axis: an infinitely long (prismatic) "
                        "wedge, which is not computed",

@@ -55,6 +55,15 @@ from ogr_infrablock.api.ops.section import (
 )
 from ogr_infrablock.api.ops.settings import settings_get, settings_set
 from ogr_infrablock.api.ops.stress import stress_at, stress_get, stress_set, wedge_stress_get
+from ogr_infrablock.api.ops.support import (
+    end_support_set,
+    support_add,
+    support_bolts,
+    support_delete,
+    support_edit,
+    support_get,
+    support_properties_set,
+)
 from ogr_infrablock.api.ops.water import water_grid_export, water_grid_get, water_grid_read, water_grid_set
 from ogr_infrablock.api.ops.wedges import combinations_compute, wedge_get, wedges_get
 from ogr_infrablock.api.workspace import ApiError
@@ -120,6 +129,14 @@ OPERATIONS: dict[str, Callable] = {
     "stress_set": stress_set,
     "stress_at": stress_at,
     "wedge_stress_get": wedge_stress_get,
+    # spec 009: the support, its properties and the bolts that act
+    "support_get": support_get,
+    "support_properties_set": support_properties_set,
+    "support_add": support_add,
+    "support_edit": support_edit,
+    "support_delete": support_delete,
+    "end_support_set": end_support_set,
+    "support_bolts": support_bolts,
 }
 
 

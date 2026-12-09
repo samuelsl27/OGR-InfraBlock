@@ -18,7 +18,11 @@ joints are those of the stresses, not those of the equilibrium of its §4, and e
   ``shear_force``).
 - The factor of safety is the largest of the unsupported one, Σ (Jⱼ + Tⱼ) / (A·ŝ), and of the falling one,
   Σ Tⱼ(ŝ₀) / |A| (the §6 of the manual; OGR-CoreBlock 006, RF-10, RF-12). A wedge that does not move is
-  infinitely stable. Without support (spec 009) the supported factor of safety is the unsupported one.
+  infinitely stable.
+- With support (spec 009, RF-30; decision 19 of its spec; the manual, §8, step 11, «in the equations of §6»): the
+  passive force P (bolts, shotcrete, passive pressures) adds the supported factor of safety
+  (−P·ŝ + Σ (Jⱼ + Tⱼ)) / (A·ŝ), with the same Jⱼ of the stresses, and the falling one becomes
+  (−P·ŝ₀ + Σ Tⱼ(ŝ₀)) / |A|; the largest of the three is given.
 
 Forces in kN, stresses in kPa, areas in m²; directions in the global axes x East, y North, z up.
 """
@@ -78,12 +82,14 @@ def joint_stresses(samples, tensors: np.ndarray, inward: np.ndarray, capacity: n
 
 
 def stressed_equilibrium(normals, areas, samples, tensors, model, params, waviness, strength_factor, weight,
-                         active, *, seismic=0.0, seismic_direction=None) -> Stressed:
+                         active, *, seismic=0.0, seismic_direction=None, passive=None) -> Stressed:
     """RF-12 to RF-14: the equilibrium of N wedges of outward joint ``normals`` (N, 3, 3) and face ``areas``
     (N, 3), whose joint faces are ``samples`` (N ``FaceSamples``) with the stress ``tensors`` (N arrays (Q, 3, 3),
     global, compression positive) at their centroids. The three joints as ``design_wedge_joints`` gives them
     (``model`` (3,), ``params`` (3, 4), ``waviness`` (3,), ``strength_factor`` (3,)); ``weight`` (N,) the design
-    weight, ``active`` (N, 3) the other active forces (the water), and the seismic force as OGR-CoreBlock 006."""
+    weight, ``active`` (N, 3) the other active forces (the water), and the seismic force as OGR-CoreBlock 006;
+    ``passive`` (spec 009), the passive force (N, 3) or a function of the directions of movement (N, 3) that gives
+    it (the bolts), None without support."""
 
     normals = np.asarray(normals, dtype=float)
     n = len(normals)
@@ -117,18 +123,32 @@ def stressed_equilibrium(normals, areas, samples, tensors, model, params, wavine
     tensile = capacity[None, :] * areas * np.clip(sn, 0.0, None)
     driving = np.einsum("nk,nk->n", force, s)
     size = np.linalg.norm(force, axis=1)
+    if passive is None:
+        support = np.zeros((n, 3))
+    elif callable(passive):
+        direction = np.where(moves[:, None], np.asarray(move.direction, dtype=float), np.nan)
+        support = np.nan_to_num(np.asarray(passive(direction), dtype=float))
+    else:
+        support = np.asarray(passive, dtype=float).reshape(n, 3)
     with np.errstate(invalid="ignore", divide="ignore"):
         s0 = np.where((size > 0.0)[:, None], force / size[:, None], 0.0)
         tensile_0 = capacity[None, :] * areas * np.clip(np.einsum("nk,nmk->nm", s0, inward), 0.0, None)
-        unsupported = (shear.sum(axis=1) + tensile.sum(axis=1)) / driving
-        falling = tensile_0.sum(axis=1) / size
-    falls = falling > unsupported
-    fs = np.where(falls, falling, unsupported)
-    governing = np.where(falls, int(FsDefinition.FALLING), int(FsDefinition.UNSUPPORTED))
+        held = shear.sum(axis=1) + tensile.sum(axis=1)
+        unsupported = held / driving
+        supported = (-np.einsum("nk,nk->n", support, s) + held) / driving
+        falling = (-np.einsum("nk,nk->n", support, s0) + tensile_0.sum(axis=1)) / size
+    # the largest of the three; a tie goes to the unsupported one, then the supported (OGR-CoreBlock 006, RF-13)
+    best = np.maximum(np.maximum(unsupported, supported), falling)
+    falls = (falling > np.maximum(unsupported, supported))
+    holds = ~falls & (supported > unsupported)
+    fs = best
+    governing = np.where(falls, int(FsDefinition.FALLING),
+                         np.where(holds, int(FsDefinition.SUPPORTED), int(FsDefinition.UNSUPPORTED)))
     shear = np.where(falls[:, None], 0.0, shear)
     tensile = np.where(falls[:, None], tensile_0, tensile)
     driving = np.where(falls, size, driving)
-    resisting = np.where(falls, tensile_0.sum(axis=1), shear.sum(axis=1) + tensile.sum(axis=1))
+    resisting = np.where(falls, -np.einsum("nk,nk->n", support, s0) + tensile_0.sum(axis=1),
+                         np.where(holds, -np.einsum("nk,nk->n", support, s) + held, held))
     still = ~moves
     fs = np.where(still, np.inf, fs)
     governing = np.where(still, int(FsDefinition.NONE), governing)

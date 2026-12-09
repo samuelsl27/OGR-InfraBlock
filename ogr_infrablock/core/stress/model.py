@@ -42,7 +42,8 @@ SAMPLE_POINTS_RANGE = (10, 5000)
 POISSON_RANGE = (0.0, 0.5)
 _CONSTANT_KEYS = ("sigma1", "sigma1_trend", "sigma1_plunge", "sigma2", "sigma3", "sigma3_trend", "sigma3_plunge")
 _GRAVITATIONAL_KEYS = ("ground_elevation", "major_trend", "major_ratio", "minor_ratio")
-_KEYS = ("use", "type", "constant", "gravitational", "poisson", "elements", "sample_points", "stressed_only")
+_KEYS = ("use", "type", "constant", "gravitational", "poisson", "elements", "sample_points", "stressed_only",
+         "pressures_as_boundary")
 
 
 def _at(path: str, key: str) -> str:
@@ -92,6 +93,8 @@ class FieldStress:
     elements: int = 200
     sample_points: int = 200
     stressed_only: bool = False
+    #: spec 009, RF-29: the pressures of the perimeter support act on the boundary of the stress analysis
+    pressures_as_boundary: bool = True
 
     def acting(self) -> dict:
         """The data that move a number (the fingerprint, decision 19): only ``use`` when they are not used."""
@@ -221,7 +224,8 @@ def read_stress(data: Any, path: str) -> FieldStress:
                        poisson,
                        _whole(data["elements"], _at(path, "elements"), *ELEMENTS_RANGE),
                        _whole(data["sample_points"], _at(path, "sample_points"), *SAMPLE_POINTS_RANGE),
-                       expect_bool(data["stressed_only"], _at(path, "stressed_only")))
+                       expect_bool(data["stressed_only"], _at(path, "stressed_only")),
+                       expect_bool(data["pressures_as_boundary"], _at(path, "pressures_as_boundary")))
 
 
 class StressPart:
@@ -231,9 +235,11 @@ class StressPart:
          "constant": {"sigma1": 1000.0, "sigma1_trend": 0.0, "sigma1_plunge": 90.0, "sigma2": 1000.0,
                       "sigma3": 1000.0, "sigma3_trend": 90.0, "sigma3_plunge": 0.0},
          "gravitational": {"ground_elevation": 0.0, "major_trend": 0.0, "major_ratio": 1.0, "minor_ratio": 1.0},
-         "poisson": 0.25, "elements": 200, "sample_points": 200, "stressed_only": false}
+         "poisson": 0.25, "elements": 200, "sample_points": 200, "stressed_only": false,
+         "pressures_as_boundary": true}
 
-    An older file takes the default: no field stress (RF-21)."""
+    An older file takes the default: no field stress (RF-21); a file of version 8, the pressures as boundary
+    conditions (spec 009, RF-29, RF-32)."""
 
     key = "stress"
     since = 8
@@ -251,7 +257,7 @@ class StressPart:
                 "constant": {key: getattr(c, key) for key in _CONSTANT_KEYS},
                 "gravitational": {key: getattr(g, key) for key in _GRAVITATIONAL_KEYS},
                 "poisson": value.poisson, "elements": value.elements, "sample_points": value.sample_points,
-                "stressed_only": value.stressed_only}
+                "stressed_only": value.stressed_only, "pressures_as_boundary": value.pressures_as_boundary}
 
     def fingerprint_data(self, value: FieldStress) -> dict:
         return value.acting()
