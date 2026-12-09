@@ -66,6 +66,8 @@ class SectionView(QWidget):
     window_picked = Signal(float, float, float, float)
     #: Enter pressed in the view
     finished = Signal()
+    #: spec 010, RF-10: the right button at a point of the section (x, y) and where on the screen
+    context_requested = Signal(float, float, object)
 
     def __init__(self, parent=None) -> None:
         super().__init__(parent)
@@ -322,6 +324,13 @@ class SectionView(QWidget):
                 point = self.snapped(self.to_world(event.position()))
                 self.picked.emit(point.x, point.y)
         self.update()
+        event.accept()
+
+    def contextMenuEvent(self, event) -> None:  # noqa: N802 (Qt API)
+        """Spec 010, RF-10: the point of the section under the right button, for the window's menu of a wedge."""
+
+        x, y = self.to_world(QPointF(event.pos()))
+        self.context_requested.emit(float(x), float(y), event.globalPos())
         event.accept()
 
     def keyPressEvent(self, event) -> None:  # noqa: N802 (Qt API)

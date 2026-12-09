@@ -24,6 +24,7 @@ from ogr_infrablock.api.ops.boundaries import SURFACE_NAMES
 from ogr_infrablock.api.ops.excavation import STEPS as EXCAVATION_STEPS
 from ogr_infrablock.api.ops.joints import STEPS as JOINT_STEPS
 from ogr_infrablock.api.ops.section import STEPS as SECTION_STEPS
+from ogr_infrablock.api.ops.scaling import STEPS as SCALING_STEPS
 from ogr_infrablock.api.ops.settings import STEP
 from ogr_infrablock.api.ops.stress import STEP as STRESS_STEP
 from ogr_infrablock.api.ops.support import ITEM_NAMES as SUPPORT_ITEMS
@@ -33,6 +34,11 @@ from ogr_infrablock.api.ops.wedges import COLUMNS, FAILURE_MODES, WORDS
 from ogr_infrablock.core.excavation.naming import NAMES as WEDGE_NAMES
 from ogr_infrablock.core.messages import MESSAGES, TYPE_NAMES
 from ogr_infrablock.core.project.compute import ANALYSES
+from ogr_infrablock.core.joints.model import CONTINUITY_TEXTS
+from ogr_infrablock.core.wedges.filters import MODE_TEXTS as FILTER_MODES
+from ogr_infrablock.gui.continuity_page import NOTES as CONTINUITY_NOTES
+from ogr_infrablock.gui.scale_dialog import BLOCK_ROWS, GROUP_TITLES
+from ogr_infrablock.gui.wedge_fields import SCALED_BY_TEXTS
 from ogr_infrablock.core.stress.model import TYPE_TEXTS as STRESS_TYPES
 from ogr_infrablock.core.water.model import TYPE_TEXTS as WATER_TYPES
 from ogr_infrablock.core.water.pressure import MODE_TERMS, SURFACE_TERMS
@@ -66,6 +72,8 @@ EXCEPTIONS: dict[tuple[str, str], str] = {
     ("core/project/fileformat.py", "{}.data"): _PATH,
     ("core/project/model.py", "defaults.{}"): _PATH,
     ("gui/support_dialogs.py", "shotcrete{}"): "the key of a new shotcrete property, never shown",
+    ("gui/wedge_fields.py", "{}s"): "the number of a scaled wedge with its «s» (spec 010, RF-8: «8s»), a mark, "
+                                    "not a word",
     ("api/ops/support.py", "bolt_properties[{}]"): _PATH,
     ("api/ops/support.py", "shotcrete_properties[{}]"): _PATH,
     ("api/ops/support.py", "items[{}][0]"): _PATH,
@@ -132,6 +140,10 @@ def declared_keys(messages=MESSAGES) -> set[str]:
     keys |= set(ORIENTATION_TEXTS.values()) | set(END_ORIENTATION_TEXTS.values()) | set(END_TEXTS.values())
     keys |= set(SHAFT_END_TEXTS.values()) | {text for _, text, _ in BOLT_COLUMNS} | set(FAILURE_TEXTS.values())
     keys |= set(SOURCE_TEXTS.values()) | set(SUPPORT_TEXTS.values())
+    # spec 010: the continuities of a joint and the modes of the filter
+    keys |= set(CONTINUITY_TEXTS.values()) | set(FILTER_MODES.values()) | set(SCALING_STEPS.values())
+    keys |= set(CONTINUITY_NOTES.values()) | {text for _, text, _ in BLOCK_ROWS} | set(GROUP_TITLES.values())
+    keys |= set(SCALED_BY_TEXTS.values())
     return keys
 
 

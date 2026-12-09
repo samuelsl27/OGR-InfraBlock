@@ -126,6 +126,12 @@ ACTIONS: tuple[ActionSpec, ...] = (
     # spec 007: the grid of water pressures (RF-10), in the menu «Analysis» as in the reference program
     ActionSpec("water_grid", "Water Pressure Grid...", "analysis", "",
                "Points of measured or computed water pressures and how they are interpolated"),
+    # spec 010: the scaling of the wedges and the filters (RF-3, RF-12), in the menu «Analysis» as in the reference
+    ActionSpec("scale_wedges", "Scale Wedges...", "analysis", "",
+               "Limit the size of the wedges by the traces, persistences, volume, weight, area, apex height or length "
+               "seen in the excavation"),
+    ActionSpec("failure_mode_filter", "Failure Mode Filter...", "analysis", "",
+               "Leave out the wedges of the failure modes or joint codes you choose"),
     # spec 005: every datum of every wedge (RF-22); Ctrl+I, the shortcut of the reference program
     ActionSpec("wedge_info", "Wedge Information...", "analysis", "Ctrl+I",
                "Every datum of every wedge in a table you can copy", separator_before=True),

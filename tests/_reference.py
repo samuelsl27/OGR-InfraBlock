@@ -374,3 +374,35 @@ SUPPORT_TUTORIAL: dict[str, dict[int, float]] = {
 #: the bolt of its picture of a data tip (the first case): 0.08 m in the wedge (2 %), 4.92 m anchored (98 %), tensile,
 #: a support force of 0.088 MN and an efficiency of 0.8754
 SUPPORT_TUTORIAL_BOLT = {"inside": 0.08, "anchored": 4.92, "failure": "tensile", "force": 0.088, "efficiency": 0.8754}
+
+
+#: spec 010: its tutorial of the scaling of wedges, as its finished example file stores it: the section of the tutorial
+#: of the ground surface (``GROUND_TUTORIAL_SECTION``), trend 125, plunge 15, tunnel length 10 m (ticked), γ 0.027
+#: MN/m³, J1 70/036, J2 85/144, J3 47/264, each with its property of c 0.1 MPa, φ 30° (its text says c = 0: decision 8
+#: of the spec); J1 persistence 5 m, J3 trace length 5 m → 3 m; then traces of 4 m of J1 and 2.8 m of J2 for all the
+#: wedges and of 2 m of J2 for the roof wedge [8] (its fifth step)
+SCALING_TUTORIAL_JOINTS = ((70.0, 36.0), (85.0, 144.0), (47.0, 264.0))
+#: the wedge information of its pictures in each step: weight (MN, three decimals), factor of safety and «Scaled By»
+#: (the parameter and the joint, None: «NOT scaled»); the end wedges of step 2 say «NOT scaled» though they change
+#: (decision 25), and their FS: 104.462 / 83.491 in step 1, 289.024 near in step 2
+SCALING_TUTORIAL_STEPS: dict[int, dict[int, tuple[float, float, tuple | None]]] = {
+    1: {1: (0.383, math.inf, ("persistence", 1)), 4: (0.083, 9.354, ("persistence", 1)),
+        5: (0.083, 10.763, ("persistence", 1)), 8: (0.263, 0.0, ("persistence", 1)),
+        9: (0.001, 104.462, None), 10: (0.001, 83.491, None)},
+    2: {1: (0.059, math.inf, ("trace_length", 3)), 4: (0.012, 17.447, ("trace_length", 3)),
+        5: (0.012, 19.403, ("trace_length", 3)), 8: (0.054, 0.0, ("trace_length", 3)), 9: (0.000, 289.024, None)},
+}
+#: its third step (the text): the floor and the roof wedges scaled by the trace of J2, the two others by that of J3;
+#: its fourth: the roof by the trace of J2 of 2 m
+SCALING_TUTORIAL_GOVERNS = {3: {1: ("trace_length", 2), 4: ("trace_length", 3), 5: ("trace_length", 3),
+                                8: ("trace_length", 2)},
+                            4: {8: ("trace_length", 2)}}
+#: the current values of its dialog for all the wedges after the second step: the trace of J3 it reached (3.00994 m
+#: for a limit of 3, decision 6) is that of the floor wedge [1], a homothetic one; with it, its volume (m³), weight
+#: (MN) and apex height (m)
+SCALING_TUTORIAL_FLOOR = {"trace": 3.00994, "volume": 2.17879, "weight": 0.0588274, "apex_height": 1.86393}
+#: the current values of its dialog in its quick-start tutorial (capture 084): the largest of every wedge (m, m³, MN,
+#: m²): traces and persistences of J1, J2, J3
+QUICK_START_CURRENT = {"trace": (16.9536, 17.237, 19.3129), "persistence": (14.2462, 17.237, 18.6909),
+                       "volume": 89.0237, "weight": 2.40364, "exposed_area": 70.3921, "apex_height": 4.99724,
+                       "z_length": 15.7288}

@@ -54,6 +54,9 @@ INVENTORY: dict[str, Entry] = {
                                               "water_grid_get gives them"),
     "water_grid": Entry(("water_grid_set",)),
     "field_stress": Entry(("stress_get", "stress_set")),
+    # spec 010: the scaling of the wedges and the filters
+    "scale_wedges": Entry(("scaling_get", "scaling_set", "scaling_maximize")),
+    "failure_mode_filter": Entry(("filter_get", "filter_set")),
     # spec 009: the support
     "opening_section_view": Entry(interface_only="changes what the view shows, not the project"),
     "perimeter_designer": Entry(interface_only="changes what the view shows; wedges_get gives the wedges it draws"),

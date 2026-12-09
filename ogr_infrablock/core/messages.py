@@ -175,6 +175,21 @@ MESSAGES: dict[str, str] = {
     "support.no_item": "{path}: there is no {kind} {number}",
     "support.kind": "{path}: «{found}» is not one of: {allowed}",
     "support.no_ends": "The end wedges are not computed: tick «Compute end wedges» in «Project Settings»",
+    # the limits of the scaling and the filters (spec 010, RF-4, RF-13, RF-17)
+    "scaling.three": "{path}: a limit for each of the three joints of the combination",
+    "scaling.wedge_number": "{path}: a wedge is numbered from 1 to 10",
+    "filter.codes": "{path}: one value, true or false, for each of the eight joint codes",
+    "wedge.filtered_mode_sliding_12": "Excluded by the failure mode filter: sliding on joints 1 and 2",
+    "wedge.filtered_mode_sliding_13": "Excluded by the failure mode filter: sliding on joints 1 and 3",
+    "wedge.filtered_mode_sliding_23": "Excluded by the failure mode filter: sliding on joints 2 and 3",
+    "wedge.filtered_mode_sliding_1": "Excluded by the failure mode filter: sliding on joint 1 only",
+    "wedge.filtered_mode_sliding_2": "Excluded by the failure mode filter: sliding on joint 2 only",
+    "wedge.filtered_mode_sliding_3": "Excluded by the failure mode filter: sliding on joint 3 only",
+    "wedge.filtered_mode_stable": "Excluded by the failure mode filter: infinitely stable",
+    "wedge.filtered_mode_falling": "Excluded by the failure mode filter: falling",
+    "wedge.filtered_mode_lifting": "Excluded by the failure mode filter: lifting",
+    "wedge.scale_failed": "Wedge [{number}] could not be scaled: it is given at its largest size",
+    "wedge.filtered_code": "Excluded by the joint code filter: code {joint_code}",
     # the wedges (spec 005)
     "wedge.prismatic": "The pyramid of its joints holds the direction of the axis: an infinitely long (prismatic) "
                        "wedge, which is not computed",

@@ -46,6 +46,9 @@ FIELDS: tuple[Field, ...] = (
     Field("shear_force", "Shear Force", "force"),
     Field("apex_height", "Apex Height", "length"),
     Field("apex_angle", "Apex Angle", "angle"),
+    # spec 010, RF-8: after the apex angle, as the information of the reference program
+    Field("scale_factor", "Scaling Parameter"),
+    Field("scaled_by", "Scaled By"),
     Field("mode", "Failure Mode"),
     Field("sliding_orientations", "Sliding Joint Orientations"),
     Field("direction", "Sliding Direction (East, North, Up)"),
@@ -76,10 +79,44 @@ def chosen(keys) -> tuple[Field, ...]:
     return tuple(f for f in FIELDS if f.key in wanted)
 
 
-def wedge_title(wedge: dict, words: Callable[[str], str] = tr) -> str:
-    """«Roof [8]»: its name, translated, and its number (spec 003, RF-9 to RF-11)."""
+def is_scaled(wedge: dict) -> bool:
+    """Spec 010, RF-8: the wedge is smaller than the largest (a result written before spec 010 is not)."""
 
-    return f"{words(wedge['name'])} [{wedge['number']}]"
+    return float(wedge.get("scale_factor", 1.0)) < 1.0
+
+
+def wedge_number(wedge: dict) -> str:
+    """«8», or «8s» for a scaled wedge (spec 010, RF-8, as the reference program marks it)."""
+
+    return f"{wedge['number']}s" if is_scaled(wedge) else str(wedge["number"])
+
+
+def wedge_title(wedge: dict, words: Callable[[str], str] = tr) -> str:
+    """«Roof [8]»: its name, translated, and its number (spec 003, RF-9 to RF-11); «Roof [8s]» when it is scaled
+    (spec 010, RF-8)."""
+
+    return f"{words(wedge['name'])} [{wedge_number(wedge)}]"
+
+
+#: spec 010, RF-8: what scaled a wedge (English texts of the interface; {joint} its number, {orientation} «70/036»)
+SCALED_BY_TEXTS = {"trace_length": "Trace length of J{joint} {orientation}",
+                   "persistence": "Persistence of J{joint} {orientation}", "volume": "Volume", "weight": "Weight",
+                   "exposed_area": "Excavation face area", "apex_height": "Apex height",
+                   "z_length": "Out-of-plane length", "tunnel_length": "Tunnel length", "none": "Not scaled"}
+
+
+def scaled_by_text(wedge: dict, words: Callable[[str], str] = tr) -> str:
+    """Spec 010, RF-8: «Trace length of J3 47/264», «Volume»…, or «Not scaled»."""
+
+    by = wedge.get("scaled_by")
+    if not by:
+        return words(SCALED_BY_TEXTS["none"])
+    joint = by.get("joint")
+    orientation = ""
+    if joint is not None:
+        face = next((j for j in wedge["joints"] if j["number"] == joint), None)
+        orientation = orientation_text(face["dip"], face["dip_direction"]) if face else ""
+    return words(SCALED_BY_TEXTS[by["parameter"]]).format(joint=joint, orientation=orientation).strip()
 
 
 def fs_text(value: float, words: Callable[[str], str] = tr) -> str:
@@ -107,6 +144,10 @@ def value_text(wedge: dict, item: Field, units: str, joint: int | None = None,
         return mode_words(wedge["mode"], wedge["sliding_joints"], words)
     if key == "code":
         return wedge["code"]
+    if key == "scale_factor":
+        return f"{float(wedge.get('scale_factor', 1.0)):.4f}"
+    if key == "scaled_by":
+        return scaled_by_text(wedge, words)
     if key == "sliding_orientations":
         faces = [j for j in wedge["joints"] if j["number"] in wedge["sliding_joints"]]
         return ", ".join(f"J{j['number']} {orientation_text(j['dip'], j['dip_direction'])}" for j in faces) or "—"

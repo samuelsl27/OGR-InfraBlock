@@ -43,7 +43,8 @@ def joints_get(workspace: Workspace, project_id: str) -> dict:
 def _property(item: Any) -> Any:
     """A property as the API takes it: ``key`` and ``name`` are needed; the rest, when left out, takes the
     defaults of OGR-CoreBlock 005 (as a property added in the common editor), a parameter list per model, and no
-    water (spec 007, RF-20); a ``water`` given in part takes the defaults of the data it leaves out."""
+    water (spec 007, RF-20) and an infinite continuity (spec 010, RF-1); a ``water`` or a ``continuity`` given in part
+    takes the defaults of the data it leaves out."""
 
     if not isinstance(item, Mapping):
         return item  # the reading says what is wrong, by its path
@@ -63,8 +64,17 @@ def _property(item: Any) -> Any:
         water.update(given_water)
     elif given_water is not None:
         water = given_water
+    # spec 010, RF-1: infinitely continuous until it is given; a partial one takes the rest of the default
+    from ogr_infrablock.core.joints.model import Continuity, write_continuity
+
+    continuity = write_continuity(Continuity())
+    given_continuity = item.get("continuity")
+    if isinstance(given_continuity, Mapping):
+        continuity.update(given_continuity)
+    elif given_continuity is not None:
+        continuity = given_continuity
     return {"colour": DEFAULT_COLOUR, "model": "mohr_coulomb", "waviness": 0.0, **dict(item), "parameters": parameters,
-            "water": water}
+            "water": water, "continuity": continuity}
 
 
 def joints_value(current: Joints, joints: Sequence[Mapping[str, Any]] | None = None,

@@ -36,6 +36,7 @@ from ogr_ui.themes import theme_color
 from ogr_infrablock.gui.axis_panel import TURNS
 from ogr_infrablock.gui.joint_values import properties_of, property_data
 from ogr_infrablock.gui.joints_tab import JointsTab
+from ogr_infrablock.gui.continuity_page import ContinuityPage
 from ogr_infrablock.gui.water_page import WaterPage
 
 #: the tabs by key, in their order (spec 004, RF-33: «Joint Orientations...» and «Joint Properties...» open theirs)
@@ -88,6 +89,9 @@ class InputDataDialog(QDialog):
         # spec 007, RF-1: the water of each property, a page of the common editor
         self.water_page = WaterPage(self._water, self._units)
         self.properties_editor.add_page(self.water_page)
+        # spec 010, RF-1: the continuity of each property, another page
+        self.continuity_page = ContinuityPage(self._units)
+        self.properties_editor.add_page(self.continuity_page)
         self.tabs.addTab(self.joints_tab, tr("Joint Orientations"))
         self.tabs.addTab(self.properties_editor, tr("Joint Properties"))
         self.joints_tab.changed.connect(self._joints_changed)

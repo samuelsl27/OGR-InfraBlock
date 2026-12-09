@@ -129,12 +129,14 @@ def test_names_and_colours_are_out_of_the_fingerprint_and_every_datum_in():
         assert model_fingerprint(project.with_section("support", changed)) != base
 
 
-def test_rf32_the_sample_of_version_9_goes_and_comes_back_and_version_8_opens_without_support():
-    current = (DATA / "format_v9.ogrib").read_bytes()
-    loaded = fileformat.from_bytes(current, UNIT_KEYS)
-    assert loaded.converted_from is None and loaded.project.section("support") == Support()
+def test_rf32_the_sample_of_version_9_opens_and_version_8_opens_without_support():
+    # spec 010 raised the format to version 10: the sample of version 9 opens converted and saves as the current one
+    sample = (DATA / "format_v9.ogrib").read_bytes()
+    loaded = fileformat.from_bytes(sample, UNIT_KEYS)
+    assert loaded.converted_from == 9 and loaded.project.section("support") == Support()
+    current = (DATA / "format_v10.ogrib").read_bytes()
     assert fileformat.to_bytes(loaded.project, loaded.results, "0.0.0", "0.0.0") == current
-    assert b'"format_version": 9' in current
+    assert b'"format_version": 9' in sample
     old = fileformat.from_bytes((DATA / "format_v8.ogrib").read_bytes(), UNIT_KEYS)
     assert old.converted_from == 8 and old.project.section("support") == Support()
     # RF-29: the pressures act as boundary conditions by default, as in the reference program

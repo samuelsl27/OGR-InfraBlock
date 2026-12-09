@@ -48,8 +48,9 @@ SUFFIX = ".ogrib"
 #: the version this program writes (2: the section of the excavation, spec 002; 3: the settings of the
 #: analysis and the data of the excavation, spec 003; 4: the joints, spec 004; 5: the analysis «wedges»,
 #: spec 005; 6: the surfaces and planes that bound the wedges, spec 006; 7: the water of the joint properties and
-#: the grid of water pressures, spec 007; 8: the field stress, spec 008; 9: the support, spec 009)
-CURRENT_VERSION = 9
+#: the grid of water pressures, spec 007; 8: the field stress, spec 008; 9: the support, spec 009; 10: the continuity of
+#: the joint properties, the limits of the scaling and the filters, spec 010)
+CURRENT_VERSION = 10
 
 
 def _add_the_section(document: dict) -> dict:
@@ -162,10 +163,34 @@ def _add_the_support(document: dict) -> dict:
     return document
 
 
+def _add_the_scaling(document: dict) -> dict:
+    """9 → 10 (spec 010, RF-17): the joint properties of a file of version 9 are infinitely continuous (5 m kept for
+    when they are not); the file has no limits of the scaling nor filters: it takes the default parts (none)."""
+
+    from ogr_infrablock.core.joints.model import Continuity, write_continuity
+
+    model = document.get("model")
+    if not isinstance(model, dict):
+        return document
+    joints = model.get("joints")
+    properties = joints.get("properties") if isinstance(joints, dict) else None
+    if isinstance(properties, list):
+        infinite = write_continuity(Continuity())
+        joints = {**joints, "properties": [{**item, "continuity": dict(infinite)}
+                                           if isinstance(item, dict) and "continuity" not in item else item
+                                           for item in properties]}
+        model = {**model, "joints": joints}
+    for key in ("scaling", "filter"):
+        if key not in model and key in SECTIONS:
+            model = {**model, key: SECTIONS[key].write(SECTIONS[key].default())}
+    document["model"] = model
+    return document
+
+
 #: version n → the step that turns a file of version n into one of version n + 1
 MIGRATIONS: dict[int, Callable[[dict], dict]] = {1: _add_the_section, 2: _add_the_excavation, 3: _add_the_joints,
                                                  4: _add_the_wedges, 5: _add_the_boundaries, 6: _add_the_water,
-                                                 7: _add_the_stress, 8: _add_the_support}
+                                                 7: _add_the_stress, 8: _add_the_support, 9: _add_the_scaling}
 
 _ENVELOPE = ("format", "format_version", "written_by", "units", "model", "results")
 _RESULT = ("model_fingerprint", "program", "ogr_coreblock", "data")

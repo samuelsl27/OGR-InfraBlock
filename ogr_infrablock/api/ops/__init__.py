@@ -53,6 +53,7 @@ from ogr_infrablock.api.ops.section import (
     section_simplify,
     section_template,
 )
+from ogr_infrablock.api.ops.scaling import filter_get, filter_set, scaling_get, scaling_maximize, scaling_set
 from ogr_infrablock.api.ops.settings import settings_get, settings_set
 from ogr_infrablock.api.ops.stress import stress_at, stress_get, stress_set, wedge_stress_get
 from ogr_infrablock.api.ops.support import (
@@ -137,6 +138,12 @@ OPERATIONS: dict[str, Callable] = {
     "support_delete": support_delete,
     "end_support_set": end_support_set,
     "support_bolts": support_bolts,
+    # spec 010: the limits of the scaling of the wedges and the filters (the continuity goes with «joints_set»)
+    "scaling_get": scaling_get,
+    "scaling_set": scaling_set,
+    "scaling_maximize": scaling_maximize,
+    "filter_get": filter_get,
+    "filter_set": filter_set,
 }
 
 

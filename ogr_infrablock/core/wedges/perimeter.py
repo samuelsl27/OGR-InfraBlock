@@ -275,3 +275,100 @@ def triangulate(points: Sequence[Sequence[float]]) -> list[tuple[int, int, int]]
 
 def _inside_or_on(q, a, b, c, eps) -> bool:
     return _cross(b - a, q - a) >= -eps and _cross(c - b, q - b) >= -eps and _cross(a - c, q - c) >= -eps
+
+
+# ------------------------------------------------------------ the region of a scaled wedge (spec 010, RF-7)
+
+
+def _first_hit(vertices: np.ndarray, origin: np.ndarray, direction: np.ndarray,
+               eps: float) -> tuple[int, float, np.ndarray] | None:
+    """The first point where the ray ``origin`` + t ``direction`` (t > 0) meets the contour of the section: the
+    index of the side it meets (from vertex i to i + 1), where on it (0 to 1) and the point."""
+
+    step = np.roll(vertices, -1, axis=0) - vertices
+    best: tuple[float, int, float, np.ndarray] | None = None
+    for i in range(len(vertices)):
+        denom = _cross(direction, step[i])
+        if abs(denom) <= 1e-15 * float(np.linalg.norm(step[i])):
+            continue  # parallel to the side
+        offset = vertices[i] - origin
+        t = _cross(offset, step[i]) / denom
+        u = _cross(offset, direction) / denom
+        if t > eps and -1e-12 <= u <= 1.0 + 1e-12 and (best is None or t < best[0]):
+            best = (t, i, min(max(u, 0.0), 1.0), origin + t * direction)
+    return None if best is None else best[1:]
+
+
+def _chain(vertices: np.ndarray, hit_a, hit_b, forwards: bool) -> tuple[list, list]:
+    """The points from A′ to B′ along the section, forwards (vertex i + 1, i + 2, …) or backwards, and the segment of
+    each side between them (side i, from vertex i to i + 1, is segment i + 1)."""
+
+    n = len(vertices)
+    (side_a, at_a, point_a), (side_b, at_b, point_b) = hit_a, hit_b
+    points, groups = [point_a], []
+    if side_a == side_b and (at_a <= at_b if forwards else at_a >= at_b):
+        return points + [point_b], [(side_a + 1,)]
+    groups.append((side_a + 1,))
+    k = (side_a + 1) % n if forwards else side_a
+    last = side_b if forwards else (side_b + 1) % n
+    for _ in range(n + 1):
+        points.append(vertices[k])
+        if k == last:
+            break
+        groups.append(((k % n) + 1,) if forwards else (((k - 1) % n) + 1,))
+        k = (k + 1) % n if forwards else (k - 1) % n
+    groups.append((side_b + 1,))
+    return points + [point_b], groups
+
+
+def region_from_apex(section: Sequence[Sequence[float]], cone: PlaneCone, apex: Sequence[float]) -> Region | None:
+    """Spec 010, RF-7 (decision 7): the region of the wedge of the cone ``cone`` with its apex at ``apex`` (local x,
+    y), an apex inside the region of the largest wedge: its two sides go from the apex to the first points A′ and B′
+    where they meet the section, and the chain of the section between them that faces the apex closes it, as
+    :func:`region` closes the largest one. A wedge so scaled is the rock between its apex and the excavation; the rock
+    of a recess beyond the opening, seen from the apex, is not of it. None when it has no area."""
+
+    vertices = np.asarray(section, dtype=float)
+    q = np.asarray(apex, dtype=float)
+    size = float(np.ptp(vertices, axis=0).max())
+    eps = CONTACT_TOL * size
+    hit_a = _first_hit(vertices, q, cone.side_a, eps)
+    hit_b = _first_hit(vertices, q, cone.side_b, eps)
+    if hit_a is None or hit_b is None:
+        return None
+    options = []
+    for forwards in (True, False):
+        chain, groups = _chain(vertices, hit_a, hit_b, forwards)
+        points = [q] + chain
+        options.append((abs(_area(points)), points, [()] + groups + [()]))
+    _, points, groups = min(options, key=lambda item: item[0])
+    points = [tuple(map(float, point)) for point in points]
+    if abs(_area(points)) <= AREA_TOL * size * size:
+        return None
+    if _area(points) < 0.0:  # anticlockwise, keeping the apex first
+        points = [points[0]] + points[:0:-1]
+        groups = [()] + [groups[k] for k in range(len(groups) - 2, 0, -1)] + [()]
+    points, groups = _without_repeated(points, groups, eps)
+    points, groups = _without_collinear(points, groups)
+    if len(points) < 3:
+        return None
+    try:
+        triangles = triangulate(points)
+    except ValueError:
+        return None
+    return Region(points[0], tuple(points), tuple(groups), tuple(triangles))
+
+
+def _without_repeated(points: list, groups: list, eps: float) -> tuple[list, list]:
+    """Without a vertex that repeats the next (a side of no length, where a side of the cone meets the section at a
+    vertex): the side before it goes on to the next vertex. Never the apex."""
+
+    k = 1
+    while k < len(points) and len(points) > 3:
+        after = (k + 1) % len(points)
+        if after != 0 and float(np.linalg.norm(np.subtract(points[after], points[k]))) <= eps:
+            points = points[:k] + points[k + 1:]
+            groups = groups[:k] + groups[k + 1:]
+            continue
+        k += 1
+    return points, groups

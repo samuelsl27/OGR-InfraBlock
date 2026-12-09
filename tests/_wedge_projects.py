@@ -117,3 +117,32 @@ def stress_tutorial(elements=None, points=None, **changes):
     changes.setdefault("constant", STRESS_TUTORIAL_FIELD)
     return with_stress(project, elements=elements or default_elements, sample_points=points or default_points,
                        **changes)
+
+
+def scaling_tutorial(step: int = 0):
+    """Spec 010: the tutorial of the scaling of wedges in its ``step``: 0, its initial file (no limit); 1, the
+    tunnel length of 10 m and the persistence of 5 m of J1; 2, and the trace length of 3 m of J3; 3, and traces of 4 m
+    of J1 and 2.8 m of J2 for all the wedges; 4, and 2 m of J2 for the roof wedge [8]."""
+
+    from _reference import GROUND_TUTORIAL_SECTION, SCALING_TUTORIAL_JOINTS
+
+    from ogr_infrablock.core.joints.model import Continuity
+    from ogr_infrablock.core.wedges.options import Limit, ScaleLimits, Scaling
+
+    keys = ("j1", "j2", "j3")
+    continuity = [Continuity(), Continuity(), Continuity()]
+    if step >= 1:
+        continuity[0] = Continuity("persistence", 5.0)
+    if step >= 2:
+        continuity[2] = Continuity("trace_length", 3.0)
+    properties = tuple(replace(joint_property(key, 100.0, 30.0), continuity=c) for key, c in zip(keys, continuity))
+    project = project_with(GROUND_TUTORIAL_SECTION, [(d, dd, k) for (d, dd), k in zip(SCALING_TUTORIAL_JOINTS, keys)],
+                           properties=properties, trend=125.0, plunge=15.0)
+    if step >= 1:
+        project = project.with_section("excavation", replace(project.section("excavation"), length_on=True,
+                                                             length=10.0))
+    if step >= 3:
+        everyone = ScaleLimits(trace=(Limit(True, 4.0), Limit(True, 2.8), Limit()))
+        own = {8: ScaleLimits(trace=(Limit(), Limit(True, 2.0), Limit()))} if step >= 4 else {}
+        project = project.with_section("scaling", Scaling(everyone, own))
+    return project

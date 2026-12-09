@@ -9,7 +9,8 @@ registrada ``joints``»).
   «joint 1», «joint 2» and «joint 3» (RF-12, RF-15).
 - The **joint properties**: key, name, colour, strength model and the parameters of the three models of
   OGR-CoreBlock 005 (kept for the three, so that changing the model and going back keeps them, as the
-  common editor does), and the waviness angle (RF-7).
+  common editor does), and the waviness angle (RF-7); spec 007 gives it its water and spec 010 its continuity
+  (infinite, or a persistence or a trace length that limits the wedges: its RF-1, RF-2).
 
 Values are internal: degrees and kPa. Each value is checked when it is read, with the ranges of
 OGR-CoreBlock 005, and a bad one is refused by its path (``joints.properties[1].parameters.mohr_coulomb[1]``),
@@ -74,6 +75,30 @@ def _default_parameters() -> dict[str, tuple[float, ...]]:
     return values
 
 
+#: spec 010, RF-1: the continuities of a joint, by the key of the file and the API, in the order of the interface
+INFINITE, PERSISTENCE, TRACE_LENGTH = "infinite", "persistence", "trace_length"
+CONTINUITIES = (INFINITE, PERSISTENCE, TRACE_LENGTH)
+#: what the interface calls each (English texts of ``tr()``)
+CONTINUITY_TEXTS = {INFINITE: "Infinite", PERSISTENCE: "Persistence", TRACE_LENGTH: "Trace Length"}
+#: spec 010, RF-1: the value a finite continuity takes until one is given (m)
+DEFAULT_CONTINUITY_VALUE = 5.0
+
+
+@dataclass(frozen=True)
+class Continuity:
+    """Spec 010, RF-1, RF-2: how far a joint goes. ``infinite``: no limit; ``persistence``: the persistence of its face
+    on any wedge (the largest distance between two of its points) is at most ``value``; ``trace_length``: its trace
+    along the excavation is at most ``value`` (m). The value is kept while the continuity is infinite."""
+
+    kind: str = INFINITE
+    value: float = DEFAULT_CONTINUITY_VALUE
+
+    def limit(self) -> tuple[str, float] | None:
+        """The limit it puts on the wedges: (``persistence`` or ``trace_length``, metres), None when infinite."""
+
+        return None if self.kind == INFINITE else (self.kind, float(self.value))
+
+
 @dataclass(frozen=True)
 class JointProperty:
     """A joint property (RF-7): ``model`` is the key of its strength model (``mohr_coulomb``,
@@ -89,6 +114,7 @@ class JointProperty:
     parameters: Mapping[str, tuple[float, ...]] = field(default_factory=_default_parameters)
     waviness: float = 0.0
     water: WaterPressure = WaterPressure()
+    continuity: Continuity = Continuity()
 
     def __post_init__(self) -> None:
         object.__setattr__(self, "parameters",
@@ -210,8 +236,24 @@ def _whole(value: Any) -> int | None:
     return None
 
 
+def read_continuity(data: Any, path: str) -> Continuity:
+    """Spec 010, RF-1: a continuity, refused by the path of what fails (its value, greater than 0)."""
+
+    data = expect_object(data, path, ("type", "value"))
+    kind = expect_choice(data["type"], _at(path, "type"), CONTINUITIES)
+    value = expect_number(data["value"], _at(path, "value"))
+    if value <= 0.0:
+        raise FieldError("field.positive", _at(path, "value"))
+    return Continuity(kind, value)
+
+
+def write_continuity(value: Continuity) -> dict:
+    return {"type": value.kind, "value": value.value}
+
+
 def read_property(data: Any, path: str) -> JointProperty:
-    data = expect_object(data, path, ("key", "name", "colour", "model", "parameters", "waviness", "water"))
+    data = expect_object(data, path, ("key", "name", "colour", "model", "parameters", "waviness", "water",
+                                      "continuity"))
     key = expect_text(data["key"], _at(path, "key"))
     name = expect_text(data["name"], _at(path, "name"))
     colour = expect_text(data["colour"], _at(path, "colour"))
@@ -230,13 +272,14 @@ def read_property(data: Any, path: str) -> JointProperty:
         parameters[key_of_model] = tuple(in_range(v, _item(at, i), info) for i, (v, info) in enumerate(zip(values, infos)))
     waviness = in_range(data["waviness"], _at(path, "waviness"), WAVINESS)
     water = read_water(data["water"], _at(path, "water"))
-    return JointProperty(key, name, colour, model, parameters, waviness, water)
+    continuity = read_continuity(data["continuity"], _at(path, "continuity"))
+    return JointProperty(key, name, colour, model, parameters, waviness, water, continuity)
 
 
 def write_property(value: JointProperty) -> dict:
     return {"key": value.key, "name": value.name, "colour": value.colour, "model": value.model,
             "parameters": {key: list(value.parameters[key]) for key in MODELS_BY_KEY}, "waviness": value.waviness,
-            "water": write_water(value.water)}
+            "water": write_water(value.water), "continuity": write_continuity(value.continuity)}
 
 
 def read_joint(data: Any, path: str) -> Joint:
@@ -306,12 +349,13 @@ class JointsPart:
         # RF-14, RF-32: only the joints of the combination act, in the order of their roles, with the
         # strength of the model they use; names, colours, keys, the joints and properties no joint of the
         # combination uses and the parameters of the other models change no result; spec 007, RF-19: the water of
-        # the type chosen
+        # the type chosen; spec 010, RF-1: the continuity, when it is finite
         out = []
         for joint in value.chosen():
             prop = value.property_of(joint)
+            limit = prop.continuity.limit()
             out.append([joint.dip, joint.dip_direction, prop.model, list(prop.parameters[prop.model]), prop.waviness,
-                        prop.water.acting()])
+                        prop.water.acting()] + ([list(limit)] if limit is not None else []))
         return out
 
 

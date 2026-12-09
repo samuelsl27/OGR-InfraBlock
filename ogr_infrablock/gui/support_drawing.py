@@ -11,6 +11,9 @@ layers as strips inside the contour in the colour of theirs, and the pressures a
 In the end designer: the face of the end wedge shown (near, far or both), the bolts of the ends as points and a
 legend of the shotcrete and the pressure of the ends (the reference program draws them so, its help, «End Support
 Designer View»). What a command picks is drawn in the accent colour of the theme and what is chosen dashed.
+
+Spec 010: a scaled wedge is numbered «8s» (RF-8) and a wedge a filter excludes is drawn grey and dashed with its
+number (RF-14); :func:`wedge_at` says which wedge is under a point, for the menu of a wedge (RF-10).
 """
 
 from __future__ import annotations
@@ -28,6 +31,7 @@ from ogr_ui.themes import theme_color
 
 from ogr_infrablock.core.support import layout
 from ogr_infrablock.gui.wedge_colours import wedge_colour
+from ogr_infrablock.gui.wedge_fields import wedge_number
 
 #: RF-27: which bolts a designer draws
 VISIBILITY = ("crossing", "all", "none")
@@ -52,6 +56,8 @@ class Scene:
     selected: set = field(default_factory=set)  # {(kind, item)}
     preview: dict | None = None  # {"bolts": [(head, end)], "path": [...], "points": [...]}
     marks: list = field(default_factory=list)  # paths marked as an error (RF-19)
+    numbers: dict = field(default_factory=dict)  # spec 010: number → what is written («8s»)
+    filtered: list = field(default_factory=list)  # spec 010: (number, outline points, label point), grey
 
     def extent(self) -> list:
         out = []
@@ -88,9 +94,13 @@ def build_scene(project, data: dict | None, mode: str, ends: tuple[str, ...] = (
     if mode == "perimeter":
         contour = layout.Contour(section.vertices)
         for wedge in wedges:
-            if wedge["kind"] == "perimeter" and wedge["valid"]:
-                scene.wedges.append((wedge["number"], wedge_colour(wedge["number"]),
-                                     [tuple(p) for p in wedge["outline"]], tuple(wedge["apex"][:2])))
+            if wedge["kind"] == "perimeter" and (wedge["valid"] or _filtered(wedge)):
+                outline, label = [tuple(p) for p in wedge["outline"]], tuple(wedge["apex"][:2])
+                scene.numbers[wedge["number"]] = wedge_number(wedge)
+                if wedge["valid"]:
+                    scene.wedges.append((wedge["number"], wedge_colour(wedge["number"]), outline, label))
+                else:
+                    scene.filtered.append((wedge["number"], outline, label))
         for item, pattern in enumerate(support.patterns):
             if only_pattern is not None and item != only_pattern:
                 continue
@@ -113,10 +123,14 @@ def build_scene(project, data: dict | None, mode: str, ends: tuple[str, ...] = (
             scene.pressures.append((item, path, text, pressure.active))
     else:
         for wedge in wedges:
-            if wedge["kind"] == "end" and wedge["valid"] and wedge.get("end") in ends:
+            if wedge["kind"] == "end" and (wedge["valid"] or _filtered(wedge)) and wedge.get("end") in ends:
                 outline = [tuple(p) for p in wedge["outline"]]
                 centre = tuple(np.mean(np.array(outline), axis=0))
-                scene.wedges.append((wedge["number"], wedge_colour(wedge["number"]), outline, centre))
+                scene.numbers[wedge["number"]] = wedge_number(wedge)
+                if wedge["valid"]:
+                    scene.wedges.append((wedge["number"], wedge_colour(wedge["number"]), outline, centre))
+                else:
+                    scene.filtered.append((wedge["number"], outline, centre))
         for item, pattern in enumerate(support.end_patterns):
             if not set(layout.pattern_ends(pattern)) & set(ends):
                 continue
@@ -150,6 +164,41 @@ def _add_bolt(scene: Scene, kind, item, position, xy, direction, length, colour,
 
 
 # ------------------------------------------------------------ choosing what is under a click (RF-28)
+
+
+def _filtered(wedge: dict) -> bool:
+    """Spec 010, RF-14: a wedge a filter excludes (drawn grey: the others not valid are not drawn)."""
+
+    reason = wedge.get("reason") or {}
+    return str(reason.get("code", "")).startswith("wedge.filtered")
+
+
+def _inside(point, polygon) -> bool:
+    """Whether ``point`` is inside ``polygon`` (even-odd rule)."""
+
+    x, y = point
+    inside = False
+    n = len(polygon)
+    for i in range(n):
+        (x0, y0), (x1, y1) = polygon[i], polygon[(i + 1) % n]
+        if (y0 > y) != (y1 > y) and x < x0 + (y - y0) * (x1 - x0) / (y1 - y0):
+            inside = not inside
+    return inside
+
+
+def wedge_at(scene: Scene | None, x: float, y: float) -> int | None:
+    """Spec 010, RF-10: the number of the wedge drawn under (x, y), the smallest if several overlap; None if none."""
+
+    if scene is None:
+        return None
+    found = [(abs(_area(points)), number) for number, _, points, _ in scene.wedges if _inside((x, y), points)]
+    found += [(abs(_area(points)), number) for number, points, _ in scene.filtered if _inside((x, y), points)]
+    return min(found)[1] if found else None
+
+
+def _area(points) -> float:
+    n = len(points)
+    return 0.5 * sum(points[i][0] * points[(i + 1) % n][1] - points[(i + 1) % n][0] * points[i][1] for i in range(n))
 
 
 def _to_segment(p, a, b) -> float:
@@ -211,12 +260,19 @@ def paint_scene(painter: QPainter, view, scene: Scene) -> None:
     accent = QColor(theme_color("accent"))
     ink = QColor(theme_color("ink"))
     painter.setBrush(Qt.BrushStyle.NoBrush)
+    grey = QColor(theme_color("separator"))
+    for number, points, label in scene.filtered:  # spec 010, RF-14: excluded by a filter
+        if len(points) < 2:
+            continue
+        painter.setPen(QPen(grey, 1.2, Qt.PenStyle.DashLine))
+        painter.drawPolygon(QPolygonF([view.to_screen(*p) for p in points]))
+        painter.drawText(view.to_screen(*label) + QPointF(4.0, -4.0), scene.numbers.get(number, str(number)))
     for number, colour, points, label in scene.wedges:
         if len(points) < 2:
             continue
         painter.setPen(QPen(QColor(colour), 1.6))
         painter.drawPolygon(QPolygonF([view.to_screen(*p) for p in points]))
-        painter.drawText(view.to_screen(*label) + QPointF(4.0, -4.0), str(number))
+        painter.drawText(view.to_screen(*label) + QPointF(4.0, -4.0), scene.numbers.get(number, str(number)))
     for item, path, colour, rank in scene.layers:
         chosen = ("shotcrete_layers", item) in scene.selected
         strip = QColor(colour)

@@ -241,7 +241,7 @@ def test_the_sample_of_version_4_opens_with_its_joints_and_saves_as_the_current_
     data = (DATA / "format_v4.ogrib").read_bytes()
     loaded = fileformat.from_bytes(data, UNIT_KEYS)
     assert loaded.converted_from == 4 and loaded.project.section("joints") == JOINTS.default()
-    current = (DATA / "format_v9.ogrib").read_bytes()
+    current = (DATA / "format_v10.ogrib").read_bytes()
     assert fileformat.to_bytes(loaded.project, loaded.results, "0.0.0", "0.0.0") == current
     assert b'"format_version": 4' in data
 
