@@ -41,6 +41,13 @@ verde. Una tarea cada vez (la propietaria pidió el 2026-12-08 seguir hasta comp
 - [x] **T12** Validación final — todos los RF
   - Hecho cuando: cada RF tiene su test en verde, la lista UX de la spec está marcada y la suite entera pasa.
 
+Cambio del 2026-12-09 (RF-22, decisión 23 de la spec), pedido por la propietaria tras cerrarla:
+
+- [x] **T13** `Said.as_dict` con `"terms"` y `said_of` que los rehace términos — RF-22
+  - Hecho cuando: `test_messages.py` en verde.
+- [x] **T14** Los avisos del agua en español en el panel; validación del cambio — RF-22
+  - Hecho cuando: `test_water_window.py` (avisos de RF-17 en español) en verde y la suite entera pasa.
+
 RF que pasan a otras specs (decisión 17 de la spec): los contornos 3D de RF-15 (011), las notas en el informe de
 RF-13 (014).
 
@@ -102,3 +109,16 @@ la malla los hereda (`test_section_commands`, botones en español).
 
 **Veredicto: completa.** La propietaria dio por buenas las capturas y las decisiones de la reevaluación el
 2026-12-08 y la spec pasó a `spec/completed/`.
+
+## Validación del cambio del 2026-12-09 (RF-22)
+
+Suite entera: **758 pasados, 0 fallos**, contra OGR-CoreBlock `v0.1.2`.
+
+| RF | Test que lo cubre | Resultado |
+|---|---|---|
+| RF-22 | `test_messages` (los términos van y vuelven por `as_dict` y `said_of`, también anidados; sin términos no hay clave; un mensaje escrito antes queda como estaba), `test_water_window` (el aviso de un tipo de pozo en un túnel, entero en español en el panel; la API da el inglés y `"terms"`) | verde |
+
+El test de la ventana falla sin el arreglo («… es para a vertical shaft …») y pasa con él. El arreglo alcanza a todo
+mensaje con términos que cruza la API (por ejemplo `surface.none`, `compute.failed`); la spec 010 ya había evitado el
+término en su filtro con un mensaje por modo, que se queda así.
+

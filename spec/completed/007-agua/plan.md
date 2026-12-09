@@ -105,3 +105,15 @@ falso (el resultado está desfasado de todos modos: la huella cambia con el form
 - La subdivisión de funciones puede subir hasta el nivel 8 en caras grandes con mallas finas: se mide en el
   test de tiempos y, si hace falta, se limita el lado mínimo a la separación de la malla.
 - La presión nula en el contorno no tiene número de la referencia: queda dicho en la validación (decisión 6).
+
+## Cambio del 2026-12-09: los términos de los avisos (RF-22, decisión 23)
+
+| Decisión | Alternativa descartada y por qué | RF |
+|---|---|---|
+| `Said.as_dict` (`core/messages.py`) escribe `"terms"`: los nombres de sus campos que son `Term`, en su orden, solo cuando hay alguno; `gui.said.said_of` hace `Term` los campos que nombra. | Un mensaje por cada tipo, modo y superficie: muchas plantillas y el fallo sigue en los demás mensajes con términos (spec, decisión 23). Traducir en la ventana todo campo que sea una clave de `tr()`: traduciría también nombres de propiedad que el usuario escribió y coinciden con un texto. | RF-22 |
+
+Archivos: `ogr_infrablock/core/messages.py`, `ogr_infrablock/gui/said.py`. Tests: `test_messages.py` (nuevo: ida y vuelta
+por `as_dict` con y sin términos, anidados; un mensaje sin términos no lleva la clave) y `test_water_window.py` (el
+aviso de un tipo de pozo en un túnel y el de una superficie que no encaja, en español en el panel). Sin cambio de
+formato: la clave va dentro de los datos del resultado, que no se leen campo a campo.
+

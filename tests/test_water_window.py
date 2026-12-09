@@ -3,7 +3,8 @@
 """Spec 007: the water in the window, off screen.
 
 T7: RF-1, RF-5 — the page «Water Pressure» of the joint properties of «Input Data». T8: RF-10, RF-11, RF-21 — the
-dialog of the grid. T9: RF-15 — the grid in the view. T10: RF-9, RF-18 — the panel and «Wedge Information»."""
+dialog of the grid. T9: RF-15 — the grid in the view. T10: RF-9, RF-18 — the panel and «Wedge Information». T14
+(change of 2026-12-09): RF-22 — the notes of the water whole in Spanish."""
 
 from __future__ import annotations
 
@@ -143,6 +144,26 @@ def test_the_page_in_spanish_and_dark_and_a_shaft_without_length_says_so():
         page.type_combo.setCurrentIndex(page.type_combo.findData("distance"))
         assert page.note.text() == "La profundidad se mide desde el frente de techo: marca «Longitud del túnel» " \
                                    "en la pestaña «General»"
+
+
+def test_rf22_the_notes_of_the_water_read_whole_in_spanish_in_the_panel():
+    from ogr_ui.i18n import set_language
+
+    with program() as app:
+        set_language("es")
+        window = _window(app)
+        joints = window.run("joints_get")["joints"]
+        prop = {**joints["properties"][0], "water": {"type": "distance"}}  # a type of a shaft, in a tunnel
+        window.run("joints_set", properties=[prop])
+        window.recompute()
+        qapp().processEvents()
+        notes = window.wedges_panel.notes.text()
+        assert ("La presión de agua «Distancia sobre el frente de techo» de la propiedad de junta «Joint Property 1» "
+                "es para un pozo vertical: sus juntas no llevan agua") in notes, notes
+        # the API gives the English, with which fields are terms
+        data, _ = window.wedges_result()
+        note = next(n for n in data["notes"] if n["code"] == "water.mode")
+        assert note["terms"] == ["type", "mode"] and "for a vertical shaft" in note["message"]
 
 
 # ------------------------------------------------------------ T8: the dialog of the grid (RF-10, RF-11, RF-21)

@@ -8,6 +8,9 @@
 > **Hecha (2026-12-08).** Validada con 566 tests en verde (`tasks.md`, «Validación»); la propietaria confirmó C-007
 > con la `v0.1.2`, pidió arreglar también los botones de la tabla de coordenadas (spec 002), dio por buenas las
 > capturas y las decisiones de la reevaluación (1 a 22) y la cerró.
+>
+> **Cambio del 2026-12-09** (tras cerrarla, a petición de la propietaria, sin spec aparte): los avisos del agua llegaban
+> a la ventana con palabras en inglés dentro del texto en español (RF-22 nuevo, decisión 23; tareas T13 y T14).
 
 ## Dependencias
 
@@ -352,6 +355,28 @@ su revisión.]
 22. **Rendimiento**: la interpolación se construye una vez por cálculo (se guarda por los valores de la malla) y
     se evalúa por lotes; la placa delgada local de SciPy (`RBFInterpolator` con 10 vecinos), dependencia que ya
     está; Chugh y el inverso de la distancia, por bloques de puntos.
+
+## Cambio del 2026-12-09 (después de cerrarla)
+
+Anomalía del código propio, informada al cerrar la spec 010 (regla 6) y que la propietaria pidió arreglar aquí el
+2026-12-09: los avisos de RF-17 que llevan dentro palabras de la interfaz —el tipo de presión y el modo de
+`water.mode` («… es para a vertical shaft …»), la superficie de `water.surface_ignored` («… la ground surface …»)—
+salen en la ventana con esas palabras en inglés aunque el resto esté en español. El núcleo las marca como términos
+(`Term`), pero `Said.as_dict` (spec 001), que es como el resultado «wedges» guarda sus notas, las escribe como texto
+corriente, y la ventana, al rehacer el mensaje (`gui.said.said_of`), ya no sabe que había que traducirlas.
+
+- **RF-22** (ubicuo): EL SISTEMA dará los avisos del agua enteros en el idioma de la ventana, también las palabras de
+  la interfaz que llevan dentro (el tipo de presión, el modo, la superficie), aunque el aviso venga del resultado
+  guardado o de la API.
+
+23. **El arreglo es de la capa de mensajes, no del agua** (decisión de la propietaria del 2026-12-09: sin spec
+    aparte, en esta). `Said.as_dict` añade `"terms"`, la lista de los campos que son términos (solo si hay alguno), y
+    `said_of` los vuelve a hacer términos; así se traducen en la ventana todos los mensajes que cruzan la API con un
+    término dentro (los del agua y cualquier otro), sin tocar sus plantillas. La API gana esa clave; ningún mensaje
+    cambia de texto en inglés. Un resultado guardado antes no la lleva: sus avisos siguen con la palabra en inglés
+    hasta que se recalcula (el de un fichero anterior al formato 10 ya está desfasado al abrirlo). Alternativa
+    descartada: un mensaje por cada tipo y modo, como hizo la spec 010 con su filtro (siete tipos por dos modos,
+    más las superficies): multiplica las plantillas y deja el fallo en los demás mensajes con términos.
 
 ## Dudas abiertas
 

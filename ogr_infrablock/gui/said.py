@@ -7,7 +7,7 @@ from __future__ import annotations
 
 from ogr_ui.i18n import tr
 
-from ogr_infrablock.core.messages import Said
+from ogr_infrablock.core.messages import Said, Term
 
 
 def text_of(said: Said) -> str:
@@ -18,8 +18,12 @@ def text_of(said: Said) -> str:
 
 def said_of(message: dict) -> Said:
     """A message the API gave as a dict (``Said.as_dict``) as a message again, to translate it, with the
-    fields that are messages themselves (``said``) as messages too."""
+    fields that are messages themselves (``said``) as messages too and those that are terms (``terms``) as terms
+    (spec 007, RF-22: the window translates them; a message written before has none and keeps its words)."""
 
     fields = dict(message.get("fields", {}))
+    for key in message.get("terms", ()):
+        if isinstance(fields.get(key), str):
+            fields[key] = Term(fields[key])
     fields.update({key: said_of(value) for key, value in message.get("said", {}).items()})
     return Said(message["code"], fields)

@@ -290,13 +290,18 @@ class Said:
     def as_dict(self) -> dict:
         """The message as the API gives it: its code, its English and its fields as texts; a field that is
         itself a message is also under ``said`` as a dict, so the window can say it in its language (spec
-        004: the reason of a row of a file of joints)."""
+        004: the reason of a row of a file of joints); the names of the fields that are terms, under ``terms``
+        when there are some (spec 007, RF-22)."""
 
         written = {"code": self.code, "message": self.english,
                    "fields": {k: v.english if isinstance(v, Said) else str(v) for k, v in self.fields.items()}}
         nested = {k: v.as_dict() for k, v in self.fields.items() if isinstance(v, Said)}
         if nested:
             written["said"] = nested
+        # spec 007, RF-22 (decision 23): which fields are terms, so that the window translates them too
+        terms = [k for k, v in self.fields.items() if isinstance(v, Term)]
+        if terms:
+            written["terms"] = terms
         return written
 
 
