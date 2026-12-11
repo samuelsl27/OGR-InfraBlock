@@ -146,3 +146,47 @@ def scaling_tutorial(step: int = 0):
         own = {8: ScaleLimits(trace=(Limit(), Limit(True, 2.0), Limit()))} if step >= 4 else {}
         project = project.with_section("scaling", Scaling(everyone, own))
     return project
+
+
+def probabilistic_tutorial(samples: int = 1000, **settings):
+    """Spec 012: the tutorial of the probabilistic analysis of the reference program as its file has it: the section of
+    the quick-start tutorial, axis 0/0, J1 45/180, J2 45/060 and J3 45/300 with Fisher deviations of 7°, 7° and 10°, c
+    0.1 MPa and φ 35° normal (deviation 5°, relative limits 15° and 15°), γ 0.027 MN/m³, design FS 1; the analysis
+    probabilistic with ``samples`` (1000 in its file), Latin Hypercube and the seed 10116; ``settings`` change the part
+    ``probabilistic``."""
+
+    from ogr_infrablock.core.probabilistic.model import Dist
+
+    project = project_with(QUICK_START_SECTION, [(45, 180, "p1"), (45, 60, "p1"), (45, 300, "p1")],
+                           properties=(joint_property("p1", 100.0, 35.0),))
+    joints = project.section("joints")
+    rows = tuple(replace(joint, dispersion=deviation) for joint, deviation in zip(joints.joints, (7.0, 7.0, 10.0)))
+    prop = replace(joints.properties[0], distributions={"friction_angle": Dist("normal", 5.0, 15.0, 15.0)})
+    project = project.with_section("joints", replace(joints, joints=rows, properties=(prop,), statistics="fisher"))
+    project = with_probabilistic(project, samples=samples, **settings)
+    return project
+
+
+def with_probabilistic(project, on: bool = True, **settings):
+    """``project`` with the probabilistic analysis ticked (or not) and these fields of its part changed (spec 012)."""
+
+    from ogr_infrablock.core.project.sections import Settings
+
+    analyses = {**project.section("settings").analyses, "probabilistic": on}
+    project = project.with_section("settings", Settings(analyses))
+    return project.with_section("probabilistic", replace(project.section("probabilistic"), **settings))
+
+
+#: a square section of 10 × 8 m (spec 012: a quick project for the samples)
+SQUARE = ((0.0, 0.0), (10.0, 0.0), (10.0, 8.0), (0.0, 8.0))
+
+
+def sliding_square(cohesion: float = 0.0, friction: float = 35.0, **analysis):
+    """Spec 012: the square section, axis 45/0, the joints of the quick-start tutorial (60/030, 60/150, 60/270) with one
+    property (c in kPa, φ in degrees), no end wedges: a floor wedge stable, a lower right one sliding on J1 and J3 (FS
+    1.222 with φ 35° and no cohesion, segment 2), an upper left one sliding on J2 (FS 0.404, segment 4) and a roof one
+    falling (segment 3)."""
+
+    analysis.setdefault("end_wedges", False)
+    return project_with(SQUARE, [(60, 30, "p1"), (60, 150, "p1"), (60, 270, "p1")],
+                        properties=(joint_property("p1", cohesion, friction),), trend=45.0, **analysis)

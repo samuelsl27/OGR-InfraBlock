@@ -165,7 +165,7 @@ def test_the_sample_of_version_3_opens_and_saves_as_the_sample_of_the_current_ve
     assert loaded.converted_from == 3 and loaded.project.section("section") == default_section()
     assert loaded.project.section("excavation") == Excavation()
     again = fileformat.to_bytes(loaded.project, loaded.results, "0.0.0", "0.0.0")
-    assert again == (DATA / "format_v11.ogrib").read_bytes()
+    assert again == (DATA / "format_v12.ogrib").read_bytes()
     assert b'"format_version": 3' in data
 
 
@@ -193,4 +193,4 @@ def test_a_project_with_every_datum_changed_goes_and_comes_back():
         assert error.path == "model.excavation.plunge"
     else:
         raise AssertionError("a plunge of 120° was accepted")
-    assert b'"format_version": 11' in data
+    assert b'"format_version": 12' in data

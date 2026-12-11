@@ -13,7 +13,7 @@ the type takes in this project (the surface, the plane, the grid, the length of 
 from __future__ import annotations
 
 from PySide6.QtCore import Signal
-from PySide6.QtWidgets import QCheckBox, QComboBox, QFormLayout, QLabel, QVBoxLayout, QWidget
+from PySide6.QtWidgets import QCheckBox, QComboBox, QFormLayout, QHBoxLayout, QLabel, QVBoxLayout, QWidget
 
 from ogr_coreblock.ui.editors import Units, ValueBox
 from ogr_coreblock.units import Quantity
@@ -75,9 +75,21 @@ class WaterPage(QWidget):
         self.note = QLabel()
         self.note.setWordWrap(True)
         self.note.setObjectName("water_note")
+        # spec 012, RF-5: the distribution of the constant pressure, in a probabilistic analysis
+        from ogr_infrablock.gui.distribution_button import DistributionButton
+
+        self.distribution = DistributionButton(self.pressure.internal_value, Quantity.STRESS, units, "Water pressure")
+        self.distribution.setObjectName("water_distribution")
+        self.distribution.changed.connect(self._edited)
+        self.probabilistic = False
+        self.pressure_row = QWidget()
+        pressure = QHBoxLayout(self.pressure_row)
+        pressure.setContentsMargins(0, 0, 0, 0)
+        pressure.addWidget(self.pressure, 1)
+        pressure.addWidget(self.distribution)
         self.form = QFormLayout()
         self.form.addRow(tr("Water pressure"), self.type_combo)
-        self.form.addRow(tr("Pressure"), self.pressure)
+        self.form.addRow(tr("Pressure"), self.pressure_row)
         self.form.addRow(tr("Elevation of the water table (Y)"), self.elevation)
         self.form.addRow(tr("Phreatic surface above the roof end"), self.distance)
         self.form.addRow(self.zero)
@@ -110,6 +122,7 @@ class WaterPage(QWidget):
         self.elevation.set_internal(float(water["elevation"]))
         self.distance.set_internal(float(water["distance"]))
         self.zero.setChecked(bool(water["zero_on_boundary"]))
+        self.distribution.set_value(prop.distributions.get("water_pressure"))
         self._loading = False
         self._show()
 
@@ -121,7 +134,16 @@ class WaterPage(QWidget):
                 "zero_on_boundary": self.zero.isChecked()}
 
     def store(self, prop):
-        return prop.replace(extra={**prop.extra, "water": self.values()})
+        distributions = dict(prop.distributions)
+        if self.distribution.value is not None:  # spec 012, RF-5
+            distributions["water_pressure"] = self.distribution.value
+        return prop.replace(extra={**prop.extra, "water": self.values()}, distributions=distributions)
+
+    def set_probabilistic(self, probabilistic: bool) -> None:
+        """Spec 012, RF-5: the button of the distribution of the constant pressure, in a probabilistic analysis."""
+
+        self.probabilistic = bool(probabilistic)
+        self._show()
 
     def invalid_reason(self) -> str:
         for box in self._shown_boxes():
@@ -143,9 +165,10 @@ class WaterPage(QWidget):
 
     def _show(self) -> None:
         kind = self.type_combo.currentData()
-        for box, used in ((self.pressure, kind == CONSTANT), (self.elevation, kind == ELEVATION),
+        for box, used in ((self.pressure_row, kind == CONSTANT), (self.elevation, kind == ELEVATION),
                           (self.distance, kind == DISTANCE)):
             self.form.setRowVisible(box, used)
+        self.distribution.setVisible(self.probabilistic)
         self.form.setRowVisible(self.zero, kind in ZERO_ON_BOUNDARY_TYPES)
         text, warning = self._note(kind)
         self.note.setText(text)

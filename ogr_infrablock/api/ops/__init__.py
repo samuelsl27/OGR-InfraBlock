@@ -34,6 +34,17 @@ from ogr_infrablock.api.ops.joints import (
     joints_import_read,
     joints_set,
 )
+from ogr_infrablock.api.ops.probabilistic import (
+    probabilistic_export,
+    probabilistic_get,
+    probabilistic_model,
+    probabilistic_nearest,
+    probabilistic_sample,
+    probabilistic_scatter,
+    probabilistic_set,
+    probabilistic_values,
+    probability_view,
+)
 from ogr_infrablock.api.ops.project import (
     project_close,
     project_new,
@@ -72,6 +83,7 @@ from ogr_infrablock.api.ops.views import (
     annotation_edit,
     annotations_shown,
     display_set,
+    probability_display_set,
     views_get,
 )
 from ogr_infrablock.api.ops.water import (
@@ -169,6 +181,17 @@ OPERATIONS: dict[str, Callable] = {
     "annotation_delete": annotation_delete,
     "annotations_shown": annotations_shown,
     "wedge_water_get": wedge_water_get,
+    # spec 012: the probabilistic analysis (the distributions of the joints go with «joints_set»)
+    "probabilistic_get": probabilistic_get,
+    "probabilistic_set": probabilistic_set,
+    "probability_view": probability_view,
+    "probabilistic_values": probabilistic_values,
+    "probabilistic_scatter": probabilistic_scatter,
+    "probabilistic_nearest": probabilistic_nearest,
+    "probabilistic_sample": probabilistic_sample,
+    "probabilistic_model": probabilistic_model,
+    "probabilistic_export": probabilistic_export,
+    "probability_display_set": probability_display_set,
 }
 
 

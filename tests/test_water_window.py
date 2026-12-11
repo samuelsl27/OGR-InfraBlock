@@ -101,9 +101,10 @@ def test_rf5_the_fields_are_those_of_the_type_and_the_note_says_what_it_takes():
             return page.form.isRowVisible(widget)
 
         page.type_combo.setCurrentIndex(page.type_combo.findData("elevation"))
-        assert shown(page.elevation) and shown(page.zero) and not shown(page.pressure) and not shown(page.distance)
+        # spec 012: the pressure shares its row with the button of its distribution
+        assert shown(page.elevation) and shown(page.zero) and not shown(page.pressure_row) and not shown(page.distance)
         page.type_combo.setCurrentIndex(page.type_combo.findData("constant"))
-        assert shown(page.pressure) and not shown(page.zero)
+        assert shown(page.pressure_row) and not shown(page.zero)
         page.type_combo.setCurrentIndex(page.type_combo.findData("grid"))
         assert not shown(page.zero)
         assert page.note.text() == "The water pressure grid has no points: give them in Analysis → Water Pressure " \

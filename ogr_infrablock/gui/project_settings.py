@@ -75,20 +75,39 @@ class UnitsPage(QWidget):
         return ""
 
 
+#: spec 012, RF-1: the types of analysis, by the value of the box of the probabilistic analysis
+TYPE_TEXTS = {False: "Deterministic", True: "Probabilistic"}
+
+
 class AnalysisPage(QWidget):
-    """One box per registered analysis (RF-23, RF-24, RF-27); specs 005, 008 and 012 add theirs."""
+    """One box per registered analysis (RF-23, RF-24, RF-27); specs 005, 008 and 012 add theirs. Spec 012, RF-1
+    (decision 2): an analysis unticked by default (the probabilistic one) is the «Analysis type» instead of a box."""
 
     title = "Analysis"
+    changed = Signal()
 
     def __init__(self, settings: dict) -> None:
         super().__init__()
         layout = QVBoxLayout(self)
+        self.types: dict[str, QComboBox] = {}
+        form = QFormLayout()
+        for key, analysis in ANALYSES.items():
+            if not analysis.default_on:
+                combo = QComboBox()
+                combo.setObjectName("analysis_type")
+                for value, text in TYPE_TEXTS.items():
+                    combo.addItem(tr(text), value)
+                combo.currentIndexChanged.connect(lambda *_: self.changed.emit())
+                self.types[key] = combo
+                form.addRow(tr("Analysis type"), combo)
+        layout.addLayout(form)
         layout.addWidget(QLabel(tr("Analyses to compute:")))
         self.boxes: dict[str, QCheckBox] = {}
         for key, analysis in ANALYSES.items():
-            box = QCheckBox(tr(analysis.name))
-            self.boxes[key] = box
-            layout.addWidget(box)
+            if analysis.default_on:
+                box = QCheckBox(tr(analysis.name))
+                self.boxes[key] = box
+                layout.addWidget(box)
         self.warning = QLabel()
         self.warning.setWordWrap(True)
         self.warning.setStyleSheet("color: #c0392b")
@@ -97,19 +116,152 @@ class AnalysisPage(QWidget):
         self.set_values(settings)
 
     def has_fields(self) -> bool:
-        return bool(self.boxes)
+        return bool(self.boxes) or bool(self.types)
 
     def set_values(self, settings: dict) -> None:
         for key, box in self.boxes.items():
             box.setChecked(settings["analyses"].get(key, True))
+        for key, combo in self.types.items():
+            combo.setCurrentIndex(combo.findData(bool(settings["analyses"].get(key, False))))
+
+    def probabilistic(self) -> bool:
+        """Whether the type chosen is probabilistic (spec 012, RF-1)."""
+
+        return any(bool(combo.currentData()) for combo in self.types.values())
 
     def values(self) -> dict:
-        return {"analyses": {key: box.isChecked() for key, box in self.boxes.items()}}
+        analyses = {key: box.isChecked() for key, box in self.boxes.items()}
+        analyses.update({key: bool(combo.currentData()) for key, combo in self.types.items()})
+        return {"analyses": analyses}
 
     def problem(self) -> str:
-        if self.boxes and not any(box.isChecked() for box in self.boxes.values()):
+        if (self.boxes or self.types) and not any(self.values()["analyses"].values()):
             return say("settings.no_analysis", path=tr("Analyses")).render(tr)
         return ""
+
+
+#: spec 012, RF-2: the methods of sampling, by their key
+METHOD_TEXTS = {"latin_hypercube": "Latin Hypercube", "monte_carlo": "Monte Carlo"}
+
+
+class _ProbabilisticPage(QWidget):
+    """A page of the settings of the probabilistic analysis, grey with its reason in a deterministic one (B6)."""
+
+    changed = Signal()
+
+    def __init__(self) -> None:
+        super().__init__()
+        self.reason = QLabel()
+        self.reason.setObjectName("probabilistic_reason")
+        self.reason.setWordWrap(True)
+        self.reason.setStyleSheet(f"color: {theme_color('muted')};")
+        self.fields = QWidget()
+
+    def follow_type(self, probabilistic: bool) -> None:
+        self.fields.setEnabled(probabilistic)
+        why = "" if probabilistic else tr("The analysis is deterministic: choose Probabilistic in Analysis")
+        self.reason.setText(why)
+        self.reason.setVisible(bool(why))
+        self.fields.setToolTip(why)
+
+    def problem(self) -> str:
+        return ""
+
+
+class SamplingPage(_ProbabilisticPage):
+    """Spec 012, RF-2, RF-11, RF-12: the method, the number of samples, the location dependent scaling and every
+    combination."""
+
+    title = "Sampling"
+
+    def __init__(self, settings: dict) -> None:
+        super().__init__()
+        layout = QVBoxLayout(self)
+        layout.addWidget(self.reason)
+        form = QFormLayout(self.fields)
+        form.setContentsMargins(0, 0, 0, 0)
+        self.method = QComboBox()
+        self.method.setObjectName("sampling_method")
+        for key, text in METHOD_TEXTS.items():
+            self.method.addItem(tr(text), key)
+        form.addRow(tr("Sampling method"), self.method)
+        from PySide6.QtWidgets import QSpinBox
+
+        self.samples = QSpinBox()
+        self.samples.setObjectName("samples")
+        self.samples.setRange(1, 100_000)
+        self.samples.setSingleStep(100)
+        form.addRow(tr("Number of samples"), self.samples)
+        self.location = QCheckBox(tr("Location dependent scaling"))
+        self.location.setObjectName("location_scaling")
+        self.location.setToolTip(tr("A scaled wedge counts only on the segments where it rests; unticked, on every "
+                                    "segment of the wedge before it was scaled (more conservative)"))
+        form.addRow(self.location)
+        self.combinations = QCheckBox(tr("Compute all joint combinations"))
+        self.combinations.setObjectName("all_combinations")
+        self.combinations.setToolTip(tr("The samples are shared among the combinations of three joints"))
+        form.addRow(self.combinations)
+        layout.addWidget(self.fields)
+        layout.addStretch(1)
+        self.set_values(settings)
+
+    def set_values(self, settings: dict) -> None:
+        data = settings.get("probabilistic") or {}
+        self.method.setCurrentIndex(max(self.method.findData(data.get("method", "latin_hypercube")), 0))
+        self.samples.setValue(int(data.get("samples", 10000)))
+        self.location.setChecked(bool(data.get("location_scaling", True)))
+        self.combinations.setChecked(bool(data.get("all_combinations", False)))
+
+    def values(self) -> dict:
+        return {"probabilistic": {"method": self.method.currentData(), "samples": self.samples.value(),
+                                  "location_scaling": self.location.isChecked(),
+                                  "all_combinations": self.combinations.isChecked()}}
+
+
+class RandomNumbersPage(_ProbabilisticPage):
+    """Spec 012, RF-3: a fixed seed (10116 by default) or a new one from the clock at each calculation."""
+
+    title = "Random Numbers"
+
+    def __init__(self, settings: dict) -> None:
+        from PySide6.QtWidgets import QRadioButton, QSpinBox
+
+        super().__init__()
+        layout = QVBoxLayout(self)
+        layout.addWidget(self.reason)
+        inside = QVBoxLayout(self.fields)
+        inside.setContentsMargins(0, 0, 0, 0)
+        self.fixed = QRadioButton(tr("Pseudo-random (constant seed)"))
+        self.fixed.setObjectName("fixed_seed")
+        self.seed = QSpinBox()
+        self.seed.setObjectName("seed")
+        self.seed.setRange(0, 2 ** 31 - 1)
+        self.random = QRadioButton(tr("Random (a new seed from the clock at each calculation)"))
+        self.random.setObjectName("random_seed")
+        row = QHBoxLayout()
+        row.addWidget(QLabel(tr("Seed")))
+        row.addWidget(self.seed)
+        row.addStretch(1)
+        explanation = QLabel(tr("With a constant seed every calculation gives the same numbers. A random seed is kept "
+                                "with the result: give it here to repeat that calculation."))
+        explanation.setWordWrap(True)
+        inside.addWidget(self.fixed)
+        inside.addLayout(row)
+        inside.addWidget(self.random)
+        inside.addWidget(explanation)
+        layout.addWidget(self.fields)
+        layout.addStretch(1)
+        self.fixed.toggled.connect(lambda on: self.seed.setEnabled(on))
+        self.set_values(settings)
+
+    def set_values(self, settings: dict) -> None:
+        seed = (settings.get("probabilistic") or {}).get("seed") or {"random": False, "value": 10116}
+        self.seed.setValue(int(seed["value"]))
+        (self.random if seed["random"] else self.fixed).setChecked(True)
+        self.seed.setEnabled(not seed["random"])
+
+    def values(self) -> dict:
+        return {"probabilistic": {"seed": {"random": self.random.isChecked(), "value": self.seed.value()}}}
 
 
 #: spec 003, RF-7: the modes of analysis, by their key
@@ -190,11 +342,15 @@ class DesignPage(QWidget):
 
 
 #: the pages of the dialog, in order; each spec adds its own (spec 003: «Excavation» and «Design»)
-PAGES: list[Callable[[dict], QWidget]] = [UnitsPage, AnalysisPage, ExcavationPage, DesignPage]
+PAGES: list[Callable[[dict], QWidget]] = [UnitsPage, AnalysisPage, ExcavationPage, DesignPage, SamplingPage,
+                                          RandomNumbersPage]
 #: the factory settings «Restore original program defaults» puts back (RF-26; spec 003, RF-7, RF-14,
 #: RF-16, RF-23: a tunnel, end wedges computed, design FS 1 and no standard; the user's standards stay)
 FACTORY = {"units": unit_systems.DEFAULT_UNITS, "mode": "tunnel", "end_wedges": True, "design_fs": 1.0,
-           "design_standard": {"name": "none"}}
+           "design_standard": {"name": "none"},
+           # spec 012: deterministic; Latin Hypercube, 10 000 samples, the constant seed 10116 (the defaults of spec 001)
+           "probabilistic": {"method": "latin_hypercube", "samples": 10000, "seed": {"random": False, "value": 10116},
+                             "location_scaling": True, "all_combinations": False}}
 
 
 class ProjectSettingsDialog(QDialog):
@@ -256,12 +412,22 @@ class ProjectSettingsDialog(QDialog):
     def values(self) -> dict:
         merged: dict = {}
         for page in self.pages:
-            merged.update(page.values())
+            for key, value in page.values().items():
+                if key == "probabilistic":  # spec 012: two pages give parts of it
+                    merged.setdefault(key, {}).update(value)
+                else:
+                    merged[key] = value
         return merged
 
     def _check(self) -> None:
-        """RF-24: a page that is not valid says why, and OK says it too while it is disabled."""
+        """RF-24: a page that is not valid says why, and OK says it too while it is disabled; spec 012, RF-2: the pages
+        of the probabilistic analysis follow its type."""
 
+        analysis = self.page("Analysis")
+        probabilistic = analysis.probabilistic() if analysis is not None else False
+        for page in self.pages:
+            if hasattr(page, "follow_type"):
+                page.follow_type(probabilistic)
         problems = [p.problem() for p in self.pages]
         for page, problem in zip(self.pages, problems):
             if hasattr(page, "warning"):
@@ -271,7 +437,7 @@ class ProjectSettingsDialog(QDialog):
         self.ok.setToolTip(first)
 
     def restore_factory(self) -> None:
-        values = {**FACTORY, "analyses": {key: True for key in ANALYSES}}
+        values = {**FACTORY, "analyses": {key: analysis.default_on for key, analysis in ANALYSES.items()}}
         for page in self.pages:
             page.set_values(values)
         self._check()

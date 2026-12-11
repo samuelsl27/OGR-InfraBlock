@@ -145,9 +145,26 @@ class JointsTab(QWidget):
                       ())
 
     def values(self) -> dict:
-        """What ``input_data_set`` takes for the joints (``joints`` and ``combination``)."""
+        """What ``input_data_set`` takes for the joints (``joints``, ``combination`` and, spec 012, the ``statistics``
+        of the table in a probabilistic analysis)."""
 
-        return {"joints": joints_of(self.rows()), "combination": list(self.combination)}
+        out = {"joints": joints_of(self.rows()), "combination": list(self.combination)}
+        if getattr(self, "probabilistic", False):
+            shown = self.table.values()
+            out["statistics"] = {"method": shown.statistics, "fisher_option": shown.fisher_option}
+        return out
+
+    def set_probabilistic(self, probabilistic: bool, statistics: dict | None = None) -> None:
+        """Spec 012, RF-4: the columns of the statistics of the table in a probabilistic analysis (a table without
+        statistics shows Fisher without dispersions: no joint is random until one is given)."""
+
+        self.probabilistic = bool(probabilistic)
+        if not probabilistic:
+            self.table.set_statistics("none")
+            return
+        statistics = statistics or {"method": "none", "fisher_option": "std"}
+        method = statistics["method"] if statistics["method"] != "none" else "fisher"
+        self.table.set_statistics(method, statistics["fisher_option"])
 
     def problem(self) -> str:
         """Why the joints cannot be accepted, or ""."""

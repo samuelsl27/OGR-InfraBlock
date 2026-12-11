@@ -132,6 +132,11 @@ IDENTICAL = {
     "{project} — {view}": "the title of a window of views: only fields (spec 011)",
     "Sigma 1": "the name of a stress, the same in Spanish (spec 011)",
     "Sigma 3": "the name of a stress, the same in Spanish (spec 011)",
+    "Sigma 2": "the name of a stress, the same in Spanish (spec 012)",
+    "JRC": "the joint roughness coefficient, JRC in Spanish too (spec 012)",
+    "{datum} ({property})": "a datum and the name of its property: only fields (spec 012)",
+    "{kind}: {datum} — {place}": "the title of a chart: only fields (spec 012)",
+    "JCS": "the joint compressive strength, JCS in Spanish too (spec 012)",
     "Sigma X": "the name of a stress, the same in Spanish (spec 011)",
     "Sigma Y": "the name of a stress, the same in Spanish (spec 011)",
     "Tau XY": "the name of a stress, the same in Spanish (spec 011)",
@@ -175,6 +180,21 @@ def declared_keys(messages=MESSAGES) -> set[str]:
     keys |= set(KIND_NAMES.values()) | set(VIEWS_STEPS.values()) | set(WEDGE_VISIBILITY_TEXTS.values())
     keys |= set(PANEL_FAILURES.values()) | set(CONTOUR_TEXTS.values()) | set(SUBMENU_TITLES.values())
     keys |= set(ANNOTATION_PROMPTS.values()) | set(LINE_TEXTS.values())
+    # spec 012: the probabilistic analysis
+    from ogr_infrablock.api.ops.probabilistic import STEP as PROBABILISTIC_STEP
+    from ogr_infrablock.core.probabilistic import variables as random
+    from ogr_infrablock.gui import charts, probability_view, project_settings, statistics_dialog
+
+    keys |= {PROBABILISTIC_STEP} | set(random.WHY_NOT) | set(random.COLUMN_TEMPLATES)
+    keys |= set(random.PROPERTY_NAMES.values()) | set(random.BOLT_NAMES.values())
+    keys |= set(random.SHOTCRETE_NAMES.values()) | set(random.STRESS_NAMES.values())
+    keys |= set(random.CONTINUITY_NAMES.values())
+    keys -= {"a", "b", "d", "{datum}"}  # symbols of the power curve, and only a field: the same in every language
+    keys |= set(probability_view.DATUM_TEXTS.values()) | set(charts.RESULT_TEXTS.values())
+    keys |= set(charts.KIND_TEXTS.values()) | set(charts.PLACE_TEXTS.values()) | set(charts.END_TEXTS.values())
+    keys |= set(charts.VALUES_TEXTS.values())
+    keys |= set(project_settings.TYPE_TEXTS.values()) | set(project_settings.METHOD_TEXTS.values())
+    keys |= set(statistics_dialog.TITLES.values()) | set(statistics_dialog.COLUMNS)
     return keys
 
 
@@ -235,9 +255,10 @@ def test_spanish_rebuilds_the_window_with_the_same_project_and_history():
         (new,) = app.windows()
         assert new is not window and new.project_id == project_id and new.document is document
         # spec 011 brings «Tools» (the annotations)
+        # and spec 012 «Statistics»
         assert [a.text() for a in new.menuBar().actions()] == ["Archivo", "Editar", "Ver", "Análisis", "Geometría",
-                                                               "Juntas", "Sostenimiento", "Herramientas", "Ventana",
-                                                               "Ayuda"]
+                                                               "Juntas", "Sostenimiento", "Estadística",
+                                                               "Herramientas", "Ventana", "Ayuda"]
         assert new.actions_by_key["undo"].text() == "Deshacer: Ajustes del proyecto"
         assert new.document.history.steps() == ["Project settings"] and new.isWindowModified()
         assert new.calc_label.text() == "Listo"

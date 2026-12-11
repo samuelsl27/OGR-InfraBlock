@@ -7,7 +7,11 @@ A registered part of the model, ``views`` (version 11 of the format)::
 
     {"display": {"excavation_colour": "#9aa5b1", "excavation_opacity": 0.25, "joint_colours": false,
                  "unused_joints": true, "projection": "equal_angle", "end_bolt_size": 100, "grayscale": false},
-     "annotations": [{"kind", "view", "points", "text", "style", "decimals", "image", "hidden"}, …]}
+     "annotations": [{"kind", "view", "points", "text", "style", "decimals", "image", "hidden"}, …],
+     "probability": {"values": "all", "size_mode": "extent", "size": 20.0, "outward": true, "fill": false,
+                     "hatch": true, "colour": "#1f4fd8"}}
+
+Spec 012, RF-15 (format 12): ``probability``, the options of the probability view.
 
 Nothing of it changes a result: its fingerprint of the model is empty (decision 31), as the units of spec 001. The
 points of an annotation are local x, y of the section in metres (the plane of the three 2D views); an image is kept
@@ -222,10 +226,51 @@ def write_annotation(value: Annotation) -> dict:
             "image": None if value.image is None else dict(value.image), "hidden": value.hidden}
 
 
+#: spec 012, RF-15 (decision 23): which values the probability view writes, and how the size of its largest bar is given
+PROBABILITY_VALUES = ("all", "min_max", "none")
+SIZE_MODES = ("extent", "model")
+
+
+@dataclass(frozen=True)
+class ProbabilityDisplay:
+    """Spec 012, RF-15: the options of the probability view: the ``values`` written; the size of the largest bar, a
+    per cent of the extent of the section (``extent``) or a length in the model (``model``, m); drawn ``outward`` or
+    into the excavation; filled, hatched and its colour."""
+
+    values: str = "all"
+    size_mode: str = "extent"
+    size: float = 20.0
+    outward: bool = True
+    fill: bool = False
+    hatch: bool = True
+    colour: str = "#1f4fd8"
+
+
+PROBABILITY_KEYS = ("values", "size_mode", "size", "outward", "fill", "hatch", "colour")
+
+
+def read_probability(data: Any, path: str) -> ProbabilityDisplay:
+    data = expect_object(data, path, PROBABILITY_KEYS)
+    size = expect_number(data["size"], _at(path, "size"))
+    if size <= 0.0:
+        raise FieldError("field.positive", _at(path, "size"))
+    return ProbabilityDisplay(expect_choice(data["values"], _at(path, "values"), PROBABILITY_VALUES),
+                              expect_choice(data["size_mode"], _at(path, "size_mode"), SIZE_MODES), size,
+                              expect_bool(data["outward"], _at(path, "outward")),
+                              expect_bool(data["fill"], _at(path, "fill")),
+                              expect_bool(data["hatch"], _at(path, "hatch")),
+                              _colour(data["colour"], _at(path, "colour")))
+
+
+def write_probability(value: ProbabilityDisplay) -> dict:
+    return {key: getattr(value, key) for key in PROBABILITY_KEYS}
+
+
 @dataclass(frozen=True)
 class Views:
     display: Display = field(default_factory=Display)
     annotations: tuple[Annotation, ...] = ()
+    probability: ProbabilityDisplay = field(default_factory=ProbabilityDisplay)
 
 
 class ViewsPart:
@@ -239,19 +284,21 @@ class ViewsPart:
         return Views()
 
     def read(self, data: Any, path: str) -> Views:
-        data = expect_object(data, path, ("display", "annotations"))
+        data = expect_object(data, path, ("display", "annotations", "probability"))
         where = _at(path, "annotations")
         items = data["annotations"]
         if not isinstance(items, list):
             raise FieldError("field.type", where, expected=Term(TYPE_NAMES[list]),
                          found=Term(TYPE_NAMES.get(type(items), type(items).__name__)))
         return Views(read_display(data["display"], _at(path, "display")),
-                     tuple(read_annotation(item, _item(where, k)) for k, item in enumerate(items)))
+                     tuple(read_annotation(item, _item(where, k)) for k, item in enumerate(items)),
+                     read_probability(data["probability"], _at(path, "probability")))
 
     @staticmethod
     def write(value: Views) -> dict:
         return {"display": write_display(value.display),
-                "annotations": [write_annotation(a) for a in value.annotations]}
+                "annotations": [write_annotation(a) for a in value.annotations],
+                "probability": write_probability(value.probability)}
 
     def fingerprint_data(self, value: Views) -> dict:
         return {}  # decision 31: nothing of it changes a result

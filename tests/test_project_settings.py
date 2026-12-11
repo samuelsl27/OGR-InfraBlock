@@ -32,8 +32,10 @@ def test_the_dialog_is_ctrl_j_and_has_no_analysis_page_without_analyses():
         assert action.shortcut().toString() == "Ctrl+J"
         dialog = _open(window)
         titles = [dialog.tree.topLevelItem(i).text(0) for i in range(dialog.tree.topLevelItemCount())]
-        # spec 003 brings «Excavation» and «Design» (RF-7, RF-14, RF-16, RF-23)
-        assert titles == ["Units", "Excavation", "Design"] and dialog.page("Analysis") is None
+        # spec 003 brings «Excavation» and «Design» (RF-7, RF-14, RF-16, RF-23); spec 012 «Sampling» and «Random
+        # Numbers»
+        assert titles == ["Units", "Excavation", "Design", "Sampling", "Random Numbers"]
+        assert dialog.page("Analysis") is None
         dialog.reject()
 
 

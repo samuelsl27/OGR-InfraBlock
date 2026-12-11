@@ -32,6 +32,7 @@ from ogr_infrablock.gui.boundaries_window import BoundariesWindow
 from ogr_infrablock.gui.excavation_window import ExcavationWindow
 from ogr_infrablock.gui.history_dialog import HistoryDialog, step_names
 from ogr_infrablock.gui.joints_window import JointsWindow
+from ogr_infrablock.gui.probabilistic_window import ProbabilisticWindow
 from ogr_infrablock.gui.project_settings import ProjectSettingsDialog
 from ogr_infrablock.gui.said import text_of
 from ogr_infrablock.gui.scaling_window import ScalingWindow
@@ -44,7 +45,7 @@ from ogr_infrablock.gui.wedges_window import WedgesWindow
 
 
 class MainWindow(ViewsWindow, AnnotationsWindow, SupportWindow, SectionWindow, BoundariesWindow, ExcavationWindow, JointsWindow, WedgesWindow, WaterWindow,
-                 StressWindow, ScalingWindow, QMainWindow):
+                 StressWindow, ScalingWindow, ProbabilisticWindow, QMainWindow):
     def __init__(self, app, project_id: str) -> None:
         super().__init__()
         self.app = app
@@ -65,6 +66,7 @@ class MainWindow(ViewsWindow, AnnotationsWindow, SupportWindow, SectionWindow, B
         self._build_axis_panel()
         self._build_wedges_panel()
         self._build_scaling()
+        self._build_probabilistic()
         self._build_views()
         self._build_annotations()
         self.reasons = disabled_reasons.install(self)
@@ -210,6 +212,7 @@ class MainWindow(ViewsWindow, AnnotationsWindow, SupportWindow, SectionWindow, B
         self._show_stress()
         self._show_support()
         self._show_scaling()
+        self._show_probabilistic()
         self._show_views()
         self._show_annotations()
         self._show_calculation()
@@ -229,7 +232,10 @@ class MainWindow(ViewsWindow, AnnotationsWindow, SupportWindow, SectionWindow, B
         notes = []
         for key, s in states.items():
             if s is State.DISABLED:
-                notes.append(text_of(say("compute.disabled", analysis=Term(ANALYSES[key].name))))
+                # spec 012, decision 2: an analysis unticked by default (the probabilistic one) unticked is a choice of
+                # the type of analysis, not one disabled
+                if ANALYSES[key].default_on:
+                    notes.append(text_of(say("compute.disabled", analysis=Term(ANALYSES[key].name))))
             elif s is State.FAILED:
                 notes.append(text_of(document.results[key].error))
         self.notes_label.setText(" · ".join(notes))
@@ -253,16 +259,17 @@ class MainWindow(ViewsWindow, AnnotationsWindow, SupportWindow, SectionWindow, B
         (RF-19, RF-20), then show it."""
 
         if self.app.auto_compute:
-            self.recompute()
+            self.recompute(long=False)
         else:
             self.refresh()
 
-    def recompute(self) -> None:
-        """RF-19, RF-22: the quick analyses here, the long ones in the background with Cancel."""
+    def recompute(self, long: bool = True) -> None:
+        """RF-19, RF-22: the quick analyses here, the long ones in the background with Cancel; spec 012, decision 17:
+        the long ones only with «Compute» (``long``), not after every change."""
 
         out = self.document.out_of_date()
-        long = [k for k in out if ANALYSES[k].may_be_long]
-        quick = [k for k in out if k not in long]
+        long = [k for k in out if ANALYSES[k].may_be_long] if long else []
+        quick = [k for k in out if not ANALYSES[k].may_be_long]
         self._show_calculation(computing=True)
         if quick:
             self.run("compute", analyses=quick)

@@ -24,10 +24,15 @@ STEP = "Project settings"
 def settings_get(workspace: Workspace, project_id: str) -> dict:
     project = workspace.get(project_id).project
     analysis = ANALYSIS.write(project.section("analysis"))
+    from ogr_infrablock.core.probabilistic.model import PROBABILISTIC
+
+    written = PROBABILISTIC.write(project.section("probabilistic"))
+    # spec 012, RF-2, RF-3, RF-11, RF-12: the settings of the sampling (its variables go with probabilistic_set)
+    sampling = {k: v for k, v in written.items() if k != "variables"}
     return {"units": project.units, "units_label": unit_systems.label(project.units),
             "unit_list": unit_systems.unit_list(project.units),
             "analyses": dict(project.section("settings").analyses), **analysis,
-            "predefined_standards": list(STANDARDS)}
+            "predefined_standards": list(STANDARDS), "probabilistic": sampling}
 
 
 def analysis_data(current: dict, mode, end_wedges, design_fs, design_standard, standards) -> dict:
@@ -56,12 +61,15 @@ def analysis_data(current: dict, mode, end_wedges, design_fs, design_standard, s
 def settings_set(workspace: Workspace, project_id: str, units: str | None = None,
                  analyses: Mapping[str, bool] | None = None, mode: str | None = None, end_wedges: bool | None = None,
                  design_fs: float | None = None, design_standard: str | None = None,
-                 standards: Sequence[Mapping[str, Any]] | None = None, compute: bool | None = None) -> dict:
+                 standards: Sequence[Mapping[str, Any]] | None = None, probabilistic: Mapping[str, Any] | None = None,
+                 compute: bool | None = None) -> dict:
     """One step of the history for everything changed at once (RF-23, RF-26: «Project settings»).
     The unit system changes no internal value (RF-25) and leaves the results current (decision 5);
     all analyses unticked is refused (RF-24). Spec 003: ``mode`` (tunnel, shaft), ``end_wedges``,
     ``design_fs`` (> 0), ``design_standard`` (a key of a predefined standard or the name of one of
-    ``standards``) and ``standards``, the user's ({"name", "factors": fifteen numbers})."""
+    ``standards``) and ``standards``, the user's ({"name", "factors": fifteen numbers}). Spec 012: ``probabilistic``,
+    the settings of the sampling named (``method``, ``samples``, ``seed`` {"random", "value"}, ``location_scaling``,
+    ``all_combinations``); the type of analysis is the box ``probabilistic`` of ``analyses``."""
 
     document = workspace.get(project_id)
     project = document.project
@@ -76,6 +84,15 @@ def settings_set(workspace: Workspace, project_id: str, units: str | None = None
         data = analysis_data(ANALYSIS.write(project.section("analysis")), mode, end_wedges, design_fs, design_standard,
                          standards)
         project = project.with_section("analysis", ANALYSIS.read(data, "analysis"))
+    if probabilistic is not None:
+        from ogr_infrablock.core.probabilistic.model import PROBABILISTIC
+
+        data = PROBABILISTIC.write(project.section("probabilistic"))
+        for key, value in dict(probabilistic).items():
+            if key == "variables" or key not in data:
+                raise FieldError("field.unknown", "probabilistic." + str(key))
+            data[key] = {**data[key], **value} if key == "seed" and isinstance(value, Mapping) else value
+        project = project.with_section("probabilistic", PROBABILISTIC.read(data, "probabilistic"))
     document.edit(STEP, project)
     recompute(workspace, project_id, compute)
     return project_summary(workspace, project_id)

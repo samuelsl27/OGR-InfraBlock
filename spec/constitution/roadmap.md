@@ -25,7 +25,7 @@ necesita para construirse (dependencia dura).
 | 010 | Escalado y filtros | C-013 (con la `v0.1.2`: decisión del 2026-12-09); I-006 (reevaluación) | 4 | **Hecho** (2026-12-09), con OGR-CoreBlock `v0.1.2`; en `spec/completed/`. La «s» y el menú contextual en 3D pasan a la 011; límites y filtros en el informe, a la 014 |
 | 014 | Informe y exportación | — | 5 | borrador |
 | 008 | Tensiones in situ | C-005, C-006 (y I-006, I-007 en la reevaluación) | 5 | **Hecho** (2026-12-09), con OGR-CoreBlock `v0.1.2`; en `spec/completed/`. RF-10 pasa a la 009; RF-19 y RF-20 a la 011; la variabilidad a la 012 |
-| 012 | Análisis probabilístico | C-010, C-016c | 6 | borrador |
+| 012 | Análisis probabilístico | C-010, C-016c (con la `v0.1.3`: decisión del 2026-12-11); I-007–I-011 (reevaluación) | 6 | **Hecho** (2026-12-11), con OGR-CoreBlock `v0.1.3`; en `spec/completed/`. La hoja de cálculo (.xlsx) pasa a la 014; la `v0.1.4` (reglas 3D) toca a la 011 |
 | 013 | Orientación del túnel | — | 6 | borrador |
 | 015 | API, MCP, lotes y automatización | — | 7 | borrador |
 

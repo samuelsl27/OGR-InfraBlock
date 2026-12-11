@@ -261,6 +261,35 @@ MESSAGES: dict[str, str] = {
     "import.not.images": "Pictures",
     "import.not.other_files": "Other files of the archive",
     "import.not.other": "Something else: {key}",
+    # the probabilistic analysis (spec 012): distributions (RF-8, decision 14), settings and calculation
+    "distribution.std": "{path}: the standard deviation must be greater than 0",
+    "distribution.mean_positive": "{path}: this distribution needs a mean greater than 0, and the value is {mean}",
+    "distribution.triangular": "{path}: with these limits the mode of the triangular distribution falls outside them",
+    "distribution.beta": "{path}: the standard deviation is too large for a beta distribution between these limits",
+    "distribution.empty": "{path}: the distribution has no probability between its limits",
+    "distribution.invalid": "{path}: the distribution is not valid ({reason})",
+    "distribution.range": "{path}: the limits of the distribution, {low} to {high}, go outside the range of the "
+                          "value, {minimum} to {maximum}",
+    "distribution.not_acting": "{path}: {reason}",
+    "probabilistic.whole": "{path}: must be a whole number from {minimum} to {maximum}",
+    "probabilistic.no_variable": "No datum has a distribution: give one at least (Statistics menu)",
+    "probabilistic.too_few_for_combinations": "Computing all {count} combinations needs at least {count} samples, "
+                                              "one per combination",
+    "probabilistic.failed_samples": "{count} samples could not be computed: they count as samples without wedges",
+    "probabilistic.wide_fisher": "The Fisher distribution of joint {joint} is very wide (standard deviation "
+                                 "{deviation}°): its orientations are nearly random",
+    "probabilistic.many_samples": "{count} samples: the calculation may take long and the project file grows large",
+    "probabilistic.random_seed": "The seed was taken from the clock: {seed}. Give it as the seed to repeat this "
+                                 "calculation",
+    "probabilistic.not_computed": "Probabilistic results not computed: Compute (F9) computes them",
+    "probabilistic.no_result": "There is no probabilistic result: compute the probabilistic analysis first",
+    "probabilistic.deterministic": "The analysis is deterministic: choose Probabilistic in Project Settings",
+    "probabilistic.no_sample": "{path}: there is no sample {number}: there are {count}",
+    "probabilistic.no_segment": "{path}: there is no segment {number}: there are {count}",
+    "probabilistic.no_column": "{path}: there is no input variable «{name}»",
+    "probabilistic.no_property": "{path}: there is no {area} property «{key}»",
+    "probabilistic.location": "Give one place: segments, or an end wedge",
+    "probabilistic.serial": "The calculation could not use several processes ({reason}): it ran in one",
     # the API (RF-35)
     "api.no_project": "There is no open project «{project_id}»",
     "api.unsaved": "The project has unsaved changes",

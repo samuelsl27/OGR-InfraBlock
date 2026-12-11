@@ -138,6 +138,7 @@ class ViewPanel(QDockWidget):
         box.addWidget(self.measure)
         box.addStretch(1)
         self.pages.addWidget(self.options)
+        self._build_probability(window)
         self.setWidget(self.pages)
 
         self.wedges.activated.connect(lambda _i: window.set_wedge_visibility(self.wedges.currentData()))
@@ -152,6 +153,85 @@ class ViewPanel(QDockWidget):
         self.linked.toggled.connect(lambda on: setattr(window.view_state, "linked", on))
         self._filling = False
 
+    def _build_probability(self, window) -> None:
+        """Spec 012, RF-14 to RF-16: the datum and the percentile of the probability view, its options and what the
+        segment chosen and the end wedges give (B5: the percentile and the design FS written beside the numbers)."""
+
+        from PySide6.QtWidgets import QDoubleSpinBox
+
+        from ogr_infrablock.gui.probability_view import DATUM_TEXTS
+
+        self.probability = QWidget()
+        box = QVBoxLayout(self.probability)
+        box.setContentsMargins(4, 4, 4, 4)
+        form = QFormLayout()
+        self.datum = QComboBox()
+        self.datum.setObjectName("probability_datum")
+        for key, text in DATUM_TEXTS.items():
+            self.datum.addItem(tr(text), key)
+        self.percentile = QDoubleSpinBox()
+        self.percentile.setObjectName("probability_percentile")
+        self.percentile.setRange(0.0, 100.0)
+        self.percentile.setDecimals(1)
+        self.percentile.setSuffix(" %")
+        self.percentile.setKeyboardTracking(False)
+        form.addRow(tr("Data"), self.datum)
+        form.addRow(tr("Percentile"), self.percentile)
+        box.addLayout(form)
+        self.probability_options = QPushButton(tr("Probability Display Options..."))
+        box.addWidget(self.probability_options)
+        self.probability_summary = QLabel()
+        self.probability_summary.setObjectName("probability_summary")
+        self.probability_summary.setWordWrap(True)
+        self.probability_summary.setAlignment(Qt.AlignmentFlag.AlignTop)
+        self.probability_summary.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
+        box.addWidget(self.probability_summary, 1)
+        self.pages.addWidget(self.probability)
+        self.datum.activated.connect(lambda _i: window.set_probability_datum(self.datum.currentData()))
+        self.percentile.valueChanged.connect(lambda value: None if self._filling else
+                                             window.set_probability_percentile(value))
+        self.probability_options.clicked.connect(lambda: window.do_probability_display_options())
+
+    def _show_probability(self) -> None:
+        from ogr_infrablock.gui.probability_view import DATUM_TEXTS, value_text
+
+        window = self.window_
+        state = window.probability_state
+        self._filling = True
+        try:
+            self.datum.setCurrentIndex(self.datum.findData(state.datum))
+            self.percentile.setValue(state.percentile)
+            # decision 22: the probability of failure has no percentile
+            self.percentile.setEnabled(state.datum != "probability")
+            self.percentile.setToolTip("" if state.datum != "probability" else
+                                       tr("The probability of failure has no percentile"))
+        finally:
+            self._filling = False
+        view = window.probability_data()
+        if view is None:
+            self.probability_summary.setText(window.probability_reason())
+            return
+        units = window.document.project.units
+        lines = [tr("Probabilistic analysis: {samples} samples, seed {seed}").format(samples=view["samples"],
+                                                                                     seed=view["seed"]),
+                 tr("Failure: FS < {design} (design factor of safety)").format(design=f"{view['design_fs']:g}")]
+        if state.datum != "probability":
+            lines.append(tr("{datum} at the percentile {percentile:g}").format(datum=tr(DATUM_TEXTS[state.datum]),
+                                                                              percentile=state.percentile))
+        places = [(tr("Segment {number}").format(number=n), view["segments"][n - 1]) for n in state.segments]
+        places += [(tr("Near End Wedge"), view["ends"]["near"]), (tr("Far End Wedge"), view["ends"]["far"])]
+        for name, row in places:
+            lines.append("")
+            lines.append(name)
+            lines.append(tr("Valid: {valid} of {samples}; failed: {failed}").format(**row))
+            lines.append(tr("Probability of failure: {value}").format(value=f"{row['probability_of_failure']:.3f}"))
+            sliding = row["probability_of_sliding"]
+            lines.append(tr("Probability of sliding: {value}").format(value="—" if sliding != sliding else
+                                                                      f"{sliding:.3f}"))
+            if state.datum != "probability":
+                lines.append(tr("Value: {value}").format(value=value_text(row["value"], state.datum, units)))
+        self.probability_summary.setText("\n".join(lines))
+
     def show_view(self) -> None:
         """The options of the view the window shows, as they are (B6: what cannot be used says why)."""
 
@@ -159,6 +239,10 @@ class ViewPanel(QDockWidget):
         from ogr_infrablock.gui.views_window import VIEWS_3D
 
         key = window.current_view
+        if key == "probability":
+            self.pages.setCurrentWidget(self.probability)
+            self._show_probability()
+            return
         if key not in VIEWS_3D:
             self.pages.setCurrentWidget(self.none)
             return

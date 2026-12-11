@@ -54,6 +54,22 @@ INVENTORY: dict[str, Entry] = {
                                               "water_grid_get gives them"),
     "water_grid": Entry(("water_grid_set",)),
     "field_stress": Entry(("stress_get", "stress_set")),
+    # spec 012: the probabilistic analysis
+    "statistics_joint_orientations": Entry(("excavation_get", "joints_get", "input_data_set")),
+    "statistics_joint_properties": Entry(("excavation_get", "joints_get", "input_data_set")),
+    "statistics_bolts": Entry(("probabilistic_get", "probabilistic_set")),
+    "statistics_shotcrete": Entry(("probabilistic_get", "probabilistic_set")),
+    "statistics_field_stress": Entry(("probabilistic_get", "probabilistic_set")),
+    "plot_histogram": Entry(("probabilistic_values", "probabilistic_nearest", "probabilistic_sample")),
+    "plot_cumulative": Entry(("probabilistic_values", "probabilistic_nearest", "probabilistic_sample")),
+    "plot_scatter": Entry(("probabilistic_scatter", "probabilistic_nearest", "probabilistic_sample")),
+    "export_samples": Entry(("probabilistic_export",)),
+    "export_probability_view": Entry(("probabilistic_export",)),
+    "probability_view": Entry(("probability_view", "probabilistic_sample")),
+    "probability_display_options": Entry(("probability_display_set",)),
+    "show_mean_wedges": Entry(interface_only="changes which wedges the views show, not the project: wedges_get gives "
+                                             "the mean ones"),
+    "deterministic_from_picked": Entry(("probabilistic_model",)),
     # spec 010: the scaling of the wedges and the filters
     "scale_wedges": Entry(("scaling_get", "scaling_set", "scaling_maximize")),
     "failure_mode_filter": Entry(("filter_get", "filter_set")),

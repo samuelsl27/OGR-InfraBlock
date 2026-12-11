@@ -74,7 +74,7 @@ class Document:
         result = self.results.get(key)
         if result is None:
             return State.MISSING
-        if not result.is_current(self.project):
+        if not result.is_current(self.project, key):
             return State.STALE
         return State.FAILED if result.error is not None else State.CURRENT
 

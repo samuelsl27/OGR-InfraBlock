@@ -45,10 +45,12 @@ def test_a_new_project_shows_its_three_joints_and_a_single_combination():
     assert tab.count_label.text() == "Three joints: a single combination"
     assert not tab.next.isEnabled() and tab.next.toolTip() == \
         "There are only three joints: there is no other combination"
-    assert tab.values() == {"joints": [{"dip": 45.0, "dip_direction": 180.0, "property": "p1"},
-                                       {"dip": 45.0, "dip_direction": 60.0, "property": "p1"},
-                                       {"dip": 45.0, "dip_direction": 300.0, "property": "p1"}],
-                            "combination": [1, 2, 3]}
+    values = tab.values()
+    # spec 012: each joint carries its distributions back (none here)
+    assert [{k: j[k] for k in ("dip", "dip_direction", "property")} for j in values["joints"]] == [
+        {"dip": 45.0, "dip_direction": 180.0, "property": "p1"}, {"dip": 45.0, "dip_direction": 60.0, "property": "p1"},
+        {"dip": 45.0, "dip_direction": 300.0, "property": "p1"}] and values["combination"] == [1, 2, 3]
+    assert values["joints"][0]["dispersion"] is None and values["joints"][0]["dip_stats"]["kind"] == "none"
 
 
 def test_with_five_joints_the_arrows_go_through_the_ten_combinations():
@@ -109,7 +111,8 @@ def test_a_bad_orientation_is_not_written_and_a_good_one_redraws_the_stereonet()
     assert model.setData(model.index(0, 0), 50.0) and model.setData(model.index(0, 1), 370.0)
     plane = tab.stereonet.data().plane("j1")
     assert (plane.dip, plane.dip_direction) == (50.0, 10.0)
-    assert tab.values()["joints"][0] == {"dip": 50.0, "dip_direction": 10.0, "property": "p1"}
+    assert {k: tab.values()["joints"][0][k] for k in ("dip", "dip_direction", "property")} == {
+        "dip": 50.0, "dip_direction": 10.0, "property": "p1"}
 
 
 def test_the_stereonet_shows_the_combination_in_colour_the_others_in_grey_and_the_axis():

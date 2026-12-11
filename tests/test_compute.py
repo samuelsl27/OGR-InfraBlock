@@ -78,3 +78,29 @@ def test_a_cancelled_calculation_raises_and_the_previous_result_stays_out_of_dat
             raise AssertionError("the calculation was not cancelled")
         assert document.results["long"].data == {"fs": 2.0}
         assert document.state_of("long") is State.STALE
+
+
+def test_an_analysis_may_be_off_by_default_and_have_a_fingerprint_of_its_own():
+    """Spec 012, RF-1 (decision 2): an analysis registered unticked; decision 33: its own fingerprint, so that what
+    only it reads (here the units, out of the model's) leaves the others current."""
+
+    from ogr_infrablock.core.project.compute import Analysis, result_fingerprint
+    from ogr_infrablock.core.project.fingerprint import model_fingerprint
+
+    def own(project):
+        return model_fingerprint(project) + project.units
+
+    extra = Analysis("extra", "Extra", lambda project, cancelled, progress: {"fs": 3.0}, default_on=False,
+                     fingerprint=own)
+    with analyses(PERIMETER, extra):
+        project = default_project("metric_kpa")
+        assert dict(project.section("settings").analyses) == {"perimeter": True, "extra": False}
+        project = project.with_section("settings", Settings({"perimeter": True, "extra": True}))
+        results = compute(project)
+        assert results["extra"].model_fingerprint == own(project) == result_fingerprint("extra", project)
+        assert results["perimeter"].model_fingerprint == model_fingerprint(project)
+        document = Document(project)
+        document.store(results)
+        assert document.out_of_date() == ()
+        document.edit("Project settings", project.with_units("imperial_psf"))
+        assert document.states() == {"perimeter": State.CURRENT, "extra": State.STALE}

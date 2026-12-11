@@ -31,8 +31,9 @@ REL = 1e-12
 
 def _project(change=None):
     data = JOINTS.write(JOINTS.default())
-    data["joints"] += [{"dip": 60.0, "dip_direction": 250.0, "property": "p1"},
-                       {"dip": 20.0, "dip_direction": 10.0, "property": "p1"}]
+    # spec 012: a joint carries its distributions (none here)
+    data["joints"] += [copy.deepcopy(data["joints"][0]) | {"dip": 60.0, "dip_direction": 250.0, "property": "p1"},
+                       copy.deepcopy(data["joints"][0]) | {"dip": 20.0, "dip_direction": 10.0, "property": "p1"}]
     smooth = copy.deepcopy(data["properties"][0])
     smooth.update(key="p2", name="Smooth", model="barton_bandis")
     data["properties"].append(smooth)

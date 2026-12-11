@@ -34,6 +34,8 @@ VIEWS: tuple[tuple[str, str, str], ...] = (
     ("front_perspective", "Front, Perspective", "front_perspective"),
     ("perimeter", "Perimeter Support Designer", "perimeter_designer"),
     ("end", "End Support Designer", "end_designer"),
+    # spec 012, RF-14: the probability view (Ctrl+0)
+    ("probability", "Probability View", "probability_view"),
 )
 #: the views that are modes of the view of the section (spec 009)
 SECTION_VIEWS = ("section", "perimeter", "end")
@@ -107,10 +109,15 @@ class ViewsWindow:
         project = document.project
         result = document.results.get(KEY)
         current = result is not None and result.data is not None and document.state_of(KEY) is State.CURRENT
+        # spec 012, decision 25: the wedges of a sample picked take the place of the mean ones
+        picked = self.picked_wedges() if hasattr(self, "picked_wedges") else None
+        if picked is not None:
+            result, current = picked, True
+        data = (picked if picked is not None else dict(result.data)) if current else None
         # what the scene is made of: the result, and the parts of the model it draws besides the wedges
         key = (result if current else None,) + tuple(project.section(k) for k in SCENE_PARTS)
         if self._scene_key is None or any(a is not b for a, b in zip(key, self._scene_key)):
-            self._scene = build_scene(project, dict(result.data) if current else None)
+            self._scene = build_scene(project, data)
             self._scene_key = key
         return self._scene
 
@@ -136,6 +143,7 @@ class ViewsWindow:
 
         reasons = {key: "" for key, _text, _action in VIEWS}
         reasons.update(self._support_reasons())
+        reasons["probability"] = self.probability_reason()  # spec 012: with a probabilistic result
         if not self.document.project.section("analysis").end_wedges:
             from ogr_infrablock.core.messages import say
             from ogr_infrablock.gui.said import text_of
@@ -879,6 +887,10 @@ def make_page(host, key: str, controls: bool = False):
     from ogr_infrablock.gui import view3d_pages
 
     pages = {"wedges3d": view3d_pages.Wedges3DPage}
+    if key == "probability":  # spec 012, RF-14
+        from ogr_infrablock.gui.probability_view import ProbabilityPage
+
+        return ProbabilityPage(host)
     if key == "stereonet":
         from ogr_infrablock.gui.stereonet_page import StereonetPage
 

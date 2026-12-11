@@ -51,7 +51,8 @@ class InputDataDialog(QDialog):
     ``units`` those of the project; ``water``, what the page «Water Pressure» of the properties says of this
     project (spec 007, ``gui.water_page``)."""
 
-    def __init__(self, parent, excavation: dict, units: Units, joints: dict, water: dict | None = None) -> None:
+    def __init__(self, parent, excavation: dict, units: Units, joints: dict, water: dict | None = None,
+                 probabilistic: bool = False) -> None:
         super().__init__(parent)
         self._water = dict(water or {"shaft": excavation["mode"] == "shaft"})
         self.setWindowTitle(tr("Input Data"))
@@ -59,6 +60,7 @@ class InputDataDialog(QDialog):
         self._shaft = excavation["mode"] == "shaft"
         self.tabs = QTabWidget()
         self.tabs.addTab(self._general(excavation), tr("General"))
+        self.probabilistic = probabilistic  # spec 012
         self._joint_tabs(joints, excavation)
         self.reason_label = QLabel()
         self.reason_label.setWordWrap(True)
@@ -92,6 +94,13 @@ class InputDataDialog(QDialog):
         # spec 010, RF-1: the continuity of each property, another page
         self.continuity_page = ContinuityPage(self._units)
         self.properties_editor.add_page(self.continuity_page)
+        # spec 012, RF-4, RF-5: in a probabilistic analysis, the statistics of the table and the distributions of the
+        # editor and of its pages
+        probabilistic = self.probabilistic
+        self.joints_tab.set_probabilistic(probabilistic, joints.get("statistics"))
+        self.properties_editor.set_probabilistic(probabilistic)
+        self.water_page.set_probabilistic(probabilistic)
+        self.continuity_page.set_probabilistic(probabilistic)
         self.tabs.addTab(self.joints_tab, tr("Joint Orientations"))
         self.tabs.addTab(self.properties_editor, tr("Joint Properties"))
         self.joints_tab.changed.connect(self._joints_changed)

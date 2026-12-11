@@ -59,6 +59,9 @@ class WedgesWindow:
         """The data of the result «wedges» the project has, and whether it belongs to the model in use."""
 
         document = self.document
+        picked = self.picked_wedges() if hasattr(self, "picked_wedges") else None
+        if picked is not None:  # spec 012, decision 25: the wedges of the sample picked
+            return dict(picked), True
         result = document.results.get(KEY)
         if result is None or result.data is None:
             return None, False

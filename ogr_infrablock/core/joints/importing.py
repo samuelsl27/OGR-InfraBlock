@@ -54,11 +54,13 @@ ERRORS = ("version_unknown", "orientation_format_unknown", "archive_unsafe", "ar
 @dataclass(frozen=True)
 class Planes:
     """What :func:`planes_of` takes from a file: the ``planes`` (dip, dip direction), how many were
-    ``left_out`` as repeated, and the ``notes`` (a set without a mean)."""
+    ``left_out`` as repeated, and the ``notes`` (a set without a mean). Spec 012, RF-4 (decision 8): ``fisher``, the K
+    of Fisher of each plane (that of its set; None for a plane that is no mean of a set)."""
 
     planes: tuple[tuple[float, float], ...]
     left_out: int = 0
     notes: tuple[Said, ...] = ()
+    fisher: tuple[float | None, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -119,20 +121,29 @@ def planes_of(imported, kinds, weighted: bool, duplicates: bool) -> Planes:
     Without ``duplicates``, a plane equal to one before it is left out (and counted)."""
 
     planes: list[tuple[float, float]] = []
+    fisher: list[float | None] = []
     notes: list[Said] = []
     if "sets" in kinds and imported.sets:
         stats = imported.set_statistics(weighted=weighted)
         for index, joint_set in enumerate(imported.sets):
             if bool(stats.valid[index]):
                 planes.append((float(stats.dip[index]), float(stats.dip_direction[index])))
+                k = float(stats.k[index])
+                fisher.append(k if np.isfinite(k) and k > 0.0 else None)  # spec 012, decision 8
             else:
                 notes.append(say("import.set_without_mean", name=set_name(joint_set)))
     if "planes" in kinds:
         planes += [(float(d), float(a)) for d, a in zip(imported.dip, imported.dip_direction)]
     if "user_planes" in kinds:
         planes += [(float(p.dip), float(p.dip_direction)) for p in imported.user_planes]
-    kept, left_out = _without_repeats(planes, ()) if not duplicates else (planes, 0)
-    return Planes(tuple(kept), left_out, tuple(notes))
+    fisher += [None] * (len(planes) - len(fisher))
+    if duplicates:
+        return Planes(tuple(planes), 0, tuple(notes), tuple(fisher))
+    kept, left_out = _without_repeats(planes, ())
+    first = {}
+    for plane, k in zip(planes, fisher):  # the K of the first of equal planes
+        first.setdefault(_key(*plane), k)
+    return Planes(tuple(kept), left_out, tuple(notes), tuple(first[_key(*plane)] for plane in kept))
 
 
 def _key(dip: float, direction: float) -> tuple[float, float]:
@@ -150,24 +161,43 @@ def _without_repeats(planes, already) -> tuple[list[tuple[float, float]], int]:
     return kept, len(planes) - len(kept)
 
 
-def imported_joints(joints: Joints, planes, replace: bool, duplicates: bool) -> tuple[Joints, int, int]:
+def imported_joints(joints: Joints, planes, replace: bool, duplicates: bool,
+                    fisher: tuple[float | None, ...] | None = None) -> tuple[Joints, int, int]:
     """RF-27: ``joints`` with the ``planes`` imported, how many were added and how many were left out as
     repeated. They take the first property. Replacing puts the combination back to 1-2-3; appending keeps
     it, and without ``duplicates`` leaves out a plane equal to a joint already there. Nothing to import, or
-    fewer than three joints at the end, is a :class:`ProjectError`."""
+    fewer than three joints at the end, is a :class:`ProjectError`.
+
+    Spec 012, RF-4 (decision 8): with ``fisher`` (the K of each plane, None for none), each joint imported takes its K
+    as its dispersion and the table goes to Fisher with K (the deviations already there become their K, (81/σ)²)."""
 
     planes = [(float(d), float(a)) for d, a in planes]
+    k_of = {}
+    if fisher is not None:
+        for plane, k in zip(planes, fisher):
+            k_of.setdefault(_key(*plane), k)
     if not planes:
         raise ProjectError(say("import.nothing"))
     already = () if replace else [(j.dip, j.dip_direction) for j in joints.joints]
     kept, left_out = (planes, 0) if duplicates else _without_repeats(planes, already)
     first = joints.first_property()
-    new = tuple(Joint(dip, normalized_trend(direction), first) for dip, direction in kept)
-    rows = new if replace else joints.joints + new
+    new = tuple(Joint(dip, normalized_trend(direction), first,
+                      dispersion=k_of.get(_key(dip, direction)) if fisher is not None else None)
+                for dip, direction in kept)
+    old = joints.joints
+    statistics, option = joints.statistics, joints.fisher_option
+    if fisher is not None:
+        if option == "std":
+            from dataclasses import replace as replaced
+
+            old = tuple(replaced(j, dispersion=None if j.dispersion is None else (81.0 / j.dispersion) ** 2)
+                        for j in old)
+        statistics, option = "fisher", "k"
+    rows = new if replace else old + new
     if len(rows) < MINIMUM_JOINTS:
         raise ProjectError(say("import.too_few", count=len(rows)))
     combination = (1, 2, 3) if replace else joints.combination
-    return Joints(rows, combination, joints.properties), len(new), left_out
+    return Joints(rows, combination, joints.properties, statistics, option), len(new), left_out
 
 
 def _row(issue) -> Said:
@@ -202,5 +232,7 @@ def set_means(imported, weighted: bool) -> list[dict]:
         out.append({"id": int(joint_set.id), "name": set_name(joint_set),
                     "poles": int(np.count_nonzero(imported.set_id == joint_set.id)),
                     "dip": float(stats.dip[index]) if valid else None,
-                    "dip_direction": float(stats.dip_direction[index]) if valid else None})
+                    "dip_direction": float(stats.dip_direction[index]) if valid else None,
+                    # spec 012, RF-4: the K of Fisher of the set
+                    "k": float(stats.k[index]) if valid and np.isfinite(stats.k[index]) else None})
     return out

@@ -155,7 +155,10 @@ class SettingsSection:
         return tuple(ANALYSES)
 
     def default(self) -> Settings:
-        return Settings({key: True for key in self._registered()})
+        # spec 012, decision 2: an analysis may be registered unticked (the probabilistic one)
+        from ogr_infrablock.core.project.compute import ANALYSES
+
+        return Settings({key: ANALYSES[key].default_on for key in self._registered()})
 
     def read(self, data: Any, path: str) -> Settings:
         data = expect_object(data, path, ("analyses",))

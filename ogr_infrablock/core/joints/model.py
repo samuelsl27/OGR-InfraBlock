@@ -11,11 +11,17 @@ registrada ``joints``»).
   OGR-CoreBlock 005 (kept for the three, so that changing the model and going back keeps them, as the
   common editor does), and the waviness angle (RF-7); spec 007 gives it its water and spec 010 its continuity
   (infinite, or a persistence or a trace length that limits the wedges: its RF-1, RF-2).
+- Spec 012 (RF-4, RF-5, decision 6): the **distributions** of the probabilistic analysis, with their datum as the
+  common editors of OGR-CoreBlock 016 keep them: the table's ``statistics`` (none, dip and dip direction, Fisher) and
+  whether a Fisher dispersion is a deviation or a K; each joint its dispersion or the distributions of its dip and dip
+  direction; each property the distributions of its parameters by key and the correlation of c and φ. The mean of a
+  distribution is the value of its datum.
 
 Values are internal: degrees and kPa. Each value is checked when it is read, with the ranges of
 OGR-CoreBlock 005, and a bad one is refused by its path (``joints.properties[1].parameters.mohr_coulomb[1]``),
 whoever gives it: a file or the API. The fingerprint holds only what acts (RF-14, RF-32): the orientation
-and the strength of the chosen model of the three joints of the combination, in their order.
+and the strength of the chosen model of the three joints of the combination, in their order; the distributions of
+spec 012 are out of it (its analysis has its own fingerprint, decision 33).
 """
 
 from __future__ import annotations
@@ -31,7 +37,9 @@ from ogr_coreblock.strength import MODELS, WAVINESS, StrengthModel
 
 from ogr_infrablock.core.excavation.model import between, normalized_trend
 from ogr_infrablock.core.messages import TYPE_NAMES, FieldError, Term
+from ogr_infrablock.core.probabilistic.model import CORRELATION, NO_DIST, Dist, check_dist, read_dist, write_dist
 from ogr_infrablock.core.project.sections import (
+    expect_bool,
     expect_choice,
     expect_number,
     expect_object,
@@ -82,6 +90,13 @@ CONTINUITIES = (INFINITE, PERSISTENCE, TRACE_LENGTH)
 CONTINUITY_TEXTS = {INFINITE: "Infinite", PERSISTENCE: "Persistence", TRACE_LENGTH: "Trace Length"}
 #: spec 010, RF-1: the value a finite continuity takes until one is given (m)
 DEFAULT_CONTINUITY_VALUE = 5.0
+#: spec 012, RF-4 (decision 7): the statistics of the table of orientations and what a Fisher dispersion is (the
+#: values of OGR-CoreBlock 016, ``STATISTICS`` and ``FISHER_OPTIONS``)
+STATISTICS = ("none", "dip_dip_direction", "fisher")
+FISHER_OPTIONS = ("std", "k")
+#: spec 012, RF-5 (decision 9): the keys of the data of a property that may have a distribution besides the parameters
+#: of the models (those of OGR-CoreBlock 005): the waviness, the constant water pressure and the continuity
+WAVINESS_KEY, WATER_KEY, CONTINUITY_KEY = "waviness_angle", "water_pressure", "continuity_value"
 
 
 @dataclass(frozen=True)
@@ -105,7 +120,9 @@ class JointProperty:
     ``barton_bandis``, ``power_curve``); ``parameters`` the parameters of each of the three models, by
     their key, in the order of ``MODELS[model].parameters`` of OGR-CoreBlock 005 (kPa and degrees; the a
     of the power curve in kPa^(1−b)); ``waviness`` the waviness angle, degrees; ``water`` its water pressure
-    (spec 007, RF-1)."""
+    (spec 007, RF-1). Spec 012, RF-5: ``distributions`` by the key of the datum (a parameter of OGR-CoreBlock 005,
+    ``waviness_angle``, ``water_pressure``, ``continuity_value``), and the correlation of c and φ of Mohr-Coulomb
+    (``correlate``, ``correlation``)."""
 
     key: str
     name: str
@@ -115,10 +132,14 @@ class JointProperty:
     waviness: float = 0.0
     water: WaterPressure = WaterPressure()
     continuity: Continuity = Continuity()
+    distributions: Mapping[str, Dist] = field(default_factory=dict)
+    correlate: bool = False
+    correlation: float = CORRELATION
 
     def __post_init__(self) -> None:
         object.__setattr__(self, "parameters",
                            MappingProxyType({k: tuple(float(v) for v in values) for k, values in self.parameters.items()}))
+        object.__setattr__(self, "distributions", MappingProxyType(dict(self.distributions)))
 
     @property
     def strength_model(self) -> StrengthModel:
@@ -132,25 +153,49 @@ class JointProperty:
         out[:len(given)] = given
         return out
 
+    def datum(self, key: str) -> float | None:
+        """Spec 012: the value of the datum ``key`` that acts (the mean of its distribution), None when it does not act:
+        a parameter of another model, a water pressure that is not constant, an infinite continuity."""
+
+        names = [p.key for p in MODELS[self.strength_model].parameters]
+        if key in names:
+            return float(self.parameters[self.model][names.index(key)])
+        if key == WAVINESS_KEY:
+            return float(self.waviness)
+        if key == WATER_KEY:
+            from ogr_infrablock.core.water.model import CONSTANT
+
+            return float(self.water.pressure) if self.water.type == CONSTANT else None
+        if key == CONTINUITY_KEY:
+            return None if self.continuity.limit() is None else float(self.continuity.value)
+        return None
+
 
 @dataclass(frozen=True)
 class Joint:
     """A joint (RF-1, RF-3): dip and dip direction in degrees (the dip direction in [0°, 360°)) and the
-    key of its property."""
+    key of its property. Spec 012, RF-4: its Fisher ``dispersion`` (a deviation in degrees or a K, as the table says;
+    None: none) and the distributions of its dip and dip direction."""
 
     dip: float
     dip_direction: float
     property: str = DEFAULT_PROPERTY_KEY
+    dispersion: float | None = None
+    dip_stats: Dist = NO_DIST
+    dip_direction_stats: Dist = NO_DIST
 
 
 @dataclass(frozen=True)
 class Joints:
     """The joints, the combination (the numbers, from 1, of the three joints that form the wedges, in
-    the order of their roles) and the joint properties (RF-1, RF-5, RF-7, RF-12, RF-15)."""
+    the order of their roles) and the joint properties (RF-1, RF-5, RF-7, RF-12, RF-15); spec 012, RF-4: the
+    ``statistics`` of the table (:data:`STATISTICS`) and the ``fisher_option`` (:data:`FISHER_OPTIONS`)."""
 
     joints: tuple[Joint, ...]
     combination: tuple[int, int, int]
     properties: tuple[JointProperty, ...]
+    statistics: str = "none"
+    fisher_option: str = "std"
 
     def __post_init__(self) -> None:
         object.__setattr__(self, "joints", tuple(self.joints))
@@ -251,9 +296,42 @@ def write_continuity(value: Continuity) -> dict:
     return {"type": value.kind, "value": value.value}
 
 
+#: spec 012: every key of a datum of a property that may have a distribution
+DISTRIBUTION_KEYS = tuple(dict.fromkeys([p.key for info in MODELS.values() for p in info.parameters]
+                                        + [WAVINESS_KEY, WATER_KEY, CONTINUITY_KEY]))
+
+
+def datum_range(prop: JointProperty, key: str) -> tuple[float, float, bool, bool]:
+    """Spec 012, RF-8: the range of the datum ``key`` of ``prop`` (minimum, maximum and whether they are included)."""
+
+    for info in list(MODELS[prop.strength_model].parameters) + [WAVINESS]:
+        if info.key == key:
+            return info.minimum, info.maximum, info.include_minimum, info.include_maximum
+    if key == WATER_KEY:
+        return 0.0, math.inf, True, True
+    return 0.0, math.inf, False, True  # the continuity: greater than 0
+
+
+def _property_distributions(data: Any, path: str, prop: JointProperty) -> JointProperty:
+    """Spec 012, RF-5, RF-8: the distributions of a property; those of a datum that acts are checked against its
+    range (a datum that does not act keeps its distribution, unused, as the common editor does)."""
+
+    where = _at(path, "distributions")
+    dists = expect_object(data["distributions"], where, (), DISTRIBUTION_KEYS)
+    read = {key: read_dist(value, _at(where, key)) for key, value in dists.items()}
+    for key, dist in read.items():
+        mean = prop.datum(key)
+        if mean is not None:
+            check_dist(dist, mean, _at(where, key), *datum_range(prop, key))
+    correlate = expect_bool(data["correlate"], _at(path, "correlate"))
+    correlation = between(data["correlation"], _at(path, "correlation"), -1.0, 1.0)
+    return JointProperty(prop.key, prop.name, prop.colour, prop.model, prop.parameters, prop.waviness, prop.water,
+                         prop.continuity, read, correlate, correlation)
+
+
 def read_property(data: Any, path: str) -> JointProperty:
     data = expect_object(data, path, ("key", "name", "colour", "model", "parameters", "waviness", "water",
-                                      "continuity"))
+                                      "continuity", "distributions", "correlate", "correlation"))
     key = expect_text(data["key"], _at(path, "key"))
     name = expect_text(data["name"], _at(path, "name"))
     colour = expect_text(data["colour"], _at(path, "colour"))
@@ -273,20 +351,40 @@ def read_property(data: Any, path: str) -> JointProperty:
     waviness = in_range(data["waviness"], _at(path, "waviness"), WAVINESS)
     water = read_water(data["water"], _at(path, "water"))
     continuity = read_continuity(data["continuity"], _at(path, "continuity"))
-    return JointProperty(key, name, colour, model, parameters, waviness, water, continuity)
+    prop = JointProperty(key, name, colour, model, parameters, waviness, water, continuity)
+    return _property_distributions(data, path, prop)
 
 
 def write_property(value: JointProperty) -> dict:
     return {"key": value.key, "name": value.name, "colour": value.colour, "model": value.model,
             "parameters": {key: list(value.parameters[key]) for key in MODELS_BY_KEY}, "waviness": value.waviness,
-            "water": write_water(value.water), "continuity": write_continuity(value.continuity)}
+            "water": write_water(value.water), "continuity": write_continuity(value.continuity),
+            "distributions": {k: write_dist(v) for k, v in value.distributions.items()},
+            "correlate": value.correlate, "correlation": value.correlation}
 
 
 def read_joint(data: Any, path: str) -> Joint:
-    data = expect_object(data, path, ("dip", "dip_direction", "property"))
+    data = expect_object(data, path, ("dip", "dip_direction", "property", "dispersion", "dip_stats",
+                                      "dip_direction_stats"))
     dip = between(data["dip"], _at(path, "dip"), 0.0, 90.0)
     direction = normalized_trend(expect_number(data["dip_direction"], _at(path, "dip_direction")))
-    return Joint(dip, direction, expect_text(data["property"], _at(path, "property")))
+    dispersion = data["dispersion"]
+    if dispersion is not None:
+        dispersion = expect_number(dispersion, _at(path, "dispersion"))
+        if dispersion <= 0.0:
+            raise FieldError("field.positive", _at(path, "dispersion"))
+    dip_stats = read_dist(data["dip_stats"], _at(path, "dip_stats"))
+    check_dist(dip_stats, dip, _at(path, "dip_stats"), 0.0, 90.0)  # RF-8: a dip from 0° to 90°
+    dip_direction_stats = read_dist(data["dip_direction_stats"], _at(path, "dip_direction_stats"))
+    check_dist(dip_direction_stats, direction, _at(path, "dip_direction_stats"))
+    return Joint(dip, direction, expect_text(data["property"], _at(path, "property")), dispersion, dip_stats,
+                 dip_direction_stats)
+
+
+def write_joint(value: Joint) -> dict:
+    return {"dip": value.dip, "dip_direction": value.dip_direction, "property": value.property,
+            "dispersion": value.dispersion, "dip_stats": write_dist(value.dip_stats),
+            "dip_direction_stats": write_dist(value.dip_direction_stats)}
 
 
 def joint_numbers(numbers) -> str:
@@ -305,7 +403,11 @@ class JointsPart:
         return default_joints()
 
     def read(self, data: Any, path: str) -> Joints:
-        data = expect_object(data, path, ("joints", "combination", "properties"))
+        data = expect_object(data, path, ("joints", "combination", "properties", "statistics"))
+        where = _at(path, "statistics")
+        statistics = expect_object(data["statistics"], where, ("method", "fisher_option"))
+        method = expect_choice(statistics["method"], _at(where, "method"), STATISTICS)
+        fisher_option = expect_choice(statistics["fisher_option"], _at(where, "fisher_option"), FISHER_OPTIONS)
         where = _at(path, "properties")
         properties: list[JointProperty] = []
         for index, item in enumerate(_list(data["properties"], where)):
@@ -330,7 +432,7 @@ class JointsPart:
             raise FieldError("joints.property_unknown", _at(_item(where, unknown[0]), "property"),
                              joints=joint_numbers(users), key=missing)
         combination = self._combination(data["combination"], _at(path, "combination"), len(joints))
-        return Joints(tuple(joints), combination, tuple(properties))
+        return Joints(tuple(joints), combination, tuple(properties), method, fisher_option)
 
     @staticmethod
     def _combination(data: Any, path: str, count: int) -> tuple[int, int, int]:
@@ -340,10 +442,10 @@ class JointsPart:
         return tuple(numbers)
 
     def write(self, value: Joints) -> dict:
-        return {"joints": [{"dip": j.dip, "dip_direction": j.dip_direction, "property": j.property}
-                           for j in value.joints],
+        return {"joints": [write_joint(j) for j in value.joints],
                 "combination": list(value.combination),
-                "properties": [write_property(p) for p in value.properties]}
+                "properties": [write_property(p) for p in value.properties],
+                "statistics": {"method": value.statistics, "fisher_option": value.fisher_option}}
 
     def fingerprint_data(self, value: Joints) -> list:
         # RF-14, RF-32: only the joints of the combination act, in the order of their roles, with the

@@ -72,7 +72,9 @@ class ExcavationWindow:
         joints = self.run("joints_get")
         if data is None or joints is None:
             return
-        dialog = InputDataDialog(self, data, self.units(), joints["joints"], water_context_of(self.document.project))
+        probabilistic = bool(self.document.project.section("settings").analyses.get("probabilistic"))  # spec 012
+        dialog = InputDataDialog(self, data, self.units(), joints["joints"], water_context_of(self.document.project),
+                                 probabilistic=probabilistic)
         dialog.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose)
         dialog.open_tab(tab if isinstance(tab, str) else "general")
         dialog.accepted.connect(lambda: self.apply_input_data(dialog.values()))

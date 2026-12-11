@@ -123,7 +123,10 @@ class Wedge:
     Spec 010, RF-8: ``scale_factor``, the linear ratio of its size to that of the largest wedge (1 unscaled), and
     ``scaled_by``, what governs it (``{"parameter", "joint"}``, None unscaled).
 
-    Spec 011, RF-24: ``faces``, its faces as the views draw them (``solid.face_data``)."""
+    Spec 011, RF-24: ``faces``, its faces as the views draw them (``solid.face_data``).
+
+    Spec 012, RF-12 (decision 20): ``extent_segments``, the segments of the wedge before it was scaled (those of a wedge
+    that is not scaled are its ``segments``)."""
 
     number: int
     kind: str
@@ -164,6 +167,7 @@ class Wedge:
     scale_factor: float = 1.0
     scaled_by: dict | None = None
     faces: tuple = ()
+    extent_segments: tuple[int, ...] = ()
 
     @property
     def code_text(self) -> str:
@@ -256,6 +260,7 @@ class _Shape:
     solid: Any = None  # its half-spaces (``solid.Solid``): where spec 009 crosses it with the bolts
     scale_factor: float = 1.0  # spec 010, RF-8
     scaled_by: dict | None = None
+    extent_segments: tuple[int, ...] = ()  # spec 012, RF-12: the segments of the largest wedge
 
 
 def _cut_by(size) -> tuple[str, ...]:
@@ -319,6 +324,7 @@ def _perimeter_shapes(section, frame, normals, numbers, cuts=(), context=None) -
             not_formed.append((perimeter.code_text(code), say("wedge.no_room")))
             continue
         factor, by = 1.0, None
+        extent = tuple(where.segments)  # spec 012, RF-12: before it is scaled
         candidates = context.candidates(code + 1, "perimeter") if context is not None else []
         if candidates and size.code == int(Code.OK):
             sizes = _sizes(size, perimeter.apex_height(section, where.apex), context.unit_weight, size.z_length)
@@ -341,7 +347,7 @@ def _perimeter_shapes(section, frame, normals, numbers, cuts=(), context=None) -
             size, height, segments, pieces, cut_by, solid = cut
         shapes.append(_Shape(code + 1, "perimeter", None, shape, size, height, (where.apex[0], where.apex[1], 0.0),
                              where.outline, segments, centre, cut_by, pieces, solid=solid, scale_factor=factor,
-                             scaled_by=by))
+                             scaled_by=by, extent_segments=extent if factor != 1.0 else tuple(segments)))
     return shapes, not_formed, notes
 
 
@@ -640,7 +646,8 @@ def _equilibrium(project, shapes: list[_Shape], joints, frame, trend, plunge, ce
             water_raises_fs=raises, fs_without_stress=without_stress, fs_with_stress=with_stress,
             stress_governs=bool(eq.governs[i]), scale_factor=float(shape.scale_factor),
             scaled_by=None if shape.scaled_by is None else dict(shape.scaled_by),
-            faces=face_data(shape.solid, shape.size, joints.numbers) if shape.solid is not None else ()))
+            faces=face_data(shape.solid, shape.size, joints.numbers) if shape.solid is not None else (),
+            extent_segments=shape.extent_segments))
         if reason is None and loads[i] is not None and loads[i].bolts is not None:
             moving = eq.direction[i] if moves else np.full(3, np.nan)
             bolts += bolt_data(shape.number, loads[i].bolts, moving)

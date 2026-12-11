@@ -75,13 +75,23 @@ def _property(item: Any) -> Any:
         continuity.update(given_continuity)
     elif given_continuity is not None:
         continuity = given_continuity
-    return {"colour": DEFAULT_COLOUR, "model": "mohr_coulomb", "waviness": 0.0, **dict(item), "parameters": parameters,
+    # spec 012, RF-5: no distributions and the correlation of c and φ unticked until they are given
+    from ogr_infrablock.core.probabilistic.model import CORRELATION
+
+    return {"colour": DEFAULT_COLOUR, "model": "mohr_coulomb", "waviness": 0.0, "distributions": {},
+            "correlate": False, "correlation": CORRELATION, **dict(item), "parameters": parameters,
             "water": water, "continuity": continuity}
+
+
+#: spec 012, RF-4: the distributions of a joint that has none
+_NO_STATS = {"dispersion": None, "dip_stats": {"kind": "none", "std": 0.0, "relative_minimum": 0.0, "relative_maximum": 0.0},
+             "dip_direction_stats": {"kind": "none", "std": 0.0, "relative_minimum": 0.0, "relative_maximum": 0.0}}
 
 
 def joints_value(current: Joints, joints: Sequence[Mapping[str, Any]] | None = None,
                  combination: Sequence[int] | None = None,
-                 properties: Sequence[Mapping[str, Any]] | None = None) -> Joints:
+                 properties: Sequence[Mapping[str, Any]] | None = None,
+                 statistics: Mapping[str, Any] | None = None) -> Joints:
     """``current`` with what is given replaced: the ``joints`` (``{"dip", "dip_direction", "property"}``; a
     joint without a property takes the first one), the ``combination`` (three joint numbers in the order of
     their roles) and the ``properties`` (``{"key", "name", …}``, see :func:`_property`). Read as a file is
@@ -92,9 +102,12 @@ def joints_value(current: Joints, joints: Sequence[Mapping[str, Any]] | None = N
         data["properties"] = [_property(p) for p in properties]
     if joints is not None:
         first = next((p.get("key") for p in data["properties"] if isinstance(p, Mapping)), None)
-        data["joints"] = [{"property": first, **dict(j)} if isinstance(j, Mapping) else j for j in joints]
+        # spec 012, RF-4: a joint given without its distributions has none
+        data["joints"] = [{"property": first, **_NO_STATS, **dict(j)} if isinstance(j, Mapping) else j for j in joints]
     if combination is not None:
         data["combination"] = list(combination) if isinstance(combination, (list, tuple)) else combination
+    if statistics is not None:  # spec 012, RF-4: the method of the table and what a Fisher dispersion is
+        data["statistics"] = {**data["statistics"], **dict(statistics)} if isinstance(statistics, Mapping) else statistics
     return JOINTS.read(data, "joints")
 
 
@@ -107,12 +120,15 @@ def _put(workspace: Workspace, project_id: str, step: str, joints: Joints, compu
 
 def joints_set(workspace: Workspace, project_id: str, joints: Sequence[Mapping[str, Any]] | None = None,
                combination: Sequence[int] | None = None, properties: Sequence[Mapping[str, Any]] | None = None,
-               compute: bool | None = None) -> dict:
+               statistics: Mapping[str, Any] | None = None, compute: bool | None = None) -> dict:
     """RF-31: change the joints, the combination or the properties, any of them, in one step «Joints».
-    Taking away a property a joint uses is refused, naming the joints (RF-8)."""
+    Taking away a property a joint uses is refused, naming the joints (RF-8). Spec 012, RF-4, RF-5: a joint may carry
+    its ``dispersion``, ``dip_stats`` and ``dip_direction_stats`` and a property its ``distributions``, ``correlate``
+    and ``correlation``; ``statistics`` is the method of the table (``{"method", "fisher_option"}``)."""
 
     current = workspace.get(project_id).project.section("joints")
-    return _put(workspace, project_id, STEPS["set"], joints_value(current, joints, combination, properties), compute)
+    return _put(workspace, project_id, STEPS["set"], joints_value(current, joints, combination, properties, statistics),
+                compute)
 
 
 def joint_orientation_set(workspace: Workspace, project_id: str, number: int, dip: float, dip_direction: float,
@@ -168,12 +184,13 @@ def joints_import_read(workspace: Workspace, path: str | Path, weighted: bool = 
 
 
 def joints_import(workspace: Workspace, project_id: str, path: str | Path, kinds: Sequence[str] = ("sets",),
-                  weighted: bool = False, replace: bool = False, duplicates: bool = False,
+                  weighted: bool = False, replace: bool = False, duplicates: bool = False, fisher: bool = False,
                   compute: bool | None = None) -> dict:
     """RF-27: import the ``kinds`` of planes of a file (``sets``, ``planes``, ``user_planes``) in one step
     «Import joints»: the sets by their mean (with the Terzaghi weights when ``weighted``), replacing the
     joints there are (the combination goes back to 1-2-3) or after them, and leaving out a plane equal to
-    another unless ``duplicates``. The joints take the first property."""
+    another unless ``duplicates``. The joints take the first property. Spec 012, RF-4: with ``fisher``, each set takes its
+    K of Fisher as its dispersion (the table goes to Fisher with K)."""
 
     unknown = [k for k in kinds if k not in importing.KINDS]
     if unknown or not kinds:
@@ -181,7 +198,8 @@ def joints_import(workspace: Workspace, project_id: str, path: str | Path, kinds
     imported = importing.read(path)
     found = importing.planes_of(imported, tuple(kinds), weighted=weighted, duplicates=duplicates)
     current = workspace.get(project_id).project.section("joints")
-    joints, added, left_out = importing.imported_joints(current, found.planes, replace=replace, duplicates=duplicates)
+    joints, added, left_out = importing.imported_joints(current, found.planes, replace=replace, duplicates=duplicates,
+                                                        fisher=found.fisher if fisher else None)
     done = _put(workspace, project_id, STEPS["import"], joints, compute)
     return {**done, "added": added, "left_out": left_out + found.left_out,
             "notes": [s.as_dict() for s in found.notes]}

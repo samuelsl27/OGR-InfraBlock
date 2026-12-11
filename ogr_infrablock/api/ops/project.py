@@ -33,7 +33,10 @@ def project_summary(workspace: Workspace, project_id: str) -> dict:
         elif state is State.DISABLED:
             entry["message"] = say("compute.disabled", analysis=Term(ANALYSES[key].name)).english
         if result is not None and result.data is not None and state is State.CURRENT:
-            entry["data"] = dict(result.data)
+            if ANALYSES[key].may_be_long:  # spec 012: its samples are asked for apart (probabilistic_get, …)
+                entry["summary"] = {k: result.data[k] for k in ("samples", "seed", "method") if k in result.data}
+            else:
+                entry["data"] = dict(result.data)
         results[key] = entry
     history = document.history
     return {
@@ -52,11 +55,13 @@ def project_summary(workspace: Workspace, project_id: str) -> dict:
 
 def recompute(workspace: Workspace, project_id: str, wanted: bool | None) -> None:
     """After a change: compute what is out of date when asked, or when the workspace computes
-    automatically (RF-19, RF-20)."""
+    automatically (RF-19, RF-20); the long analyses only with the operation «compute» (spec 012, decision 17)."""
 
     document = workspace.get(project_id)
-    if (workspace.auto_compute if wanted is None else wanted) and document.out_of_date():
-        document.store(compute_results(document.project, keys=document.out_of_date()))
+    # spec 012, decision 17: a long analysis (the probabilistic one) is computed only by «compute»
+    quick = tuple(k for k in document.out_of_date() if not ANALYSES[k].may_be_long)
+    if (workspace.auto_compute if wanted is None else wanted) and quick:
+        document.store(compute_results(document.project, keys=quick))
 
 
 def _check_defaults(defaults: Mapping[str, Any] | None) -> Mapping[str, Any] | None:

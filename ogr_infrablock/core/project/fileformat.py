@@ -50,8 +50,8 @@ SUFFIX = ".ogrib"
 #: spec 005; 6: the surfaces and planes that bound the wedges, spec 006; 7: the water of the joint properties and
 #: the grid of water pressures, spec 007; 8: the field stress, spec 008; 9: the support, spec 009; 10: the continuity of
 #: the joint properties, the limits of the scaling and the filters, spec 010; 11: the display options and the
-#: annotations, spec 011)
-CURRENT_VERSION = 11
+#: annotations, spec 011; 12: the probabilistic analysis, its variables and the options of its view, spec 012)
+CURRENT_VERSION = 12
 
 
 def _add_the_section(document: dict) -> dict:
@@ -198,11 +198,48 @@ def _add_the_views(document: dict) -> dict:
     return document
 
 
+def _add_the_probabilistic(document: dict) -> dict:
+    """11 → 12 (spec 012, RF-26): a file of version 11 is deterministic and has no variables: the box of the
+    probabilistic analysis unticked, the default part ``probabilistic``, joints and joint properties without
+    distributions (the table without statistics, the correlation of c and φ unticked) and the default options of the
+    probability view."""
+
+    from ogr_infrablock.core.probabilistic.model import CORRELATION, NO_DIST, write_dist
+
+    model = document.get("model")
+    if not isinstance(model, dict):
+        return document
+    model = dict(model)
+    settings = model.get("settings")
+    if isinstance(settings, dict) and isinstance(settings.get("analyses"), dict) and "probabilistic" in ANALYSES:
+        model["settings"] = {**settings, "analyses": {**settings["analyses"], "probabilistic": False}}
+    if "probabilistic" not in model and "probabilistic" in SECTIONS:
+        model["probabilistic"] = SECTIONS["probabilistic"].write(SECTIONS["probabilistic"].default())
+    joints = model.get("joints")
+    if isinstance(joints, dict):
+        none = write_dist(NO_DIST)
+        joints = {**joints, "statistics": {"method": "none", "fisher_option": "std"}}
+        if isinstance(joints.get("joints"), list):
+            joints["joints"] = [{**j, "dispersion": None, "dip_stats": dict(none), "dip_direction_stats": dict(none)}
+                                if isinstance(j, dict) else j for j in joints["joints"]]
+        if isinstance(joints.get("properties"), list):
+            joints["properties"] = [{**p, "distributions": {}, "correlate": False, "correlation": CORRELATION}
+                                    if isinstance(p, dict) else p for p in joints["properties"]]
+        model["joints"] = joints
+    views = model.get("views")
+    if isinstance(views, dict) and "probability" not in views:
+        from ogr_infrablock.core.views.model import ProbabilityDisplay, write_probability
+
+        model["views"] = {**views, "probability": write_probability(ProbabilityDisplay())}
+    document["model"] = model
+    return document
+
+
 #: version n → the step that turns a file of version n into one of version n + 1
 MIGRATIONS: dict[int, Callable[[dict], dict]] = {1: _add_the_section, 2: _add_the_excavation, 3: _add_the_joints,
                                                  4: _add_the_wedges, 5: _add_the_boundaries, 6: _add_the_water,
                                                  7: _add_the_stress, 8: _add_the_support, 9: _add_the_scaling,
-                                                 10: _add_the_views}
+                                                 10: _add_the_views, 11: _add_the_probabilistic}
 
 _ENVELOPE = ("format", "format_version", "written_by", "units", "model", "results")
 _RESULT = ("model_fingerprint", "program", "ogr_coreblock", "data")

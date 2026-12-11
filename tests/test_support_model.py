@@ -134,7 +134,7 @@ def test_rf32_the_sample_of_version_9_opens_and_version_8_opens_without_support(
     sample = (DATA / "format_v9.ogrib").read_bytes()
     loaded = fileformat.from_bytes(sample, UNIT_KEYS)
     assert loaded.converted_from == 9 and loaded.project.section("support") == Support()
-    current = (DATA / "format_v11.ogrib").read_bytes()
+    current = (DATA / "format_v12.ogrib").read_bytes()
     assert fileformat.to_bytes(loaded.project, loaded.results, "0.0.0", "0.0.0") == current
     assert b'"format_version": 9' in sample
     old = fileformat.from_bytes((DATA / "format_v8.ogrib").read_bytes(), UNIT_KEYS)

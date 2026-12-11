@@ -152,7 +152,7 @@ def test_rf19_the_sample_of_version_7_opens_and_version_6_opens_without_water():
     # spec 008 raised the format to version 8: the sample of version 7 opens converted and saves as the current one
     loaded = fileformat.from_bytes((DATA / "format_v7.ogrib").read_bytes(), UNIT_KEYS)
     assert loaded.converted_from == 7 and loaded.project.section("water") == Water()
-    current = (DATA / "format_v11.ogrib").read_bytes()
+    current = (DATA / "format_v12.ogrib").read_bytes()
     assert fileformat.to_bytes(loaded.project, loaded.results, "0.0.0", "0.0.0") == current
     old = fileformat.from_bytes((DATA / "format_v6.ogrib").read_bytes(), UNIT_KEYS)
     assert old.converted_from == 6 and old.project.section("water") == Water()

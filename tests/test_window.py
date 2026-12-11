@@ -41,12 +41,13 @@ def test_the_program_starts_with_the_default_project_and_every_action_in_a_menu(
         assert menus.unreachable(window, window.actions_by_key) == []
         assert menus.silent_disabled(window, window.actions_by_key) == []
         assert menus.silent_disabled(window) == []
-        assert _menu_titles(window) == ["File", "Edit", "View", "Analysis", "Geometry", "Joints", "Support", "Tools",
-                                        "Window", "Help"]  # Tools: spec 011
+        assert _menu_titles(window) == ["File", "Edit", "View", "Analysis", "Geometry", "Joints", "Support",
+                                        "Statistics", "Tools", "Window", "Help"]  # Tools: spec 011; Statistics: 012
         file_menu = [a.text() for a in window.menus["file"].actions() if not a.isSeparator()]
         assert file_menu == ["New", "Open...", "Open Recent", "Open File Location", "Save", "Save As...",
-                             "Import DXF...", "Export DXF...", "Export Image...", "Close", "Preferences...",
-                             "Exit"]  # DXF: spec 002; the image of a view: spec 011
+                             "Import DXF...", "Export DXF...", "Export Image...",
+                             "Create Deterministic Model from Picked", "Close", "Preferences...",
+                             "Exit"]  # DXF: spec 002; the image of a view: spec 011; the model of a sample: spec 012
         # an entry that opens a dialog ends in three dots, as in OGR-GUI (decision of 2026-12-08)
         texts = [a.text() for menu in window.menus.values() for a in menu.actions()]
         assert not [t for t in texts if "…" in t], texts
@@ -77,7 +78,9 @@ def test_the_file_menu_has_the_shortcuts_of_the_spec():
                   "stereonet_view": "Ctrl+2", "wedge_view_3d": "Ctrl+3", "multi_perspective": "Ctrl+4",
                   "end_wedges_view": "Ctrl+5", "front_perspective": "Ctrl+6",
                   # spec 011, RF-22: copy the view, as the reference program
-                  "copy_view": "Ctrl+C"}
+                  "copy_view": "Ctrl+C",
+                  # spec 012, RF-14: the probability view, as the reference program
+                  "probability_view": "Ctrl+0"}
         have = {key: window.actions_by_key[key].shortcut().toString() for key in wanted}
         assert have == wanted
         others = [a.shortcut().toString() for key, a in window.actions_by_key.items() if key not in wanted]
@@ -272,8 +275,9 @@ def test_exit_cancels_the_calculation_running_then_asks_and_closes_when_it_has_s
                 exited.set()
 
             ON_STEP.append(step)
-            QTimer.singleShot(0, leave)
             window.apply_settings({"analyses": {"long": True, "perimeter": False}})
+            QTimer.singleShot(0, leave)
+            window.do_compute()  # spec 012, decision 17: a long analysis runs with «Compute», not after every change
             assert seen == {"stopped before asking": True, "exit": True, "still open while it stops": True}
             assert app.windows() == [] and app.workspace.documents == {}
             assert not window.isVisible()
@@ -354,6 +358,9 @@ def test_a_long_analysis_runs_in_the_background_and_cancel_leaves_the_old_result
     with analyses(LONG, PERIMETER):
         with program() as app:
             window = app.new_project()
+            # spec 012, decision 17: a long analysis is computed by «Compute», not after every change
+            assert window.document.state_of("long").value == "missing"
+            window.do_compute()
             assert window.document.state_of("long").value == "current"
             window._tasks_threaded = True  # the background thread, even off screen (ogr_ui.background)
             stops = []
@@ -366,6 +373,7 @@ def test_a_long_analysis_runs_in_the_background_and_cancel_leaves_the_old_result
 
             ON_STEP.append(cancel)
             window.apply_settings({"analyses": {"long": True, "perimeter": False}})
+            window.do_compute()
             assert stops == [1]
             assert "cancelled" in window.statusBar().currentMessage()
             assert window.document.state_of("long").value == "stale"

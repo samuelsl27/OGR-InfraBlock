@@ -1,0 +1,528 @@
+# Spec 012 — Análisis probabilístico
+
+> Estado: aprobada (2026-12-11) tras la reevaluación. La propietaria pidió reevaluarla contra el código, la
+> bibliografía y la documentación, y seguir con plan, tareas e implementación hasta completarla; confirmó C-010 y
+> C-016c con la `v0.1.3` el mismo día. Las cuatro dudas abiertas se cierran con la evidencia de la referencia en
+> «Decisiones de la reevaluación» (1 a 40), para su revisión.
+>
+> **Hecha (2026-12-11).** Validada con 896 tests en verde (`tasks.md`, «Validación»); la propietaria confirmó C-010 y
+> C-016c con la `v0.1.3` y dio el OK para cerrarla y pasarla a `spec/completed/`.
+
+## Dependencias
+
+> **Se comprueban antes de empezar cualquier fase de esta spec** (clarificación,
+> plan, tareas, implementación), como dice la regla 10 de `AGENTS.md`. Si una
+> dependencia **dura** no está hecha, no se empieza: se avisa a la propietaria
+> con la lista de lo que falta. Una **blanda** no bloquea: la spec se hace sin
+> ella y la conecta cuando llega (el plan dice cómo). Antes del plan, además, la
+> spec se **reevalúa** contra el estado actual del código y de las specs de las
+> que depende (`/sdd-clarify`): el software avanza y lo escrito hoy puede haber
+> quedado atrás.
+
+Fase 6 del roadmap de Block (`../../00_ROADMAP.md` desde la carpeta del
+repositorio; no se versiona).
+
+| Dependencia | Dónde | Tipo | Hecha cuando |
+|---|---|---|---|
+| C-010 Distribuciones, muestreo y resultados probabilísticos | OGR-CoreBlock | **dura** | hecha en OGR-CoreBlock (roadmap «Hecho») **y** la etiqueta fijada trae su código (ver abajo) |
+| C-016c Editores comunes (parte c: distribuciones y normas) | OGR-CoreBlock | **dura** | hecha en OGR-CoreBlock (su parte c) (roadmap «Hecho») **y** la etiqueta fijada trae su código (ver abajo) |
+| I-005 Cuñas de perímetro y de frente | este repositorio | **dura** | `005-cunas-de-perimetro-y-de-frente` está en `spec/completed/` y marcada en el roadmap («Hecho») |
+| I-011 Vistas | este repositorio | **dura** | `011-vistas` está en `spec/completed/` y marcada en el roadmap («Hecho») |
+| I-007 Agua, I-008 Tensiones in situ, I-009 Sostenimiento, I-010 Escalado y filtros | este repositorio | **dura** (añadidas en la reevaluación: sus datos son variables de esta spec —presión de agua, σ1–σ3 y ν, capacidades de bulones y gunita, desfase de mallas, persistencia y traza— y el escalado según la posición es el de la 010) | las cuatro están en `spec/completed/` y el roadmap las marca «Hecho» |
+| C-011 Importación de juntas | OGR-CoreBlock | blanda (ya está: la usa la importación de la 004, que aquí trae además la K de Fisher) | hecha en OGR-CoreBlock (roadmap «Hecho») **y** la etiqueta fijada trae su código |
+| I-014 Informe | este repositorio | blanda (RF-3, RF-24) | el informe escribe la semilla usada y los resultados que esta spec deja en el resultado; la hoja de cálculo (.xlsx) es suya (decisión 34) |
+
+Comprobada el 2026-12-11: C-010 y C-016c están «Hecho» (2026-12-07 y 2026-12-08) en el roadmap de OGR-CoreBlock,
+cuya columna «Versión» las pone en la 0.3.0; su código (`ogr_coreblock.statistics` —`Sampling`, `FisherVariable`,
+`PlaneVariable`, `RandomVariable`, `fisher_k`, `value_statistics`, `fs_statistics`, `histogram`, `percentiles`,
+`best_fit`, `distribution_density`— y, en `ogr_coreblock.ui.editors`, `DistributionEditor`, `DistributionDialog`,
+`JointOrientationTable.set_statistics` y `JointPropertiesEditor.set_probabilistic`) viene ya en la etiqueta fijada
+`v0.1.3` (el `CHANGELOG.md` de OGR-CoreBlock publica la spec 010 en la `v0.1.0` y la 016 en la `v0.1.1`; el `.venv` lo
+importa). Se usan con la `v0.1.3` por la misma decisión de la propietaria del 2026-12-08 para las specs 003, 004 y 007,
+confirmada para la 009, la 010 y la 011 (regla 10, punto 2: el código de la dependencia está en la etiqueta fijada
+aunque la columna diga una versión posterior); **confirmado por la propietaria para esta spec el 2026-12-11**. I-005,
+I-007, I-008, I-009, I-010 e I-011 están en `spec/completed/` y el roadmap las marca «Hecho». El mapa del roadmap de
+Block (fila I-012: C-010, C-016c; C-011; I-005, I-011) coincide con esta tabla salvo I-007 a I-010, que la reevaluación
+añade (decisión 1).
+
+Nota del 2026-12-11 (aviso de OGR-CoreBlock, `../../Promps/2026_12_11_coreblock_avisa_infrablock_v0.1.3.md`): la `v0.1.4`
+está publicada y es compatible; solo añade las reglas de la vista 3D en los ejes del programa (cambio de la 015 de
+OGR-CoreBlock, RF-38), que toca a la spec 011 (su decisión 46), no a esta. Esta spec no usa nada de la `v0.1.4`: sigue con
+la `v0.1.3` fijada; subir la etiqueta va en un commit propio (AGENTS.md, «Relación con OGR-CoreBlock», punto 2).
+
+La necesitan (dependencia dura): ninguna todavía (blanda: 013, 014, 015).
+
+Última reevaluación: 2026-12-11 (`/sdd-clarify`), contra las specs 001 a 011 terminadas y su código (el anfitrión
+del cálculo —`core/project/compute.py`: `Analysis` con `may_be_long`, `compute(project, cancelled, progress)`, la
+huella del modelo única y el resultado guardado con el proyecto—, los ajustes del proyecto con una casilla por análisis
+registrado, `compute_wedges` y su `WedgeSet` —cada cuña con su `segments`, la cuña de la 010 escalada con su región, los
+datos por tramo de `_segments`: altura de vértice, peso y presión máximos de las cuñas válidas de perímetro que se
+apoyan en el tramo—, la parte `joints` con sus propiedades —agua de la 007, continuidad de la 010— y la importación de
+la 004, las partes `support`, `stress` y `views`, el formato 11, la API, la ventana con su selector de vistas, la vista
+de la sección con sus modos, el panel de la vista, los datos emergentes, «Wedge Information», el cálculo largo en
+segundo plano de `ogr_ui.background.run_task` y el analizador de combinaciones), OGR-CoreBlock `v0.1.3` (lo citado
+arriba), la ayuda del programa de referencia («Probabilistic Analysis Overview», «Probability View», «Probability of
+Failure», «Mean Wedges», «Picked Wedges», «Histogram Plot», «Cumulative Plot», «Scatter Plot», «Data Type», «Best-Fit
+Distribution», «Input Distribution», «Markers», «Sampler», «Show Failed Wedges», «Show Regression Line», «Copy Data to
+Clipboard», «Export Dataset», «Probabilistic Joint Orientations», «Probabilistic Joint Properties», «Probabilistic Bolt
+Properties», «Probabilistic Shotcrete Properties», «Probabilistic Field Stress», «Compute All Joint Combinations
+(Probabilistic)», «Analysis Type», «Sampling», «Random Numbers», «Advanced Location Dependent Scaling», «Random
+Variables», «Fisher Statistical Distribution», «Steps for a Typical Probabilistic Analysis»), sus Tutoriales 07, 09 y
+11 con sus ficheros de ejemplo y el análisis de su interfaz (capturas 017, 032–034, 090–099; `_notas_sesion.md`), todo
+en `../Referencias/`. Un prototipo del 2026-12-11 con `compute_wedges` y el muestreo de OGR-CoreBlock reproduce el
+Tutorial 07 (decisión 5).
+
+## Contexto y objetivo
+
+Las orientaciones de las familias, su resistencia, su continuidad y la capacidad del sostenimiento
+varían; un FS determinista con valores medios no dice cuánto riesgo queda. El programa de referencia
+muestrea las variables (hipercubo latino por defecto, 10 000 muestras, semilla fija 10116), calcula las
+cuñas de cada muestra y da los resultados **por tramo del perímetro**: presión de sostenimiento
+máxima, profundidad (altura de vértice) y peso máximos, FS mínimo y probabilidad de rotura, a un
+**percentil** elegido, dibujados como barras normales al contorno; además, la probabilidad de rotura
+de las cuñas de frente, las cuñas medias, histogramas, acumuladas y dispersión por tramo o por cuña de
+frente con ajuste de distribución, exportación de los datos y un modelo determinista creado desde una
+muestra elegida (análisis de interfaz del programa de referencia, `../Referencias/`, capturas 017,
+032–034, 090–099; su ayuda, «Probabilistic Analysis»; Tutoriales 07, 09 y 11). Esta spec define lo
+propio de la excavación: qué se muestrea, cómo se reparten los resultados por el perímetro y cómo se
+presentan. Las distribuciones, Fisher, Monte Carlo, hipercubo latino, la correlación, la probabilidad de
+rotura y el ajuste son de OGR-CoreBlock (spec 010), y las cuñas de cada muestra, de `compute_wedges`
+(specs 005 a 010).
+
+## Usuarios / actores
+
+- Geotécnico que diseña el sostenimiento con un nivel de confianza (p. ej. percentil 95).
+- Revisor que necesita reproducir el resultado exacto.
+- Agente o script que define variables, calcula y lee resultados por la API (spec 015).
+
+## Historias de usuario
+
+- H1: Como geotécnico quiero dar dispersión a las orientaciones y a la resistencia y ver, tramo a
+  tramo, la presión de sostenimiento que cubre el 95 % de los casos.
+- H2: Como geotécnico quiero el histograma de la presión en el tramo de la clave y su ajuste.
+- H3: Como geotécnico quiero ver la cuña de una muestra concreta y convertirla en un modelo
+  determinista.
+- H4: Como revisor quiero obtener los mismos números al recalcular con la misma semilla.
+- H5: Como geotécnico quiero ver la probabilidad de rotura de cada frente.
+
+## Requisitos funcionales (EARS)
+
+**Configuración**
+
+- **RF-1** (ubicuo): EL SISTEMA tendrá el tipo de análisis «Deterministic»/«Determinista» (por defecto) o
+  «Probabilistic»/«Probabilístico» en la página «Analysis»/«Análisis» de «Project Settings»; probabilístico es el
+  análisis registrado «probabilistic» activo, y las cuñas deterministas («wedges») siguen calculándose: son las cuñas
+  medias (decisión 2).
+- **RF-2** (estado): MIENTRAS el análisis sea probabilístico, EL SISTEMA habilitará el menú «Statistics»/«Estadística»
+  y las páginas «Sampling»/«Muestreo» (método: hipercubo latino por defecto o Monte Carlo; número de muestras, 10 000
+  por defecto, de 1 a 100 000; escalado según la posición; todas las combinaciones) y «Random Numbers»/«Números
+  aleatorios» de «Project Settings»; en determinista estarán en gris con su motivo (decisiones 3 y 4).
+- **RF-3** (ubicuo): EL SISTEMA usará una semilla fija (10116 por defecto, editable, entero ≥ 0) o una semilla nueva
+  del reloj en cada cálculo, y guardará en el resultado la semilla, el método y el número de muestras usados, que el
+  panel y la API dan (el informe, con la spec 014) para poder reproducirlo (decisión 4).
+
+**Variables aleatorias**
+
+- **RF-4** (ubicuo): EL SISTEMA permitirá dar distribución a la orientación de cada junta, por Fisher (desviación
+  típica en grados o K, con K = (81°/σ)²) o por buzamiento y dirección de buzamiento independientes, en la tabla de
+  orientaciones de «Input Data» (la de OGR-CoreBlock 016 con sus columnas de estadística), a la que lleva
+  «Statistics → Joint Orientations...»; la importación de juntas de la 004 podrá traer, con la media de cada familia,
+  su K de Fisher (decisiones 6 a 8).
+- **RF-5** (ubicuo): EL SISTEMA permitirá dar distribución, en cada propiedad de junta, a los parámetros de su modelo
+  (c, φ y resistencia a tracción; JRC, JCS y φr; a, b, c y d), a la ondulación, a la presión de agua constante y a la
+  persistencia o la longitud de traza, con la correlación de c y φ de Mohr-Coulomb (−0,5 por defecto), en el editor de
+  propiedades de «Input Data», al que lleva «Statistics → Joint Properties...» (decisiones 6, 9 y 10).
+- **RF-6** (ubicuo): EL SISTEMA permitirá dar distribución a las capacidades de cada propiedad de bulón (las de su
+  tipo entre tracción, placa, anclaje y adherencia), a la resistencia, el espesor y el peso específico de cada gunita y,
+  en las tensiones in situ, a σ1, σ2 y σ3 (campo constante) o a K_H y K_h (gravitatorio) y a ν, sin módulo de Young
+  (spec 008, decisión 4), en los diálogos «Statistics → Bolt Properties... / Shotcrete Properties... / Field
+  Stress...» (decisiones 11 y 12).
+- **RF-7** (opcional): DONDE el usuario marque «Use random bolt offset»/«Desfase aleatorio de bulones» (diálogo de
+  bulones), EL SISTEMA tomará en cada muestra el desfase fuera del plano de cada malla de perímetro uniforme en
+  [0, su separación fuera del plano), como una variable más («Bolt offset (pattern n)») (decisión 13).
+- **RF-8** (ubicuo): EL SISTEMA tendrá «Show only used»/«Ver solo las usadas» en cada diálogo de variables, y no
+  dejará dar distribución a algo que no actúa (tensiones sin usar, continuidad infinita, presión de agua que no es
+  constante, un parámetro que no es del tipo de bulón), diciendo por qué; una distribución cuyos límites salen del
+  rango del dato (φ negativa, buzamiento fuera de 0–90°) se rechaza al definirla (decisión 14).
+
+**Cálculo**
+
+- **RF-9** (evento): CUANDO el usuario pida «Compute» (F9) con el análisis probabilístico activo, EL SISTEMA generará
+  las muestras, calculará las cuñas de cada una en segundo plano y en varios procesos, con progreso al menos cada
+  segundo y «Cancel» que para en menos de 1 s, y dará en el panel el número de muestras y, del tramo o la cuña de
+  frente elegidos, las cuñas válidas y las roturas; el cálculo automático no lo lanza (decisiones 15 a 17).
+- **RF-10** (ubicuo): EL SISTEMA considerará rota una cuña válida de FS menor que el FS de diseño, y dará, por tramo y
+  por cuña de frente, la probabilidad de rotura (roturas / muestras) y la de deslizamiento (roturas / válidas)
+  (decisión 18).
+- **RF-11** (opcional): DONDE el usuario marque «Compute all joint combinations»/«Calcular todas las combinaciones»
+  (página «Sampling»), EL SISTEMA repartirá las muestras entre las combinaciones de tres juntas (N // C cada una,
+  N ≥ C), calculará cada una con sus juntas y juntará los resultados; cada muestra lleva su combinación y su
+  submuestra (decisión 19).
+- **RF-12** (opcional): DONDE el usuario marque «Location dependent scaling»/«Escalado según la posición» (marcado por
+  defecto), EL SISTEMA contará cada cuña escalada solo en los tramos donde se apoya en su posición (la de la 010); sin
+  marcar, en todos los tramos de la cuña sin escalar (decisión 20).
+
+**Resultados por tramo de perímetro**
+
+- **RF-13** (ubicuo): EL SISTEMA dará, para cada tramo de la sección y cada muestra, la presión de sostenimiento
+  necesaria, la profundidad (altura de vértice) y el peso máximos de las cuñas válidas de perímetro que se apoyan en
+  él, su FS mínimo y si alguna rompe; una muestra sin cuña válida en el tramo no cuenta como válida en él (decisiones
+  18 y 21).
+- **RF-14** (ubicuo): EL SISTEMA tendrá la vista «Probability View»/«Vista de probabilidad» (Ctrl+0): la sección con
+  una barra normal a cada tramo, proporcional al dato elegido en el panel (presión máxima, profundidad máxima, peso
+  máximo, FS mínimo o probabilidad de rotura) al percentil elegido (100 por defecto; el FS mínimo al percentil p es el
+  percentil 100 − p de los FS), con su valor, «—» en un tramo sin cuña, y la probabilidad de rotura de cada cuña de
+  frente escrita en la vista (decisiones 21 y 22).
+- **RF-15** (ubicuo): EL SISTEMA tendrá «Probability Display Options...»/«Opciones de la vista de probabilidad...»:
+  valores en todos los tramos, solo el mínimo y el máximo, o ninguno; tamaño de la barra mayor (porcentaje de la
+  extensión de la sección, 20 % por defecto, o longitud en el modelo); dibujo hacia fuera (por defecto) o hacia dentro;
+  relleno, rayado y color; se guardan con el proyecto y no cambian ningún resultado (decisión 23).
+- **RF-16** (evento): CUANDO el usuario elija un tramo en la vista de probabilidad, EL SISTEMA lo marcará, dará sus
+  datos en el panel y mostrará en todas las vistas la muestra crítica de ese tramo al percentil elegido (la del valor
+  del percentil) como muestra elegida (decisión 24).
+
+**Cuñas medias, elegidas y modelo determinista**
+
+- **RF-17** (ubicuo): EL SISTEMA mostrará tras el cálculo las cuñas medias (las del modelo, con los valores medios) en
+  las demás vistas, con «Show Mean Wedges»/«Ver cuñas medias» (menú «View») para volver a ellas desde una muestra
+  elegida (decisión 2).
+- **RF-18** (evento): CUANDO el usuario haga doble clic en un histograma, una acumulada o una dispersión, EL SISTEMA
+  mostrará en todas las vistas, en el panel de las cuñas y en «Wedge Information» la muestra más próxima a ese punto,
+  diciendo «Picked sample n»/«Muestra elegida n» (decisión 25).
+- **RF-19** (evento): CUANDO el usuario elija «Create Deterministic Model from Picked»/«Crear modelo determinista de la
+  muestra» (menú «File»), EL SISTEMA abrirá un proyecto nuevo, determinista y sin variables, con los valores de esa
+  muestra; sin muestra elegida, la orden está en gris con su motivo (decisión 26).
+
+**Gráficos**
+
+- **RF-20** (evento): CUANDO el usuario pida un histograma, EL SISTEMA dará a elegir el dato (presión, profundidad,
+  peso, FS o cualquier variable de entrada), el lugar (un tramo, varios tramos o una cuña de frente) y los intervalos
+  (30 por defecto, de 1 a 50 000), y lo dibujará en una ventana no modal con la media, la desviación, el mínimo y el
+  máximo (decisiones 27 y 28).
+- **RF-21** (ubicuo): EL SISTEMA permitirá superponer en un histograma la distribución de entrada (si es una variable
+  escalar) o el mejor ajuste por Kolmogorov-Smirnov (si es un resultado, OGR-CoreBlock 010), marcadores en los
+  intervalos y las roturas resaltadas (decisión 29).
+- **RF-22** (ubicuo): EL SISTEMA tendrá acumuladas (con un lector del valor y la probabilidad al hacer clic) y
+  dispersiones entre dos datos con recta de regresión (coeficiente de correlación, ordenada α y pendiente β), y un
+  selector de tramo en la ventana de la gráfica para cambiar de tramo sin rehacerla (decisión 30).
+- **RF-23** (ubicuo): EL SISTEMA excluirá de medias, desviaciones, histogramas y ajustes las cuñas infinitamente
+  estables y las muestras sin cuña válida, y dirá cuántas excluyó (decisión 31).
+
+**Exportación**
+
+- **RF-24** (ubicuo): EL SISTEMA exportará a CSV (menú «Statistics») los datos de las muestras (entradas y resultados
+  por tramo y por cuña de frente, con combinación y submuestra cuando se calculen todas) y los valores de la vista de
+  probabilidad por tramo, en las unidades del proyecto; la hoja de cálculo es de la spec 014 (decisión 34).
+- **RF-25** (ubicuo): EL SISTEMA copiará al portapapeles los datos de cualquier gráfica (ordenados de menor a mayor en
+  histogramas y acumuladas) (decisión 35).
+
+**Modelo y API**
+
+- **RF-26** (ubicuo): EL SISTEMA guardará en el proyecto (formato 12) la parte `probabilistic` (método, muestras,
+  semilla, escalado según la posición, todas las combinaciones, desfase aleatorio y las variables de bulones, gunita y
+  tensiones), las distribuciones de cada junta y de cada propiedad de junta en la parte `joints` y las opciones de la
+  vista de probabilidad en `views`; un fichero de la versión 11 abre determinista y sin variables; el resultado del
+  probabilístico se guarda con el proyecto, con sus muestras (decisión de la propietaria del 2026-12-06, spec 001)
+  (decisiones 32 y 33).
+- **RF-27** (ubicuo): EL SISTEMA dará por la API la configuración y las variables (`probabilistic_get`,
+  `probabilistic_set`, cada cambio un paso que se deshace; las distribuciones de juntas, con `joints_set`), el cálculo
+  (`compute`), las opciones de la vista (`probability_display_set`), los resultados por tramo al percentil
+  (`probability_view`), los valores de un dato en un lugar con sus
+  estadísticas, histograma y ajuste (`probabilistic_values`), la dispersión (`probabilistic_scatter`), la muestra más
+  próxima a un valor (`probabilistic_nearest`), las cuñas de una muestra (`probabilistic_sample`), el modelo
+  determinista de una muestra (`probabilistic_model`) y la exportación (`probabilistic_export`) (decisión 36).
+
+## Requisitos no funcionales
+
+- Reproducibilidad: con la misma semilla, método y número de muestras, dos cálculos dan resultados idénticos bit a bit,
+  también en uno o en varios procesos y entre la ventana y la API (decisión 16).
+- Validación analítica: con todas las variables fijas (límites relativos nulos), cada muestra coincide con el
+  determinista; con solo φ aleatoria en una cuña que desliza sin cohesión, FS = tan φ / tan φ̄ · FS̄ (1e-9 relativo) y
+  su distribución es la transformada de la de φ (Kolmogorov-Smirnov, p > 0,05 con 1000 muestras).
+- Validación con la referencia, Tutorial 07 (su fichero: la sección del Tutorial 01, eje 0/0, juntas 45/180, 45/060 y
+  45/300 con Fisher σ = 7°, 7° y 10°, φ normal 35°/5° con límites relativos 15° y 15°, c = 0,1 MPa, γ 0,027 MN/m³, FS de
+  diseño 1, 1000 muestras, hipercubo latino, semilla 10116): las cuñas medias son las de su panel (suelo [1] estable,
+  0,691 MN; suelo [3] FS 13,258, 0,628 MN; captura 092); en el tramo 9 (clave) la presión necesaria tiene media dentro
+  de ±3 errores típicos de 0,01129 MPa, desviación dentro del 10 % de 0,00356 MPa y mejor ajuste lognormal (captura 097);
+  las cuñas de frente cercana y lejana, probabilidad de rotura 0 (captura 092). El generador de números es otro
+  (decisión 5).
+- Rendimiento: 1000 muestras del Tutorial 07 en menos de 40 s en la máquina de desarrollo (32 hilos lógicos); el
+  progreso se actualiza al menos cada segundo y «Cancel» detiene en menos de 1 s (decisión 17).
+- Calcular no marca el proyecto como modificado (spec 001, RF-15).
+- API: configuración, variables, cálculo y resultados son operaciones de la API (spec 015). Idiomas EN/ES.
+
+## UX
+
+Guía de interfaz (`spec/constitution/guia-de-interfaz.md`): B5 (probabilidad de rotura y percentil
+escritos junto al número), B6 (menú «Estadística» deshabilitado en determinista con su motivo), B11
+(las cuñas infinitamente estables no deforman las estadísticas: RF-23), B2 (cálculo en segundo plano
+con Cancelar), lo que no se hace (ventanas que no se cierran mientras calcula).
+
+- [x] La acción está en un menú y en el buscador de órdenes.
+- [x] Lo deshabilitado dice por qué.
+- [x] Cada número lleva su unidad o criterio (percentil, FS de diseño).
+- [x] El cálculo muestra progreso y Cancelar que para de verdad.
+- [x] Las entradas numéricas seleccionan al entrar y validan en línea.
+- [x] Se lee entero en español e inglés a 1366×768, en tema claro y oscuro.
+
+## Casos límite
+
+- Muestras que no forman cuña en un tramo: cuentan como no válidas en ese tramo, no como estables (RF-13).
+- Un tramo en el que nunca se apoya una cuña: barra nula con «—» (RF-14).
+- Distribución truncada que deja φ negativa o el buzamiento fuera de 0–90°: se rechaza al definirla (RF-8).
+- Fisher con K muy pequeño (σ > 40°, orientaciones casi aleatorias): se acepta con un aviso en el resultado.
+- 1 muestra: se calcula (la desviación es «—»); más de 100 000: se rechaza; más de 20 000: aviso de tiempo y memoria en
+  el resultado.
+- Percentil 0 y 100: el mínimo y el máximo (para el FS mínimo, al revés).
+- Ninguna variable con distribución: el cálculo se niega y dice por qué (la referencia exige al menos una).
+- Todas las combinaciones con menos muestras que combinaciones: se niega y dice cuántas hacen falta.
+- Una muestra que da una cuña que no se puede calcular (un error del cálculo en esa muestra): cuenta como sin cuñas y se
+  dice cuántas hubo.
+
+## Fuera de alcance
+
+- Distribuciones, muestreo, correlación y ajuste en sí (OGR-CoreBlock 010).
+- Análisis de fiabilidad de primer orden (FORM) o por estimación puntual.
+- Probabilidad de rotura por unidad de longitud de túnel.
+- La hoja de cálculo (.xlsx) y el informe (spec 014); el servidor MCP (spec 015).
+- El histograma 3D, el zoom y el desplazamiento propios de las gráficas de la referencia (la barra de herramientas de
+  matplotlib los da).
+- Elegir el generador de números aleatorios (decisión 4).
+
+## Criterios de finalización
+
+- [x] Todos los RF con su test en verde y la suite entera en verde (896 pasados, 0 fallos).
+- [x] Casos analíticos y Tutorial 07 dentro de tolerancia; reproducibilidad comprobada.
+- [x] Demostración del flujo del Tutorial 07 en los dos idiomas (capturas offscreen; la manual, con la propietaria).
+
+## Recibido de la spec 004 (reevaluación del 2026-12-08)
+
+- La importación de juntas de la 004 (`core.joints.importing`, operación `joints_import`) importa las
+  orientaciones medias; importar también la dispersión de cada familia (K de Fisher, `set_statistics` de
+  OGR-CoreBlock 011) pasa a esta spec (el antiguo RF-28 de la 004), con la columna de Fisher de la tabla
+  común (`JointOrientationTable.set_statistics`) y las distribuciones del editor de propiedades
+  (`JointPropertiesEditor.set_probabilistic`), que la 004 no guarda todavía en la parte `joints`.
+- «Calcular todas las combinaciones» en probabilístico usa la lista de ternas de la 004
+  (`combinations.all_combinations`).
+
+## Recibido de las specs 008 y 010
+
+- Spec 008, decisión 4: sin módulo de Young (no mueve ningún número); ν sí. Decisión 17: σ1, σ2, σ3 y ν entran aquí.
+- Spec 010, RF-15 y decisión 22: el probabilístico hereda el escalado y los filtros por `compute_wedges`; el escalado
+  según la posición y la continuidad aleatoria son de esta spec.
+
+## Decisiones de la reevaluación
+
+[PROPUESTO 2026-12-11 en la reevaluación, con su evidencia; la propietaria pidió adaptar la spec y seguir. Para su
+revisión.]
+
+**Dependencias y configuración**
+
+1. **I-007 a I-010 pasan a duras.** Las variables de RF-5 a RF-7 son datos de esas specs (presión de agua constante,
+   σ1–σ3 y ν, capacidades de bulones y gunita, desfase de mallas, persistencia y traza), y el escalado según la posición
+   (RF-12) usa la cuña escalada de la 010. Las cuatro están hechas.
+2. **El tipo de análisis es un análisis registrado (RF-1, RF-17).** La spec 001 (RF-23) previó que la 012 añadiera su
+   casilla a «Analysis»; la referencia tiene «Analysis Type: Deterministic / Probabilistic». Se juntan: el análisis
+   «probabilistic» se registra en el anfitrión, desmarcado por defecto, y la página «Analysis» lo muestra como el
+   desplegable «Analysis type» en lugar de una casilla. Las cuñas deterministas («wedges») siguen activas: son las
+   **cuñas medias** («the wedges corresponding to the mean probabilistic input data», ayuda «Mean Wedges»), así que no se
+   calculan dos veces. El anfitrión gana `default_on` (el estado por defecto de su casilla).
+3. **Las páginas de la referencia (RF-2).** «Sampling» (método, muestras, «Advanced Location Dependent Scaling») y
+   «Random Numbers» (semilla) son de «Project Settings» y solo valen en probabilístico (capturas 033, 034). Aquí están
+   siempre, en gris con su motivo en determinista (B6). «Compute all joint combinations» va también a «Sampling»: la
+   referencia lo pone en la pestaña de orientaciones de «Input Data», pero lo que hace es repartir las muestras (ayuda
+   «Compute All Joint Combinations (Probabilistic)»); la casilla de la referencia está en gris en determinista.
+4. **Semilla y generador (eran dudas abiertas).** Por defecto, hipercubo latino, 10 000 muestras y la semilla fija 10116
+   (la tabla de valores por defecto de la spec 001 y la referencia, captura 034; `DEFAULT_SEED` de OGR-CoreBlock). «Random
+   (variable seed)» toma una semilla del reloj en cada cálculo (`Sampling(seed=None)`) y el resultado la guarda: para
+   reproducirlo basta escribirla como semilla fija, como dice la ayuda «Random Numbers». **No se ofrece elegir el
+   generador**: la referencia ofrece dos (Park-Miller y «Rand», que repite a los 32 768 números), OGR-CoreBlock da uno
+   (PCG64 con una secuencia por variable, que no depende de las demás: spec 010, RF-11) y un desplegable de una opción no
+   es un ajuste (regla 7). Consecuencia: los números de la referencia no se reproducen muestra a muestra (decisión 5).
+5. **Evidencia del Tutorial 07 (prototipo del 2026-12-11).** Con su fichero (sección del Tutorial 01, juntas con
+   Fisher 7°, 7° y 10°, φ normal 35/5 truncada a ±15°, 1000 muestras de hipercubo latino) y la presión por tramo de la
+   decisión 21: en el tramo 9 media 0,011339 MPa (referencia 0,01129: 0,4 errores típicos), desviación 0,003816 MPa
+   (referencia 0,00356: +7,2 %), mínimo 0,00321 y máximo 0,03240 (referencia 0,00356 y 0,02898: dependen del generador),
+   mejor ajuste lognormal (como la referencia); cuñas de frente con probabilidad de rotura 0 (como la referencia). Las
+   cuñas medias coinciden con su panel. La tolerancia del borrador (media ±3 errores típicos, desviación ±10 %; era
+   duda) se mantiene: el error típico de la media con 1000 muestras es 0,00012 MPa y el de la desviación ~2 %, y el
+   generador distinto mueve la desviación más que el azar de una sola corrida.
+
+**Variables**
+
+6. **Dónde se guardan las distribuciones.** Las de las juntas y sus propiedades, **con su dato** en la parte `joints`
+   (cada junta su dispersión de Fisher o sus distribuciones de buzamiento y dirección; cada propiedad sus distribuciones
+   por clave de parámetro y su correlación de c y φ), porque los editores comunes de OGR-CoreBlock 016 las llevan así
+   (`JointRow.dip_stats`, `dip_direction_stats`, `dispersion`; `JointProperty.distributions`, `correlate`,
+   `correlation`) y al borrar o reordenar juntas siguen con su fila. Las de bulones, gunita y tensiones, que los editores
+   comunes no tienen, en la parte nueva `probabilistic`, por la clave de su propiedad (como la lista «statistics» del
+   fichero de la referencia). La **media es siempre el valor del dato** (la referencia: «the mean input values entered in
+   the Input Data dialog»; el editor de OGR-CoreBlock, `mean_fixed`): una distribución guarda su clase, desviación y
+   límites relativos, no su media.
+7. **Fisher o buzamiento y dirección, para toda la tabla.** La tabla común de OGR-CoreBlock elige el método para toda la
+   tabla («none», «dip_dip_direction», «fisher») y si la dispersión es σ o K; la referencia lo elige junta a junta («Use
+   Fisher Distribution»). Se sigue la tabla común (una junta con Fisher y otra con buzamiento y dirección no se puede
+   hacer **[SIN FUENTE]** de que haga falta). σ y K se relacionan por K = (81°/σ)² (Butler 1992; ayuda «Fisher
+   Statistical Distribution»; `fisher_k` de OGR-CoreBlock). Una dispersión vacía es una junta fija.
+8. **La K de Fisher al importar (RF-4).** `joints_import` gana `fisher`: con él, cada familia importada lleva su K
+   (`set_statistics` de OGR-CoreBlock 011) y la tabla pasa a Fisher con K; las demás juntas quedan sin dispersión.
+9. **Las variables de una propiedad de junta (RF-5).** Las de la ayuda («Phi, Tensile Strength, Cohesion, Water
+   Pressure, Waviness» y la persistencia o la traza «to which you added a variability») y las de los otros dos modelos
+   (que la referencia también admite en su fichero: JRC, JCS, φb… y los cuatro de la curva potencial). Se guardan por la
+   clave del parámetro en OGR-CoreBlock (`cohesion`, `friction_angle`, …, `waviness_angle`) y dos claves propias,
+   `water_pressure` (solo con agua de tipo constante) y `continuity_value` (solo con continuidad finita). Actúa la
+   distribución del parámetro del **modelo elegido**; la `cohesion` de Mohr-Coulomb y la `c` de la curva potencial
+   comparten clave en OGR-CoreBlock y, por tanto, distribución.
+10. **Correlación (RF-5).** Solo la de c y φ de Mohr-Coulomb, con su coeficiente (−0,5 por defecto, `DEFAULT_CORRELATION`
+    de OGR-CoreBlock; el fichero de la referencia guarda `m_MCcorrelation: -0.5` y `m_bUseMCcorrelation`). Es la que el
+    editor común ofrece; «correlación entre pares» del borrador no tiene otra fuente.
+11. **Bulones, gunita y tensiones (RF-6).** Bulones: las capacidades del tipo («Tensile Capacity, Plate Capacity, Anchor
+    Capacity» de la ayuda; para los adheridos, la adherencia), es decir, los parámetros del tipo entre tracción, placa,
+    anclaje y adherencia (la longitud adherida es geometría y la resistencia a corte solo actúa con su casilla: fuera).
+    Gunita: «Shear Strength, Thickness, Unit Weight» de la ayuda. Tensiones: σ1, σ2 y σ3 del campo constante; en el
+    gravitatorio, K_H y K_h (la referencia los guarda en su fichero; **[SIN FUENTE]** de que los muestree); ν en los dos.
+    Sin E (spec 008, decisión 4).
+12. **Los diálogos de bulones, gunita y tensiones.** Como los de la referencia (capturas 098, 099): la lista de
+    propiedades a la izquierda, la tabla de sus variables (dato, distribución, media, desviación, límites) con «Add» y
+    «Delete», y el editor de distribución de OGR-CoreBlock 016c debajo para la fila elegida; no modales, con «Apply».
+13. **Desfase aleatorio (RF-7).** Una variable uniforme por malla de perímetro, en [0, su separación fuera del plano)
+    (ayuda «Probabilistic Bolt Properties»; el fichero del Tutorial 09 guarda «use random bolt offset: yes»). La
+    referencia lo dibuja en la dispersión como «Bolt Offset» (Tutorial 09, sección 6). Las mallas de frente no tienen
+    separación fuera del plano: no se desfasan.
+14. **Qué no se deja (RF-8).** Al definir: una variable de algo que no actúa (decisión 9 y tensiones sin usar), diciendo
+    por qué; unos límites que salen del rango del dato (los de OGR-CoreBlock 005 para la resistencia, 0–90° para el
+    buzamiento, > 0 para capacidades, espesores, pesos, continuidad y K, 0 ≤ ν < 0,5); y lo que OGR-CoreBlock 010
+    rechaza (`check_distribution`). Si después cambia el dato y los límites salen del rango, el cálculo se niega diciendo
+    qué variable. «Show only used» enseña solo las propiedades que usa algún bulón, gunita o junta de la combinación.
+
+**Cálculo**
+
+15. **Cada muestra es un proyecto (RF-9).** Para cada muestra, el proyecto con los valores muestreados en sus datos, y
+    sus cuñas con `compute_wedges`, igual que el determinista (agua, tensiones, sostenimiento, escalado, recorte y
+    filtros incluidos). Con todas las variables fijas cada muestra es el determinista, bit a bit (RNF).
+16. **En varios procesos, reproducible.** Las muestras se generan en el proceso principal y se reparten por bloques a un
+    grupo de procesos (`concurrent.futures`, tantos como hilos menos uno, hasta 31); cada bloque devuelve los datos por
+    tramo de sus muestras, que se colocan por su número: el resultado no depende del número de procesos (RNF). Con pocas
+    muestras (el cálculo previsto < 2 s) se calcula en el mismo proceso. La API acepta `workers` (1: en el mismo
+    proceso).
+17. **Rendimiento (era 10 000 muestras en 60 s).** Una muestra del Tutorial 07 tarda ~150 ms (la mitad, el equilibrio de
+    OGR-CoreBlock con su presión necesaria por bisección; un tercio, los bloques de OGR-CoreBlock). En un proceso, 1000
+    muestras tardan 149 s; con 16 procesos, 17 s más ~3 s de arranque (prototipo del 2026-12-11). 10 000 muestras, ~2,5
+    min en la máquina de desarrollo; la referencia avisa de que «the calculation may take a few minutes». El RNF se fija
+    en 1000 muestras en 40 s. **El cálculo automático no lanza el probabilístico** (spec 001, RF-19, para los análisis
+    largos): un cálculo de minutos tras cada cambio con un diálogo modal delante no deja trabajar; la barra de estado
+    dice «Probabilistic results not computed» y «Compute» (F9) lo calcula, como en el Tutorial 07 de la referencia
+    («Select Compute»).
+18. **Rotura y validez (RF-10, RF-13).** Una cuña rompe si es válida y su FS < FS de diseño (ayuda «Probability of
+    Failure»: «Number of Failed Wedges = number of valid wedges with Factor of Safety < Design Factor of Safety»). En un
+    tramo, la muestra es válida si alguna cuña válida de perímetro se apoya en él, y rompe si alguna de ellas rompe;
+    probabilidad de rotura = roturas / muestras, de deslizamiento = roturas / válidas. En una cuña de frente, igual con
+    esa cuña. Una cuña infinitamente estable es válida y no rompe.
+19. **Todas las combinaciones (RF-11).** La referencia **divide** las muestras entre las combinaciones (ayuda y Tutorial
+    11: «Because there are four different combinations of joints, [the program] will divide the number of samples by four…
+    1000/4 = 250»; su primera frase dice lo contrario, «the number of samples… is the number of samples used for each
+    combination»: **anomalía de la referencia, regla 6**; se sigue el ejemplo numérico y el Tutorial 11, que sube a 4000
+    para tener 1000 por combinación). Se sacan N // C muestras de las variables y cada combinación las calcula todas con
+    sus tres juntas (la submuestra es el número de la muestra; «Subsample… corresponds to the Sample number», ayuda
+    «Export Dataset»). Los resultados por tramo son los de las N // C × C muestras.
+20. **Escalado según la posición (RF-12; era duda abierta).** La ayuda («Advanced Location Dependent Scaling»): sin la
+    casilla, la cuña escalada «can exist anywhere within the extents of the unscaled version», conservador; con ella, se
+    sitúan las cuñas escaladas sobre partes del contorno y los resultados son menos conservadores. Aquí: con la casilla,
+    una cuña escalada cuenta en los tramos en que se apoya en la posición de volumen máximo de la 010 (los `segments` de
+    la cuña, como el determinista); sin ella, en todos los tramos de la cuña sin escalar (que la cuña guarda ahora como
+    `extent_segments`). **[SIN FUENTE]** del algoritmo de la referencia, que no se publica. Por defecto marcada, como en la
+    captura 033 y los Tutoriales 09 y 11 («Ensure the Advanced Location Dependent Scaling box is checked»).
+21. **El dato de un tramo en una muestra (RF-13, RF-14).** La presión necesaria, la profundidad y el peso máximos, y el FS
+    mínimo, de las cuñas válidas de perímetro que se apoyan en él (la presión, de las que tienen una finita), como los
+    datos por tramo de la 005 (`_segments`). Es lo que reproduce el Tutorial 07 (decisión 5). Los percentiles y las
+    estadísticas del tramo se toman sobre sus muestras válidas («all support pressure values computed for a particular
+    segment»).
+22. **El FS mínimo al percentil (RF-14).** Al percentil 100, el FS mínimo; al p, el percentil 100 − p de los FS del tramo
+    (el que deja por debajo el (100 − p) %), contando las cuñas infinitamente estables como FS infinito (dice «stable»).
+    La probabilidad de rotura no tiene percentil (ayuda «Percentile Option»: «excluding Probability of Failure»).
+23. **Opciones de la vista (RF-15).** Las de la ayuda («Display: Values, Show All Values, and/or Minimum and Maximum
+    Values; Size of Largest Value: % of Extents, or [length] in Model; Drawing Style: Draw on Opposite Side, Fill, Hatch,
+    Fill Style, and Colour»). Por defecto, todos los valores, 20 % de la extensión, hacia fuera, rayado azul (captura 092).
+    Van en la parte `views` (formato 12), sin huella del modelo.
+24. **Elegir un tramo (RF-16).** La muestra crítica del tramo al percentil es la de su valor más próximo al del percentil
+    (la primera si hay varias). Las vistas muestran esa muestra como «muestra elegida» (decisión 25); la referencia
+    actualiza la vista 3D al elegir el tramo (Tutorial 09, «click on the right-most roof segment so it turns red. The 3D
+    Wedge View should be updated»).
+25. **La muestra elegida (RF-16, RF-18).** Se calcula otra vez con `compute_wedges` desde su proyecto (decisión 15: los
+    mismos números que en el cálculo) y sustituye a las cuñas medias en las vistas 3D, los diseñadores, el panel de las
+    cuñas y «Wedge Information» hasta «Show Mean Wedges», un cambio del modelo o un cálculo nuevo. El panel y la barra de
+    estado dicen «Picked sample n». En una gráfica, el punto más próximo al doble clic: en un histograma o una acumulada,
+    la muestra de valor más próximo al de la abscisa; en una dispersión, la de menor distancia en la escala de los ejes.
+26. **Modelo de la muestra (RF-19).** Un proyecto nuevo con los datos de la muestra (cada variable con su valor
+    muestreado; con todas las combinaciones, su combinación), el análisis determinista y sin distribuciones: un modelo
+    determinista es el de «exactly known» datos (ayuda «Analysis Type»). Se abre en otra ventana sin fichero.
+
+**Gráficos y exportación**
+
+27. **Los datos de una gráfica (RF-20).** Calculados: presión, profundidad, peso, FS (ayuda «Data Type»), y la
+    probabilidad no (es un número por tramo). De entrada: cada columna de las muestras (buzamiento y dirección de cada
+    junta, cada parámetro, cada capacidad, cada desfase). Lugar: un tramo, varios tramos o una cuña de frente; las
+    variables de entrada no tienen lugar.
+28. **Varios tramos (RF-20).** Por muestra, el valor crítico entre los tramos elegidos (máxima presión, profundidad y peso,
+    mínimo FS): un punto por muestra, para poder elegirla con doble clic. La referencia elige los tramos con una ventana
+    sobre la vista («Pick Segments»); aquí, una lista de tramos con selección múltiple en el diálogo, y los tramos elegidos
+    en la vista de probabilidad (con Ctrl) como selección inicial. **[SIN FUENTE]** de si la referencia junta los valores
+    de todos los tramos o toma el crítico por muestra.
+29. **Superposiciones (RF-21).** La distribución de entrada, la densidad de la variable (`distribution_density`)
+    escalada al histograma; no para las orientaciones con Fisher (Tutorial 07: «the Input Distribution cannot be
+    displayed… a two-dimensional plot of only one component»). El mejor ajuste, `best_fit` de OGR-CoreBlock, escrito al
+    pie («FIT: Lognormal mean=… s.d.=… min=… max=…», captura 097). Las roturas en rojo sobre el total (ayuda «Show Failed
+    Wedges»): en un histograma de un resultado o de una entrada, las muestras que rompen en el lugar. Marcadores: un punto
+    en el centro de cada intervalo de la curva superpuesta.
+30. **Acumulada y dispersión (RF-22).** La acumulada es la frecuencia relativa acumulada (`histogram.cumulative`); el
+    lector («Sampler») es una línea vertical que se mueve con el clic y dice el valor y la probabilidad. La dispersión
+    dibuja las muestras válidas en los dos datos, en rojo las que rompen, y la recta de mínimos cuadrados y = α + β x con
+    el coeficiente de correlación de Pearson (ayuda «Scatter Plot»). El selector de tramo de la ventana de la gráfica
+    («Segment To View», captura 097) rehace la gráfica con el mismo dato en otro tramo.
+31. **Excluidas (RF-23).** `value_statistics` y `best_fit` de OGR-CoreBlock dejan fuera las infinitas y las no válidas;
+    el pie dice cuántas muestras, cuántas válidas, cuántas infinitamente estables y cuántas sin cuña.
+32. **Formato 12 (RF-26).** Parte nueva `probabilistic`: `{"method", "samples", "seed": {"random", "value"},
+    "location_scaling", "all_combinations", "random_bolt_offset", "variables": {"bolts": {clave: {parámetro:
+    distribución}}, "shotcrete": {…}, "stress": {…}}}`. En `joints`: `"statistics": {"method", "fisher_option"}`, en cada
+    junta `"dip_stats"`, `"dip_direction_stats"` y `"dispersion"` (número o null) y en cada propiedad `"distributions"`,
+    `"correlate"` y `"correlation"`. Una distribución: `{"kind", "std", "relative_minimum", "relative_maximum"}` con las
+    claves de clase de OGR-CoreBlock (`normal`, `lognormal`…). En `views`: `"probability"` (decisión 23). En `settings`, la
+    casilla `probabilistic`. Migración 11 → 12: todo lo nuevo con su valor por defecto (determinista, sin variables).
+33. **Huellas.** Lo nuevo de `joints` no entra en la huella del modelo (no cambia las cuñas medias), y la parte
+    `probabilistic` tampoco: el análisis probabilístico tiene **su propia huella**, la del modelo más todas las juntas y
+    propiedades (todas cuentan con «todas las combinaciones»), sus distribuciones y la parte `probabilistic`. El anfitrión
+    gana la huella propia de un análisis (`Analysis.fingerprint`); cambiar una distribución deja desfasado solo el
+    probabilístico. Cambiar la semilla aleatoria no deja desfasado nada que ya esté calculado.
+34. **CSV y no hoja de cálculo (RF-24).** La referencia exporta a Excel (ayuda «Export Dataset», «Probability View →
+    Export to Excel»). Escribir .xlsx pide una dependencia nueva, cuya decisión es de la spec 014 (su duda abierta); aquí,
+    CSV con comas, cabecera con la unidad de cada columna y punto decimal, que abre cualquier hoja de cálculo. Dos
+    exportaciones: «Export Samples...» (una fila por muestra: número, combinación y submuestra con todas las
+    combinaciones, las entradas y, por tramo y por cuña de frente, presión, profundidad, peso y FS) y «Export Probability
+    View...» (una fila por tramo: sus extremos, válidas, roturas, probabilidades y los cuatro datos al percentil).
+35. **Portapapeles (RF-25).** «Copy Data» en el menú contextual y en la barra de la ventana de la gráfica: texto separado
+    por tabuladores, ordenado de menor a mayor en histogramas y acumuladas (ayuda «Copy Data to Clipboard»); en una
+    dispersión, los pares (x, y) en el orden de las muestras.
+36. **API (RF-27).** `probabilistic_get` (configuración, variables con su nombre, dato, media y distribución, y el estado
+    del resultado), `probabilistic_set` (tipo, método, muestras, semilla, casillas y variables de bulones, gunita y
+    tensiones; un paso «Probabilistic settings»), `probability_view(datum, percentile)`, `probabilistic_values(datum,
+    segments | end, bins, fit)`, `probabilistic_scatter(x, y, segments | end)`, `probabilistic_nearest(datum, value,
+    segments | end | y, y_value)`, `probabilistic_sample(sample)`, `probabilistic_model(sample)` (abre un proyecto) y
+    `probabilistic_export(path, what, datum, percentile)`. Las distribuciones de juntas, con `joints_set` (y
+    `input_data_set`); la K al importar, con `joints_import(fisher=True)`.
+
+**Otras**
+
+37. **Unidades.** Las distribuciones se guardan en unidades internas (kPa, kN, m, kN/m³, grados) y se muestran en las del
+    proyecto (la desviación y los límites como incrementos: en la escala del dato, sin desplazamiento).
+38. **Avisos del resultado.** El resultado lleva sus notas: muestras con error de cálculo, Fisher con σ > 40°, más de
+    20 000 muestras, y que la semilla aleatoria usó la que dice.
+39. **La vista de probabilidad sin resultado.** En el selector, gris con su motivo («Compute the probabilistic analysis
+    first» o «The analysis is deterministic»), como las demás vistas que necesitan un cálculo (spec 011).
+40. **Anomalía de la referencia (regla 6): el fichero del Tutorial 07 guarda «fisher k val: 70» con «fisher stdv: 7».**
+    K = (81/7)² = 133,9; 70 es el valor que queda de antes («fisher option: 0» elige la desviación). Se valida con la
+    desviación, que es la que el tutorial escribe.
+
+## Dudas abiertas
+
+Ninguna. Las decisiones marcadas **[SIN FUENTE]** (7, 11, 20, 28) y las anomalías de la referencia (19, 40) quedan para la
+revisión de la propietaria.

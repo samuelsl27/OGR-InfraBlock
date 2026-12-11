@@ -1,0 +1,137 @@
+# Tareas 012 — Análisis probabilístico
+
+En orden de dependencia. Cada tarea ≤ 30 min, tests primero, y se marca `[x]` al terminarla con la suite en
+verde. Una tarea cada vez (la propietaria pidió el 2026-12-11 seguir hasta completar la spec).
+
+- [x] **T1** El anfitrión: `Analysis.default_on` y `Analysis.fingerprint`; el estampado y `state_of` con la huella del
+  análisis — RF-1, RF-26
+  - Hecho cuando: `test_compute.py` (casilla por defecto desmarcada, huella propia que deja desfasado solo ese análisis)
+    en verde.
+- [x] **T2** `Dist` y la parte `probabilistic` (lectura, escritura, rangos, rutas de error) — RF-2, RF-3, RF-6, RF-7,
+  RF-26
+  - Hecho cuando: `test_probabilistic_model.py` (parte y distribuciones) en verde.
+- [x] **T3** Distribuciones en `joints` (juntas, tabla, propiedades, correlación), fuera de la huella del modelo — RF-4,
+  RF-5, RF-8, RF-26
+  - Hecho cuando: `test_probabilistic_model.py` (juntas) y `test_joints_model.py` en verde.
+- [x] **T4** Formato 12: registro de `probabilistic`, casilla `probabilistic`, opciones de la vista de probabilidad,
+  migración 11 → 12 y `tests/data/format_v12.ogrib` — RF-15, RF-26
+  - Hecho cuando: `test_project_file.py` y `test_probabilistic_model.py` (migración, huellas) en verde.
+- [x] **T5** Las variables de un proyecto (juntas con Fisher y con buzamiento y dirección, propiedades, agua,
+  continuidad, bulones, gunita, tensiones, desfase) y el proyecto de una muestra — RF-4 a RF-8
+  - Hecho cuando: `test_probabilistic_variables.py` en verde.
+- [x] **T6** El motor en un proceso: muestras, cuñas de cada una, datos por tramo y por frente, escalado según la
+  posición (`Wedge.extent_segments`), avisos; análisis «probabilistic» registrado — RF-9, RF-10, RF-12, RF-13
+  - Hecho cuando: `test_probabilistic_engine.py` (variables fijas = determinista, solo φ analítico y KS, escalado según
+    la posición) en verde.
+- [x] **T7** Todas las combinaciones y desfase aleatorio de bulones — RF-7, RF-11
+  - Hecho cuando: `test_probabilistic_engine.py` (combinaciones, submuestra, desfase uniforme) en verde.
+- [x] **T8** Varios procesos, progreso y cancelar; reproducibilidad bit a bit — RF-9, RNF
+  - Hecho cuando: `test_probabilistic_engine.py` (procesos = un proceso, cancelar, progreso) en verde.
+- [x] **T9** Resúmenes: por tramo y frente, percentiles (FS al revés), probabilidades, muestra del percentil, valores de
+  varios tramos, estadísticas con excluidas, histograma, ajuste, densidad de entrada, dispersión y regresión, más
+  próxima, filas CSV — RF-10, RF-13, RF-14, RF-16, RF-18, RF-20 a RF-25
+  - Hecho cuando: `test_probabilistic_results.py` en verde.
+- [x] **T10** Validación con el Tutorial 07 — RNF
+  - Hecho cuando: `test_probabilistic_timing.py` (cuñas medias, tramo 9, frentes, tiempo) en verde.
+- [x] **T11** API: `probabilistic_get`, `probabilistic_set`, `compute(workers)`; distribuciones en `joints_set` y
+  `input_data_set`; `joints_import(fisher=True)` — RF-1 a RF-8, RF-27
+  - Hecho cuando: `test_api_probabilistic.py` (configuración y variables) y `test_api_joints.py` en verde.
+- [x] **T12** API de resultados: `probability_view`, `probabilistic_values`, `probabilistic_scatter`,
+  `probabilistic_nearest`, `probabilistic_sample`, `probabilistic_model`, `probabilistic_export` — RF-14, RF-16,
+  RF-18 a RF-25, RF-27
+  - Hecho cuando: `test_api_probabilistic.py` (resultados) en verde.
+- [x] **T13** Ajustes del proyecto: tipo de análisis, «Sampling» y «Random Numbers» con sus motivos — RF-1 a RF-3,
+  RF-11, RF-12
+  - Hecho cuando: `test_probabilistic_window.py` (ajustes) en verde.
+- [x] **T14** Menú «Statistics» y órdenes nuevas en la tabla de acciones e inventario; gris con su motivo; cálculo
+  automático sin el probabilístico — RF-2, RF-9
+  - Hecho cuando: `test_probabilistic_window.py` (menú, motivos, cálculo automático), `test_actions.py` y
+    `test_inventory.py` en verde.
+- [x] **T15** Juntas en «Input Data» en probabilístico: tabla con estadística, editor con distribuciones, agua y
+  continuidad con su distribución, conversión editor ↔ API — RF-4, RF-5, RF-8
+  - Hecho cuando: `test_probabilistic_window.py` (juntas) en verde.
+- [x] **T16** Diálogo de variables de bulones, gunita y tensiones, con «Show only used» y desfase aleatorio — RF-6 a
+  RF-8
+  - Hecho cuando: `test_probabilistic_window.py` (diálogo de variables) en verde.
+- [x] **T17** La vista de probabilidad: modo de la vista de la sección, barras, valores, frentes, selector Ctrl+0 con su
+  motivo, panel (dato, percentil, resumen) — RF-14
+  - Hecho cuando: `test_probabilistic_window.py` (vista) en verde.
+- [x] **T18** Opciones de la vista de probabilidad (diálogo, guardadas, regla 7) — RF-15
+  - Hecho cuando: `test_probabilistic_window.py` (opciones) en verde.
+- [x] **T19** Elegir un tramo y la muestra elegida en todas las vistas; «Show Mean Wedges»; «Create Deterministic Model
+  from Picked» — RF-16 a RF-19
+  - Hecho cuando: `test_probabilistic_window.py` (tramo, muestra, cuñas medias, modelo) en verde.
+- [x] **T20** Gráficas: diálogo de parámetros y ventana del histograma (estadísticas, ajuste, entrada, roturas,
+  marcadores, selector de tramo) — RF-20, RF-21, RF-23
+  - Hecho cuando: `test_probabilistic_window.py` (histograma) en verde.
+- [x] **T21** Acumulada con lector y dispersión con regresión; doble clic que elige la muestra; «Copy Data» — RF-18,
+  RF-22, RF-25
+  - Hecho cuando: `test_probabilistic_window.py` (acumulada, dispersión, doble clic, copiar) en verde.
+- [x] **T22** Exportar muestras y vista de probabilidad a CSV desde la ventana — RF-24
+  - Hecho cuando: `test_probabilistic_window.py` (exportar) en verde.
+- [x] **T23** Textos en español y roadmap — todos
+  - Hecho cuando: `test_i18n.py` en verde y `spec/constitution/roadmap.md` actualizado.
+- [x] **T24** Validación final — todos los RF
+  - Hecho cuando: cada RF tiene su test en verde, la lista UX de la spec está marcada (capturas offscreen en los dos
+    idiomas y temas) y la suite entera pasa.
+
+## Validación (2026-12-11)
+
+Dependencias duras comprobadas contra la etiqueta fijada (`v0.1.3`): C-010 y C-016c «Hecho» en OGR-CoreBlock, con su
+código en la `v0.1.3` (confirmado por la propietaria el 2026-12-11); I-005, I-007 a I-011 en `spec/completed/`. La
+`v0.1.4` que avisa OGR-CoreBlock no la necesita esta spec (spec, «Dependencias»).
+
+Suite entera: **Passed: 896  Failed: 0** (en paralelo, 1 min 32 s, con los 16 tests de tiempos). En corridas anteriores
+con la máquina cargada por otras sesiones falló a veces `test_scaling_timing.py::test_the_quick_start_tutorial_scaled_by_a_trace_takes_less_than_600_ms`
+(spec 010); falla igual con el árbol sin esta spec (`git stash`, 2026-12-11), como vio OGR-CoreBlock al probar la `v0.1.4`.
+
+| RF | Test que lo cubre | Resultado |
+|---|---|---|
+| RF-1 | `test_compute.py::test_an_analysis_may_be_off_by_default…`, `test_probabilistic_model.py::test_rf26_a_file_of_version_11…`, `test_probabilistic_window.py::test_rf1_rf2_rf3…`, `test_api_probabilistic.py::test_rf1_rf2_rf4_rf5…` | ✓ |
+| RF-2 | `test_probabilistic_model.py::test_rf2_rf3…`, `test_probabilistic_window.py::test_rf1_rf2_rf3…`, `…::test_rf2_rf9_statistics_is_grey…` | ✓ |
+| RF-3 | `test_probabilistic_engine.py::test_rf3_a_random_seed…`, `test_probabilistic_window.py::test_rf1_rf2_rf3…` | ✓ |
+| RF-4 | `test_probabilistic_variables.py::test_rf4_…` (dos), `test_api_probabilistic.py::test_rf4_importing_sets…`, `test_probabilistic_window.py::test_rf4_rf5_input_data…`, `…::test_rf4_a_deterministic_input_data…` | ✓ |
+| RF-5 | `test_probabilistic_variables.py::test_rf5_a_datum_that_does_not_act…`, `test_probabilistic_model.py::test_rf4_rf5…`, `test_probabilistic_window.py::test_rf4_rf5_input_data…` | ✓ |
+| RF-6 | `test_probabilistic_variables.py::test_rf6_rf7…`, `…::test_rf6_the_field_stress…`, `test_probabilistic_window.py::test_rf6_rf7_rf8…` | ✓ |
+| RF-7 | `test_probabilistic_engine.py::test_rf7_the_random_offset…`, `test_probabilistic_window.py::test_rf6_rf7_rf8…` | ✓ |
+| RF-8 | `test_probabilistic_model.py::test_rf8_…` (tres), `test_probabilistic_variables.py::test_rf8_…`, `test_api_probabilistic.py::test_rf6_rf8…`, `test_probabilistic_window.py::test_rf8_the_dialog_of_the_stress…` | ✓ |
+| RF-9 | `test_probabilistic_engine.py::test_rf9_…` (dos), `…::test_rnf_several_processes…`, `test_api_probabilistic.py::test_rf9_compute_is_not_automatic…`, `test_probabilistic_window.py::test_rf2_rf9…`, `test_window.py` (análisis largo con «Compute») | ✓ |
+| RF-10 | `test_probabilistic_results.py::test_rf10_rf14…`, `test_api_probabilistic.py::test_rf10_rf14_rf16…` | ✓ |
+| RF-11 | `test_probabilistic_engine.py::test_rf11_every_combination…` | ✓ |
+| RF-12 | `test_probabilistic_engine.py::test_rf12_a_scaled_wedge…` | ✓ |
+| RF-13 | `test_probabilistic_engine.py::test_rnf_a_sample_with_the_mean_values…`, `test_probabilistic_results.py::test_rf13_rf18…` | ✓ |
+| RF-14 | `test_probabilistic_results.py::test_rf14_rf22…`, `…::test_rf10_rf14…`, `test_probabilistic_window.py::test_rf14_…` (dos) | ✓ |
+| RF-15 | `test_probabilistic_window.py::test_rf15_the_options_of_the_view…` (y la regla 7: el tamaño mueve el dibujo) | ✓ |
+| RF-16 | `test_api_probabilistic.py::test_rf10_rf14_rf16…`, `test_probabilistic_window.py::test_rf16_rf17…` | ✓ |
+| RF-17 | `test_probabilistic_window.py::test_rf16_rf17…` | ✓ |
+| RF-18 | `test_probabilistic_results.py::test_rf22_rf18…`, `test_api_probabilistic.py::test_rf18_rf19…`, `test_probabilistic_window.py::test_rf18_rf22_rf25…` | ✓ |
+| RF-19 | `test_probabilistic_variables.py::test_rf19…`, `test_api_probabilistic.py::test_rf18_rf19…`, `test_probabilistic_window.py::test_rf19…` | ✓ |
+| RF-20 | `test_probabilistic_results.py::test_rf20_…` (dos), `test_api_probabilistic.py::test_rf20_rf21_rf22…`, `test_probabilistic_window.py::test_rf20_rf21_rf23…` | ✓ |
+| RF-21 | `test_probabilistic_results.py::test_rf20_rf21_histogram…`, `test_probabilistic_window.py::test_rf21_the_histogram_of_an_input…` | ✓ |
+| RF-22 | `test_probabilistic_results.py::test_rf22_rf18…`, `test_probabilistic_window.py::test_rf18_rf22_rf25…` (y el selector de tramo en `…test_rf20_rf21_rf23…`) | ✓ |
+| RF-23 | `test_probabilistic_results.py::test_rf20_rf23…`, `test_probabilistic_window.py::test_rf20_rf21_rf23…` (pie con las excluidas) | ✓ |
+| RF-24 | `test_probabilistic_results.py::test_rf24…`, `test_api_probabilistic.py::test_rf24…`, `test_probabilistic_window.py::test_rf24…` | ✓ |
+| RF-25 | `test_probabilistic_window.py::test_rf18_rf22_rf25…` | ✓ |
+| RF-26 | `test_probabilistic_model.py` (parte, juntas, huellas, formato 12), `test_project_file.py`, `tests/data/format_v12.ogrib` | ✓ |
+| RF-27 | `test_api_probabilistic.py` (todas las operaciones) | ✓ |
+
+RNF:
+- Reproducibilidad: `test_probabilistic_engine.py::test_rnf_several_processes_give_the_same_result_bit_for_bit` (1 y 3
+  procesos, iguales con `==`), `…::test_rf3_a_random_seed…` (la semilla aleatoria escrita repite el cálculo).
+- Analítica: `test_probabilistic_engine.py::test_rnf_a_sample_with_the_mean_values_is_the_deterministic_model` (igual que
+  `_segments` de la 005); `…::test_rnf_with_only_phi_random…` (FS ∝ tan φ a 1e-9);
+  `test_probabilistic_timing.py::test_with_only_phi_random…` (KS contra la transformada de la normal truncada, 1000
+  muestras, p > 0,05).
+- Tutorial 07 (1000 muestras, varios procesos): cuñas medias 0,691 MN estable y FS 13,258 con 0,628 MN (captura 092);
+  tramo 9, media 11,339 kPa (referencia 11,29: 0,4 errores típicos), desviación 3,816 kPa (referencia 3,56: +7,2 %),
+  ajuste lognormal (captura 097); frentes con probabilidad 0. Tiempo: 13,7 s en la máquina de desarrollo (RNF: < 40 s).
+- Cancelar: `test_probabilistic_engine.py::test_rf9_the_progress_is_told_and_cancel_stops_at_once` (en un proceso y con
+  el grupo).
+
+UX (capturas offscreen 1366×768, inglés y español, claro y oscuro: vista de probabilidad con su panel, parámetros y
+ventana del histograma, diálogo de bulones, «Sampling», «Input Data» con Fisher): todo cabe y se lee; el menú
+«Estadística» y la vista, en gris con su motivo sin resultado; las cifras con su unidad y el percentil y el FS de diseño
+escritos en el panel. Corregido al mirarlas: la tabla de variables no tenía alto (`setMinimumHeight`).
+
+Hallado al implementar (regla 6, ya corregido): los procesos del grupo sobrevivían a su padre con `shutdown(wait=False)`
+y retenían sus tuberías (el test con tiempo esperó 600 s); ahora se cierran al terminar y se terminan al cancelar.

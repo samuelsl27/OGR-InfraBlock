@@ -206,6 +206,16 @@ class InfraBlockApp:
                 stored["analysis"] = analysis_data(ANALYSIS.write(ANALYSIS.default()), **changes)
             except ProjectError:
                 pass  # a standard that is not there is not stored: the defaults are not trusted
+        if isinstance(values.get("probabilistic"), dict):  # spec 012: the settings of the sampling too
+            from ogr_infrablock.core.messages import FieldError
+            from ogr_infrablock.core.probabilistic.model import PROBABILISTIC
+
+            data = PROBABILISTIC.write(PROBABILISTIC.default())
+            data.update({k: v for k, v in values["probabilistic"].items() if k in data and k != "variables"})
+            try:
+                stored["probabilistic"] = PROBABILISTIC.write(PROBABILISTIC.read(data, "probabilistic"))
+            except FieldError:
+                pass  # not trusted
         self._set(DEFAULTS_KEY, json.dumps(stored))
 
     def forget_user_defaults(self) -> None:
@@ -273,7 +283,11 @@ class InfraBlockApp:
         defaults = self.user_defaults()
         display = self.display_defaults()
         if display is not None:  # spec 011, RF-19: the display options the user made the default
-            defaults = {**(defaults or {}), "views": {"display": display, "annotations": []}}
+            from ogr_infrablock.core.views.model import ProbabilityDisplay, write_probability
+
+            # spec 012: with the default options of the probability view
+            defaults = {**(defaults or {}), "views": {"display": display, "annotations": [],
+                                                      "probability": write_probability(ProbabilityDisplay())}}
         summary = call(self.workspace, "project_new", defaults=defaults, compute=False)
         window = self._show(summary["project_id"])
         window.changed()

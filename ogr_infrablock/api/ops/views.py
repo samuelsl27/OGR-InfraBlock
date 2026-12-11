@@ -16,6 +16,7 @@ the project is kept beside it (decision 28). Points in metres of the section; no
 from __future__ import annotations
 
 import os
+from dataclasses import replace
 from pathlib import Path
 from typing import Any, Mapping, Sequence
 
@@ -37,7 +38,8 @@ from ogr_infrablock.core.views.model import (
 
 #: the names of the steps of this spec (texts of the interface)
 STEPS: dict[str, str] = {"display": "Display options", "add": "Add annotation", "edit": "Edit annotation",
-                         "delete": "Delete annotations", "show": "Show annotations", "hide": "Hide annotations"}
+                         "delete": "Delete annotations", "show": "Show annotations", "hide": "Hide annotations",
+                         "probability": "Probability display options"}
 
 
 def _views(workspace: Workspace, project_id: str) -> Views:
@@ -67,7 +69,22 @@ def display_set(workspace: Workspace, project_id: str, **options: Any) -> dict:
             raise FieldError("views.unknown_option", "display." + key, found=key)
         data[key] = value
     display = read_display(data, "display")
-    return _put(workspace, project_id, "display", Views(display, views.annotations))
+    return _put(workspace, project_id, "display", replace(views, display=display))
+
+
+def probability_display_set(workspace: Workspace, project_id: str, **options: Any) -> dict:
+    """Spec 012, RF-15: the options of the probability view named (``values``, ``size_mode``, ``size``, ``outward``,
+    ``fill``, ``hatch``, ``colour``) in one step «Probability display options»; they change no result."""
+
+    from ogr_infrablock.core.views.model import PROBABILITY_KEYS, read_probability, write_probability
+
+    views = _views(workspace, project_id)
+    data = write_probability(views.probability)
+    for key, value in options.items():
+        if key not in PROBABILITY_KEYS:
+            raise FieldError("views.unknown_option", "probability." + key, found=key)
+        data[key] = value
+    return _put(workspace, project_id, "probability", replace(views, probability=read_probability(data, "probability")))
 
 
 def _image(workspace: Workspace, project_id: str, image: Any) -> Any:
@@ -120,7 +137,7 @@ def annotation_add(workspace: Workspace, project_id: str, kind: str, points: Seq
     views = _views(workspace, project_id)
     data = _annotation_data(workspace, project_id, {"kind": kind, "points": points, **fields})
     annotation = read_annotation(data, "annotation")
-    done = _put(workspace, project_id, "add", Views(views.display, views.annotations + (annotation,)))
+    done = _put(workspace, project_id, "add", replace(views, annotations=views.annotations + (annotation,)))
     return {**done, "number": len(views.annotations) + 1}
 
 
@@ -145,7 +162,7 @@ def annotation_edit(workspace: Workspace, project_id: str, number: int, **fields
     annotation = read_annotation(data, "annotation")
     items = list(views.annotations)
     items[index] = annotation
-    return {**_put(workspace, project_id, "edit", Views(views.display, tuple(items))), "number": index + 1}
+    return {**_put(workspace, project_id, "edit", replace(views, annotations=tuple(items))), "number": index + 1}
 
 
 def annotation_delete(workspace: Workspace, project_id: str, numbers: Sequence[int]) -> dict:
@@ -154,14 +171,12 @@ def annotation_delete(workspace: Workspace, project_id: str, numbers: Sequence[i
     views = _views(workspace, project_id)
     gone = {_number(views, n) for n in numbers}
     kept = tuple(a for k, a in enumerate(views.annotations) if k not in gone)
-    return _put(workspace, project_id, "delete", Views(views.display, kept))
+    return _put(workspace, project_id, "delete", replace(views, annotations=kept))
 
 
 def annotations_shown(workspace: Workspace, project_id: str, shown: bool, view: str | None = None) -> dict:
     """RF-21: every annotation (of ``view``, when given) shown or hidden in one step."""
 
-    from dataclasses import replace
-
     views = _views(workspace, project_id)
     items = tuple(replace(a, hidden=not shown) if view is None or a.view == view else a for a in views.annotations)
-    return _put(workspace, project_id, "show" if shown else "hide", Views(views.display, items))
+    return _put(workspace, project_id, "show" if shown else "hide", replace(views, annotations=items))

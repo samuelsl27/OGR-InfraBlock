@@ -8,8 +8,8 @@ ones, keeps the error of each apart, and stamps every result with the fingerprin
 the versions of the program and of OGR-CoreBlock that made it. A result whose stamp differs from the
 model in use, or from the versions in use, is out of date (decision of the owner of 2026-12-06).
 
-Spec 001 registers no analysis: its tests register their own. Spec 005 registers «wedges» (imported at
-the end of this module, so that every user of the host has it).
+Spec 001 registers no analysis: its tests register their own. Spec 005 registers «wedges» and spec 012
+«probabilistic» (imported at the end of this module, so that every user of the host has them).
 """
 
 from __future__ import annotations
@@ -35,12 +35,18 @@ class CalculationCancelled(Exception):
 @dataclass(frozen=True)
 class Analysis:
     """``name`` is English and a text of the interface (it is translated as a :class:`Term`).
-    ``compute(project, cancelled, progress)`` returns a JSON-able dict, in internal units."""
+    ``compute(project, cancelled, progress)`` returns a JSON-able dict, in internal units.
+
+    Spec 012 (decisions 2 and 33): ``default_on``, whether its box of the settings is ticked in a new project;
+    ``fingerprint(project)``, the fingerprint its results are stamped with when it reads more than the model's
+    (None: the model's)."""
 
     key: str
     name: str
     compute: Callable[[Project, Cancelled, Progress | None], dict]
     may_be_long: bool = False
+    default_on: bool = True
+    fingerprint: Callable[[Project], str] | None = None
 
 
 #: key → analysis, in the order of the work flow
@@ -53,6 +59,16 @@ def register(analysis: Analysis) -> None:
 
 def unregister(key: str) -> None:
     ANALYSES.pop(key, None)
+
+
+def result_fingerprint(key: str, project: Project) -> str:
+    """The fingerprint the result of analysis ``key`` is stamped with: its own, or the model's (spec 012,
+    decision 33)."""
+
+    analysis = ANALYSES.get(key)
+    if analysis is not None and analysis.fingerprint is not None:
+        return analysis.fingerprint(project)
+    return model_fingerprint(project)
 
 
 def versions() -> tuple[str, str]:
@@ -71,9 +87,12 @@ class Result:
     data: Mapping[str, Any] | None = None
     error: Said | None = None
 
-    def is_current(self, project: Project) -> bool:
-        return (self.model_fingerprint == model_fingerprint(project)
-                and (self.program, self.ogr_coreblock) == versions())
+    def is_current(self, project: Project, key: str | None = None) -> bool:
+        """Whether it belongs to ``project`` and the versions in use; ``key``, the analysis it is of, when that one has
+        a fingerprint of its own (spec 012, decision 33)."""
+
+        fingerprint = model_fingerprint(project) if key is None else result_fingerprint(key, project)
+        return self.model_fingerprint == fingerprint and (self.program, self.ogr_coreblock) == versions()
 
 
 def active_analyses(project: Project) -> tuple[str, ...]:
@@ -91,12 +110,12 @@ def compute(project: Project, keys: tuple[str, ...] | None = None, cancelled: Ca
     cancelled one stops the whole run with :class:`CalculationCancelled`: the caller keeps its
     previous results, now out of date (RF-22)."""
 
-    fingerprint = model_fingerprint(project)
     program, core = versions()
     chosen = [k for k in active_analyses(project) if keys is None or k in keys]
     results = {}
     for key in chosen:
         analysis = ANALYSES[key]
+        fingerprint = result_fingerprint(key, project)
         if cancelled():
             raise CalculationCancelled()
         try:
@@ -112,5 +131,7 @@ def compute(project: Project, keys: tuple[str, ...] | None = None, cancelled: Ca
     return results
 
 
-# spec 005: the perimeter and end wedges (it imports this module: it comes once everything above is defined)
+# spec 005: the perimeter and end wedges (it imports this module: it comes once everything above is defined); spec 012:
+# the probabilistic analysis, after it
 from ogr_infrablock.core.wedges import analysis as _wedges  # noqa: E402,F401
+from ogr_infrablock.core.probabilistic import analysis as _probabilistic  # noqa: E402,F401
