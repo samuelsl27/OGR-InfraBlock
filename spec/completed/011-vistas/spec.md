@@ -8,6 +8,16 @@
 > **Hecha (2026-12-11).** Validada con 823 tests en verde, 65 de esta spec (`tasks.md`, «Validación»); la propietaria
 > confirmó C-014 y C-015 con la `v0.1.2`, dio por buenas las decisiones de la reevaluación (1 a 40) y las capturas, y
 > la cerró. La anomalía del test de tiempos de la 010 (anotada en la validación) queda para ella.
+>
+> **Cambio del 2026-12-11** (tras cerrarla, a petición de la propietaria, sin spec aparte): OGR-CoreBlock respondió a la
+> petición de la decisión 36 con la `v0.1.3` (fijada en el commit `6127a56`). Los bulones sueltos se mueven con asas
+> en 3D, los extremos de la medida se arrastran con enganche, los bulones dan su dato emergente en 3D, los paneles de un
+> eje de 70° o más se rotulan como la referencia y las cámaras se fijan con la función pública (RF-2, RF-13, RF-16,
+> RF-18 cambiados; decisiones 41 a 48; tareas T19 a T27). Las reglas de los paneles ortogonales siguen fuera: las de
+> OGR-CoreBlock numeran a lo largo de la pantalla y en dos paneles darían −Z (decisión 46, devuelto a OGR-CoreBlock).
+> La propietaria pidió el 2026-12-11 redactar spec, plan y tareas del cambio e implementarlo entero. Implementado y
+> validado el mismo día (T19 a T27; `tasks.md`, «Validación del cambio del 2026-12-11»). Las decisiones 41 a 48 y las
+> capturas quedan para su revisión.
 
 ## Dependencias
 
@@ -44,9 +54,24 @@ la columna diga una versión posterior); **confirmado por la propietaria para es
 están en `spec/completed/` y el roadmap las marca «Hecho». El mapa del roadmap de Block (fila I-011: C-014, C-015;
 I-005) coincide con esta tabla; las blandas que añade la reevaluación son lo que las specs 006 a 010 dejaron aquí.
 
+Comprobada otra vez el 2026-12-11 para el cambio (decisiones 41 a 48): lo que usa es el cambio del 2026-12-11 de C-015
+(sus RF-23 a RF-37: segmentos que se eligen, asas, dato emergente de un segmento, reglas, nombres de panel,
+`set_camera`, `set_data(..., keep_cameras=True)`), publicado en la `v0.1.3` de OGR-CoreBlock (PR #31 y #32) y fijado aquí
+en el commit `6127a56` (suite entera: 823 pasados, 0 fallos). El roadmap de OGR-CoreBlock lo da «Implementado … y
+publicado en la `v0.1.3`», con la serie de tiempos y la demostración manual pendientes. Para esta spec era una
+dependencia **blanda** (decisión 36: «esta spec funciona sin ella»), así que no bloquea; C-014 y C-015 siguen «Hecho»
+y en la etiqueta fijada.
+
 La necesitan (dependencia dura): I-012, I-014.
 
-Última reevaluación: 2026-12-11 (`/sdd-clarify`), contra las specs 001 a 010 terminadas y su código (la vista de la
+Última reevaluación: 2026-12-11, por segunda vez, para el cambio: contra OGR-CoreBlock `v0.1.3`
+(`ogr_coreblock.ui.view3d`: `Segments3D` con `pickable` y `tips`, `Handle3D`, `View3DData.handles`, `panel_names`,
+`ruler_origin` y `ruler_unit`, `View3DOptions.show_rulers`, `View3DWidget.set_camera`, `set_data(..., keep_cameras)`,
+`segment_at`, `handle_at` y las señales `segment_selection_changed`, `handle_moved`, `handle_released` y
+`handle_cancelled`), el aviso de OGR-CoreBlock (`../../Promps/2026_12_11_coreblock_avisa_infrablock_v0.1.3.md`), el
+código de esta spec tal como quedó al cerrarla y la ayuda del programa de referencia («Perimeter Support: Spot
+Bolts», «End Support: Spot Bolts», «Length and Angle Measurement», «Snap», «Data Tips», «3D Wedge View», «3D
+Coordinates»). La primera, el 2026-12-11 (`/sdd-clarify`), contra las specs 001 a 010 terminadas y su código (la vista de la
 sección y sus modos de diseñador —`gui/section_view.py`, `gui/support_window.py`, Ctrl+1, Ctrl+7, Ctrl+8—, los paneles
 acoplables del eje y de las cuñas —«hasta que la 011 traiga el panel lateral»—, la estereográfica de «Datos de
 entrada» —`gui/joints_tab.py`—, el resultado «wedges» —cada cuña con su vértice, su región, su dirección, sus juntas,
@@ -109,7 +134,9 @@ se dice qué muestran en una excavación.
   traerán sus vistas al mismo selector (decisión 2). Las vistas 3D se crean la primera vez que se eligen (decisión 3).
 - **RF-2** (ubicuo): EL SISTEMA rotulará cada vista y cada panel de una vista múltiple con su nombre traducido y
   legible: los de OGR-CoreBlock, «Plan», «Perspective», «Front», «Side» / «Planta», «Perspectiva», «Alzado»,
-  «Perfil» (decisión 6).
+  «Perfil» (decisión 6). [Cambio del 2026-12-11] Con el eje a 70° de inmersión o más, el alzado se rotula «Side»/
+  «Perfil», como hace la referencia («the "front" view becomes the "top" view»: la que mira a lo largo del eje es aquí
+  la planta, que conserva su nombre; decisión 47).
 - **RF-23** (evento): CUANDO el usuario elija «New View Window»/«Nueva ventana de vista» (menú «Window»), EL SISTEMA
   abrirá otra ventana del mismo proyecto con su propio selector de las vistas que solo muestran (estereográfica y las
   cuatro vistas 3D), que sigue cada cambio del modelo, aparece en «Window» y se cierra con la ventana del proyecto
@@ -136,8 +163,8 @@ se dice qué muestran en una excavación.
 - **RF-6** (ubicuo): EL SISTEMA mostrará en la vista 3D cuatro paneles —planta, perspectiva, alzado y perfil— con la
   excavación translúcida a lo largo de las cuñas, las superficies del terreno y de truncamiento extruidas, las cuñas
   opacas en su color con su número («8», «8s» escalada) junto al vértice, las cuñas de frente en los extremos, la
-  flecha del norte, el cubo de orientación y los ejes (decisiones 9 a 12; las reglas de los paneles ortogonales se
-  piden a OGR-CoreBlock, decisión 36).
+  flecha del norte, el cubo de orientación y los ejes (decisiones 9 a 12). Las reglas de los paneles ortogonales esperan
+  a que OGR-CoreBlock las numere en los ejes locales del programa (decisión 46, cambio del 2026-12-11).
 - **RF-7** (ubicuo): EL SISTEMA permitirá maximizar un panel (doble clic) y volver a los cuatro, girar, desplazar y
   acercar en cada uno, «Zoom All»/«Encuadrar todo», «Previous View»/«Vista anterior», cada una de las cuatro vistas
   sola, «Reset Rotation»/«Restablecer el giro» y «North Up»/«Norte arriba» en la perspectiva, desde el menú «View» y
@@ -166,9 +193,18 @@ se dice qué muestran en una excavación.
 - **RF-13** (ubicuo): EL SISTEMA dibujará en 3D los bulones según «Bolt Visibility»/«Bulones visibles»: los que
   cortan cuñas (atados a su cuña, se mueven con ella), todos, ninguno, o los de un modo de rotura del bulón; en el
   color de su propiedad, como los diseñadores (spec 009, RF-27; decisión 19).
-  Recibido de la spec 009 (2026-12-09, su decisión 11): mover los bulones sueltos (su RF-14), aquí con «Move Spot
-  Bolts...»/«Mover bulones sueltos...» (decisión 20), y los bulones dibujados en 3D con su visibilidad (la parte 3D
-  de su RF-27); la 009 da su posición en el resultado («bolts»: cabeza y final de cada bulón que actúa) y en el modelo.
+  Recibido de la spec 009 (2026-12-09, su decisión 11): mover los bulones sueltos (su RF-14) y los bulones dibujados
+  en 3D con su visibilidad (la parte 3D de su RF-27); la 009 da su posición en el resultado («bolts»: cabeza y final
+  de cada bulón que actúa) y en el modelo.
+  [Cambio del 2026-12-11] CUANDO el usuario elija «Move Spot Bolts»/«Mover bulones sueltos» (orden marcable de «View»
+  y del menú contextual de una vista 3D y de un bulón suelto), EL SISTEMA pondrá en cada bulón suelto, de perímetro y
+  de frente, un asa roja en su cabeza y una azul en su final. Arrastrar la cabeza trasladará el bulón entero sin
+  cambiar su longitud ni su orientación: la de un bulón de perímetro va sobre la excavación y la de un bulón de
+  frente sobre el plano de su frente. Arrastrar el final cambiará su orientación y su longitud. Al soltar, el bulón
+  cambiará en un paso que se deshace. Escape cancelará el arrastre en curso, y la misma orden o Escape sin arrastre
+  terminarán el modo. «Edit Spot Bolts...»/«Editar bulones sueltos...» (la lista de antes) seguirá como alternativa de
+  teclado. El menú contextual de un bulón suelto en 3D tendrá «Move Spot Bolts», «Edit Spot Bolt…» y «Delete Spot
+  Bolt» (decisiones 42 y 43).
 - **RF-14** (ubicuo): EL SISTEMA tendrá en el panel un deslizador «Wedge Translation»/«Separar cuñas» que mueve todas
   las cuñas en su dirección de deslizamiento, hacia fuera o hacia dentro del hueco, con un botón y una orden de menú
   que las devuelven a su sitio, y Mayús/Ctrl con la rueda para moverlas a pasos grandes (10 %) o pequeños (1 %)
@@ -182,14 +218,20 @@ se dice qué muestran en una excavación.
 
 - **RF-16** (evento): CUANDO el usuario elija «Length & Angles»/«Medir longitudes y ángulos» en una vista 3D, EL
   SISTEMA tomará puntos con clics enganchados al vértice más cercano de las cuñas, de la excavación o de los bulones
-  (a 10 px), o al punto de la cara de cuña bajo el cursor, dará la longitud entre los dos primeros, su trend y
-  plunge, sus coordenadas X, Y, Z locales y, con un tercero, el ángulo en el segundo, y dibujará la medida en todos
-  los paneles; Escape la termina (decisión 23).
+  (a 10 px), o al punto de la cara de cuña bajo el cursor. Dará la longitud entre los dos primeros, su trend y
+  plunge, sus componentes y sus coordenadas X, Y, Z locales y, con un tercero, el ángulo en el segundo, y dibujará la
+  medida en todos los paneles. Escape la terminará (decisión 23).
+  [Cambio del 2026-12-11] Desde el segundo punto, EL SISTEMA pondrá un asa en cada punto: roja la primera, azul la
+  última y una gris para el vértice B compartido. Al arrastrar un asa, la lectura cambiará en vivo y el asa se enganchará
+  al vértice dibujado más cercano a 10 px. «Snap to Wedges»/«Enganchar a las cuñas», «Snap to Excavation»/«Enganchar a
+  la excavación» y «Snap to Bolts»/«Enganchar a los bulones» (encendidas al empezar; en «View» y en el menú contextual
+  mientras se mide) dirán a qué se enganchan las asas y los clics (decisión 44).
 - **RF-17** (ubicuo): EL SISTEMA dibujará sobre las caras de junta, cuando el usuario lo elija («Contours»/
   «Contornos» del panel), los contornos de tensión normal, tangencial, σ1, σ3, σx, σy o τxy (spec 008) o de presión
   de agua (spec 007), con su leyenda, su rango automático o fijado y su paleta («Contour Options...»/«Opciones de
   contornos...» de OGR-GUI) y los triángulos de la malla si se piden (decisión 24).
-- **RF-18** (evento): CUANDO el usuario pase el ratón sobre una cuña (3D y diseñadores), un bulón, un vértice de la
+- **RF-18** (evento): CUANDO el usuario pase el ratón sobre una cuña (3D y diseñadores), un bulón (3D y diseñadores;
+  en 3D, cambio del 2026-12-11, decisión 45), un vértice de la
   sección o una anotación (2D), EL SISTEMA dará sus datos principales en una etiqueta emergente, con el modo
   «Max»/«Máx.», «Min»/«Mín.» o «None»/«Ninguno» de «View → Data Tips»/«Ver → Datos emergentes», una preferencia
   del usuario (decisión 25).
@@ -285,9 +327,12 @@ deshacen).
 - Los widgets de estereográfica y 3D en sí (OGR-CoreBlock 014 y 015).
 - Diseñadores (spec 009), gráfico del eje (spec 013), vista de probabilidad e histogramas (spec 012).
 - Vídeo de la animación; exportar la geometría 3D a DXF (la ayuda lo tiene; puede ir con la 014).
-- Reglas en los paneles ortogonales 3D, arrastrar con asas los extremos de un bulón suelto en 3D, datos emergentes de
-  un bulón en 3D y rotular «Top» la vista de un pozo: piden a OGR-CoreBlock poder elegir y arrastrar segmentos,
-  reglas y nombres de panel (decisión 36, petición escrita en `../../Promps/`).
+- Reglas en los paneles ortogonales 3D: las de OGR-CoreBlock `v0.1.3` numeran a lo largo de la pantalla y darían −Z
+  en la planta y el perfil; esperan a que numeren en los ejes del programa (decisión 46, devuelto a OGR-CoreBlock).
+  Lo demás que pedía la decisión 36 llegó con la `v0.1.3` y entra con el cambio del 2026-12-11.
+- El ángulo de la medida en el plano de cada panel ortogonal (la ayuda «Length and Angle Measurement»): la ayuda no dice
+  hacia dónde crece desde el eje horizontal de cada vista **[SIN FUENTE]** (decisión 44). Enganchar las asas de un
+  bulón suelto (la referencia no lo hace) y mover con asas un bulón de una malla.
 - Texto automático de las cajas de texto (los datos del informe, spec 014); orden de dibujo entre anotaciones
   («traer al frente»); «aplicar a todas» en el formato.
 
@@ -296,6 +341,9 @@ deshacen).
 - [x] Todos los RF con su test en verde y la suite entera en verde (823 tests, 2026-12-11).
 - [x] Capturas offscreen de cada vista con el Tutorial 01 en los dos idiomas y los dos temas; la demostración manual,
   con la propietaria.
+- [x] Cambio del 2026-12-11: RF-2, RF-13, RF-16 y RF-18 cambiados, cada uno con su test en verde, y la suite en verde
+  con OGR-CoreBlock `v0.1.3` (823 tests sin los de tiempos; tres de tiempos de las specs 006 y 010 fallan con la
+  máquina cargada, también sin el cambio: `tasks.md`). Capturas offscreen de las asas de los bulones y de la medida.
 
 ## Recibido de la spec 004 (reevaluación del 2026-12-08)
 
@@ -383,11 +431,12 @@ revisión.]
     006, translúcidas; las cuñas válidas en su color y las filtradas (010) en gris con su número; las no válidas por
     tamaño no se dibujan. En un pozo (plunge 90) la planta mira la sección: el título de la vista lo dice («Vertical
     shaft: the plan view shows the section»), porque los nombres de los paneles son de OGR-CoreBlock (decisión 6; la
-    referencia renombra «Side/Top/Side» por encima de 70°).
+    referencia renombra «Side/Top/Side» por encima de 70°). (Cambio del 2026-12-11: los nombres de panel, decisión 47.)
 13. **Órdenes de la vista 3D** (RF-7): las de OGR-CoreBlock (doble clic maximiza, «Four views»…) más dos que la
     referencia tiene y OGR-CoreBlock no: «Reset Rotation» (la perspectiva de partida, «the default viewing angle») y
     «North Up» (una perspectiva que mira al norte, 30° hacia abajo, con el norte arriba). Las dos cambian la cámara
-    del panel de perspectiva por la API pública de la cámara de OGR-CoreBlock. Todas en «View» (regla 3) y las de
+    del panel de perspectiva por la API pública de la cámara de OGR-CoreBlock (desde el cambio del 2026-12-11, con
+    `set_camera`: decisión 41). Todas en «View» (regla 3) y las de
     OGR-CoreBlock también en el menú contextual.
 14. **Coordenadas del cursor** (RF-8; ayuda «3D Coordinates»: «Top view X, Z; Front view X, Y; Side view Z, Y»): el
     punto bajo el cursor en el plano de la pantalla que pasa por el centro del panel, en ejes locales, con los dos
@@ -422,6 +471,7 @@ revisión.]
     bloque se mueven con él»). En el color de su propiedad, como en los diseñadores (B4); el modo de rotura va en el
     filtro y en «Bolt Information».
 20. **Mover los bulones sueltos** (RF-13, de la 009 RF-14; ayuda «Spot Bolts»: en 3D, asas en la cabeza y el final).
+    (Sustituida por la decisión 42, cambio del 2026-12-11: asas en 3D; la lista queda como alternativa de teclado.)
     La vista de OGR-CoreBlock no elige ni arrastra segmentos; arrastrar asas se pide a OGR-CoreBlock (decisión 36).
     Mientras, «Move Spot Bolts...» abre una lista de los bulones sueltos (de perímetro y de frente) con su punto, su
     desfase z, su orientación y su longitud; elegir uno abre su diálogo de la 009 (RF-28), que cambia lo mismo que las
@@ -444,7 +494,8 @@ revisión.]
     al punto de la cara de cuña bajo el cursor, si no al plano de la pantalla por el centro del panel—, dos puntos para
     la longitud y un tercero para el ángulo ABC; un cuarto clic empieza otra medida. Los datos van en el panel de la
     vista y en la barra de estado; la medida se dibuja como segmentos en todos los paneles. Arrastrar los extremos
-    sería otra petición a OGR-CoreBlock (decisión 36).
+    sería otra petición a OGR-CoreBlock (decisión 36). (Cambio del 2026-12-11: los extremos se arrastran y los datos
+    suman las componentes, decisión 44.)
 24. **Contornos** (RF-17; ayuda «Viewing Stress Contours»: Normal Stress, Shear Stress, Sigma 1, Sigma 3, Sigma X,
     Sigma Y, Tau XY, «Display Elements», leyenda, «Contour Options»): los valores son los de la 008
     (`wedge_stress_get`, solo cuñas de perímetro y con el campo en uso) y, para el agua, la presión de la 007 en los
@@ -457,7 +508,8 @@ revisión.]
     preferencia del usuario en «View → Data Tips» (de OGR-GUI, `DataTipMode`). «Min»: el nombre con su número y el FS
     de una cuña, la propiedad de un bulón, las coordenadas de un vértice, la clase de una anotación; «Max»: además los
     campos de «Filter Wedge Info», la longitud y el modo de rotura de un bulón, la longitud de una polilínea. En 3D, solo
-    cuñas (OGR-CoreBlock elige bloques); en la estereográfica, el texto de estado de OGR-CoreBlock.
+    cuñas (OGR-CoreBlock elige bloques); en la estereográfica, el texto de estado de OGR-CoreBlock. (Cambio del
+    2026-12-11: también los bulones en 3D, decisión 45.)
 26. **Opciones de visualización** (RF-19; ayuda «Display Options» y «Set Defaults»): en el proyecto (la referencia
     guarda la vista con el fichero), con un botón «Defaults» que guarda las actuales como las de los proyectos nuevos
     (una preferencia del usuario, como los ajustes por defecto de la 001, RF-26) o vuelve a las del programa. La
@@ -498,7 +550,9 @@ revisión.]
     midió ~11 ms con 200 bloques. Redibujar tras recalcular, < 400 ms (B2).
 33. **Las vistas no recalculan**: leen el resultado que el anfitrión deja (001); un resultado desfasado no se dibuja
     (caso límite) y con «Auto Compute» se rehace al momento. Las vistas 3D solo vuelven a encuadrar cuando cambia la
-    geometría (B10); cambiar colores, visibilidad o la medida conserva las cámaras.
+    geometría (B10); cambiar colores, visibilidad o la medida conserva las cámaras. (Cambio del 2026-12-11: la geometría
+    que cuenta es lo que se encuadra —excavación, superficies y cuñas—; mover un bulón no vuelve a encuadrar,
+    decisión 41.)
 34. **El encuadre de la vista 3D** es el de OGR-CoreBlock (las cuñas visibles; el contexto si no hay ninguna): cuñas muy
     alargadas quedan dentro (caso límite).
 35. **«Zoom All»** de «View» encuadra la vista activa (la sección como hasta ahora; en las 3D, todos sus paneles).
@@ -509,6 +563,7 @@ revisión.]
     suelto, los extremos de la medida), datos emergentes de un segmento, reglas en los paneles ortogonales, nombres de
     panel del programa (un pozo: «Side/Top/Side») y fijar la cámara de un panel por la API. Queda escrita en
     `../../Promps/2026_12_11_infrablock_pide_coreblock_vista_3d.md`; esta spec funciona sin ella (decisiones 13, 20, 23).
+    (Respondida con la `v0.1.3`: cambio del 2026-12-11, decisiones 41 a 48.)
 37. **Decimales** (001, decisión 3: «los decimales no van al fichero: son del usuario, en las opciones de
     visualización»): los números de las vistas siguen los decimales por magnitud de OGR-CoreBlock 012 (los de toda la
     ventana); las cotas tienen los suyos en su formato (la referencia: «the number of decimal places» de una cota).
@@ -518,6 +573,138 @@ revisión.]
     con las cuñas medias.
 40. **Anomalía de la referencia (regla 6)**: sus rótulos de las vistas 3D salen corruptos (letras desplazadas una
     posición, `_notas_sesion.md`); aquí son los de OGR-CoreBlock, traducidos (RF-2).
+
+## Cambio del 2026-12-11 (después de cerrarla): lo nuevo de la vista 3D de OGR-CoreBlock `v0.1.3`
+
+OGR-CoreBlock respondió a la petición de la decisión 36 con el cambio del 2026-12-11 de su C-015 (RF-23 a RF-37),
+publicado en la `v0.1.3` y fijado aquí en el commit `6127a56`. La propietaria pidió el 2026-12-11 cambiar esta spec, el
+plan y las tareas para usarlo. Antes, la spec se reevaluó contra la `v0.1.3`, su aviso y la ayuda de la referencia
+(sección «Dependencias»). Cambian RF-2, RF-13, RF-16 y RF-18. RF-6 sigue sin reglas (decisión 46). No cambia el
+formato: lo nuevo son órdenes y estados de la ventana, no del proyecto.
+
+[PROPUESTO 2026-12-11 en la reevaluación del cambio, con su evidencia. Para la revisión de la propietaria.]
+
+41. **Cámaras con la función pública y encuadre solo cuando cambia lo que se encuadra** (decisiones 13 y 33; plan,
+    riesgo «Los cambios de cámara usan el objeto que devuelve `canvas.camera`»). «Reset Rotation», «North Up», las
+    cámaras enlazadas de «Cuña a cuña» y la animación fijan la cámara con `set_camera(clave, cámara, remember)`, y
+    dejan de escribir en el objeto de `camera(clave)`: el aviso de OGR-CoreBlock dice que dejemos de hacerlo.
+    Redibujar sin encuadrar es `set_data(datos, keep_cameras=True)`, en lugar de guardar las cámaras y volver a
+    ponerlas. Hasta ahora, «la geometría» de la decisión 33 era la escena entera, así que mover un bulón o cambiar el
+    sostenimiento volvía a encuadrar. Con asas que se sueltan sobre la vista eso no sirve: la vista saltaría al soltar.
+    La geometría pasa a ser lo que se encuadra: el tubo de la excavación, las superficies extruidas y los vértices de
+    las cuñas dibujadas. Alternativa descartada: no encuadrar nunca tras el primer dibujo. Una sección nueva o un eje
+    girado quedarían fuera de la vista (B10).
+42. **Mover los bulones sueltos con asas** (RF-13; sustituye a la decisión 20; ayuda «Perimeter Support: Spot Bolts» y
+    «End Support: Spot Bolts»).
+    - **La orden.** «Move Spot Bolts» pasa a ser una orden marcable de «View», del menú contextual de una vista 3D y
+      del de un bulón suelto. Es la orden de la referencia («Select Move Spot Bolts from the View menu. Or …
+      right-click … ON a spot bolt»). La gobierna la ventana del proyecto: sus vistas 3D muestran las asas mientras
+      está marcada.
+    - **Las asas.** Cada bulón suelto (de perímetro y de frente) se dibuja en esos modos desde el modelo, en una capa
+      propia sin atar a ninguna cuña, y se quita de las demás capas para no dibujarlo dos veces. Lleva dos asas, como
+      la referencia: «a red cube at the start point, and a blue cube at the end point».
+      - La cabeza (roja) mueve los dos extremos: «the entire bolt will be translated (ie. the length and orientation of
+        the bolt will not change)». La de un bulón de perímetro va sobre la excavación («can only be moved along the
+        surface of the Opening Section boundary»: `constraint="surface"`). La de un bulón de frente va sobre el plano
+        de su frente dibujado (la z del extremo, decisión 10; `constraint="plane"`) **[SIN FUENTE]** para el plano: la
+        ayuda de los frentes remite a la del perímetro.
+      - El final (azul) es libre: «can be moved to any 3-dimensional location … to change the orientation and / or
+        length». Va en el plano de la pantalla que pasa por donde empezó, y en los paneles ortogonales conserva la
+        profundidad, como aconseja la ayuda.
+      - Una capa sin atar se puede agarrar también con las cuñas separadas. Las cuñas se mueven y el bulón no, como
+        el bulón suelto del modelo, que no es de ninguna cuña.
+    - **Al soltar.** La ventana calcula el bulón nuevo en ejes locales.
+      - La cabeza da el punto: el más cercano del contorno, para un bulón de perímetro (lo que la 009 ya hace con
+        `spot_position`), y su desfase z. Un bulón de frente da su punto (x, y), que debe quedar dentro de la sección.
+        Si no queda dentro, no cambia nada: el bulón vuelve a su sitio y la barra de estado dice por qué.
+      - La orientación no cambia al trasladar el bulón. Una «normal» giraría al llegar a otro tramo del contorno, así
+        que la orientación «normal» (con su inclinación fuera del plano) pasa a «trend y plunge» con la dirección
+        dibujada. Las demás clases ya son iguales en todo el contorno y se quedan como estaban.
+      - El final da la dirección de la cabeza al final, como «trend y plunge» locales (decisión 6 de la 009; en el
+        frente lejano, deshecho el espejo en Z), y la longitud, la distancia entre los dos.
+      - Es un paso de la 009 que se deshace («Edit spot bolt»/«Edit end spot bolt», `support_edit`). Una longitud que
+        el modelo no acepta lo dice y deja el bulón como estaba.
+    - **Mientras se arrastra**, la ventana no le da datos nuevos a la vista: eso cancelaría el arrastre (aviso de
+      OGR-CoreBlock). La barra de estado dice la longitud y la orientación en vivo («the length, orientation and
+      coordinates of the bolt are displayed»). Escape cancela el arrastre (OGR-CoreBlock). Sin arrastre, Escape o la
+      misma orden terminan el modo.
+    - **La lista de antes** pasa a llamarse «Edit Spot Bolts...»/«Editar bulones sueltos...» y queda como alternativa
+      de teclado (B7). Abre el diálogo de la 009, que cambia también la longitud y la propiedad.
+    - **Alternativas descartadas.** Atar las asas a los bulones que actúan sobre una cuña: el mismo bulón suelto sale
+      una vez por cada cuña que corta, y sus asas desaparecen con la cuña separada. Enganchar las asas a vértices: la
+      referencia no lo hace con los bulones.
+43. **El menú contextual de un bulón en 3D** (RF-13; ayuda: «right-click directly ON a spot bolt, and select Edit Spot
+    Bolt … Delete Spot Bolt … The right-click shortcut is available on … 3D views»). Los bulones de la vista se pueden
+    elegir (`pickable`). Un clic los marca y un clic con el botón derecho sobre uno (`segment_at`) da, si es suelto,
+    «Move Spot Bolts», «Edit Spot Bolt N...» (el diálogo de la 009) y «Delete Spot Bolt N» (un paso «Delete
+    support»), antes de las órdenes de la vista. Sobre un bulón de una malla sale el menú de la vista de siempre (la
+    referencia solo da el atajo de los sueltos). Elegir un bulón no hace nada más: no hay panel de un bulón en 3D.
+44. **Medida con extremos arrastrables** (RF-16; amplía la decisión 23; ayuda «Length and Angle Measurement» y «Snap»).
+    - **Clics y asas.** Los clics siguen poniendo A, B y C: la referencia empieza con la herramienta en z = 0 y dos
+      extremos, y aquí se conserva el tercer punto para el ángulo. Desde el segundo punto, cada punto tiene un asa:
+      A roja y el último azul, como «coloured red or blue, to identify the start and end points», y B, cuando hay
+      tres, gris **[SIN FUENTE]**: el color de selección del tema claro es un azul como el del final y no se
+      distinguían (captura offscreen del 2026-12-11). El asa de B mueve el final de AB y el principio de BC.
+    - **Lo que se lee.** Mientras se arrastra, la lectura del panel y de la barra de estado cambia en vivo («the
+      length, angle and coordinate data … will be interactively updated»). Al soltar, el punto queda en la medida y la
+      vista recibe los datos sin encuadrar (decisión 41). Un clic sobre un asa la arrastra y no pone otro punto.
+    - **El enganche.** Las asas se enganchan al vértice dibujado más cercano a 10 px (OGR-CoreBlock dibuja el asa
+      enganchada más grande y llena: «the cube will become larger, and will change from a dotted to solid line
+      mode»).
+      - Tres órdenes marcables dicen a qué se engancha, en un submenú «Measure Snap»/«Enganche de la medida» de
+        «View» y en el menú contextual mientras se mide: «Snap to Wedges», «Snap to Excavation» y «Snap to Bolts». Es
+        la referencia: «By default, the Snapping mode is toggled ON for all entities … right click and you can toggle
+        the snap mode on or off for the tunnel, wedge or bolt vertices».
+      - Valen para las asas (clases `blocks`, `surfaces` y `segments` de OGR-CoreBlock) y para los clics. No se
+        guardan con el proyecto: la referencia las cambia en el menú contextual.
+      - La clase `surfaces` de OGR-CoreBlock lleva también el terreno y el truncamiento extruidos, y `segments` las
+        otras partes de la medida. Es más de lo que nombra la referencia («tunnel»), y se acepta: son vértices
+        dibujados del modelo.
+    - **Componentes.** La lectura suma las componentes de A→B en X, Y y Z locales. La ayuda: «In the orthogonal views,
+      the components of the length in the viewing plane, will be listed (Top View = X, Z lengths, Front View = X, Y
+      lengths, Side View = Z, Y lengths)». La lectura es una para toda la vista, así que da las tres. El ángulo en el
+      plano de cada panel queda fuera, porque la ayuda dice desde qué eje se mide pero no hacia dónde crece
+      **[SIN FUENTE]**.
+45. **El dato emergente de un bulón en 3D** (RF-18; amplía la decisión 25; ayuda «Data Tips»: bolts en «2D views … and
+    3D views»; «Min … bolt property name …»; «Max … a complete list of support properties … For pattern bolts … spacing
+    and orientation»). Cada bulón dibujado lleva su texto (`Segments3D.tips`), el mismo que en los diseñadores (009,
+    `support_tip`). «Min» da su propiedad. «Max» suma su longitud, el espaciado de su malla y, para el que actúa sobre
+    una cuña, esa cuña y su modo de rotura. Con «None», ninguno (`tips=None`). La medida no lleva dato emergente.
+46. **Reglas de los paneles ortogonales: todavía no** (RF-6; anomalía de OGR-CoreBlock, regla 6).
+    - **Por qué no encajan.** Las reglas de la `v0.1.3` numeran «a lo largo del eje horizontal (abajo) y vertical
+      (izquierda) de la pantalla», desde `ruler_origin` y en `ruler_unit`. Con las cámaras de la `v0.1.3` y los ejes
+      locales de la 003 (túnel de trend 0 y plunge 0, comprobado el 2026-12-11), la pantalla de cada panel va así:
+      - en la planta, a la derecha va +X y hacia arriba −Z;
+      - en el alzado, a la derecha +X y hacia arriba +Y;
+      - en el perfil, a la derecha −Z y hacia arriba +Y.
+
+      Las reglas darían −Z en la planta y el perfil, donde la barra de estado (RF-8) y la referencia («3D
+      Coordinates»: «Top view X, Z … Side view Z, Y») dan Z. Ni el origen ni la unidad pueden cambiar el signo de un
+      solo eje: un factor negativo cambiaría todos.
+    - **Qué se hace.** No se ofrecen. La orden `show_rulers` de OGR-CoreBlock no se pone en los menús de esta ventana
+      y sigue apagada. Se devuelve a OGR-CoreBlock con la evidencia, en la respuesta de su aviso: que una regla numere
+      el eje local del programa más alineado con su borde, con su signo; por ejemplo, con los ejes locales en
+      `View3DData`.
+    - **Alternativa descartada.** Encenderlas así: dos de las seis reglas contradirían la barra de estado.
+47. **Nombres de panel con el eje empinado** (RF-2; amplía la decisión 12; ayuda «3D Wedge View», «Naming of Orthogonal
+    Views»: «If the plunge is 70 degrees to 90 degrees … the views are named Side / Top / Side (ie. the "front" view
+    becomes the "top" view …)»).
+    - **Por qué cambia el nombre.** Los paneles de la referencia miran a lo largo de los ejes locales: su «Front» mira
+      a lo largo del eje del túnel (por eso pasa a ser «Top» en un pozo). Los de OGR-CoreBlock miran a lo largo de
+      los globales: la planta siempre hacia abajo y el alzado en horizontal hacia el trend. Desde 70°, el panel que
+      mira (casi) a lo largo del eje es la planta, que ya es una vista desde arriba y conserva su nombre. El alzado
+      mira de lado y se rotula «Side»/«Perfil» (`panel_names={"front": tr("Side")}`), como los dos «Side» de la
+      referencia.
+    - **El reparto que propone OGR-CoreBlock** (`{"plan": "Side", "front": "Top", "side": "Side"}`) toma los nombres
+      por la posición del panel y llamaría «Side» a la planta, que mira hacia abajo. Se le devuelve con esta
+      evidencia.
+    - **Lo que no cambia.** El título del pozo (decisión 12) sigue diciendo que la planta muestra la sección. Al
+      cambiar de idioma, la vista recibe otra vez los datos sin encuadrar.
+48. **Lo que queda de la decisión 36.** Llegaron, y entran con este cambio, cuatro de los cinco puntos pedidos:
+    segmentos que se eligen y arrastran (decisiones 42 a 44), el dato emergente de un segmento (45), los nombres de
+    panel (47) y la cámara (41). Las reglas (46) vuelven a OGR-CoreBlock, y con ellas el reparto de los nombres (47),
+    en la sección «Respuesta de OGR InfraBlock» de
+    `../../Promps/2026_12_11_coreblock_avisa_infrablock_v0.1.3.md`.
 
 ## Dudas abiertas
 

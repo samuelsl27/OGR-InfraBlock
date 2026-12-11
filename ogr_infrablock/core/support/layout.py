@@ -155,6 +155,18 @@ def local_direction(trend: float, plunge: float) -> np.ndarray:
     return np.array([math.cos(p) * math.sin(t), -math.sin(p), -math.cos(p) * math.cos(t)])
 
 
+def local_trend_plunge(direction: Sequence[float]) -> tuple[float, float]:
+    """The local trend and plunge (degrees) of a direction (local x, y, z), the inverse of :func:`local_direction`
+    (spec 011, change of 2026-12-11, decision 42); a vertical direction has trend 0."""
+
+    d = np.asarray(direction, dtype=float)
+    d = d / np.linalg.norm(d)
+    plunge = math.degrees(math.asin(max(-1.0, min(1.0, -float(d[1])))))
+    if math.hypot(float(d[0]), float(d[2])) < 1e-12:
+        return 0.0, plunge
+    return math.degrees(math.atan2(float(d[0]), -float(d[2]))) % 360.0, plunge
+
+
 def tilted(direction_xy: Sequence[float], angle: float) -> np.ndarray:
     """Decision 7: an in-plane direction tilted ``angle`` degrees towards +Z."""
 

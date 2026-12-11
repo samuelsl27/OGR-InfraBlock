@@ -121,13 +121,30 @@ class Scene3D:
         z = self.z_range[1] if end == "near" else self.z_range[0]
         return z * np.asarray(self.frame, dtype=float)[2]
 
-    def snap_points(self) -> np.ndarray:
-        """(P, 3): the vertices a measure snaps to (RF-16): of the wedges drawn, of the excavation and of the bolts."""
+    def framing(self) -> tuple:
+        """What the views frame (decision 41, change of 2026-12-11): the axes, the tunnel drawn, the tube, the
+        surfaces and the wedges drawn, exactly; the bolts and the colours are not in it, so moving a bolt keeps the
+        cameras."""
 
-        out = [w.vertices for w in self.wedges if w.drawable]
-        if self.excavation is not None:
+        def exact(points) -> bytes:
+            return np.ascontiguousarray(points, dtype=float).tobytes()
+
+        parts = [exact(self.frame), tuple(float(z) for z in self.z_range)]
+        parts.append(exact(self.excavation[0]) if self.excavation is not None else None)
+        parts += [(key, exact(points)) for key, points, _ in self.surfaces]
+        parts += [(w.number, exact(w.vertices)) for w in self.wedges if w.drawable]
+        return tuple(parts)
+
+    def snap_points(self, classes=("wedges", "excavation", "bolts")) -> np.ndarray:
+        """(P, 3): the vertices a measure snaps to (RF-16): of the wedges drawn, of the excavation and of the bolts,
+        each only if its class is in ``classes`` (change of 2026-12-11, decision 44: the snap of each class is turned
+        on and off)."""
+
+        out = [w.vertices for w in self.wedges if w.drawable] if "wedges" in classes else []
+        if self.excavation is not None and "excavation" in classes:
             out.append(self.excavation[0])
-        out += [np.vstack([b.start, b.stop]) for b in self.bolts]
+        if "bolts" in classes:
+            out += [np.vstack([b.start, b.stop]) for b in self.bolts]
         return np.vstack(out) if out else np.zeros((0, 3))
 
 
@@ -413,8 +430,9 @@ def trend_plunge(vector) -> tuple[float, float]:
 
 
 def measure(points, frame: np.ndarray) -> dict[str, Any]:
-    """RF-16: of two or three global points A, B (C): the length AB, its trend and plunge, the local coordinates of
-    each point and, with C, the angle ABC in degrees."""
+    """RF-16: of two or three global points A, B (C): the length AB, its trend and plunge, its ``components`` along the
+    local X, Y and Z (change of 2026-12-11, decision 44: the help of the reference program lists those of the plane of
+    each orthogonal view), the local coordinates of each point and, with C, the angle ABC in degrees."""
 
     points = [np.asarray(p, dtype=float) for p in points]
     out: dict[str, Any] = {"points": [local_of(frame, p).tolist() for p in points]}
@@ -422,6 +440,7 @@ def measure(points, frame: np.ndarray) -> dict[str, Any]:
         a, b = points[0], points[1]
         out["length"] = float(np.linalg.norm(b - a))
         out["trend"], out["plunge"] = trend_plunge(b - a)
+        out["components"] = (np.asarray(frame, dtype=float) @ (b - a)).tolist()
     if len(points) >= 3:
         u, v = points[0] - points[1], points[2] - points[1]
         nu, nv = np.linalg.norm(u), np.linalg.norm(v)

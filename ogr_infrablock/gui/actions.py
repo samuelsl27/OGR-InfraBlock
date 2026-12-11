@@ -145,8 +145,18 @@ ACTIONS: tuple[ActionSpec, ...] = (
                "The wedges moving out of the excavation and back, and the perspective turning"),
     ActionSpec("length_angles", "Length & Angles", "view", "",
                "Measure in 3D the length between two points of the wedges and the angle with a third", checkable=True),
-    # spec 011 (from spec 009, RF-14): the spot bolts, to move them with their dialog
-    ActionSpec("move_spot_bolts", "Move Spot Bolts...", "view", "",
+    # change of 2026-12-11 (decision 44): what the measure snaps to, in the submenu «Measure Snap» of «View»
+    ActionSpec("snap_wedges", "Snap to Wedges", "view", "", "The measure snaps to the vertices of the wedges",
+               checkable=True),
+    ActionSpec("snap_excavation", "Snap to Excavation", "view", "",
+               "The measure snaps to the vertices of the excavation and of the surfaces", checkable=True),
+    ActionSpec("snap_bolts", "Snap to Bolts", "view", "", "The measure snaps to the ends of the bolts",
+               checkable=True),
+    # spec 011 (from spec 009, RF-14; change of 2026-12-11, decision 42): the spot bolts, moved by their handles in 3D
+    ActionSpec("move_spot_bolts", "Move Spot Bolts", "view", "",
+               "Handles on the spot bolts in the 3D views: the red head slides the bolt, the blue end turns and "
+               "stretches it", checkable=True),
+    ActionSpec("edit_spot_bolts", "Edit Spot Bolts...", "view", "",
                "The spot bolts of the perimeter and of the ends: their point, offset, orientation and length"),
     ActionSpec("contour_options", "Contour Options...", "view", "",
                "What the contours on the joint faces show, their range, bands and palette"),

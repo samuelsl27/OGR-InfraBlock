@@ -110,3 +110,62 @@ En el resultado «wedges», cada cuña gana `"faces"`: `[{"kind", "joint", "clip
 - **Ctrl+C en la ventana**: un campo de texto con el foco se lo queda (Qt), como debe.
 - **Los cambios de cámara usan el objeto que devuelve `canvas.camera`**: si OGR-CoreBlock cambiara eso, fallarían los
   tests de cámara (está en la petición, decisión 36, pedir una función para fijarla).
+
+## Cambio del 2026-12-11: lo nuevo de la vista 3D de OGR-CoreBlock `v0.1.3` (RF-2, RF-13, RF-16, RF-18; decisiones 41 a 48)
+
+Sin código. Dependencias comprobadas el 2026-12-11 (spec, «Dependencias»): la `v0.1.3` fijada en `6127a56`, blanda
+para esta spec; C-014 y C-015 siguen «Hecho». Sin cambio de formato: el modo de mover bulones y el enganche de la
+medida son estado de la ventana (`ViewState`), como la medida.
+
+| Decisión | Alternativa descartada y por qué | RF |
+|---|---|---|
+| **Cámaras** (`gui/view3d_pages.py`): `set_camera(widget, clave, cámara, remember)` llama a `View3DWidget.set_camera`. `give_data` pasa a `widget.set_data(datos, keep_cameras=not refit)`. Desaparecen `cameras_of` y la copia campo a campo. Las usan «Reset Rotation», «North Up», `MultiPage` (cámaras enlazadas) y la animación. | Seguir escribiendo en `canvas.camera(key)`: OGR-CoreBlock pide dejar de hacerlo y lo cambiaría sin avisar. | RF-7, RF-10, RF-15 |
+| **Encuadre** (`View3DPage.refresh`): la clave de geometría es una huella de lo que se encuadra: los vértices del tubo, los de las superficies y los de las cuñas dibujadas, con el eje y el tramo z. Deja de ser la identidad de la escena. | La identidad de la escena (lo de ahora): cambia con cada bulón y hace saltar la vista al soltar un asa. | RF-6, RF-13 |
+| **El bulón movido, en el núcleo** (`core/views/spot.py`, nuevo, sin Qt): `spot_segments(project, scene)` da, por cada bulón suelto (de perímetro y de frente), su clase, su índice, su cabeza y su final globales, como los dibuja la escena (`_other_bolts`). `moved_spot_bolt(project, scene, kind, index, head, end)` da los campos que cambian (`point`, `offset`, `orientation`, `out_of_plane_angle`, `length`) o un mensaje si no vale (bulón de frente fuera de la sección, longitud nula). La inversa de `local_direction` va a `core/support/layout.py` (`local_trend_plunge`). | Calcularlo en la ventana: no se probaría sin Qt; la API podría querer lo mismo (spec 015). | RF-13 |
+| **El modo de mover bulones** (`gui/views_window.py`, `gui/view3d_pages.py`): `ViewState.moving_spots`. `view_data` quita de las capas de bulones los de clase `spot`/`end_spot` y añade la capa `spots` (sin atar) con dos `Handle3D` por bulón: `head-k` con los dos extremos (`constraint="surface"`, `surface="excavation"`, o `"plane"` en el frente, rojo) y `end-k` con el final (libre, azul). La ventana escucha `handle_moved` (texto de la barra de estado con `moved_spot_bolt`, sin `set_data`), `handle_released` (`support_edit` en un paso; si no vale, mensaje y `set_data` con el bulón donde estaba) y `handle_cancelled`. La orden `move_spot_bolts` pasa a marcable; `edit_spot_bolts` abre la lista (`SpotBoltsDialog`). | Mover los bulones que actúan (atados): un bulón sale una vez por cuña y sus asas se esconden con la cuña separada. | RF-13 |
+| **Bulones que se eligen y su menú** (`gui/view3d_input.py`): las capas de bulones con `pickable=True`. `view_data` guarda por capa las claves de sus bulones (`BoltSegment.key`). En el menú contextual, `widget.segment_at(pos)` antes que `key_at`: sobre un bulón suelto, «Move Spot Bolts», «Edit Spot Bolt N...» (`edit_support_item`) y «Delete Spot Bolt N» (`support_delete`). | Un menú propio de cada bulón de malla: la referencia solo da el de los sueltos. | RF-13 |
+| **Dato emergente de un bulón** (`gui/data_tips.py`): `bolt_tip(host, bolt)` con el texto de `support_tip` según la clave (fuente → clase de la 009) y, en «Max», la cuña y el modo de rotura del que actúa. `view_data` lo pone en `Segments3D.tips` (None con «None»). | Un texto solo con la propiedad: no da lo que pide «Max». | RF-18 |
+| **Medida con asas** (`gui/view3d_pages.py`, `gui/views_window.py`, `gui/measure.py`): con dos puntos o más, `view_data` da `Handle3D` A (rojo), B (gris con tres puntos) y C (azul el último) sobre la capa `measure`, con `snap` de las clases encendidas. `handle_moved` guarda los puntos en vivo en `host.live_measure` (fuera de `look()`, para no dar datos durante el arrastre) y rehace la lectura. `handle_released` los pasa a `state.measure` (eso redibuja sin encuadrar). `handle_cancelled` borra los puntos en vivo. `ViewInput` deja pasar el clic si `canvas.handle_at(pos)` encuentra un asa. `measure()` del núcleo suma `components` (ΔX, ΔY, ΔZ locales). | Dar los datos en cada `handle_moved`: OGR-CoreBlock cancela el arrastre con `set_data`. | RF-16 |
+| **Enganche de la medida** (`ViewState.snap`, conjunto de `wedges`, `excavation`, `bolts`; todo encendido al empezar): tres acciones marcables en un submenú de «View» y en el menú contextual mientras se mide. `measure_point` filtra los vértices de `scene.snap_points` por clase: `snap_points(classes)` devuelve solo las pedidas, y la cara de cuña bajo el cursor solo cuenta con las cuñas encendidas. | Una sola casilla de enganche: la referencia las separa por clase. | RF-16 |
+| **Nombres de panel** (`view_data`): con el plunge del eje ≥ 70°, `panel_names={"front": tr("Side")}`. `look()` ya lleva el idioma, así que un cambio de idioma vuelve a dar los datos sin encuadrar. | El reparto que propone OGR-CoreBlock (planta «Side», alzado «Top»): llamaría «Side» a la vista desde arriba (decisión 47). | RF-2 |
+| **Reglas** (decisión 46): no se ponen en los menús. `show_rulers` sigue apagada y `ruler_origin` y `ruler_unit` no se dan. | Encenderlas: darían −Z en la planta y el perfil. | RF-6 |
+
+Archivos: `ogr_infrablock/core/views/spot.py` (nuevo), `core/views/scene.py` (`snap_points` por clase, `components`),
+`core/support/layout.py` (`local_trend_plunge`), `gui/view3d_pages.py`, `gui/view3d_more.py`, `gui/view3d_input.py`,
+`gui/views_window.py`, `gui/measure.py`, `gui/data_tips.py`, `gui/spot_bolts.py`, `gui/animation_dialog.py`,
+`gui/actions.py`, `gui/inventory.py`, `i18n/es_views.py`.
+
+Tests:
+- `test_views_scene.py`: soluciones cerradas.
+  - Bulón de perímetro de un túnel horizontal con la cabeza trasladada a lo largo del eje: el desfase cambia y la
+    dirección no.
+  - Una «normal» trasladada a otro tramo queda en «trend y plunge» con la dirección de antes.
+  - El final llevado a un punto conocido da su trend, su plunge y su longitud.
+  - En el frente lejano se deshace el espejo.
+  - Un bulón de frente fuera de la sección se rechaza.
+  - `local_trend_plunge` es la inversa de `local_direction`.
+  - Las componentes y el enganche por clase.
+- `test_view3d_pages.py`:
+  - Las cámaras siguen pasando sus tests, ahora por `set_camera`.
+  - Un bulón editado no vuelve a encuadrar; otra sección, sí.
+  - La capa `spots` y sus asas aparecen solo en el modo.
+  - `handle_released` cambia el bulón en un paso que se deshace, y `handle_moved` no da datos.
+  - Las asas de la medida; soltar un asa mueve el punto.
+  - El clic sobre un asa no pone otro punto.
+  - El dato emergente de un bulón según el modo.
+  - Los nombres de panel a 75° y a 30°.
+  - El enganche apagado cambia el punto (regla 7).
+- `test_views_window.py`: las órdenes nuevas en «View» y en el menú contextual (de la vista, de un bulón suelto, del
+  enganche), en el buscador, grises con su motivo.
+- Los de siempre: `test_actions.py`, `test_inventory.py`, `test_i18n.py`, `test_rules.py`.
+
+Riesgos:
+- **Señales durante un arrastre.** Cualquier refresco que dé datos a la vista cancela el arrastre (un recálculo con
+  «Auto Compute» de otra edición, un cambio de tema). Se acepta: OGR-CoreBlock emite `handle_cancelled` y la ventana
+  vuelve a la lectura de antes. El test comprueba que `handle_moved` no refresca.
+- **Bulón fuera del tramo dibujado.** Un bulón suelto con desfase fuera del tubo tiene la cabeza lejos de la superficie
+  y su asa no se mueve (OGR-CoreBlock: «a más de 10 px de la superficie, el asa no se mueve»). Se mueve con el final o
+  con la lista. Queda dicho en la ayuda de la orden (barra de estado).
+- **Arrastres en vistas de «Cuña a cuña».** Cada perspectiva es una vista con sus datos: las asas salen en todas las que
+  dibujan los bulones sueltos (ninguna: esas vistas solo dibujan los bulones de su cuña). El modo es útil en «Vista
+  3D», «Cuñas de frente» y «Frontal y perspectiva».

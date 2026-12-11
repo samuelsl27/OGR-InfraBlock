@@ -291,15 +291,19 @@ def test_rf23_a_window_of_views_shows_the_same_project_follows_it_and_closes_wit
         assert not shiboken6.isValid(views) and window.view_windows == []  # closed and gone with its project
 
 
-def test_rf13_move_spot_bolts_lists_them_and_opens_their_dialog():
+def test_rf13_edit_spot_bolts_lists_them_and_opens_their_dialog():
     with program() as app:
         window = _window(app)
-        assert not window.actions_by_key["move_spot_bolts"].isEnabled()
-        assert "no spot bolts" in window.actions_by_key["move_spot_bolts"].statusTip()
+        for key in ("edit_spot_bolts", "move_spot_bolts"):
+            assert not window.actions_by_key[key].isEnabled()
+            assert "no spot bolts" in window.actions_by_key[key].statusTip()
         window.run("support_add", kind="spot_bolts", item={"point": [277.5, 310.0], "length": 4.0})
         window.run("support_add", kind="end_spot_bolts", item={"point": [271.0, 312.0], "end": "far"})
         window.recompute()
-        window.actions_by_key["move_spot_bolts"].trigger()
+        # change of 2026-12-11: the handles are for a 3D view; the list, anywhere (decision 42)
+        assert not window.actions_by_key["move_spot_bolts"].isEnabled()
+        assert window.actions_by_key["move_spot_bolts"].statusTip() == "Only in a 3D view"
+        window.actions_by_key["edit_spot_bolts"].trigger()
         dialog = window.spot_bolts_dialog
         texts = [dialog.list.item(i).text() for i in range(dialog.list.count())]
         assert texts[0].startswith("Spot bolt 1: (277.50 m, 310.00 m)") and "offset 0.00 m" in texts[0]
@@ -318,3 +322,34 @@ def test_rf13_move_spot_bolts_lists_them_and_opens_their_dialog():
         scene = window.scene()
         spot = next(b for b in scene.bolts if b.key[0] == "spot")
         assert abs(float(spot.start @ scene.frame[2]) - 2.5) < 1e-9
+
+
+def test_change_rule3_the_snap_of_the_measure_is_a_submenu_of_view_and_in_the_menu_of_a_3d_view_while_measuring():
+    """Change of 2026-12-11, decision 44: «Measure Snap» in «View», after «Length & Angles»; in the menu of a 3D view
+    while measuring; grey out of a 3D view."""
+
+    from PySide6.QtCore import QPoint
+
+    with program() as app:
+        window = _window(app)
+        menu = window.snap_menu
+        keys = ("snap_wedges", "snap_excavation", "snap_bolts")
+        assert menu.menuAction() in window.menus["view"].actions() and menu.title() == "Measure Snap"
+        assert [a for a in menu.actions()] == [window.actions_by_key[k] for k in keys]
+        view = window.menus["view"].actions()
+        assert view.index(window.actions_by_key["length_angles"]) < view.index(menu.menuAction()) < \
+            view.index(window.actions_by_key["move_spot_bolts"])
+        window.set_view("section")
+        assert not any(window.actions_by_key[k].isEnabled() for k in keys)
+        assert window.actions_by_key["snap_bolts"].statusTip() == "Only in a 3D view"
+        window.set_view("wedges3d")
+        qapp().processEvents()
+        assert all(window.actions_by_key[k].isEnabled() and window.actions_by_key[k].isChecked() for k in keys)
+        widget = window.pages["wedges3d"].views[0]
+        view_input = next(v for v in window.view_inputs if v.widget is widget)
+        view_input.context_menu(QPoint(5, 5))
+        assert window.actions_by_key["snap_wedges"] not in view_input.menu.actions()
+        window.actions_by_key["length_angles"].trigger()
+        view_input.context_menu(QPoint(5, 5))
+        assert all(window.actions_by_key[k] in view_input.menu.actions() for k in keys)
+        window.end_measure()

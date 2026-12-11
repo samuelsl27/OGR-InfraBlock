@@ -19,7 +19,7 @@ from PySide6.QtWidgets import QMenu
 from ogr_ui.i18n import tr
 
 from ogr_infrablock.core.views.scene import nearest_on_screen, ray_plane, view_axes
-from ogr_infrablock.gui.view3d_pages import number_of
+from ogr_infrablock.gui.view3d_pages import SPOT_SOURCES, number_of
 
 #: a measure snaps to a vertex this near the cursor, in pixels (decision 23)
 SNAP_PX = 10.0
@@ -60,7 +60,8 @@ def cursor_point(canvas, pos: QPointF):
 
 def measure_point(host, canvas, pos: QPointF):
     """RF-16 (decision 23): the point a click takes: the vertex drawn nearest the cursor within :data:`SNAP_PX`, else
-    the point of the wedge under it, else the point of the plane of the screen through the centre of its panel."""
+    the point of the wedge under it, else the point of the plane of the screen through the centre of its panel; the
+    vertices and the wedge only of the classes the measure snaps to (decision 44)."""
 
     from ogr_coreblock.ui.view3d.camera import project
 
@@ -69,9 +70,10 @@ def measure_point(host, canvas, pos: QPointF):
         return None
     key, view, rect, camera = found
     scene = host.scene()
-    points = scene.snap_points()
+    snap = host.view_state.snap  # change of 2026-12-11, decision 44: what the measure snaps to
+    points = scene.snap_points(snap)
     # the wedges are drawn where the separation moved them
-    moved = _moved_points(canvas, scene)
+    moved = _moved_points(canvas, scene) if "wedges" in snap else np.zeros((0, 3))
     if len(moved):
         points = np.vstack([points, moved])
     if len(points):
@@ -79,7 +81,7 @@ def measure_point(host, canvas, pos: QPointF):
         k = nearest_on_screen(screen, depth, pos.x() - rect.left(), pos.y() - rect.top(), SNAP_PX)
         if k is not None:
             return points[k]
-    hit = canvas.block_at(pos)
+    hit = canvas.block_at(pos) if "wedges" in snap else None
     if hit is not None:
         return np.asarray(hit[1], dtype=float)
     got = cursor_point(canvas, pos)
@@ -126,13 +128,22 @@ class ViewInput(QObject):
             self.host.show_view_coordinates(self.widget, None)
         elif (kind == QEvent.Type.MouseButtonPress and event.button() == Qt.MouseButton.LeftButton
               and self.host.measuring()):
+            if self.widget.canvas.handle_at(event.position()) is not None:
+                return False  # a click on a handle drags it and takes no point (decision 44)
             point = measure_point(self.host, self.widget.canvas, event.position())
             if point is not None:
                 self.host.measure_click(point)
             event.accept()
             return True
-        elif kind == QEvent.Type.KeyPress and event.key() == Qt.Key.Key_Escape and self.host.measuring():
-            self.host.end_measure()
+        elif kind == QEvent.Type.KeyPress and event.key() == Qt.Key.Key_Escape:
+            if self.host.dragging():
+                return False  # the view lets the handle go (OGR-CoreBlock)
+            if self.host.measuring():
+                self.host.end_measure()
+            elif self.host.moving_spots():
+                self.host.end_moving_spots()
+            else:
+                return False
             event.accept()
             return True
         return False
@@ -142,11 +153,21 @@ class ViewInput(QObject):
 
         widget = self.widget
         canvas = widget.canvas
-        key = canvas.key_at(QPointF(pos))
+        menu = QMenu(widget)
+        # change of 2026-12-11 (decision 43): over a spot bolt, its own commands first
+        segment = widget.segment_at(QPointF(pos))
+        bolts = getattr(widget, "bolt_layers", {}).get(segment[0], []) if segment is not None else []
+        bolt = bolts[segment[1]] if segment is not None and segment[1] < len(bolts) else None
+        if bolt is not None and bolt.key[0] in SPOT_SOURCES:
+            widget.set_segment_selection(*segment)
+            self.host.fill_spot_bolt_menu(menu, bolt)
+            menu.addSeparator()
+            key = None
+        else:
+            key = canvas.key_at(QPointF(pos))
         number = number_of(key or "")
         if key is not None:
             widget.set_selection(key)
-        menu = QMenu(widget)
         actions = widget.actions()
         if hasattr(widget, "_sync_actions"):
             widget._sync_actions()  # the commands say now what they can do (B6)

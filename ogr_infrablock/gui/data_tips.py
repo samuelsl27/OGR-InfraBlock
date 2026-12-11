@@ -56,6 +56,47 @@ def vertex_tip(host, index: int, point) -> str:
                                                               unit=units.symbol(Quantity.LENGTH))
 
 
+#: the kind of item of the support (spec 009) of each source of a bolt of the result «bolts»
+BOLT_KINDS = {"pattern": "patterns", "spot": "spot_bolts", "end_pattern": "end_patterns",
+              "end_spot": "end_spot_bolts"}
+
+
+def _bolt_lines(host, kind: str, item, mode: DataTipMode) -> list[str]:
+    """A bolt of ``item`` by its property and, on «Max», its length and the spacing of its pattern."""
+
+    support = host.document.project.section("support")
+    prop = next((p for p in support.bolt_properties if p.key == item.property), None)
+    lines = [tr("Bolt: {name}").format(name=prop.name if prop else item.property)]
+    if mode is DataTipMode.MAXIMUM:
+        lines.append(tr("Length: {length}").format(length=_length(host, item.length)))
+        if kind == "patterns":
+            lines.append(tr("Spacing: {in_plane} × {out_of_plane}").format(
+                in_plane=_length(host, item.in_plane_spacing), out_of_plane=_length(host, item.out_of_plane_spacing)))
+    return lines
+
+
+def bolt_tip(host, bolt) -> str:
+    """A bolt drawn in 3D (a ``BoltSegment`` of the scene; change of 2026-12-11, decision 45): as in the designers,
+    and on «Max» the wedge it acts on and its mode of failure."""
+
+    mode = mode_of(host)
+    if mode is DataTipMode.NONE:
+        return ""
+    kind = BOLT_KINDS.get(bolt.key[0])
+    items = host.document.project.section("support").items(kind) if kind else ()
+    if not 0 <= bolt.key[1] < len(items):
+        return ""
+    lines = _bolt_lines(host, kind, items[bolt.key[1]], mode)
+    if mode is DataTipMode.MAXIMUM and bolt.wedge is not None:
+        from ogr_infrablock.gui.bolt_info import FAILURE_TEXTS
+
+        failure = tr(FAILURE_TEXTS.get(bolt.failure or "none", "None"))
+        wedge = host.scene().wedge(bolt.wedge)
+        name = wedge_title(wedge.data) if wedge is not None else str(bolt.wedge)
+        lines.append(tr("Acting on {wedge} · failure: {mode}").format(wedge=name, mode=failure))
+    return "\n".join(lines)
+
+
 def support_tip(host, kind: str, index: int) -> str:
     """An item of the support in a designer (spec 009): a bolt by its property (and its length, spacing and the
     bolts that act on «Max»), a layer by its shotcrete, a pressure by its value."""
@@ -67,16 +108,10 @@ def support_tip(host, kind: str, index: int) -> str:
         return ""
     support = host.document.project.section("support")
     item = support.items(kind)[index]
-    if kind in ("patterns", "spot_bolts", "end_patterns", "end_spot_bolts"):
-        prop = next((p for p in support.bolt_properties if p.key == item.property), None)
-        lines = [tr("Bolt: {name}").format(name=prop.name if prop else item.property)]
+    if kind in BOLT_KINDS.values():
+        lines = _bolt_lines(host, kind, item, mode)
         if mode is DataTipMode.MAXIMUM:
-            lines.append(tr("Length: {length}").format(length=_length(host, item.length)))
-            if kind == "patterns":
-                lines.append(tr("Spacing: {in_plane} × {out_of_plane}").format(
-                    in_plane=_length(host, item.in_plane_spacing), out_of_plane=_length(host, item.out_of_plane_spacing)))
-            sources = {"patterns": "pattern", "spot_bolts": "spot", "end_patterns": "end_pattern",
-                       "end_spot_bolts": "end_spot"}
+            sources = {v: k for k, v in BOLT_KINDS.items()}
             data, _ = host.wedges_result()
             acting = [b for b in (data or {}).get("bolts", []) if b["source"] == sources[kind] and b["item"] == index]
             if acting:

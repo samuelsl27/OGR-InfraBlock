@@ -13,6 +13,7 @@ the 3D views (``view_state``: which wedges, the separation, the contours, the me
 
 from __future__ import annotations
 
+import numpy as np
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QStandardItemModel
 from PySide6.QtWidgets import QComboBox
@@ -43,6 +44,8 @@ SCENE_PARTS = ("section", "excavation", "analysis", "boundaries", "support")
 VIEWS_3D = ("wedges3d", "multi", "ends", "front_perspective")
 #: the submenus of «View» of what the panel of the view chooses (rule 3)
 SUBMENU_TITLES = {"wedges": "Wedge Visibility", "failure": "Bolt Failure Mode", "contour": "Contours"}
+#: the commands of what the measure snaps to (change of 2026-12-11, decision 44), in the submenu «Measure Snap»
+SNAP_COMMANDS = ("snap_wedges", "snap_excavation", "snap_bolts")
 #: the commands of «View» that act on a 3D view (grey elsewhere, B6)
 VIEW_COMMANDS = ("previous_view", "four_views", "view_perspective", "view_plan", "view_front", "view_side",
                  "reset_rotation", "north_up", "reset_translation", "contour_options", "length_angles",
@@ -218,8 +221,13 @@ class ViewsWindow:
 
         self.actions_by_key["grayscale"].setChecked(self.display().grayscale)
         support = self.document.project.section("support")
-        gate(self.actions_by_key["move_spot_bolts"], bool(support.spot_bolts or support.end_spot_bolts),
-             tr("There are no spot bolts: add one in a support designer"))
+        spots = bool(support.spot_bolts or support.end_spot_bolts)
+        no_spots = tr("There are no spot bolts: add one in a support designer")
+        gate(self.actions_by_key["edit_spot_bolts"], spots, no_spots)
+        gate(self.actions_by_key["move_spot_bolts"], spots and three_d, no_spots if not spots else why)
+        if state.moving_spots and not (spots and three_d):  # the handles go with their view or their bolts
+            state.moving_spots = False
+        self.actions_by_key["move_spot_bolts"].setChecked(state.moving_spots)
         if getattr(self, "spot_bolts_dialog", None) is not None:
             self.spot_bolts_dialog.fill()
         if self.measuring() and not three_d:  # a measure ends with its view
@@ -247,6 +255,10 @@ class ViewsWindow:
         from ogr_infrablock.gui.view3d_input import ViewInput
 
         self.view_inputs.append(ViewInput(self, widget))
+        # change of 2026-12-11: the handles of the spot bolts and of the measure (decisions 42 and 44)
+        widget.handle_moved.connect(lambda key, point, w=widget: self.handle_moved(w, key, point))
+        widget.handle_released.connect(lambda key, point, w=widget: self.handle_released(w, key, point))
+        widget.handle_cancelled.connect(lambda key, w=widget: self.handle_cancelled(w, key))
 
     def show_view_coordinates(self, widget, pos) -> None:
         """RF-8: the local coordinates of the cursor in a panel of the plan, the front or the side."""
@@ -285,10 +297,22 @@ class ViewsWindow:
                 submenu.addAction(action)
                 entries[key] = action
             self.view_submenus[name] = (submenu, entries)
+        # change of 2026-12-11 (decision 44): what the measure snaps to, a submenu after «Length & Angles»
+        snap = menu.addMenu(tr("Measure Snap"))
+        snap.setObjectName("menu_snap")
+        menu.insertMenu(self.actions_by_key["move_spot_bolts"], snap)
+        for key in SNAP_COMMANDS:
+            action = self.actions_by_key[key]
+            menu.removeAction(action)
+            snap.addAction(action)
+        self.snap_menu = snap
 
     def _show_view_submenus(self) -> None:
         state = self.view_state
         three_d = self.current_view in VIEWS_3D
+        for key in SNAP_COMMANDS:
+            self.actions_by_key[key].setChecked(key[len("snap_"):] in state.snap)
+            gate(self.actions_by_key[key], three_d, tr("Only in a 3D view"))
         for name, current in (("wedges", state.wedges), ("failure", state.bolt_failure), ("contour", state.contour)):
             submenu, entries = self.view_submenus[name]
             for key, action in entries.items():
@@ -384,8 +408,31 @@ class ViewsWindow:
                      self.actions_by_key["scale_wedges"].statusTip())
                 hide = menu.addAction(tr("Hide Wedge {wedge}").format(wedge=wedge_title(wedge.data)))
                 hide.triggered.connect(lambda _=False, n=number: self.hide_wedge(n))
-        for key in ("show_all_wedges", "reset_translation", "reset_rotation", "north_up"):
-            menu.addAction(self.actions_by_key[key])
+        for key in ("show_all_wedges", "reset_translation", "reset_rotation", "north_up", "move_spot_bolts"):
+            if self.actions_by_key[key] not in menu.actions():  # over a spot bolt it is already at the top
+                menu.addAction(self.actions_by_key[key])
+        if self.measuring():  # decision 44: the snap of the measure, while measuring (the reference: right click)
+            menu.addSeparator()
+            for key in SNAP_COMMANDS:
+                menu.addAction(self.actions_by_key[key])
+
+    def _snap(self, name: str, on: bool) -> None:
+        """Decision 44: the measure snaps, or not, to the vertices of the wedges, the excavation or the bolts."""
+
+        if on:
+            self.view_state.snap.add(name)
+        else:
+            self.view_state.snap.discard(name)
+        self.refresh()
+
+    def do_snap_wedges(self, on: bool) -> None:
+        self._snap("wedges", on)
+
+    def do_snap_excavation(self, on: bool) -> None:
+        self._snap("excavation", on)
+
+    def do_snap_bolts(self, on: bool) -> None:
+        self._snap("bolts", on)
 
     def hide_wedge(self, number: int) -> None:
         """RF-12: the other wedges shown now stay; this one goes."""
@@ -550,6 +597,8 @@ class ViewsWindow:
 
         self._measuring = bool(on) and self.current_view in VIEWS_3D
         self.view_state.measure = []
+        if self._measuring:
+            self.view_state.moving_spots = False  # one tool of the views at a time (decision 42)
         self.refresh()
         if self._measuring:
             self.statusBar().showMessage(self.measure_text().splitlines()[0], 8000)
@@ -593,8 +642,169 @@ class ViewsWindow:
 
     # -------------------------------------------------------- View: the spot bolts (RF-13, from spec 009, RF-14)
 
-    def do_move_spot_bolts(self) -> None:
-        """Decision 20: the list of the spot bolts; each opens its dialog of spec 009."""
+    def do_move_spot_bolts(self, on: bool) -> None:
+        """Decision 42: the spot bolts with their handles in the 3D views of this window; Escape, or the command
+        again, ends. It ends a measure, and a measure ends it: one tool of the views at a time."""
+
+        self.view_state.moving_spots = bool(on) and self.current_view in VIEWS_3D
+        if self.view_state.moving_spots and self.measuring():
+            self._measuring = False
+            self.view_state.measure = []
+        self.refresh()
+        if self.view_state.moving_spots:
+            self.statusBar().showMessage(tr("Drag the red head of a spot bolt to slide it, its blue end to turn and "
+                                            "stretch it (Esc ends)"), 15000)
+
+    def moving_spots(self) -> bool:
+        return bool(self.view_state.moving_spots)
+
+    def end_moving_spots(self) -> None:
+        self.view_state.moving_spots = False
+        self.refresh()
+
+    def dragging(self) -> bool:
+        """Whether a handle is being dragged now: Escape is then the view's, which lets it go."""
+
+        return bool(getattr(self, "_dragging", None))
+
+    def _spot_of(self, widget, key: str):
+        """(bolt, translated) of the handle ``key`` of a spot bolt: the ``BoltSegment`` of the layer «spots» and
+        whether the handle is its head."""
+
+        translated = key.startswith("spothead")
+        k = int(key[len("spothead" if translated else "spotend"):])
+        spots = getattr(widget, "bolt_layers", {}).get("spots", [])
+        return (spots[k] if k < len(spots) else None), translated
+
+    def _spot_moved(self, widget, key: str, point):
+        """The kind and index of the spot bolt of handle ``key`` dragged to ``point`` and what it becomes (the fields
+        that change, or why it cannot)."""
+
+        from ogr_infrablock.core.views.spot import moved_spot_bolt
+        from ogr_infrablock.gui.data_tips import BOLT_KINDS
+
+        bolt, translated = self._spot_of(widget, key)
+        if bolt is None:
+            return None
+        point = np.asarray(point, dtype=float)
+        head, end = (point, bolt.stop + point - bolt.start) if translated else (bolt.start, point)
+        kind, index = BOLT_KINDS[bolt.key[0]], bolt.key[1]
+        changes = moved_spot_bolt(self.document.project, self.scene(), kind, index, head, end, translated)
+        return kind, index, head, end, changes
+
+    def handle_moved(self, widget, key: str, point) -> None:
+        """A handle dragged: the measure or the spot bolt reads as it is now, without giving the view new data (that
+        would let the handle go)."""
+
+        self._dragging = key
+        if key.startswith("measure"):
+            # decision 44: the readout follows the handle; the measure itself changes when it is let go
+            live = [list(p) for p in self.view_state.measure]
+            live["ABC".index(key[-1])] = [float(v) for v in point]
+            self.live_measure = live
+            self.view_panel.show_view()
+            self.statusBar().showMessage(" · ".join(self.measure_text().splitlines()[-2:]))
+        elif key.startswith("spot"):
+            got = self._spot_moved(widget, key, point)
+            if got is not None:
+                self.statusBar().showMessage(self.spot_text(*got))
+
+    def handle_released(self, widget, key: str, point) -> None:
+        """A handle let go: the spot bolt changes in one step (decision 42); one that cannot goes back with why."""
+
+        from ogr_infrablock.core.messages import Said
+        from ogr_infrablock.gui.said import text_of
+
+        self._dragging = None
+        if key.startswith("measure"):
+            self.live_measure = None
+            self.view_state.measure["ABC".index(key[-1])] = [float(v) for v in point]
+            self.refresh()  # the views get the measure moved, without framing (decision 41)
+            self.statusBar().showMessage(" · ".join(self.measure_text().splitlines()[-2:]), 15000)
+        elif key.startswith("spot"):
+            got = self._spot_moved(widget, key, point)
+            if got is None:
+                return
+            kind, index, _head, _end, changes = got
+            if isinstance(changes, Said):
+                self.statusBar().showMessage(text_of(changes), 10000)
+                self.redraw_views()
+                return
+            if self.run("support_edit", kind=kind, number=index + 1, item=changes) is None:
+                self.redraw_views()
+                return
+            self.changed()
+
+    def handle_cancelled(self, widget, key: str) -> None:
+        self._dragging = None
+        if getattr(self, "live_measure", None) is not None:
+            self.live_measure = None
+            self.view_panel.show_view()
+        self.statusBar().clearMessage()
+
+    def redraw_views(self) -> None:
+        """The 3D views get their data again, without framing: a handle let go for nothing goes back."""
+
+        page = self.current_page()
+        if page is not None and hasattr(page, "redraw"):
+            page.redraw()
+
+    def spot_text(self, kind: str, index: int, head, end, changes) -> str:
+        """What the status bar says of a spot bolt being dragged (the help: «the length, orientation and coordinates
+        of the bolt are displayed»): its head in local coordinates, its length and its local trend and plunge."""
+
+        from ogr_coreblock.units import Quantity
+        from ogr_ui.numbers import format_number
+
+        from ogr_infrablock.core.messages import Said
+        from ogr_infrablock.core.support.layout import local_trend_plunge
+        from ogr_infrablock.gui.said import text_of
+
+        if isinstance(changes, Said):
+            return text_of(changes)
+        frame = self.scene().frame
+        h, e = frame @ np.asarray(head, dtype=float), frame @ np.asarray(end, dtype=float)
+        units = self.units()
+        unit = units.symbol(Quantity.LENGTH)
+
+        def length(value: float) -> str:
+            return format_number(units.shown(float(value), Quantity.LENGTH), 3)
+
+        step = e - h
+        size = float(np.linalg.norm(step))
+        trend, plunge = local_trend_plunge(step) if size > 0.0 else (0.0, 0.0)
+        name = tr("Spot bolt {number}") if kind == "spot_bolts" else tr("End spot bolt {number}")
+        return tr("{bolt}: head ({x}, {y}, {z}) {unit} · length {length} {unit} · trend / plunge {trend}° / "
+                  "{plunge}°").format(bolt=name.format(number=index + 1), x=length(h[0]), y=length(h[1]),
+                                     z=length(h[2]), unit=unit, length=length(size), trend=format_number(trend, 1),
+                                     plunge=format_number(plunge, 1))
+
+    def fill_spot_bolt_menu(self, menu, bolt) -> None:
+        """Decision 43 (the help: «right-click directly ON a spot bolt»): «Move Spot Bolts», «Edit Spot Bolt N...» and
+        «Delete Spot Bolt N» of the spot bolt ``bolt`` (a ``BoltSegment``) of a 3D view."""
+
+        from ogr_infrablock.gui.data_tips import BOLT_KINDS
+
+        kind, index = BOLT_KINDS[bolt.key[0]], bolt.key[1]
+        menu.addAction(self.actions_by_key["move_spot_bolts"])
+        if kind == "spot_bolts":
+            edit, delete = tr("Edit Spot Bolt {number}..."), tr("Delete Spot Bolt {number}")
+        else:
+            edit, delete = tr("Edit End Spot Bolt {number}..."), tr("Delete End Spot Bolt {number}")
+        menu.addAction(edit.format(number=index + 1)).triggered.connect(
+            lambda _=False: self.edit_support_item(kind, index))
+        menu.addAction(delete.format(number=index + 1)).triggered.connect(
+            lambda _=False: self.delete_spot_bolt(kind, index))
+
+    def delete_spot_bolt(self, kind: str, index: int) -> None:
+        """Decision 43: a spot bolt deleted in one step «Delete support» (spec 009, RF-28)."""
+
+        if self.run("support_delete", items=[[kind, index + 1]]) is not None:
+            self.changed()
+
+    def do_edit_spot_bolts(self) -> None:
+        """Decisions 20 and 42: the list of the spot bolts; each opens its dialog of spec 009 (the keyboard way of
+        the handles)."""
 
         from ogr_infrablock.gui.spot_bolts import SpotBoltsDialog
 

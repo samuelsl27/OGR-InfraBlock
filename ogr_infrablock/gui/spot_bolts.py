@@ -1,11 +1,11 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 # Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
-"""«Move Spot Bolts...» (spec 011, RF-13, from spec 009, RF-14; decision 20).
+"""«Edit Spot Bolts...» (spec 011, RF-13, from spec 009, RF-14; decisions 20 and 42).
 
 A list of the spot bolts of the perimeter and of the ends, each with its point, its offset along the tunnel, its
 orientation and its length in the units of the project; «Edit...» (or a double click) opens its dialog of spec 009,
 which moves it (its point on the boundary, its offset, its orientation, its length) in one step, and every view
-redraws it. Not modal. Dragging handles of a bolt in 3D waits for OGR-CoreBlock (decision 36).
+redraws it. Not modal. It is the keyboard way (B7) of «Move Spot Bolts», the handles in 3D (change of 2026-12-11).
 """
 
 from __future__ import annotations
@@ -24,7 +24,7 @@ class SpotBoltsDialog(QDialog):
     def __init__(self, window) -> None:
         super().__init__(window)
         self.window_ = window
-        self.setWindowTitle(tr("Move Spot Bolts"))
+        self.setWindowTitle(tr("Edit Spot Bolts"))
         self.setModal(False)
         self.list = QListWidget()
         self.list.setObjectName("spot_bolts")

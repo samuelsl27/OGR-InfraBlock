@@ -158,5 +158,9 @@ INVENTORY: dict[str, Entry] = {
     "copy_view": Entry(interface_only="a picture of what the window shows; wedges_get and views_get give the data"),
     "new_view_window": Entry(interface_only="another window showing the same project; it changes nothing"),
     "move_spot_bolts": Entry(("support_edit",)),
+    "edit_spot_bolts": Entry(("support_edit",)),
+    "snap_wedges": Entry(interface_only="where a point of the measure goes in the view; it changes nothing"),
+    "snap_excavation": Entry(interface_only="where a point of the measure goes in the view; it changes nothing"),
+    "snap_bolts": Entry(interface_only="where a point of the measure goes in the view; it changes nothing"),
     "about": Entry(interface_only="a dialog with the versions; the API has them in the package"),
 }

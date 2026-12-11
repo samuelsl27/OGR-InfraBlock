@@ -186,6 +186,8 @@ MESSAGES: dict[str, str] = {
     "annotation.none": "Nothing to change: give the points, the text, the style, the decimals, the image or whether it is "
                        "hidden",
     "views.unknown_option": "{path}: there is no display option «{found}»",
+    "spot.outside": "The head of an end spot bolt must stay inside the section: the bolt is back where it was",
+    "spot.no_length": "The end of a bolt cannot be at its head: the bolt is back where it was",
     "contour.no_stress": "The stress contours need the field stress used in the analysis («Field Stress...»)",
     "contour.not_perimeter": "Wedge [{number}] is an end wedge: the field stress acts only on the perimeter wedges",
     "contour.no_water": "Wedge [{number}] has no water on its joints",

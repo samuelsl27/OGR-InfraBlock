@@ -16,7 +16,8 @@ from ogr_infrablock.core.views.scene import measure
 def measure_text(host) -> str:
     """The lines the panel of the view and the status bar show of the measure of ``host`` ("" with no measure)."""
 
-    points = host.view_state.measure
+    live = getattr(host, "live_measure", None)  # a handle being dragged (decision 44)
+    points = live if live is not None else host.view_state.measure
     if not host.measuring():
         return ""
     if not points:
@@ -35,6 +36,8 @@ def measure_text(host) -> str:
             length=format_number(units.shown(got["length"], Quantity.LENGTH), 3), unit=length))
         lines.append(tr("Trend / plunge A→B: {trend}° / {plunge}°").format(
             trend=format_number(got["trend"], 1), plunge=format_number(got["plunge"], 1)))
+        dx, dy, dz = (format_number(units.shown(v, Quantity.LENGTH), 3, signed=True) for v in got["components"])
+        lines.append(tr("Components A→B: ΔX {dx}, ΔY {dy}, ΔZ {dz} {unit}").format(dx=dx, dy=dy, dz=dz, unit=length))
     if "angle" in got:
         lines.append(tr("Angle ABC: {angle}°").format(angle=format_number(got["angle"], 2)))
     elif len(points) == 1:

@@ -107,6 +107,8 @@ EXCEPTIONS: dict[tuple[str, str], str] = {
         "a square of the colour of a joint, its name by its number (J1) and its orientation: the same in every "
         "language (spec 004, RF-34)",
     ("gui/view3d_pages.py", "w{}"): "the key of a wedge in the 3D view, never shown",
+    ("gui/view3d_pages.py", "spothead{}"): "the key of the handle of the head of a spot bolt in the 3D view, never shown",
+    ("gui/view3d_pages.py", "spotend{}"): "the key of the handle of the end of a spot bolt in the 3D view, never shown",
     ("gui/export.py", "PNG"): "the name of a format of image, the same in every language",
     ("gui/export.py", "SVG"): "the name of a format of drawing, the same in every language",
     ("gui/stereonet_page.py", "j{}"): "the key of a joint in the stereonet, never shown",

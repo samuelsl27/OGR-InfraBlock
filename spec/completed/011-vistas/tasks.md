@@ -54,6 +54,46 @@ verde. Una tarea cada vez (la propietaria pidió el 2026-12-11 seguir hasta comp
 - [x] **T18** Tiempos y petición a OGR-CoreBlock — RNF
   - Hecho cuando: `test_views_timing.py` en verde y la petición escrita en `../../Promps/`.
 
+Cambio del 2026-12-11 (RF-2, RF-13, RF-16, RF-18; decisiones 41 a 48 de la spec), pedido por la propietaria tras
+cerrarla, con OGR-CoreBlock `v0.1.3`. Spec, plan y tareas redactados el 2026-12-11; la propietaria pidió implementarlas
+todas hasta terminar.
+
+- [x] **T19** Las cámaras con `set_camera` y los datos con `set_data(..., keep_cameras)`. El encuadre solo vuelve si
+  cambia lo que se encuadra: tubo, superficies y cuñas dibujadas (decisión 41) — RF-7, RF-10, RF-15
+  - Hecho cuando: `test_view3d_pages.py` en verde, con los tests de cámara de siempre («Reset Rotation», «North Up»,
+    cámaras enlazadas, animación) por `set_camera`, un bulón editado que no vuelve a encuadrar y otra sección que sí.
+- [x] **T20** El dato emergente de un bulón en 3D y los bulones que se eligen (decisión 45) — RF-18
+  - Hecho cuando: `test_view3d_pages.py` (el texto de un bulón con «Min», «Max» y «None»; el de un bulón que actúa,
+    con su cuña y su modo) en verde.
+- [x] **T21** El bulón suelto movido, en el núcleo: `local_trend_plunge`, `spot_segments` y `moved_spot_bolt`
+  (decisión 42) — RF-13
+  - Hecho cuando: `test_views_scene.py` en verde con las soluciones cerradas del plan: traslación a lo largo del eje,
+    «normal» a «trend y plunge», el final a un punto conocido, el espejo del frente lejano, el bulón de frente fuera
+    de la sección y la inversa de `local_direction`.
+- [x] **T22** El modo «Move Spot Bolts» con asas: capa `spots`, asas de cabeza y final, lectura en vivo, soltar en
+  un paso, cancelar, Escape. La orden marcable y «Edit Spot Bolts...» con la lista (decisión 42) — RF-13
+  - Hecho cuando: `test_view3d_pages.py` (capa y asas solo en el modo; `handle_moved` no da datos;
+    `handle_released` cambia el bulón y se deshace; un bulón de frente fuera de la sección vuelve con su mensaje) y
+    `test_views_window.py` (las dos órdenes en «View» y en el buscador, grises sin bulones sueltos) en verde.
+- [x] **T23** El menú contextual de un bulón suelto en 3D: mover, editar y borrar (decisión 43) — RF-13
+  - Hecho cuando: `test_views_window.py` (las tres entradas sobre un bulón suelto, ninguna sobre uno de malla;
+    borrar en un paso que se deshace) en verde.
+- [x] **T24** La medida con asas A, B y C: lectura en vivo, el punto al soltar, el clic sobre un asa que no pone
+  otro punto, las componentes ΔX, ΔY y ΔZ (decisión 44) — RF-16
+  - Hecho cuando: `test_views_scene.py` (componentes) y `test_view3d_pages.py` (asas con dos y tres puntos, soltar
+    mueve el punto sin encuadrar, cancelar deja la lectura de antes) en verde.
+- [x] **T25** El enganche de la medida por clases: las tres órdenes en «View» y en el menú contextual mientras se
+  mide, para las asas y para los clics (decisión 44) — RF-16
+  - Hecho cuando: `test_views_scene.py` (`snap_points` por clase), `test_view3d_pages.py` (con las cuñas apagadas, el
+    clic y el asa no se enganchan a una cuña: regla 7) y `test_views_window.py` (órdenes en los menús) en verde.
+- [x] **T26** Los nombres de panel con el eje a 70° o más (decisión 47) — RF-2
+  - Hecho cuando: `test_view3d_pages.py` (a 75° el alzado se llama «Side»/«Perfil»; a 30°, como antes; el idioma
+    cambia el nombre sin encuadrar) en verde.
+- [x] **T27** Validación del cambio: textos, acciones e inventario, capturas offscreen de las asas, la respuesta a
+  OGR-CoreBlock con el resultado — todos los RF del cambio
+  - Hecho cuando: la suite entera pasa con OGR-CoreBlock `v0.1.3`, la tabla «Validación del cambio del 2026-12-11»
+    está escrita y la sección «Respuesta de OGR InfraBlock» del aviso de OGR-CoreBlock dice el commit y el resultado.
+
 ## Validación
 
 2026-12-11, suite entera en verde: **823 tests, 0 fallos** (`QT_QPA_PLATFORM=offscreen .venv\Scripts\python
@@ -99,3 +139,47 @@ en los temas claro y oscuro: 28 imágenes, para la revisión de la propietaria (
 
 Falta, para cerrar: la demostración manual con pantalla (girar, separar, medir, anotar, exportar), la confirmación de C-014
 y C-015 con la `v0.1.2` y la revisión de las decisiones 1 a 40 (las marcadas **[SIN FUENTE]**).
+
+## Validación del cambio del 2026-12-11 (RF-2, RF-13, RF-16, RF-18)
+
+Contra OGR-CoreBlock `v0.1.3`, instalada desde la etiqueta. Hay 14 tests nuevos y uno cambiado:
+`test_rf13_edit_spot_bolts_lists_them_and_opens_their_dialog`, que antes se llamaba
+`test_rf13_move_spot_bolts_lists_them_and_opens_their_dialog`, porque la lista pasa a «Edit Spot Bolts...». Las
+reglas no se ofrecen (decisión 46) y no tienen test: no hay nada que probar.
+
+Suite entera, 2026-12-11:
+- **Sin los tests de tiempos** (`--skip-timed`): **823 pasados, 0 fallos**, 14 omitidos.
+- **Entera:** 834 pasados y 3 fallos, los tres de tiempos y de otras specs:
+  - `test_scaling_timing`, los dos (1114 ms frente a 600; 14,9 ms frente a 10);
+  - `test_boundaries_timing` (403 ms frente a 400). Repetido solo, pasa.
+
+  Los de esta spec pasan (`test_views_timing`: la imagen 3D por debajo de 33 ms y el redibujo por debajo de 400 ms).
+  `test_scaling_timing` también falla en el commit `6127a56` sin este cambio (1128 ms y 994 ms, medido el mismo día
+  con `git stash`). Esa mañana pasaba con la máquina libre (823 de 823). El cambio no toca el escalado: es la carga
+  del equipo (un servidor local de modelos de lenguaje abierto; OGR-CoreBlock vio lo mismo). La serie de tiempos queda
+  para repetirla con la máquina libre.
+
+| RF | Test que lo cubre | Resultado |
+|---|---|---|
+| RF-2 (nombres con el eje empinado) | `test_view3d_pages::test_change_rf2_from_70_degrees_of_plunge_the_front_is_named_side_and_the_plan_keeps_its_name`: a 75°, el alzado se llama «Side»/«Perfil» y la planta conserva su nombre; el idioma no vuelve a encuadrar; a 69°, como antes; un pozo, siempre | verde |
+| RF-7 (cámaras, decisión 41) | `test_view3d_pages::test_change_rf13_editing_a_bolt_keeps_the_cameras_and_the_cameras_are_set_through_the_view` y los de siempre: «Reset Rotation», «North Up», cámaras enlazadas y animación, ahora por `set_camera` | verde |
+| RF-13 (bulones sueltos con asas) | En `test_views_scene` (soluciones cerradas): `test_change_the_local_trend_and_plunge_of_a_direction_undo_local_direction`, `test_change_a_spot_bolt_moved_by_its_head_is_translated_and_keeps_its_direction_and_length`, `test_change_a_spot_bolt_moved_by_its_end_takes_that_trend_plunge_and_length` y `test_change_an_end_spot_bolt_moves_on_its_face_and_the_far_end_is_mirrored_back`. En `test_view3d_pages`: `test_change_rf13_move_spot_bolts_puts_a_red_head_and_a_blue_end_on_each_spot_bolt`, `test_change_rf13_letting_a_handle_go_moves_the_spot_bolt_in_one_step_and_dragging_gives_no_data` y `test_change_rf13_the_menu_of_a_spot_bolt_moves_edits_and_deletes_it`. En `test_views_window`: `test_rf13_edit_spot_bolts_lists_them_and_opens_their_dialog` | verde |
+| RF-16 (medida con asas y enganche) | `test_views_scene::test_change_a_measure_gives_the_components_along_the_local_axes_and_snaps_by_class`; en `test_view3d_pages`: `test_change_rf16_the_points_of_a_measure_have_handles_that_move_them_and_the_readout_follows` y `test_change_rf16_rule7_turning_off_the_snap_to_the_wedges_moves_the_point_a_click_takes` (regla 7); `test_views_window::test_change_rule3_the_snap_of_the_measure_is_a_submenu_of_view_and_in_the_menu_of_a_3d_view_while_measuring` | verde |
+| RF-18 (dato emergente de un bulón en 3D) | `test_view3d_pages::test_change_rf18_a_bolt_in_3d_has_its_data_tip_as_the_mode_says_and_can_be_chosen`: «Max», «Min» y «None» | verde |
+| Reglas 2, 3 y 9 | `test_i18n`, `test_actions`, `test_inventory` y `test_rules`, con las órdenes nuevas en «View», en el buscador y en el inventario | verde |
+
+**Capturas offscreen** (fuera del repositorio), con el Tutorial 01, un bulón suelto de perímetro y otro de frente, en
+inglés y español y en tema claro y oscuro:
+- asas de los bulones: la cabeza roja y el final azul, en los cuatro paneles;
+- medida A-B-C: A roja, B gris y C azul, con la lectura en español («Componentes A→B: ΔX …»);
+- eje de 80°: el alzado se rotula «Perfil».
+
+Un hallazgo durante las capturas, ya corregido en la spec (decisión 44): con el color de selección del tema claro, el
+asa de B se confundía con la azul del final, así que pasa a gris.
+
+La revisión con pantalla (arrastrar de verdad las asas con el ratón) queda para la propietaria, como la de la spec.
+Los arrastres de los tests emiten las señales de OGR-CoreBlock (`handle_moved` y `handle_released`); OGR-CoreBlock
+prueba en su suite el gesto del ratón que las emite.
+
+Un detalle de OGR-CoreBlock visto en las capturas en español, que no es de este cambio: el rótulo «ARRIBA» del cubo de
+orientación y de los ejes no cabe en su caja.

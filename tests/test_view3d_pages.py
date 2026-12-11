@@ -135,6 +135,33 @@ def test_rf6_redrawing_after_a_change_of_colour_keeps_the_cameras_and_a_new_geom
         assert not math.isclose(canvas.camera("perspective").distance, camera.distance)
 
 
+def test_change_rf13_editing_a_bolt_keeps_the_cameras_and_the_cameras_are_set_through_the_view():
+    """Change of 2026-12-11, decision 41: the view frames again only when what it frames changes; a camera is set with
+    the public ``set_camera`` of OGR-CoreBlock (remembered for «Previous View»)."""
+
+    from _reference import SUPPORT_TUTORIAL_POINTS
+
+    from ogr_infrablock.gui.view3d_pages import set_camera
+
+    start, _ = SUPPORT_TUTORIAL_POINTS
+    with program() as app:
+        window = _window(app)
+        widget = _widget(window)
+        canvas = widget.canvas
+        before = canvas.camera("perspective").copy()
+        camera = before.copy()
+        camera.distance *= 3.0
+        set_camera(canvas, "perspective", camera)
+        assert math.isclose(canvas.camera("perspective").distance, camera.distance)
+        assert canvas.camera("perspective") is not camera  # the view keeps its own copy
+        window.run("support_add", kind="spot_bolts", item={"point": list(start), "length": 4.0})
+        window.recompute()
+        assert any(b.key[0] == "spot" for b in window.scene().bolts)
+        assert math.isclose(canvas.camera("perspective").distance, camera.distance)
+        remembered = canvas.history("perspective").pop()  # the camera before the one set is kept for «Previous View»
+        assert remembered is not None and math.isclose(remembered.distance, before.distance)
+
+
 def test_rf2_the_panels_are_named_plan_perspective_front_and_side_in_both_languages():
     from ogr_coreblock.ui.view3d.overlay import panel_name
     from ogr_ui.i18n import set_language
@@ -223,6 +250,42 @@ def test_rf13_the_bolts_drawn_follow_their_visibility_and_those_that_act_go_with
         assert shown == sum(1 for b in window.scene().bolts if b.wedge is not None and b.failure == failure)
         window.set_bolt_failure("compression" if failure != "compression" else "shear")
         assert layers() == {}
+
+
+def test_change_rf18_a_bolt_in_3d_has_its_data_tip_as_the_mode_says_and_can_be_chosen():
+    """Change of 2026-12-11, decision 45: the tip of a bolt in 3D is that of the designers and, on «Max», the wedge it
+    acts on and its mode of failure; with «None», no tips. Decision 43: the bolts can be chosen."""
+
+    from _reference import SUPPORT_TUTORIAL_POINTS
+    from ogr_ui.data_tip_mode import DataTipMode
+
+    from ogr_infrablock.gui.bolt_info import FAILURE_TEXTS
+    from ogr_infrablock.gui.wedge_fields import wedge_title
+
+    start, end = SUPPORT_TUTORIAL_POINTS
+    with program() as app:
+        window = _window(app)
+        window.run("support_add", kind="patterns", item={"start": list(start), "end": list(end), "length": 5.0,
+                                                         "in_plane_spacing": 1.5, "out_of_plane_spacing": 2.5})
+        window.recompute()
+        widget = _widget(window)
+
+        def tied():
+            key, layer = next((s.key, s) for s in widget.data().segments if s.key.startswith("bolts"))
+            return layer, widget.bolt_layers[key]
+
+        layer, bolts = tied()
+        assert layer.pickable and len(layer.tips) == len(bolts) == len(layer.starts)
+        bolt = bolts[0]
+        lines = layer.tips[0].splitlines()
+        assert lines[0] == "Bolt: Bolt Property 1" and lines[1] == "Length: 5.000 m" and lines[2].startswith("Spacing: ")
+        wedge = wedge_title(window.scene().wedge(bolt.wedge).data)
+        assert lines[3] == f"Acting on {wedge} · failure: {FAILURE_TEXTS[bolt.failure]}"
+        app.set_data_tip_mode(DataTipMode.MINIMUM)
+        assert tied()[0].tips[0] == "Bolt: Bolt Property 1"
+        app.set_data_tip_mode(DataTipMode.NONE)
+        assert tied()[0].tips is None
+        app.set_data_tip_mode(DataTipMode.MAXIMUM)
 
 
 def test_rf14_the_slider_separates_the_wedges_and_the_roof_wedge_falls_straight_down():
@@ -584,3 +647,230 @@ def test_rf15_the_animation_moves_the_wedges_out_and_back_turns_the_perspective_
         qapp().processEvents()
         assert window.animation_dialog is None  # closed and gone: its timer with it
         del timer
+
+
+# ------------------------------------------------------------ change of 2026-12-11: handles (RF-13, RF-16)
+
+
+def _with_spot_bolts(app):
+    window = _window(app)
+    window.run("support_add", kind="spot_bolts", item={"point": [277.5, 310.0], "length": 4.0})
+    centre = np.mean(np.asarray(QUICK_START_SECTION, dtype=float), axis=0)
+    window.run("support_add", kind="end_spot_bolts", item={"point": [float(centre[0]), float(centre[1])],
+                                                           "end": "far"})
+    window.recompute()
+    return window
+
+
+def test_change_rf13_move_spot_bolts_puts_a_red_head_and_a_blue_end_on_each_spot_bolt():
+    from PySide6.QtCore import Qt
+    from PySide6.QtTest import QTest
+
+    from ogr_infrablock.gui.view3d_pages import HANDLE_END, HANDLE_START
+
+    with program() as app:
+        window = _with_spot_bolts(app)
+        widget = _widget(window)
+
+        def layers():
+            return {s.key: s for s in widget.data().segments}
+
+        assert "spots" not in layers() and widget.data().handles == ()
+        action = window.actions_by_key["move_spot_bolts"]
+        assert action.isEnabled() and action.isCheckable()
+        action.trigger()
+        assert window.moving_spots() and action.isChecked()
+        spots = layers()["spots"]
+        assert len(spots.starts) == 2 and spots.block is None and spots.pickable
+        assert not any(b.key[0] in ("spot", "end_spot") for key in layers() if key != "spots"
+                       for b in widget.bolt_layers.get(key, []))
+        handles = {h.key: h for h in widget.data().handles}
+        assert sorted(handles) == ["spotend0", "spotend1", "spothead0", "spothead1"]
+        head, end = handles["spothead0"], handles["spotend0"]
+        assert head.constraint == "surface" and head.surface == "excavation" and head.colour == HANDLE_START
+        assert head.ends == (("spots", 0, "start"), ("spots", 0, "end"))
+        assert end.constraint == "free" and end.ends == (("spots", 0, "end"),) and end.colour == HANDLE_END
+        face = handles["spothead1"]  # the end bolt slides on the plane of its face
+        assert face.constraint == "plane" and np.allclose(np.abs(face.plane_normal), np.abs(window.scene().frame[2]))
+        # Escape ends the mode, and the handles go
+        QTest.keyClick(widget.canvas, Qt.Key.Key_Escape)
+        assert not window.moving_spots() and not action.isChecked() and widget.data().handles == ()
+
+
+def test_change_rf13_letting_a_handle_go_moves_the_spot_bolt_in_one_step_and_dragging_gives_no_data():
+    with program() as app:
+        window = _with_spot_bolts(app)
+        widget = _widget(window)
+        window.actions_by_key["move_spot_bolts"].trigger()
+        frame = window.scene().frame
+        bolt = widget.bolt_layers["spots"][0]
+        data = widget.data()
+        # while it is dragged the status bar reads it, and the view keeps its data (new data would let it go)
+        end = bolt.start + 3.0 * (bolt.stop - bolt.start) / np.linalg.norm(bolt.stop - bolt.start)
+        widget.handle_moved.emit("spotend0", end)
+        assert window.dragging() and widget.data() is data
+        assert window.statusBar().currentMessage().startswith("Spot bolt 1: head (")
+        assert "length 3.000 m" in window.statusBar().currentMessage()
+        widget.handle_released.emit("spotend0", end)
+        assert not window.dragging()
+        spot = window.document.project.section("support").spot_bolts[0]
+        assert math.isclose(spot.length, 3.0) and spot.orientation.kind == "trend_plunge"
+        assert window.document.history.undo_name() == "Edit spot bolt"
+        # the head slides the bolt along the tunnel
+        bolt = widget.bolt_layers["spots"][0]
+        widget.handle_released.emit("spothead0", bolt.start + 2.0 * frame[2])
+        spot = window.document.project.section("support").spot_bolts[0]
+        assert math.isclose(spot.offset, 2.0) and math.isclose(spot.length, 3.0)
+        window.do_undo()
+        assert math.isclose(window.document.project.section("support").spot_bolts[0].offset, 0.0, abs_tol=1e-9)
+        # the head of an end bolt out of the section: why, and the bolt back where it was
+        before = window.document.project.section("support").end_spot_bolts[0]
+        bolt = widget.bolt_layers["spots"][1]
+        widget.handle_released.emit("spothead1", bolt.start + 100.0 * frame[0])
+        assert window.document.project.section("support").end_spot_bolts[0] == before
+        assert "must stay inside the section" in window.statusBar().currentMessage()
+        assert np.allclose(widget.data().segments[-1].starts[1], bolt.start)
+
+
+def test_change_rf13_the_menu_of_a_spot_bolt_moves_edits_and_deletes_it():
+    from PySide6.QtCore import QPoint
+    from ogr_coreblock.ui.view3d.camera import project
+
+    with program() as app:
+        window = _with_spot_bolts(app)
+        widget = _widget(window)
+        widget.show_view("side")
+        canvas = widget.canvas
+        canvas.resize(800, 600)
+        window.app.set_bolt_visibility("all")
+        window.view_state.wedges = "none"  # no wedge in front of the bolt
+        window.refresh()
+        view_input = next(v for v in window.view_inputs if v.widget is widget)
+
+        def menu_at(points) -> list[str]:
+            (x, y), = project(canvas.camera("single"), [np.mean(points, axis=0)], canvas.width(), canvas.height())[0]
+            view_input.context_menu(QPoint(round(x), round(y)))
+            return [a.text() for a in view_input.menu.actions() if a.text()]
+
+        layer = next(k for k, bolts in widget.bolt_layers.items() if any(b.key[0] == "end_spot" for b in bolts))
+        bolt = next(b for b in widget.bolt_layers[layer] if b.key[0] == "end_spot")
+        texts = menu_at([bolt.start, bolt.stop])
+        assert texts[:3] == ["Move Spot Bolts", "Edit End Spot Bolt 1...", "Delete End Spot Bolt 1"], texts
+        assert widget.segment_selection() is not None
+        view_input.menu.actions()[2].trigger()
+        assert window.document.project.section("support").end_spot_bolts == ()
+        assert window.document.history.undo_name() == "Delete support"
+        window.do_undo()
+        assert len(window.document.project.section("support").end_spot_bolts) == 1
+        # away from the bolts, the menu of the view as before
+        texts = menu_at([np.zeros(3) + 1e4 * window.scene().frame[0]])
+        assert not any("Spot Bolt 1" in t for t in texts) and "Move Spot Bolts" in texts  # decision 42: in it too
+
+
+def test_change_rf16_the_points_of_a_measure_have_handles_that_move_them_and_the_readout_follows():
+    from PySide6.QtCore import QPointF, Qt
+    from PySide6.QtTest import QTest
+    from ogr_coreblock.ui.view3d.camera import project
+
+    from ogr_infrablock.core.views.scene import measure
+    from ogr_infrablock.gui.view3d_pages import HANDLE_END, HANDLE_MIDDLE, HANDLE_START
+
+    with program() as app:
+        window = _window(app)
+        widget = _widget(window)
+        widget.show_view("plan")
+        canvas = widget.canvas
+        canvas.resize(800, 600)
+        window.actions_by_key["length_angles"].trigger()
+        roof = window.scene().wedge(8)
+        a, b, c = (np.asarray(roof.vertices[k], dtype=float) for k in (0, 1, 2))
+        window.measure_click(a)
+        assert widget.data().handles == ()  # one point: nothing to drag yet
+        window.measure_click(b)
+        handles = {h.key: h for h in widget.data().handles}
+        assert sorted(handles) == ["measureA", "measureB"]
+        assert handles["measureA"].colour == HANDLE_START and handles["measureB"].colour == HANDLE_END
+        assert handles["measureA"].snap == ("blocks", "surfaces", "segments")
+        window.measure_click(c)
+        handles = {h.key: h for h in widget.data().handles}
+        assert handles["measureB"].ends == (("measure", 0, "end"), ("measure", 1, "start"))
+        assert handles["measureB"].colour == HANDLE_MIDDLE and handles["measureC"].colour == HANDLE_END
+        # dragging B: the readout follows and the view keeps its data; let go, the measure has moved
+        camera = canvas.camera("single").copy()
+        data, before = widget.data(), window.measure_text()
+        moved = b + np.array([1.0, 0.5, -0.5])
+        widget.handle_moved.emit("measureB", moved)
+        expected = measure([a, moved, c], window.scene().frame)
+        assert widget.data() is data and window.measure_text() != before
+        assert f"{expected['length']:.3f} m" in window.view_panel.measure.text()
+        assert "Components A→B: ΔX " in window.measure_text()
+        widget.handle_cancelled.emit("measureB")
+        assert window.measure_text() == before
+        widget.handle_moved.emit("measureB", moved)
+        widget.handle_released.emit("measureB", moved)
+        assert np.allclose(window.view_state.measure[1], moved)
+        assert np.allclose(widget.data().segments[-1].starts[1], moved)
+        assert math.isclose(canvas.camera("single").scale, camera.scale)  # not framed again
+        # a click on a handle drags it and takes no point
+        (x, y), = project(canvas.camera("single"), [a], canvas.width(), canvas.height())[0]
+        QTest.mouseClick(canvas, Qt.MouseButton.LeftButton, Qt.KeyboardModifier.NoModifier, QPointF(x, y).toPoint())
+        assert len(window.view_state.measure) == 3
+        window.end_measure()
+
+
+def test_change_rf16_rule7_turning_off_the_snap_to_the_wedges_moves_the_point_a_click_takes():
+    from PySide6.QtCore import QPointF
+    from ogr_coreblock.ui.view3d.camera import project
+
+    from ogr_infrablock.gui.view3d_input import measure_point
+
+    with program() as app:
+        window = _window(app)
+        widget = _widget(window)
+        widget.show_view("plan")
+        canvas = widget.canvas
+        canvas.resize(800, 600)
+        window.actions_by_key["length_angles"].trigger()
+        vertex = window.scene().wedge(8).vertices[0]
+        (x, y), = project(canvas.camera("single"), [vertex], canvas.width(), canvas.height())[0]
+        near = QPointF(x + 3.0, y - 2.0)
+        assert np.allclose(measure_point(window, canvas, near), vertex)
+        action = window.actions_by_key["snap_wedges"]
+        assert action.isChecked() and action.isEnabled()
+        action.trigger()
+        assert "wedges" not in window.view_state.snap
+        assert not np.allclose(measure_point(window, canvas, near), vertex)
+        window.measure_click(vertex)
+        window.measure_click(vertex + 1.0)
+        assert all("blocks" not in h.snap for h in widget.data().handles)
+        action.trigger()
+        assert "wedges" in window.view_state.snap
+        window.end_measure()
+
+
+def test_change_rf2_from_70_degrees_of_plunge_the_front_is_named_side_and_the_plan_keeps_its_name():
+    from ogr_ui.i18n import set_language
+
+    with program() as app:
+        window = _window(app)
+        widget = _widget(window)
+        canvas = widget.canvas
+        assert widget.data().panel_names == {} and canvas.panel_title("front") == "Front"
+        window.run("excavation_set", trend=45.0, plunge=75.0)
+        window.recompute()
+        assert widget.data().panel_names == {"front": "Side"}
+        assert canvas.panel_title("front") == "Side" and canvas.panel_title("plan") == "Plan"
+        camera = canvas.camera("perspective").copy()
+        camera.distance *= 2.0
+        canvas.set_camera("perspective", camera)
+        set_language("es")
+        window.refresh()
+        assert canvas.panel_title("front") == "Perfil" and canvas.panel_title("plan") == "Planta"
+        assert math.isclose(canvas.camera("perspective").distance, camera.distance)  # the language does not frame
+        set_language("en")
+        window.run("excavation_set", trend=45.0, plunge=69.0)
+        window.recompute()
+        assert widget.data().panel_names == {}
+        window.run("settings_set", mode="shaft")  # a shaft is vertical whatever the plunge says
+        window.recompute()
+        assert widget.data().panel_names == {"front": "Side"}

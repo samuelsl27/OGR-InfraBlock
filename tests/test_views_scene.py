@@ -179,3 +179,120 @@ def test_the_axes_of_a_view_are_those_of_the_reference_program():
     assert view_axes(frame, [0.0, 0.0, -1.0]) == (0, 2)
     assert view_axes(frame, -frame[2]) == (0, 1)
     assert view_axes(frame, frame[0]) == (2, 1)
+
+
+# ------------------------------------------------------------ change of 2026-12-11: spot bolts moved (RF-13)
+
+
+def _with_spot_bolts(spot=(), end_spot=()):
+    from ogr_infrablock.core.support.model import Support
+
+    return quick_start().with_section("support", Support(spot_bolts=tuple(spot), end_spot_bolts=tuple(end_spot)))
+
+
+def _apply(project, kind: str, index: int, changes: dict):
+    """What ``support_edit`` does with ``changes`` (spec 009, RF-28), in the core."""
+
+    from ogr_infrablock.core.support.model import read_item, write_item
+
+    support = project.section("support")
+    items = list(support.items(kind))
+    data = write_item(items[index])
+    for key, value in changes.items():
+        data[key] = {**data[key], **value} if key == "orientation" else value
+    items[index] = read_item(kind, data, "item")
+    return project.with_section("support", support.with_items(kind, tuple(items)))
+
+
+def test_change_the_local_trend_and_plunge_of_a_direction_undo_local_direction():
+    from ogr_infrablock.core.support.layout import local_direction, local_trend_plunge
+
+    for trend, plunge in ((0.0, 0.0), (30.0, 20.0), (135.0, -40.0), (300.0, 75.0), (210.0, 0.0)):
+        t, p = local_trend_plunge(local_direction(trend, plunge))
+        assert math.isclose(t, trend, abs_tol=1e-9) and math.isclose(p, plunge, abs_tol=1e-9), (trend, plunge)
+    assert local_trend_plunge([0.0, -1.0, 0.0]) == (0.0, 90.0)
+    assert local_trend_plunge(3.0 * local_direction(30.0, 20.0)) == local_trend_plunge(local_direction(30.0, 20.0))
+
+
+def test_change_a_spot_bolt_moved_by_its_head_is_translated_and_keeps_its_direction_and_length():
+    from _reference import SUPPORT_TUTORIAL_POINTS
+
+    from ogr_infrablock.core.support.model import SpotBolt
+    from ogr_infrablock.core.views.spot import moved_spot_bolt, spot_segments
+
+    start, _ = SUPPORT_TUTORIAL_POINTS
+    project = _with_spot_bolts([SpotBolt(length=4.0, point=start)])
+    scene = _scene(project)
+    (bolt,) = spot_segments(project, scene)
+    assert bolt.kind == "spot_bolts" and math.isclose(np.linalg.norm(bolt.end - bolt.head), 4.0)
+    # along the axis: only the offset changes, and the «normal» becomes the trend and plunge it had
+    shift = 3.0 * scene.frame[2]
+    changes = moved_spot_bolt(project, scene, "spot_bolts", 0, bolt.head + shift, bolt.end + shift, True)
+    assert math.isclose(changes["offset"], 3.0) and changes["orientation"]["kind"] == "trend_plunge"
+    assert "length" not in changes
+    (moved,) = spot_segments(_apply(project, "spot_bolts", 0, changes), scene)
+    assert np.allclose(moved.head, bolt.head + shift) and np.allclose(moved.end, bolt.end + shift)
+    # to another segment of the perimeter: the bolt does not turn to its normal there
+    a, b = (np.asarray(v, dtype=float) for v in QUICK_START_SECTION[:2])
+    other = np.array([*(0.5 * (a + b)), 0.0]) @ scene.frame
+    changes = moved_spot_bolt(project, scene, "spot_bolts", 0, other, other + (bolt.end - bolt.head), True)
+    (moved,) = spot_segments(_apply(project, "spot_bolts", 0, changes), scene)
+    assert np.allclose(moved.head, other, atol=1e-9) and np.allclose(moved.end - moved.head, bolt.end - bolt.head)
+
+
+def test_change_a_spot_bolt_moved_by_its_end_takes_that_trend_plunge_and_length():
+    from _reference import SUPPORT_TUTORIAL_POINTS
+
+    from ogr_infrablock.core.support.layout import local_direction
+    from ogr_infrablock.core.support.model import SpotBolt
+    from ogr_infrablock.core.views.spot import moved_spot_bolt, spot_segments
+
+    start, _ = SUPPORT_TUTORIAL_POINTS
+    project = _with_spot_bolts([SpotBolt(length=4.0, point=start, out_of_plane_angle=10.0)])
+    scene = _scene(project)
+    (bolt,) = spot_segments(project, scene)
+    end = bolt.head + 3.0 * (local_direction(30.0, 20.0) @ scene.frame)
+    changes = moved_spot_bolt(project, scene, "spot_bolts", 0, bolt.head, end, False)
+    assert math.isclose(changes["orientation"]["trend"], 30.0) and math.isclose(changes["orientation"]["plunge"], 20.0)
+    assert math.isclose(changes["length"], 3.0) and changes["out_of_plane_angle"] == 0.0
+    (moved,) = spot_segments(_apply(project, "spot_bolts", 0, changes), scene)
+    assert np.allclose(moved.head, bolt.head) and np.allclose(moved.end, end)
+
+
+def test_change_an_end_spot_bolt_moves_on_its_face_and_the_far_end_is_mirrored_back():
+    from ogr_infrablock.core.support.model import EndSpotBolt
+    from ogr_infrablock.core.views.spot import moved_spot_bolt, spot_segments
+
+    centre = tuple(np.mean(np.asarray(QUICK_START_SECTION, dtype=float), axis=0))
+    project = _with_spot_bolts(end_spot=[EndSpotBolt(end="near", point=centre), EndSpotBolt(end="far", point=centre)])
+    scene = _scene(project)
+    for bolt in spot_segments(project, scene):
+        sideways = 0.5 * scene.frame[0]
+        changes = moved_spot_bolt(project, scene, bolt.kind, bolt.index, bolt.head + sideways, bolt.end + sideways, True)
+        assert set(changes) == {"point"} and np.allclose(changes["point"], [centre[0] + 0.5, centre[1]])
+        end = bolt.head + np.array([1.0, -2.0, 0.5]) @ scene.frame + 1.5 * (bolt.end - bolt.head)
+        changes = moved_spot_bolt(project, scene, bolt.kind, bolt.index, bolt.head, end, False)
+        moved = spot_segments(_apply(project, bolt.kind, bolt.index, changes), scene)[bolt.index]
+        assert np.allclose(moved.head, bolt.head) and np.allclose(moved.end, end), bolt.index
+    # out of the section, or the end at the head: why, and nothing to change
+    far = np.array([1000.0, 1000.0, 0.0]) @ scene.frame
+    bolt = spot_segments(project, scene)[0]
+    assert moved_spot_bolt(project, scene, bolt.kind, 0, far, far + bolt.end - bolt.head, True).code == "spot.outside"
+    assert moved_spot_bolt(project, scene, bolt.kind, 0, bolt.head, bolt.head, False).code == "spot.no_length"
+
+
+def test_change_a_measure_gives_the_components_along_the_local_axes_and_snaps_by_class():
+    from ogr_infrablock.core.excavation.frame import axes
+    from ogr_infrablock.core.views.scene import measure
+
+    frame = axes(45.0, 0.0)
+    a = np.array([1.0, 2.0, 3.0])
+    step = np.array([2.0, -1.0, 4.0])  # local
+    m = measure([a, a + step @ frame], frame)
+    assert np.allclose(m["components"], step) and math.isclose(m["length"], float(np.linalg.norm(step)))
+    scene = _scene(quick_start())
+    wedges = sum(len(w.vertices) for w in scene.wedges if w.drawable)
+    tube = len(scene.excavation[0])
+    assert len(scene.snap_points()) == wedges + tube + 2 * len(scene.bolts)
+    assert len(scene.snap_points({"wedges"})) == wedges and len(scene.snap_points({"excavation"})) == tube
+    assert len(scene.snap_points(set())) == 0

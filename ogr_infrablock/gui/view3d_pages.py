@@ -13,7 +13,7 @@ faces (RF-17); the measure (RF-16).
 Four pages use it: «3D Wedge View» (four panels), «Multi Perspective» (one perspective per wedge), «End Wedges» (the
 two end wedges) and «Front, Perspective» (the front and a perspective side by side). A page gives its data to its views
 again only when something changed, and frames them again only when the geometry changed (decision 33); a camera is
-changed through the public camera of OGR-CoreBlock (``canvas.camera``, decision 13).
+set with the public ``set_camera`` of OGR-CoreBlock (decisions 13 and 41).
 """
 
 from __future__ import annotations
@@ -25,6 +25,7 @@ from PySide6.QtCore import QEvent, QObject, Qt, Signal
 from PySide6.QtGui import QColor
 from PySide6.QtWidgets import QGridLayout, QHBoxLayout, QLabel, QSizePolicy, QSplitter, QVBoxLayout, QWidget
 
+from ogr_ui.data_tip_mode import DataTipMode
 from ogr_ui.i18n import tr
 from ogr_ui.themes import theme_color
 
@@ -36,9 +37,18 @@ from ogr_infrablock.gui.wedge_fields import fs_text, wedge_number, wedge_title
 CLIP_GREY = "#9e9e9e"
 #: the width of a bolt, in pixels
 BOLT_WIDTH = 2.5
-#: the views of OGR-CoreBlock whose cameras a page keeps
-CAMERA_KEYS = ("single", "plan", "perspective", "front", "side")
 #: the choices of «Wedge Visibility» (RF-12, decision 18)
+#: the classes of vertices a measure snaps to (decision 44) and those of the 3D view of OGR-CoreBlock they are
+SNAP_CLASSES = {"wedges": "blocks", "excavation": "surfaces", "bolts": "segments"}
+#: the colours of the handles: red at the start, blue at the end, as the reference program's cubes (decision 42)
+HANDLE_START, HANDLE_END = "#d62728", "#1f77b4"
+#: the handle of the vertex B of a measure of three points: grey, told apart from both ends in the two themes (the
+#: selection colour of the light theme is a blue like the end's) [SIN FUENTE]
+HANDLE_MIDDLE = "#8c8c8c"
+#: from this plunge the front is named «Side» (decision 47; the help: «If the plunge is 70 degrees to 90 degrees»)
+STEEP_PLUNGE = 70.0
+#: the sources of the spot bolts in the result «bolts» (spec 009)
+SPOT_SOURCES = ("spot", "end_spot")
 WEDGE_VISIBILITY = ("all", "perimeter", "end", "below_design", "chosen", "none")
 WEDGE_VISIBILITY_TEXTS = {"all": "All Wedges", "perimeter": "Perimeter Wedges", "end": "End Wedges",
                           "below_design": "FS < Design", "chosen": "Chosen Wedges", "none": "No Wedges"}
@@ -56,7 +66,8 @@ def grey(colour: str) -> str:
 class ViewState:
     """What a window shows of the 3D views and is not saved (decisions 18, 21): which wedges, the mode of failure of
     the bolts shown, the separation, the contours, whether the cameras of «Multi Perspective» are linked, the
-    measure."""
+    measure; whether the spot bolts have their handles (change of 2026-12-11, decision 42) and what the measure snaps
+    to (decision 44: ``wedges``, ``excavation``, ``bolts``)."""
 
     wedges: str = "all"
     chosen: set = field(default_factory=set)
@@ -67,6 +78,8 @@ class ViewState:
     mesh: bool = False
     linked: bool = True
     measure: list = field(default_factory=list)
+    moving_spots: bool = False
+    snap: set = field(default_factory=lambda: set(SNAP_CLASSES))
 
 
 def shown_wedge(wedge, state: ViewState, design_fs: float) -> bool:
@@ -123,10 +136,11 @@ def face_colours(wedge, colour: str, joint_colours: bool, grayscale: bool) -> tu
     return tuple(out)
 
 
-def view_data(host, scene, state: ViewState, numbers=None, title: str = "", tip=None, contours=()):
+def view_data(host, scene, state: ViewState, numbers=None, title: str = "", tip=None, contours=(), layers=None):
     """The ``View3DData`` of ``scene`` for ``host`` (the window: its display options, its bolt visibility) with the
     visibility of ``state``; ``numbers``, the wedges this view draws (None: all); ``tip(wedge)`` the data tip of a
-    wedge; ``contours``, the faces with contours (:func:`contour_layers`)."""
+    wedge; ``contours``, the faces with contours (:func:`contour_layers`); ``layers``, a dictionary filled with the
+    bolts (``BoltSegment``) of each layer of bolts, in the order of its segments."""
 
     from ogr_coreblock.ui.view3d import Block3D, Segments3D, Surface3D, View3DData
 
@@ -170,27 +184,116 @@ def view_data(host, scene, state: ViewState, numbers=None, title: str = "", tip=
     visibility = host.app.bolt_visibility()
     tied: dict[int, list] = {}
     loose = []
+    moving = state.moving_spots and numbers is None and scene.excavation is not None
     for bolt in scene.bolts:
         if not bolt_shown(bolt, visibility, state.bolt_failure):
             continue
+        if moving and bolt.key[0] in SPOT_SOURCES:
+            continue  # drawn by the layer of the handles (decision 42)
         if bolt.wedge is not None:
             if bolt.wedge in shown_numbers:
                 tied.setdefault(bolt.wedge, []).append(bolt)
         elif numbers is None:
             loose.append(bolt)
-    for number, bolts in tied.items():
-        segments.append(Segments3D(f"bolts{number}", tr("Bolts"), [b.start for b in bolts], [b.stop for b in bolts],
+    from ogr_infrablock.gui.data_tips import bolt_tip
+
+    handles = []
+    tips_on = host.app.data_tip_mode() is not DataTipMode.NONE
+
+    def bolt_layer(key: str, bolts: list, block: str | None = None) -> None:
+        # change of 2026-12-11: a bolt is chosen with a click (decision 43) and has its data tip (decision 45)
+        segments.append(Segments3D(key, tr("Bolts"), [b.start for b in bolts], [b.stop for b in bolts],
                                    tuple(paint(properties.get(b.property, "#000000")) for b in bolts), BOLT_WIDTH,
-                                   block=block_key(number)))
+                                   block=block, pickable=True,
+                                   tips=tuple(bolt_tip(host, b) for b in bolts) if tips_on else None))
+        if layers is not None:
+            layers[key] = list(bolts)
+
+    for number, bolts in tied.items():
+        bolt_layer(f"bolts{number}", bolts, block_key(number))
     if loose:
-        segments.append(Segments3D("bolts", tr("Bolts"), [b.start for b in loose], [b.stop for b in loose],
-                                   tuple(paint(properties.get(b.property, "#000000")) for b in loose), BOLT_WIDTH))
+        bolt_layer("bolts", loose)
+    if moving:
+        spots = spot_bolts_drawn(host.document.project, scene)
+        if spots:
+            bolt_layer("spots", spots)
+            handles += spot_handles(scene, spots)
     if len(state.measure) >= 2:
         points = np.asarray(state.measure, dtype=float)
         segments.append(Segments3D("measure", tr("Measure"), points[:-1], points[1:], theme_color("accent"), 3.0))
+        handles += measure_handles(len(points), state.snap)
     trend = host.document.project.section("excavation").trend
     fields = tuple(layer["field"] for layer in contours if layer["number"] in shown_numbers)
-    return View3DData(tuple(blocks), tuple(surfaces), tuple(segments), (), fields, trend, title)
+    return View3DData(tuple(blocks), tuple(surfaces), tuple(segments), (), fields, trend, title, tuple(handles),
+                      panel_names(host.document.project))
+
+
+def panel_names(project) -> dict:
+    """Decision 47 (change of 2026-12-11; the help of the reference program, «Naming of Orthogonal Views»: from 70° of
+    plunge «the "front" view becomes the "top" view»): the panel that looks along a steep axis is the plan here, which
+    keeps its name; the front looks sideways and is named «Side», as the reference's two «Side»."""
+
+    from ogr_infrablock.core.excavation.model import axis_of
+
+    _trend, plunge = axis_of(project)
+    return {"front": tr("Side")} if abs(plunge) >= STEEP_PLUNGE else {}
+
+
+def spot_bolts_drawn(project, scene) -> list:
+    """The spot bolts as ``BoltSegment`` of the scene, drawn from the model (decision 42), keyed as the result keys them
+    (source, item, 0, 0, end)."""
+
+    from ogr_infrablock.core.views.scene import BoltSegment
+    from ogr_infrablock.core.views.spot import spot_segments
+
+    support = project.section("support")
+    out = []
+    for spot in spot_segments(project, scene):
+        if spot.kind == "spot_bolts":
+            key = ("spot", spot.index, 0, 0, None)
+        else:
+            key = ("end_spot", spot.index, 0, 0, support.end_spot_bolts[spot.index].end)
+        out.append(BoltSegment(key, spot.property, spot.head, spot.end, None, None,
+                               float(np.linalg.norm(spot.end - spot.head))))
+    return out
+
+
+def measure_handles(count: int, snap) -> list:
+    """Decision 44: a handle on each point of a measure of ``count`` (2 or 3) points, which snaps to the classes of
+    ``snap``: A red, the last blue, and B, with three points, grey, the end of AB and the start of BC."""
+
+    from ogr_coreblock.ui.view3d import Handle3D
+
+    classes = tuple(core for name, core in SNAP_CLASSES.items() if name in snap)
+    out = [Handle3D("measureA", (("measure", 0, "start"),), snap=classes, colour=HANDLE_START)]
+    if count == 2:
+        out.append(Handle3D("measureB", (("measure", 0, "end"),), snap=classes, colour=HANDLE_END))
+    else:
+        out.append(Handle3D("measureB", (("measure", 0, "end"), ("measure", 1, "start")), snap=classes,
+                            colour=HANDLE_MIDDLE))
+        out.append(Handle3D("measureC", (("measure", 1, "end"),), snap=classes, colour=HANDLE_END))
+    return out
+
+
+def spot_handles(scene, spots) -> list:
+    """Decision 42: for each spot bolt of the layer «spots», its head handle (red), which moves both its ends, on the
+    excavation (a bolt of the perimeter) or on the plane of its face (a bolt of an end), and its end handle (blue),
+    free."""
+
+    from ogr_coreblock.ui.view3d import Handle3D
+
+    out = []
+    axis = np.asarray(scene.frame, dtype=float)[2]
+    for k, bolt in enumerate(spots):
+        both = (("spots", k, "start"), ("spots", k, "end"))
+        if bolt.key[0] == "spot":
+            out.append(Handle3D(f"spothead{k}", both, constraint="surface", surface="excavation",
+                                colour=HANDLE_START))
+        else:
+            out.append(Handle3D(f"spothead{k}", both, constraint="plane", plane_point=bolt.start,
+                                plane_normal=axis, colour=HANDLE_START))
+        out.append(Handle3D(f"spotend{k}", (("spots", k, "end"),), colour=HANDLE_END))
+    return out
 
 
 def hidden_keys(scene, state: ViewState, design_fs: float, numbers=None) -> tuple[str, ...]:
@@ -206,36 +309,23 @@ def hidden_keys(scene, state: ViewState, design_fs: float, numbers=None) -> tupl
     return tuple(out)
 
 
-# ------------------------------------------------------------ cameras (decision 13)
+# ------------------------------------------------------------ cameras (decisions 13 and 41)
 
 
 def set_camera(canvas, key: str, camera, remember: bool = True) -> None:
-    """Put ``camera`` in panel ``key`` of ``canvas`` (the object OGR-CoreBlock gives with ``canvas.camera``), keeping
-    the one before in its history."""
+    """Make ``camera`` the camera of panel ``key`` of ``canvas`` with the public ``set_camera`` of OGR-CoreBlock
+    (v0.1.3; change of 2026-12-11, decision 41), the one before kept for «Previous View» if ``remember``; a panel the
+    canvas does not have now is left alone."""
 
-    current = canvas.camera(key)
-    if current is None:
+    if canvas.camera(key) is None:
         return
-    if remember:
-        canvas.history(key).push(current.copy())
-    current.focal, current.direction, current.up = camera.focal.copy(), camera.direction.copy(), camera.up.copy()
-    current.distance, current.parallel, current.scale = camera.distance, camera.parallel, camera.scale
-    current.angle, current.view = camera.angle, camera.view
-    canvas.update()
-    canvas.view_changed.emit()
-
-
-def cameras_of(canvas) -> dict:
-    return {key: canvas.camera(key).copy() for key in CAMERA_KEYS if canvas.camera(key) is not None}
+    canvas.set_camera(key, camera, remember)
 
 
 def give_data(widget, data, refit: bool) -> None:
-    """Give ``data`` to ``widget``; without ``refit`` the cameras stay as the user left them (decision 33)."""
+    """Give ``data`` to ``widget``; without ``refit`` the cameras stay as the user left them (decisions 33 and 41)."""
 
-    saved = {} if refit else cameras_of(widget.canvas)
-    widget.set_data(data)
-    for key, camera in saved.items():
-        set_camera(widget.canvas, key, camera, remember=False)
+    widget.set_data(data, keep_cameras=not refit)
 
 
 def perspective_key(widget) -> str:
@@ -300,6 +390,7 @@ class View3DPage(QWidget):
         self.views: list = []
         self._geometry_key = None
         self._look_key = None
+        self._scene = None
 
     def state(self) -> ViewState:
         return self.host.view_state
@@ -320,30 +411,40 @@ class View3DPage(QWidget):
         host, state = self.host, self.state()
         return (host.display(), host.app.bolt_visibility(), state.bolt_failure, state.contour, state.mesh,
                 tuple(sorted((k, repr(v.to_dict())) for k, v in state.settings.items())),
-                tuple(tuple(p) for p in np.asarray(state.measure, dtype=float).tolist()),
+                tuple(tuple(p) for p in np.asarray(state.measure, dtype=float).tolist()), state.moving_spots,
+                tuple(sorted(state.snap)),
                 tuple(f.key for f in host.wedge_fields()), host.app.data_tip_mode(), current_language(),
                 current_theme(), tuple(self.numbers_of(k) and tuple(sorted(self.numbers_of(k)))
                                        for k in range(len(self.views))))
 
     def refresh(self, force: bool = False) -> None:
-        """Give each view its data when something changed, and frame it again only when the geometry did (decision
-        33); the visibility and the separation are options of the views."""
+        """Give each view its data when something changed, and frame it again only when what it frames did
+        (decisions 33 and 41: a bolt moved keeps the cameras); the visibility and the separation are options of the
+        views."""
 
         scene = self.host.scene()
-        geometry = (scene, self._layout_key(scene))
-        refit = force or self._geometry_key is None or geometry[0] is not self._geometry_key[0] or \
-            geometry[1] != self._geometry_key[1]
+        geometry = (scene.framing(), self._layout_key(scene))
+        refit = force or self._geometry_key is None or geometry != self._geometry_key
         look = self.look(scene)
-        if refit or look != self._look_key:
+        if refit or look != self._look_key or scene is not self._scene:
             contours = self.host.contour_layers(scene)
             for index, widget in enumerate(self.views):
+                layers: dict = {}
                 data = view_data(self.host, scene, self.state(), self.numbers_of(index), self.title_of(index, scene),
-                                 self.host.wedge_tip, contours)
+                                 self.host.wedge_tip, contours, layers)
+                widget.bolt_layers = layers  # which bolt each segment is (decision 43)
                 give_data(widget, data, refit)
-        self._geometry_key, self._look_key = geometry, look
+        self._geometry_key, self._look_key, self._scene = geometry, look, scene
         self.apply_options()
         self.after_refresh(scene)
         self.refreshed.emit()
+
+    def redraw(self) -> None:
+        """Give the views their data again without framing them (a handle let go that changed nothing puts its
+        segments back, decision 42)."""
+
+        self._look_key = None
+        self.refresh()
 
     def apply_options(self) -> None:
         """RF-12, RF-14: the wedges hidden and the separation of the window in each view."""

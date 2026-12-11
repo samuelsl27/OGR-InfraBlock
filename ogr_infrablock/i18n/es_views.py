@@ -7,6 +7,10 @@ from __future__ import annotations
 ES: dict[str, str] = {
     # the messages of the core (RF-19, RF-21, RF-24, RF-25)
     "{path}: a whole number from {minimum} to {maximum}": "{path}: un número entero de {minimum} a {maximum}",
+    "The head of an end spot bolt must stay inside the section: the bolt is back where it was":
+        "La cabeza de un bulón suelto de frente debe quedar dentro de la sección: el bulón vuelve a su sitio",
+    "The end of a bolt cannot be at its head: the bolt is back where it was":
+        "El final de un bulón no puede estar en su cabeza: el bulón vuelve a su sitio",
     "{path}: a {kind} has {count} points": "{path}: {kind} tiene {count} puntos",
     "There is no annotation {number}: there are {count}": "No hay anotación {number}: hay {count}",
     "Nothing to change: give the points, the text, the style, the decimals, the image or whether it is hidden":
@@ -133,6 +137,7 @@ ES: dict[str, str] = {
     "Length: {length}": "Longitud: {length}",
     "Spacing: {in_plane} × {out_of_plane}": "Separación: {in_plane} × {out_of_plane}",
     "Acting on wedges: {count} · failure: {modes}": "Actúa en cuñas: {count} · rotura: {modes}",
+    "Acting on {wedge} · failure: {mode}": "Actúa en {wedge} · rotura: {mode}",
     # the animation (RF-15)
     "Animation...": "Animación...",
     "The wedges moving out of the excavation and back, and the perspective turning":
@@ -237,8 +242,32 @@ ES: dict[str, str] = {
         "Otra ventana del proyecto con la estereográfica o las vistas 3D, junto a esta",
     "Bring this window of views to the front": "Trae al frente esta ventana de vistas",
     "{project} — {view}": "{project} — {view}",
-    "Move Spot Bolts...": "Mover bulones sueltos...",
     "Move Spot Bolts": "Mover bulones sueltos",
+    "Handles on the spot bolts in the 3D views: the red head slides the bolt, the blue end turns and stretches it":
+        "Asas en los bulones sueltos de las vistas 3D: la cabeza roja desliza el bulón y el final azul lo gira y lo "
+        "alarga",
+    "Edit Spot Bolts...": "Editar bulones sueltos...",
+    # the front of a steep axis (decision 47), as the side of OGR-CoreBlock
+    "Side": "Perfil",
+    "Measure Snap": "Enganche de la medida",
+    "Snap to Wedges": "Enganchar a las cuñas",
+    "Snap to Excavation": "Enganchar a la excavación",
+    "Snap to Bolts": "Enganchar a los bulones",
+    "The measure snaps to the vertices of the wedges": "La medida se engancha a los vértices de las cuñas",
+    "The measure snaps to the vertices of the excavation and of the surfaces":
+        "La medida se engancha a los vértices de la excavación y de las superficies",
+    "The measure snaps to the ends of the bolts": "La medida se engancha a los extremos de los bulones",
+    "Components A→B: ΔX {dx}, ΔY {dy}, ΔZ {dz} {unit}": "Componentes A→B: ΔX {dx}, ΔY {dy}, ΔZ {dz} {unit}",
+    "Edit Spot Bolt {number}...": "Editar el bulón suelto {number}...",
+    "Delete Spot Bolt {number}": "Borrar el bulón suelto {number}",
+    "Edit End Spot Bolt {number}...": "Editar el bulón suelto de frente {number}...",
+    "Delete End Spot Bolt {number}": "Borrar el bulón suelto de frente {number}",
+    "Drag the red head of a spot bolt to slide it, its blue end to turn and stretch it (Esc ends)":
+        "Arrastra la cabeza roja de un bulón suelto para deslizarlo y su final azul para girarlo y alargarlo (Esc "
+        "termina)",
+    "{bolt}: head ({x}, {y}, {z}) {unit} · length {length} {unit} · trend / plunge {trend}° / {plunge}°":
+        "{bolt}: cabeza ({x}, {y}, {z}) {unit} · longitud {length} {unit} · trend / plunge {trend}° / {plunge}°",
+    "Edit Spot Bolts": "Editar bulones sueltos",
     "The spot bolts of the perimeter and of the ends: their point, offset, orientation and length":
         "Los bulones sueltos del perímetro y de los frentes: su punto, desfase, orientación y longitud",
     "There are no spot bolts: add one in a support designer":
