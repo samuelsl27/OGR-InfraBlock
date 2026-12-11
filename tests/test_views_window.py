@@ -353,3 +353,28 @@ def test_change_rule3_the_snap_of_the_measure_is_a_submenu_of_view_and_in_the_me
         view_input.context_menu(QPoint(5, 5))
         assert all(window.actions_by_key[k] in view_input.menu.actions() for k in keys)
         window.end_measure()
+
+
+# ------------------------------------------------------------ change of 2026-12-11 (2): the order of the rulers (T29)
+
+
+def test_change2_rule3_rule7_the_rulers_are_an_order_of_view_grey_with_its_reason():
+    from ogr_infrablock.gui.view3d_pages import ViewState
+
+    assert ViewState().rulers  # on when a window opens (decision 51)
+    with program() as app:
+        window = app.new_project()
+        action = window.actions_by_key["rulers_3d"]
+        assert not action.isEnabled() and action.statusTip() == "Only in a 3D view"
+        window.set_view("wedges3d")
+        page = window.current_page()
+        assert action.isEnabled() and action.isChecked() and page.views[0].options().show_rulers
+        action.trigger()  # rule 7: off, the rulers leave the drawing
+        assert not window.view_state.rulers and not page.views[0].options().show_rulers
+        action.trigger()
+        assert page.views[0].options().show_rulers
+        window.run("excavation_set", plunge=30.0)
+        window.recompute()
+        assert not action.isEnabled() and action.statusTip() == (
+            "The axis plunges 30°: a ruler would not give the coordinate; the status bar does")
+        assert not page.views[0].options().show_rulers

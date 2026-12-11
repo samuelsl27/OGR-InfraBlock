@@ -80,6 +80,7 @@ class ViewState:
     measure: list = field(default_factory=list)
     moving_spots: bool = False
     snap: set = field(default_factory=lambda: set(SNAP_CLASSES))
+    rulers: bool = True  # change of 2026-12-11 (2), decision 51: the rulers of the orthogonal panels
 
 
 def shown_wedge(wedge, state: ViewState, design_fs: float) -> bool:
@@ -224,8 +225,38 @@ def view_data(host, scene, state: ViewState, numbers=None, title: str = "", tip=
         handles += measure_handles(len(points), state.snap)
     trend = host.document.project.section("excavation").trend
     fields = tuple(layer["field"] for layer in contours if layer["number"] in shown_numbers)
+    origin, unit, axes = ruler_data(host, scene)
     return View3DData(tuple(blocks), tuple(surfaces), tuple(segments), (), fields, trend, title, tuple(handles),
-                      panel_names(host.document.project))
+                      panel_names(host.document.project), ruler_origin=origin, ruler_unit=unit, ruler_axes=axes)
+
+
+#: change of 2026-12-11 (2), decision 50: the rulers are drawn with the axis within this of horizontal or vertical (°)
+RULER_PLUNGE = 5.0
+
+
+def ruler_data(host, scene) -> tuple:
+    """Decision 49: the origin, the unit and the axes of the rulers: the global origin (the local coordinates of the status
+    bar are ``frame @ point``, RF-8), the length unit of the project and the local axes X, Y, Z of spec 003."""
+
+    from ogr_coreblock.units import Quantity
+
+    units = host.units()
+    unit = (units.shown(1.0, Quantity.LENGTH), units.symbol(Quantity.LENGTH))
+    frame = np.asarray(scene.frame, dtype=float)
+    return (0.0, 0.0, 0.0), unit, tuple((name, tuple(frame[k])) for k, name in enumerate("XYZ"))
+
+
+def rulers_reason(project) -> str:
+    """Decision 50: why the rulers cannot be drawn ("" when they can): an axis more than 5° from horizontal or vertical,
+    whose ruler would not give the coordinate."""
+
+    from ogr_infrablock.core.excavation.model import axis_of
+
+    _trend, plunge = axis_of(project)
+    if abs(plunge) <= RULER_PLUNGE or abs(plunge) >= 90.0 - RULER_PLUNGE:
+        return ""
+    return tr("The axis plunges {plunge}°: a ruler would not give the coordinate; the status bar does").format(
+        plunge=f"{abs(plunge):g}")
 
 
 def panel_names(project) -> dict:
@@ -322,10 +353,31 @@ def set_camera(canvas, key: str, camera, remember: bool = True) -> None:
     canvas.set_camera(key, camera, remember)
 
 
-def give_data(widget, data, refit: bool) -> None:
-    """Give ``data`` to ``widget``; without ``refit`` the cameras stay as the user left them (decisions 33 and 41)."""
+#: the views whose camera follows the azimuth of the front (OGR-CoreBlock 015, ``view_direction``)
+TURNING_VIEWS = ("plan", "front", "side", "perspective")
 
+
+def give_data(widget, data, refit: bool) -> None:
+    """Give ``data`` to ``widget``; without ``refit`` the cameras stay as the user left them (decisions 33 and 41).
+
+    Change of 2026-12-11 (2), decision 53: when the trend of the axis changes, the plan, the front, the side and the
+    perspective look again along the new axis, as they do when the view is made (the front along the tunnel)."""
+
+    from ogr_coreblock.ui.view3d.camera import standard
+
+    # the trend the cameras look along (OGR-CoreBlock makes them on its first, empty data, looking North)
+    oriented = getattr(widget, "oriented_trend", None)
     widget.set_data(data, keep_cameras=not refit)
+    if oriented is not None and abs(oriented - data.front_trend) <= 1e-9:
+        return
+    widget.oriented_trend = data.front_trend
+    canvas = widget.canvas
+    for key in ("plan", "front", "side", "perspective", "single"):
+        camera = canvas.camera(key)
+        if camera is None or camera.view not in TURNING_VIEWS:
+            continue
+        w, h = canvas._panel_size(key)
+        set_camera(canvas, key, standard(camera.view, data.front_trend, canvas.frame_points(), w, h), remember=False)
 
 
 def perspective_key(widget) -> str:
@@ -415,7 +467,8 @@ class View3DPage(QWidget):
                 tuple(sorted(state.snap)),
                 tuple(f.key for f in host.wedge_fields()), host.app.data_tip_mode(), current_language(),
                 current_theme(), tuple(self.numbers_of(k) and tuple(sorted(self.numbers_of(k)))
-                                       for k in range(len(self.views))))
+                                       for k in range(len(self.views))),
+                host.document.project.units)  # change of 2026-12-11 (2): the unit of the rulers
 
     def refresh(self, force: bool = False) -> None:
         """Give each view its data when something changed, and frame it again only when what it frames did
@@ -456,9 +509,11 @@ class View3DPage(QWidget):
             state = self.state()
             # RF-17: with contours, the triangles are the edges of the view («Show triangles»)
             edges = state.mesh if state.contour != "none" else True
+            # change of 2026-12-11 (2), decisions 50, 51: the rulers, as the window says and the axis allows
+            rulers = state.rulers and not rulers_reason(self.host.document.project)
             options = replace(widget.options(), hidden=hidden_keys(scene, state, design_fs, numbers),
                               separation=state.separation, opacity=self.host.display().excavation_opacity,
-                              show_edges=edges)
+                              show_edges=edges, show_rulers=rulers)
             widget.set_options(options)
 
     def _layout_key(self, scene) -> tuple:

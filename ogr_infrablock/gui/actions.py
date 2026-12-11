@@ -150,6 +150,9 @@ ACTIONS: tuple[ActionSpec, ...] = (
     ActionSpec("show_all_wedges", "Show All Wedges", "view", "", "Show every wedge in the 3D views"),
     ActionSpec("animation", "Animation...", "view", "",
                "The wedges moving out of the excavation and back, and the perspective turning"),
+    # change of 2026-12-11 (2) of spec 011 (decision 51): the rulers of the orthogonal panels in the local axes
+    ActionSpec("rulers_3d", "Rulers in Orthogonal Views", "view", "",
+               "Rulers along the local axes X, Y, Z in the plan, the front and the side", checkable=True),
     ActionSpec("length_angles", "Length & Angles", "view", "",
                "Measure in 3D the length between two points of the wedges and the angle with a third", checkable=True),
     # change of 2026-12-11 (decision 44): what the measure snaps to, in the submenu «Measure Snap» of «View»

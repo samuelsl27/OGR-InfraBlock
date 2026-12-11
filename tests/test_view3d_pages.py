@@ -874,3 +874,52 @@ def test_change_rf2_from_70_degrees_of_plunge_the_front_is_named_side_and_the_pl
         window.run("settings_set", mode="shaft")  # a shaft is vertical whatever the plunge says
         window.recompute()
         assert widget.data().panel_names == {"front": "Side"}
+
+
+# ------------------------------------------------------------ change of 2026-12-11 (2): the rulers (T28)
+
+
+def test_change2_rf6_the_rulers_take_the_local_axes_the_unit_of_the_project_and_only_a_level_or_vertical_axis():
+    """Decisions 49, 50: the rulers number the local axes of spec 003 (those of the status bar), in the length unit of the
+    project, and are drawn with the axis within 5° of horizontal or vertical."""
+
+    with program() as app:
+        window = _window(app)
+        widget = _widget(window)
+        data = widget.data()
+        frame = np.asarray(window.scene().frame, dtype=float)
+        assert [name for name, _ in data.ruler_axes] == ["X", "Y", "Z"]
+        assert np.allclose([vector for _, vector in data.ruler_axes], frame)
+        assert np.allclose(data.ruler_origin, 0.0) and data.ruler_unit == (1.0, "m")
+        assert widget.options().show_rulers  # the quick-start tutorial: trend 45, plunge 0
+        window.apply_settings({"units": "imperial_psf"})
+        assert math.isclose(widget.data().ruler_unit[0], 1 / 0.3048) and widget.data().ruler_unit[1] == "ft"
+        window.run("excavation_set", plunge=30.0)
+        window.recompute()
+        assert not widget.options().show_rulers
+        window.run("excavation_set", plunge=4.0)
+        window.recompute()
+        assert widget.options().show_rulers
+        window.run("settings_set", mode="shaft")  # a shaft is vertical whatever the plunge says
+        window.recompute()
+        assert widget.options().show_rulers
+
+
+def test_change2_the_front_looks_along_the_axis_and_turns_with_it_so_every_orthogonal_panel_has_its_rulers():
+    """Decision 53 (anomaly found with the rulers): the cameras of OGR-CoreBlock are made on its first, empty data,
+    looking North; the front must look along the tunnel (decision 9), and turn when the trend does."""
+
+    from ogr_coreblock.ui.view3d.camera import view_direction
+
+    with program() as app:
+        window = _window(app)
+        canvas = _widget(window).canvas
+        for key in ("plan", "front", "side"):
+            camera = canvas.camera(key)
+            assert np.allclose(camera.direction, view_direction(key, 45.0)[0], atol=1e-9), key
+            assert canvas.has_rulers(camera), key
+        window.run("excavation_set", trend=120.0)
+        window.recompute()
+        front = canvas.camera("front")
+        assert np.allclose(front.direction, view_direction("front", 120.0)[0], atol=1e-9)
+        assert all(canvas.has_rulers(canvas.camera(k)) for k in ("plan", "front", "side"))

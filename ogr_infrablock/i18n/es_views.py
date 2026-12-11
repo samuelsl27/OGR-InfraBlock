@@ -312,4 +312,10 @@ ES: dict[str, str] = {
     "Y dimension": "una cota de Y",
     "angle dimension": "una cota de ángulo",
     "axes": "unos ejes",
+    # change of 2026-12-11 (2): the rulers of the orthogonal panels
+    "Rulers in Orthogonal Views": "Reglas en las vistas ortogonales",
+    "Rulers along the local axes X, Y, Z in the plan, the front and the side":
+        "Reglas a lo largo de los ejes locales X, Y, Z en la planta, el alzado y el perfil",
+    "The axis plunges {plunge}°: a ruler would not give the coordinate; the status bar does":
+        "El eje tiene una inmersión de {plunge}°: una regla no daría la coordenada; la barra de estado sí",
 }

@@ -169,3 +169,17 @@ Riesgos:
 - **Arrastres en vistas de «Cuña a cuña».** Cada perspectiva es una vista con sus datos: las asas salen en todas las que
   dibujan los bulones sueltos (ninguna: esas vistas solo dibujan los bulones de su cuña). El modo es útil en «Vista
   3D», «Cuñas de frente» y «Frontal y perspectiva».
+
+## Cambio del 2026-12-11 (2): las reglas (RF-6; decisiones 49 a 52)
+
+| Decisión | Alternativa descartada y por qué | RF |
+|---|---|---|
+| **Datos de las reglas** (`gui/view3d_pages.py`, `view3d_data`): `ruler_origin` (0, 0, 0), `ruler_axes` = (("X", frame[0]), ("Y", frame[1]), ("Z", frame[2])) de `scene.frame` y `ruler_unit` = (metros a la unidad de longitud del proyecto, su símbolo). | Pasar otro origen: la barra de estado da `frame @ punto`; las reglas deben decir lo mismo. | RF-6 |
+| **Cuándo se dibujan** (`rulers_allowed(project)`): plunge del eje que calcula (`axis_of`) ≤ 5° o ≥ 85°; `apply_options` pone `show_rulers` = la orden de la ventana y eso. | Dibujarlas siempre: decisión 50. | RF-6 |
+| **La orden** (`gui/actions.py`, `views_window.py`): `rulers_3d`, marcable, en «View» con las órdenes 3D; `ViewState.rulers` (encendida); gris fuera de 3D o con el eje inclinado, con su motivo. | Una preferencia guardada del usuario: la referencia no la guarda y la ventana ya guarda así su estado 3D (decisión 18). | RF-6 |
+
+| **Las cámaras siguen el trend** (`give_data`, decisión 53): la vista guarda el trend al que miran sus cámaras (`oriented_trend`); con los primeros datos y cuando cambia, `set_camera(clave, standard(vista, trend, …), remember=False)` para la planta, el alzado, el perfil y la perspectiva. | Comparar con los datos de antes: los primeros datos reales no se distinguen de los vacíos con que OGR-CoreBlock hace las cámaras. | RF-6, RF-7 |
+
+Tests: `test_view3d_pages.py` (datos, `show_rulers`, cámaras que siguen el trend) y `test_views_window.py` (la orden, su
+motivo y la regla 7). Riesgo:
+ninguno nuevo; sin `ruler_axes` la `v0.1.4` dibuja como la `v0.1.3`.

@@ -18,6 +18,11 @@
 > La propietaria pidió el 2026-12-11 redactar spec, plan y tareas del cambio e implementarlo entero. Implementado y
 > validado el mismo día (T19 a T27; `tasks.md`, «Validación del cambio del 2026-12-11»). Las decisiones 41 a 48 y las
 > capturas quedan para su revisión.
+>
+> **Cambio del 2026-12-11 (2)**: OGR-CoreBlock publicó la `v0.1.4` (su RF-38: las reglas toman el signo y el nombre de
+> los ejes del programa), fijada aquí en el commit `4449d97`. La propietaria pidió seguir con el aviso: las reglas de
+> los paneles ortogonales entran (RF-6 cambiado; decisiones 49 a 53; tareas T28 a T30). La decisión 53 corrige una
+> anomalía de esta spec hallada con las reglas: el alzado no seguía el trend del eje.
 
 ## Dependencias
 
@@ -163,8 +168,10 @@ se dice qué muestran en una excavación.
 - **RF-6** (ubicuo): EL SISTEMA mostrará en la vista 3D cuatro paneles —planta, perspectiva, alzado y perfil— con la
   excavación translúcida a lo largo de las cuñas, las superficies del terreno y de truncamiento extruidas, las cuñas
   opacas en su color con su número («8», «8s» escalada) junto al vértice, las cuñas de frente en los extremos, la
-  flecha del norte, el cubo de orientación y los ejes (decisiones 9 a 12). Las reglas de los paneles ortogonales esperan
-  a que OGR-CoreBlock las numere en los ejes locales del programa (decisión 46, cambio del 2026-12-11).
+  flecha del norte, el cubo de orientación y los ejes (decisiones 9 a 12), y reglas en los paneles ortogonales con el
+  nombre y el signo de los ejes locales X, Y, Z y en la unidad de longitud del proyecto, que se encienden y apagan con
+  «Rulers in Orthogonal Views»/«Reglas en las vistas ortogonales» (menú «View»; encendidas por defecto) y solo se
+  dibujan con el eje horizontal o vertical a 5° (decisiones 49 a 52, cambio del 2026-12-11 (2)).
 - **RF-7** (ubicuo): EL SISTEMA permitirá maximizar un panel (doble clic) y volver a los cuatro, girar, desplazar y
   acercar en cada uno, «Zoom All»/«Encuadrar todo», «Previous View»/«Vista anterior», cada una de las cuatro vistas
   sola, «Reset Rotation»/«Restablecer el giro» y «North Up»/«Norte arriba» en la perspectiva, desde el menú «View» y
@@ -327,9 +334,7 @@ deshacen).
 - Los widgets de estereográfica y 3D en sí (OGR-CoreBlock 014 y 015).
 - Diseñadores (spec 009), gráfico del eje (spec 013), vista de probabilidad e histogramas (spec 012).
 - Vídeo de la animación; exportar la geometría 3D a DXF (la ayuda lo tiene; puede ir con la 014).
-- Reglas en los paneles ortogonales 3D: las de OGR-CoreBlock `v0.1.3` numeran a lo largo de la pantalla y darían −Z
-  en la planta y el perfil; esperan a que numeren en los ejes del programa (decisión 46, devuelto a OGR-CoreBlock).
-  Lo demás que pedía la decisión 36 llegó con la `v0.1.3` y entra con el cambio del 2026-12-11.
+- Reglas en los paneles ortogonales 3D con un eje inclinado más de 5° (decisión 50): su cifra no sería la coordenada.
 - El ángulo de la medida en el plano de cada panel ortogonal (la ayuda «Length and Angle Measurement»): la ayuda no dice
   hacia dónde crece desde el eje horizontal de cada vista **[SIN FUENTE]** (decisión 44). Enganchar las asas de un
   bulón suelto (la referencia no lo hace) y mover con asas un bulón de una malla.
@@ -670,7 +675,8 @@ formato: lo nuevo son órdenes y estados de la ventana, no del proyecto.
     and orientation»). Cada bulón dibujado lleva su texto (`Segments3D.tips`), el mismo que en los diseñadores (009,
     `support_tip`). «Min» da su propiedad. «Max» suma su longitud, el espaciado de su malla y, para el que actúa sobre
     una cuña, esa cuña y su modo de rotura. Con «None», ninguno (`tips=None`). La medida no lleva dato emergente.
-46. **Reglas de los paneles ortogonales: todavía no** (RF-6; anomalía de OGR-CoreBlock, regla 6).
+46. **Reglas de los paneles ortogonales: todavía no** (RF-6; anomalía de OGR-CoreBlock, regla 6). *Sustituida por la
+    decisión 49 con la `v0.1.4` (cambio del 2026-12-11 (2)).*
     - **Por qué no encajan.** Las reglas de la `v0.1.3` numeran «a lo largo del eje horizontal (abajo) y vertical
       (izquierda) de la pantalla», desde `ruler_origin` y en `ruler_unit`. Con las cámaras de la `v0.1.3` y los ejes
       locales de la 003 (túnel de trend 0 y plunge 0, comprobado el 2026-12-11), la pantalla de cada panel va así:
@@ -705,6 +711,45 @@ formato: lo nuevo son órdenes y estados de la ventana, no del proyecto.
     panel (47) y la cámara (41). Las reglas (46) vuelven a OGR-CoreBlock, y con ellas el reparto de los nombres (47),
     en la sección «Respuesta de OGR InfraBlock» de
     `../../Promps/2026_12_11_coreblock_avisa_infrablock_v0.1.3.md`.
+
+## Cambio del 2026-12-11 (2): las reglas en los ejes del programa (OGR-CoreBlock `v0.1.4`)
+
+OGR-CoreBlock aprobó y publicó su RF-38 (la `v0.1.4`, compatible), con el que respondió a la decisión 46. Fijada aquí en
+el commit `4449d97` (suite: 896 pasados, 0 fallos). La propietaria pidió el 2026-12-11 seguir con el aviso. Cambia RF-6.
+No cambia el formato.
+
+[PROPUESTO 2026-12-11, con su evidencia. Para la revisión de la propietaria.]
+
+49. **Las reglas, en los ejes locales** (RF-6; sustituye a la decisión 46). La vista recibe los ejes de la 003
+    (`ruler_axes`: «X», «Y», «Z» con los vectores de `scene.frame`, en globales), el origen global (el de las coordenadas
+    locales de la barra de estado, RF-8: `frame @ punto`) y la unidad de longitud del proyecto (`ruler_unit`: el factor
+    de metros a ella y su símbolo). Cada regla toma el eje más alineado con su borde, con su signo y su nombre: con un
+    túnel de trend 0 y plunge 0, la planta da X abajo y Z a la izquierda creciendo hacia abajo, el alzado X e Y, el perfil
+    Z (creciendo hacia la izquierda) e Y; lo mismo que la barra de estado y la referencia («3D Coordinates»: «Top view X,
+    Z … Front view X, Y … Side view Z, Y»). Los nombres «X», «Y», «Z» no se traducen.
+50. **Solo con el eje horizontal o vertical (a 5°)** (era la duda que el aviso deja al programa). La cifra de una regla
+    es la distancia a lo largo de su borde: con el eje inclinado θ, el eje local que va con él no está en el plano de la
+    pantalla y la cifra se queda en cos θ de la coordenada (a 10°, un 1,5 % menos por metro, según el aviso). Hasta 5° el
+    error es de un 0,4 % (cos 5° = 0,996); por encima, la regla diría una coordenada que no es. Por eso las reglas se
+    dibujan con plunge ≤ 5° o ≥ 85° (un pozo es 90°); en otro caso la orden está en gris con su motivo («The axis
+    plunges {plunge}°: a ruler would not give the coordinate; the status bar does»). La barra de estado da siempre la
+    coordenada exacta (RF-8). Alternativa descartada: dibujarlas a cualquier plunge con un aviso: una regla con el
+    nombre «Z (m)» que no da Z no se corrige con un texto aparte.
+51. **La orden** (regla 3). «Rulers in Orthogonal Views» es una orden marcable de «View», en el grupo de las de la vista
+    3D, gris fuera de una vista 3D, como las demás (B6). Es una preferencia de la ventana (`view_state`), no del
+    proyecto: encendida al abrir. La orden propia del menú contextual de OGR-CoreBlock (`show_rulers`) dice lo mismo, y
+    la ventana la sigue (regla 7: apagarla quita las reglas del dibujo).
+52. **Lo que vuelve a OGR-CoreBlock.** Nada de las reglas. Se responde al aviso con el commit de la `v0.1.4`, el
+    resultado de la suite y estas decisiones (en la sección «Respuesta de OGR InfraBlock (2)» de
+    `../../Promps/2026_12_11_coreblock_avisa_infrablock_v0.1.3.md`).
+53. **Anomalía de esta spec (regla 6), hallada con las reglas: el alzado no miraba a lo largo del túnel.** Las cámaras
+    de OGR-CoreBlock se hacen con sus primeros datos, vacíos, y miran al Norte; después la vista solo las encuadra
+    («each looking where it looked»). Así el alzado miraba al Norte con cualquier trend, en contra de la decisión 9 (el
+    alzado a lo largo del eje, como la referencia), y las reglas del alzado y el perfil no salían (OGR-CoreBlock solo
+    las dibuja en un panel que mira como su vista). Se corrige: con los primeros datos, y cada vez que cambia el trend,
+    la planta, el alzado, el perfil y la perspectiva vuelven a su vista con el trend nuevo (`standard` de OGR-CoreBlock,
+    sin guardarlas en «Previous View»); lo demás que cambia sigue sin mover las cámaras (decisión 41). Una perspectiva
+    girada por el usuario vuelve a la de inicio al cambiar el trend: el modelo entero ha girado.
 
 ## Dudas abiertas
 

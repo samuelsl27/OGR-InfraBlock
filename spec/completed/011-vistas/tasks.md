@@ -183,3 +183,31 @@ prueba en su suite el gesto del ratón que las emite.
 
 Un detalle de OGR-CoreBlock visto en las capturas en español, que no es de este cambio: el rótulo «ARRIBA» del cubo de
 orientación y de los ejes no cabe en su caja.
+
+Cambio del 2026-12-11 (2) (RF-6; decisiones 49 a 52), con OGR-CoreBlock `v0.1.4`, pedido por la propietaria tras su
+aviso.
+
+- [x] **T28** Las reglas en los datos de la vista 3D: ejes locales, origen y unidad; encendidas solo con plunge ≤ 5° o
+  ≥ 85° — RF-6
+  - Hecho cuando: `test_view3d_pages.py` (los ejes son los de `scene.frame`, la unidad la del proyecto, `show_rulers`
+    con plunge 0, 90 y no con 30) en verde.
+- [x] **T29** La orden «Rulers in Orthogonal Views» en «View», gris con su motivo; regla 7; inventario y textos — RF-6
+  - Hecho cuando: `test_views_window.py` (la orden apaga y enciende las reglas de cada vista, gris fuera de 3D y con un
+    eje inclinado, con su motivo), `test_actions.py`, `test_inventory.py` y `test_i18n.py` en verde.
+- [x] **T30** Validación del cambio y respuesta a OGR-CoreBlock — RF-6
+  - Hecho cuando: la suite entera en verde, capturas en los dos idiomas y temas, y la respuesta escrita en el aviso.
+
+## Validación del cambio del 2026-12-11 (2)
+
+Con OGR-CoreBlock `v0.1.4` (fijada en `4449d97`). Suite entera: **Passed: 899  Failed: 0** (3 tests nuevos).
+
+| RF | Test que lo cubre | Resultado |
+|---|---|---|
+| RF-6 (reglas en los ejes locales; decisiones 49, 50) | `test_view3d_pages::test_change2_rf6_the_rulers_take_the_local_axes_the_unit_of_the_project_and_only_a_level_or_vertical_axis`: ejes de `scene.frame` llamados X, Y, Z, origen 0, unidad del proyecto (m y ft), encendidas con plunge 0, 4° y en un pozo, apagadas con 30° | verde |
+| RF-6 (la orden; decisión 51; reglas 3 y 7) | `test_views_window::test_change2_rule3_rule7_the_rulers_are_an_order_of_view_grey_with_its_reason`: gris fuera de 3D y con 30° con su motivo; apagarla quita las reglas | verde |
+| RF-6, RF-7 (las cámaras siguen el trend; decisión 53) | `test_view3d_pages::test_change2_the_front_looks_along_the_axis_and_turns_with_it_so_every_orthogonal_panel_has_its_rulers` | verde |
+
+Capturas offscreen (fuera del repositorio) del Tutorial 01 (trend 45, plunge 0) en inglés y español, claro y oscuro: la
+planta numera X abajo (250–290 m) y Z a la izquierda creciendo hacia abajo; el alzado mira a lo largo del túnel y numera
+X e Y con las cifras de la sección (264,5–277,5 m, 303–320 m); el perfil numera Z creciendo hacia la izquierda e Y. Lo
+mismo que la barra de estado (RF-8).

@@ -242,6 +242,12 @@ class ViewsWindow:
             self._measuring = False
             self.view_state.measure = []
         self.actions_by_key["length_angles"].setChecked(self.measuring())
+        # change of 2026-12-11 (2), decisions 50, 51: the rulers, grey out of a 3D view or with an inclined axis
+        from ogr_infrablock.gui.view3d_pages import rulers_reason
+
+        tilted = rulers_reason(self.document.project)
+        gate(self.actions_by_key["rulers_3d"], three_d and not tilted, why if not three_d else tilted)
+        self.actions_by_key["rulers_3d"].setChecked(state.rulers and not tilted)
         mode = self.app.data_tip_mode()
         for key, value in (("data_tips_max", DataTipMode.MAXIMUM), ("data_tips_min", DataTipMode.MINIMUM),
                            ("data_tips_none", DataTipMode.NONE)):
@@ -599,6 +605,13 @@ class ViewsWindow:
             self.animation_dialog = dialog
         self.animation_dialog.show()
         self.animation_dialog.raise_()
+
+    def do_rulers_3d(self, on: bool) -> None:
+        """Decision 51 (change of 2026-12-11 (2)): the rulers of the orthogonal panels on or off."""
+
+        self.view_state.rulers = bool(on)
+        self._apply_view_options()
+        self._show_views()
 
     def do_length_angles(self, on: bool) -> None:
         """RF-16: measure in the 3D views (decision 23); Escape, or the command again, ends."""

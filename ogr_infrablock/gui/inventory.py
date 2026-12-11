@@ -93,6 +93,7 @@ INVENTORY: dict[str, Entry] = {
     "reset_translation": Entry(interface_only="moves the wedges drawn, not the project"),
     "show_all_wedges": Entry(interface_only="changes what the view shows, not the project"),
     "animation": Entry(interface_only="moves the wedges drawn and the view, not the project"),
+    "rulers_3d": Entry(interface_only="changes what the 3D views draw, not the project"),
     "length_angles": Entry(interface_only="measures what is drawn; wedges_get gives the faces measured"),
     "contour_options": Entry(("wedge_stress_get", "wedge_water_get")),
     "display_options": Entry(("display_set",)),
