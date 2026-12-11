@@ -290,6 +290,35 @@ MESSAGES: dict[str, str] = {
     "probabilistic.no_property": "{path}: there is no {area} property «{key}»",
     "probabilistic.location": "Give one place: segments, or an end wedge",
     "probabilistic.serial": "The calculation could not use several processes ({reason}): it ran in one",
+    # spec 013: the orientation of the tunnel
+    "orientation.whole": "{path}: must be a whole number from {minimum} to {maximum}",
+    "orientation.angle": "{path}: must be an angle from {minimum}° to {maximum}°",
+    "orientation.empty_range": "{path}: the maximum must be greater than the minimum, {minimum}°",
+    "orientation.wide_range": "{path}: the range can span {span}° at most",
+    "orientation.no_name": "{path}: a datum of the user needs a name",
+    "orientation.name_taken": "{path}: the name «{name}» is already a datum",
+    "orientation.shaft_trend": "In a vertical shaft only the trend is swept: the plunge is 90°",
+    "orientation.failed_points": "{count} points of the sweep could not be computed: they count as points without "
+                                 "wedges",
+    "orientation.serial": "The sweep could not use several processes ({reason}): it ran in one",
+    "orientation.one_combination": "There are three joints: one combination only",
+    "orientation.no_result": "The sweep of orientations has not been computed: compute it in the plot of the axis or "
+                             "in the analyzer of orientations",
+    "orientation.no_datum": "{path}: there is no datum «{name}»",
+    "orientation.unreachable": "In {count} points a wedge cannot reach the design factor of safety with any pressure: "
+                               "they have no maximum pressure",
+    "orientation.invalid_points": "In {count} points the datum of the user gives no real value (a division by zero, "
+                                  "the root of a negative number): they have no value",
+    "orientation.not_advised": "With every combination this list is of each combination apart: another combination "
+                               "of the same orientation may need more pressure or have a lower factor of safety. The "
+                               "plot of the axis with the worst combination gives the orientation that needs least",
+    "orientation.cannot_write": "{name} cannot be written: {reason}",
+    "expression.empty": "{path}: the expression is empty",
+    "expression.syntax": "{path}: the expression is not valid at character {position}: {detail}",
+    "expression.name": "{path}: «{name}» is not a datum (character {position})",
+    "expression.function": "{path}: «{name}» is not a function of the list (character {position})",
+    "expression.not_allowed": "{path}: «{what}» is not allowed in an expression (character {position})",
+    "expression.arguments": "{path}: {name} takes {count} arguments",
     # the API (RF-35)
     "api.no_project": "There is no open project «{project_id}»",
     "api.unsaved": "The project has unsaved changes",

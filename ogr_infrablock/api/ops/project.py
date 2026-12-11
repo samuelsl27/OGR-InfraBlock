@@ -35,6 +35,10 @@ def project_summary(workspace: Workspace, project_id: str) -> dict:
         if result is not None and result.data is not None and state is State.CURRENT:
             if ANALYSES[key].may_be_long:  # spec 012: its samples are asked for apart (probabilistic_get, …)
                 entry["summary"] = {k: result.data[k] for k in ("samples", "seed", "method") if k in result.data}
+                if key == "orientation":  # spec 013: its points are asked for apart (orientation_plot, …)
+                    entry["summary"] = {"axis": result.data["axis"], "trends": len(result.data["trends"]),
+                                        "plunges": len(result.data["plunges"]),
+                                        "combinations": len(result.data["combinations"])}
             else:
                 entry["data"] = dict(result.data)
         results[key] = entry

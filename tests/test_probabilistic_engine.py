@@ -119,9 +119,11 @@ def test_rf9_the_registered_analysis_computes_when_ticked_with_its_own_fingerpri
     assert results[KEY].model_fingerprint == fingerprint(project)
     document = Document(project)
     document.store(compute(project))
-    assert document.states() == {"wedges": State.CURRENT, KEY: State.CURRENT}
+    states = document.states()  # spec 013 registers the sweep of orientations on demand: it is not computed here
+    assert {k: states[k] for k in ("wedges", KEY)} == {"wedges": State.CURRENT, KEY: State.CURRENT}
     document.edit("Probabilistic settings", with_probabilistic(project, samples=8))
-    assert document.states() == {"wedges": State.CURRENT, KEY: State.STALE}
+    states = document.states()
+    assert {k: states[k] for k in ("wedges", KEY)} == {"wedges": State.CURRENT, KEY: State.STALE}
     # deterministic (unticked): the probabilistic result is not computed
     plain = with_probabilistic(project, on=False)
     assert KEY not in compute(plain)

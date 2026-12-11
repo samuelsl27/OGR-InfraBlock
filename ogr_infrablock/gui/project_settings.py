@@ -92,6 +92,8 @@ class AnalysisPage(QWidget):
         self.types: dict[str, QComboBox] = {}
         form = QFormLayout()
         for key, analysis in ANALYSES.items():
+            if analysis.on_demand:  # spec 013: a tool the user runs has no box
+                continue
             if not analysis.default_on:
                 combo = QComboBox()
                 combo.setObjectName("analysis_type")
@@ -104,7 +106,7 @@ class AnalysisPage(QWidget):
         layout.addWidget(QLabel(tr("Analyses to compute:")))
         self.boxes: dict[str, QCheckBox] = {}
         for key, analysis in ANALYSES.items():
-            if analysis.default_on:
+            if analysis.default_on and not analysis.on_demand:
                 box = QCheckBox(tr(analysis.name))
                 self.boxes[key] = box
                 layout.addWidget(box)
@@ -437,7 +439,8 @@ class ProjectSettingsDialog(QDialog):
         self.ok.setToolTip(first)
 
     def restore_factory(self) -> None:
-        values = {**FACTORY, "analyses": {key: analysis.default_on for key, analysis in ANALYSES.items()}}
+        values = {**FACTORY, "analyses": {key: analysis.default_on for key, analysis in ANALYSES.items()
+                                          if not analysis.on_demand}}
         for page in self.pages:
             page.set_values(values)
         self._check()

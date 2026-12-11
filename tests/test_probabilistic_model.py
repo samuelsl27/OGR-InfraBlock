@@ -184,7 +184,7 @@ def test_rf26_a_file_of_version_11_opens_deterministic_without_variables():
     data = Path(__file__).resolve().parent / "data"
     loaded = fileformat.from_bytes((data / "format_v11.ogrib").read_bytes(), UNIT_KEYS)
     project = loaded.project
-    assert loaded.converted_from == 11 and fileformat.CURRENT_VERSION == 12
+    assert loaded.converted_from == 11 and fileformat.CURRENT_VERSION >= 12  # spec 013 raised it to 13
     assert project.section("settings").analyses["probabilistic"] is False
     assert project.section("probabilistic") == Probabilistic()
     joints = project.section("joints")

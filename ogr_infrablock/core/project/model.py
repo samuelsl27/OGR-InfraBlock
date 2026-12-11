@@ -15,6 +15,7 @@ from typing import Any, Mapping
 from ogr_infrablock.core.excavation.model import ANALYSIS, EXCAVATION
 from ogr_infrablock.core.joints.model import JOINTS
 from ogr_infrablock.core.messages import FieldError
+from ogr_infrablock.core.orientation.model import ORIENTATION
 from ogr_infrablock.core.probabilistic.model import PROBABILISTIC
 from ogr_infrablock.core.project.sections import SECTIONS, register
 from ogr_infrablock.core.section.boundaries import BOUNDARIES
@@ -30,7 +31,8 @@ from ogr_infrablock.core.wedges.options import FILTER, SCALING
 # and the data of the excavation; spec 004, the joints; spec 006, the surfaces and planes that bound the wedges;
 # spec 007, the grid of water pressures; spec 008, the field stress; spec 009, the support; spec 010, the limits of
 # the scaling of the wedges and the filters of modes and codes; spec 011, the display options and the annotations; spec
-# 012, the settings of the probabilistic analysis and the variables of the support and the field stress
+# 012, the settings of the probabilistic analysis and the variables of the support and the field stress; spec 013, the
+# settings of the sweep of orientations and of the plot of the axis
 register(SECTION)
 register(ANALYSIS)
 register(EXCAVATION)
@@ -43,6 +45,7 @@ register(SCALING)
 register(FILTER)
 register(VIEWS_PART)
 register(PROBABILISTIC)
+register(ORIENTATION)
 
 
 @dataclass(frozen=True)
@@ -84,10 +87,11 @@ def default_project(units: str, user_defaults: Mapping[str, Any] | None = None) 
         for key, data in user_defaults.items():
             if key == "settings" and isinstance(data, Mapping) and isinstance(data.get("analyses"), Mapping):
                 # spec 012: defaults stored before an analysis was registered get its box as it starts
-                from ogr_infrablock.core.project.compute import ANALYSES
+                from ogr_infrablock.core.project.compute import ANALYSES, boxed_analyses
 
-                data = {**data, "analyses": {**{k: a.default_on for k, a in ANALYSES.items()},
-                                             **{k: v for k, v in data["analyses"].items() if k in ANALYSES}}}
+                boxed = boxed_analyses()
+                data = {**data, "analyses": {**{k: ANALYSES[k].default_on for k in boxed},
+                                             **{k: v for k, v in data["analyses"].items() if k in boxed}}}
             if key in SECTIONS and key != "units":
                 try:
                     sections[key] = SECTIONS[key].read(data, f"defaults.{key}")

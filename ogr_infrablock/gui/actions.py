@@ -124,6 +124,19 @@ ACTIONS: tuple[ActionSpec, ...] = (
     ActionSpec("probability_view", "Probability View", "view", "Ctrl+0",
                "The section with a bar on each segment: the support pressure, depth, weight, factor of safety or "
                "probability of failure of the probabilistic analysis", checkable=True),
+    # spec 013, RF-10, RF-11, RF-14: the plot of the axis (Ctrl+9, the shortcut of the reference program), how it is
+    # drawn and the orientation of its least and largest values (also in its context menu)
+    ActionSpec("tunnel_axis_plot", "Tunnel Axis Plot", "view", "Ctrl+9",
+               "A datum of the wedges against the trend and the plunge of the axis: contours, 3D bars or a curve",
+               checkable=True),
+    ActionSpec("axis_plot_contours", "Contour View", "view", "",
+               "The plot of the axis as contours over the trend and the plunge", checkable=True),
+    ActionSpec("axis_plot_bars", "Chart View", "view", "", "The plot of the axis as 3D bars, turned with the mouse",
+               checkable=True),
+    ActionSpec("axis_plot_minimum", "Go to Minimum", "view", "",
+               "Put the axis of the model at the orientation of the least value of the plot"),
+    ActionSpec("axis_plot_maximum", "Go to Maximum", "view", "",
+               "Put the axis of the model at the orientation of the largest value of the plot"),
     ActionSpec("end_near", "Near End Wedge", "view", "",
                "Show the wedge of the near end (the roof in a shaft) in the end support designer", checkable=True),
     ActionSpec("end_far", "Far End Wedge", "view", "",
@@ -207,6 +220,18 @@ ACTIONS: tuple[ActionSpec, ...] = (
                "seen in the excavation"),
     ActionSpec("failure_mode_filter", "Failure Mode Filter...", "analysis", "",
                "Leave out the wedges of the failure modes or joint codes you choose"),
+    # spec 013, RF-3, RF-6, RF-10, RF-17, RF-19: the orientation of the tunnel, in «Analysis» as in the reference program
+    ActionSpec("tunnel_orientation_analyzer", "Tunnel Orientation Analyzer...", "analysis", "",
+               "The orientations of the axis and the combinations that give the least or the largest value of a datum",
+               separator_before=True),
+    ActionSpec("axis_plot_settings", "Tunnel Axis Plot Settings...", "analysis", "",
+               "The trends and plunges swept, the wedges, the combinations and the alignment drawn over the plot"),
+    ActionSpec("axis_plot_user_data", "Axis Plot User Data...", "analysis", "",
+               "Data of your own for the plot and the analyzer: expressions of the data of the wedges"),
+    ActionSpec("compute_orientations", "Compute Orientations", "analysis", "",
+               "Sweep the orientations of the axis: the wedges of each one, in the background"),
+    ActionSpec("export_axis_plot", "Export Axis Plot Data...", "analysis", "",
+               "The datum of the plot in every orientation, to a CSV file"),
     # spec 005: every datum of every wedge (RF-22); Ctrl+I, the shortcut of the reference program
     ActionSpec("wedge_info", "Wedge Information...", "analysis", "Ctrl+I",
                "Every datum of every wedge in a table you can copy", separator_before=True),

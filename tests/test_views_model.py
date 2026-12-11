@@ -106,7 +106,7 @@ def test_rf25_the_sample_of_version_11_goes_and_comes_back_and_version_10_opens_
     sample = (DATA / "format_v11.ogrib").read_bytes()
     loaded = fileformat.from_bytes(sample, UNIT_KEYS)
     assert loaded.converted_from == 11 and b'"format_version": 11' in sample
-    current = (DATA / "format_v12.ogrib").read_bytes()
+    current = (DATA / "format_v13.ogrib").read_bytes()
     assert fileformat.to_bytes(loaded.project, loaded.results, "0.0.0", "0.0.0") == current
     old = fileformat.from_bytes((DATA / "format_v10.ogrib").read_bytes(), UNIT_KEYS)
     assert old.converted_from == 10 and old.project.section("views") == Views()

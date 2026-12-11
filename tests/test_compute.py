@@ -104,3 +104,38 @@ def test_an_analysis_may_be_off_by_default_and_have_a_fingerprint_of_its_own():
         assert document.out_of_date() == ()
         document.edit("Project settings", project.with_units("imperial_psf"))
         assert document.states() == {"perimeter": State.CURRENT, "extra": State.STALE}
+
+
+def test_an_analysis_on_demand_has_no_box_and_is_computed_only_when_named():
+    """Spec 013, RF-19 (decision 16): the sweep of orientations is an analysis of the host whose result is kept with its
+    state, but it has no box in the settings, «Compute» never takes it (it is not out of date for it) and it is computed
+    only when a caller names it."""
+
+    from ogr_infrablock.core.project.compute import Analysis, boxed_analyses
+
+    sweep = Analysis("sweep", "Sweep", _fakes_counting("sweep"), may_be_long=True, on_demand=True)
+    with analyses(PERIMETER, sweep):
+        project = default_project("metric_kpa")
+        assert boxed_analyses() == ("perimeter",)
+        assert dict(project.section("settings").analyses) == {"perimeter": True}
+        results = compute(project)
+        assert list(results) == ["perimeter"] and CALLS == ["perimeter"]
+        document = Document(project)
+        document.store(results)
+        assert document.state_of("sweep") is State.MISSING
+        assert document.out_of_date() == ()
+        document.store(compute(project, keys=("sweep",)))
+        assert CALLS == ["perimeter", "sweep"]
+        assert document.state_of("sweep") is State.CURRENT
+        document.edit("Project settings", project.with_section("settings", Settings({"perimeter": False})))
+        # off: the boxed one is disabled; the one on demand is out of date (the model changed), never disabled
+        assert document.state_of("perimeter") is State.DISABLED
+        assert document.state_of("sweep") is State.STALE
+        assert document.out_of_date() == ()
+
+
+def _fakes_counting(key: str):
+    def run(project, cancelled, progress):
+        CALLS.append(key)
+        return {"key": key}
+    return run

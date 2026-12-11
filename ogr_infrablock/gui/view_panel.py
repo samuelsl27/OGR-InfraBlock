@@ -139,6 +139,7 @@ class ViewPanel(QDockWidget):
         box.addStretch(1)
         self.pages.addWidget(self.options)
         self._build_probability(window)
+        self._build_axis_plot(window)
         self.setWidget(self.pages)
 
         self.wedges.activated.connect(lambda _i: window.set_wedge_visibility(self.wedges.currentData()))
@@ -192,6 +193,127 @@ class ViewPanel(QDockWidget):
                                              window.set_probability_percentile(value))
         self.probability_options.clicked.connect(lambda: window.do_probability_display_options())
 
+    def _build_axis_plot(self, window) -> None:
+        """Spec 013, RF-10 to RF-12, RF-15, RF-16, RF-19: the settings and the data of the plot of the axis, contours or
+        bars, the bubbles of the curve, «Compute» and what the pointer and the extremes say (B5, B6)."""
+
+        from PySide6.QtWidgets import QToolButton
+
+        self.axis_plot = QWidget()
+        box = QVBoxLayout(self.axis_plot)
+        box.setContentsMargins(4, 4, 4, 4)
+        row = QHBoxLayout()
+        self.axis_settings = QPushButton(tr("Settings..."))
+        self.axis_settings.setObjectName("axis_plot_settings_button")
+        self.axis_user_data = QPushButton(tr("User Data..."))
+        self.axis_user_data.setObjectName("axis_plot_user_data_button")
+        row.addWidget(self.axis_settings)
+        row.addWidget(self.axis_user_data)
+        box.addLayout(row)
+        row = QHBoxLayout()
+        self.axis_kinds = []
+        for key in ("axis_plot_contours", "axis_plot_bars"):
+            button = QToolButton()
+            button.setDefaultAction(window.actions_by_key[key])
+            button.setToolButtonStyle(Qt.ToolButtonStyle.ToolButtonTextOnly)
+            button.setObjectName(key + "_button")
+            row.addWidget(button)
+            self.axis_kinds.append(button)
+        row.addStretch(1)
+        box.addLayout(row)
+        form = QFormLayout()
+        self.axis_datum = QComboBox()
+        self.axis_datum.setObjectName("axis_plot_datum")
+        self.axis_bubble = QComboBox()
+        self.axis_bubble.setObjectName("axis_plot_bubble")
+        form.addRow(tr("Data to Plot"), self.axis_datum)
+        form.addRow(tr("Bubble Size"), self.axis_bubble)
+        box.addLayout(form)
+        self.axis_compute = QPushButton(tr("Compute Orientations"))
+        self.axis_compute.setObjectName("axis_plot_compute_button")
+        box.addWidget(self.axis_compute)
+        self.axis_readout = QLabel()
+        self.axis_readout.setObjectName("axis_plot_readout")
+        self.axis_readout.setWordWrap(True)
+        self.axis_readout.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
+        box.addWidget(self.axis_readout)
+        self.axis_summary = QLabel()
+        self.axis_summary.setObjectName("axis_plot_summary")
+        self.axis_summary.setWordWrap(True)
+        self.axis_summary.setAlignment(Qt.AlignmentFlag.AlignTop)
+        self.axis_summary.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
+        box.addWidget(self.axis_summary, 1)
+        self.pages.addWidget(self.axis_plot)
+        self.axis_settings.clicked.connect(lambda: window.do_axis_plot_settings())
+        self.axis_user_data.clicked.connect(lambda: window.do_axis_plot_user_data())
+        self.axis_compute.clicked.connect(lambda: window.compute_orientations())
+        self.axis_datum.activated.connect(lambda _i: window.set_axis_plot_datum(self.axis_datum.currentData()))
+        self.axis_bubble.activated.connect(lambda _i: window.set_axis_plot_bubble(self.axis_bubble.currentData()))
+
+    def show_readout(self, text: str) -> None:
+        """RF-15: what the pointer says over the plot."""
+
+        self.axis_readout.setText(text)
+        self.axis_readout.setVisible(bool(text))
+
+    def _show_axis_plot(self) -> None:
+        from ogr_infrablock.api.ops.orientation import value_cell
+
+        window = self.window_
+        state = window.axis_plot_state
+        datum = window.plot_datum()
+        got = window.run("orientation_get")
+        data = [] if got is None else got["data"]
+        self._filling = True
+        try:
+            for combo, with_none in ((self.axis_datum, False), (self.axis_bubble, True)):
+                combo.clear()
+                if with_none:
+                    combo.addItem(tr("None"), None)
+                for item in data:
+                    text = tr(item["text"]).format(fs=item["fs"]) if not item["user"] else item["text"]
+                    combo.addItem(text, item["key"])
+            self.axis_datum.setCurrentIndex(max(0, self.axis_datum.findData(datum)))
+            self.axis_bubble.setCurrentIndex(max(0, self.axis_bubble.findData(state.bubble))
+                                             if state.bubble is not None else 0)
+        finally:
+            self._filling = False
+        plot = window.axis_plot_data()
+        curve = plot is not None and window.chart_kind(plot) == "curve"
+        self.axis_bubble.setEnabled(curve)
+        self.axis_bubble.setToolTip("" if curve else tr("Only in a curve: sweep one angle in the settings"))
+        if got is not None:
+            size = tr("{orientations} orientations × {combinations} combinations: {calculations} calculations").format(
+                orientations=got["trends"] * got["plunges"], combinations=got["combinations"],
+                calculations=got["calculations"])
+        else:
+            size = ""
+        lines = [size]
+        reason = window.orientation_reason()
+        if plot is None:
+            lines.append(reason)
+        else:
+            if plot["state"] == "stale":
+                lines.append(tr("Out of date: compute the orientations again"))
+            if len(plot["combinations"]) > 1:
+                how = {"worst": tr("the worst combination"), "best": tr("the best combination"),
+                       "mean": tr("the mean of the combinations")}[plot["combine"]]
+                lines.append(tr("Every combination: each orientation shows {how}").format(how=how))
+            for key, title in (("minimum", tr("Minimum")), ("maximum", tr("Maximum"))):
+                place = plot[key]
+                if place is None:
+                    continue
+                value = value_cell(place["value"], plot["datum"], plot["quantity"], plot["units"], tr)
+                lines.append(tr("{title}: {value} at trend {trend}°, plunge {plunge}°").format(
+                    title=title, value=value, trend=f"{place['trend']:g}", plunge=f"{place['plunge']:g}"))
+            if window.chart_kind(plot) == "bars":
+                lines.append(tr("Turn the chart with the mouse; the values under the pointer are in the contour "
+                                "view"))
+                if window.document.project.section("orientation").trace:
+                    lines.append(tr("The alignment is drawn over the contours and the curve, not over the bars"))
+        self.axis_summary.setText("\n".join(line for line in lines if line))
+        self.show_readout(getattr(window.current_page(), "readout", "") if window.current_page() else "")
+
     def _show_probability(self) -> None:
         from ogr_infrablock.gui.probability_view import DATUM_TEXTS, value_text
 
@@ -242,6 +364,10 @@ class ViewPanel(QDockWidget):
         if key == "probability":
             self.pages.setCurrentWidget(self.probability)
             self._show_probability()
+            return
+        if key == "axis_plot":  # spec 013
+            self.pages.setCurrentWidget(self.axis_plot)
+            self._show_axis_plot()
             return
         if key not in VIEWS_3D:
             self.pages.setCurrentWidget(self.none)

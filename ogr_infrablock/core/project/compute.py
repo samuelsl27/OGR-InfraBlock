@@ -8,8 +8,8 @@ ones, keeps the error of each apart, and stamps every result with the fingerprin
 the versions of the program and of OGR-CoreBlock that made it. A result whose stamp differs from the
 model in use, or from the versions in use, is out of date (decision of the owner of 2026-12-06).
 
-Spec 001 registers no analysis: its tests register their own. Spec 005 registers «wedges» and spec 012
-«probabilistic» (imported at the end of this module, so that every user of the host has them).
+Spec 001 registers no analysis: its tests register their own. Spec 005 registers «wedges», spec 012 «probabilistic»
+and spec 013 «orientation», on demand (imported at the end of this module, so that every user of the host has them).
 """
 
 from __future__ import annotations
@@ -39,7 +39,11 @@ class Analysis:
 
     Spec 012 (decisions 2 and 33): ``default_on``, whether its box of the settings is ticked in a new project;
     ``fingerprint(project)``, the fingerprint its results are stamped with when it reads more than the model's
-    (None: the model's)."""
+    (None: the model's).
+
+    Spec 013 (decision 16): ``on_demand``, a tool the user runs (the sweep of orientations): it has no box in the
+    settings, «Compute» never takes it and it is computed only when a caller names it; its result is kept with its
+    state as any other."""
 
     key: str
     name: str
@@ -47,6 +51,7 @@ class Analysis:
     may_be_long: bool = False
     default_on: bool = True
     fingerprint: Callable[[Project], str] | None = None
+    on_demand: bool = False
 
 
 #: key → analysis, in the order of the work flow
@@ -59,6 +64,12 @@ def register(analysis: Analysis) -> None:
 
 def unregister(key: str) -> None:
     ANALYSES.pop(key, None)
+
+
+def boxed_analyses() -> tuple[str, ...]:
+    """The analyses with a box in the settings: every registered one but those on demand (spec 013, decision 16)."""
+
+    return tuple(key for key, analysis in ANALYSES.items() if not analysis.on_demand)
 
 
 def result_fingerprint(key: str, project: Project) -> str:
@@ -99,7 +110,7 @@ def active_analyses(project: Project) -> tuple[str, ...]:
     """The registered analyses the settings leave active (RF-27)."""
 
     settings = project.section("settings")
-    return tuple(key for key in ANALYSES if settings.analyses.get(key, False))
+    return tuple(key for key in ANALYSES if not ANALYSES[key].on_demand and settings.analyses.get(key, False))
 
 
 def compute(project: Project, keys: tuple[str, ...] | None = None, cancelled: Cancelled = lambda: False,
@@ -112,6 +123,8 @@ def compute(project: Project, keys: tuple[str, ...] | None = None, cancelled: Ca
 
     program, core = versions()
     chosen = [k for k in active_analyses(project) if keys is None or k in keys]
+    # spec 013, decision 16: an analysis on demand, only when it is named
+    chosen += [k for k in keys or () if k in ANALYSES and ANALYSES[k].on_demand and k not in chosen]
     results = {}
     for key in chosen:
         analysis = ANALYSES[key]
@@ -135,3 +148,5 @@ def compute(project: Project, keys: tuple[str, ...] | None = None, cancelled: Ca
 # the probabilistic analysis, after it
 from ogr_infrablock.core.wedges import analysis as _wedges  # noqa: E402,F401
 from ogr_infrablock.core.probabilistic import analysis as _probabilistic  # noqa: E402,F401
+# spec 013: the sweep of orientations, on demand
+from ogr_infrablock.core.orientation import analysis as _orientation  # noqa: E402,F401

@@ -190,3 +190,17 @@ def sliding_square(cohesion: float = 0.0, friction: float = 35.0, **analysis):
     analysis.setdefault("end_wedges", False)
     return project_with(SQUARE, [(60, 30, "p1"), (60, 150, "p1"), (60, 270, "p1")],
                         properties=(joint_property("p1", cohesion, friction),), trend=45.0, **analysis)
+
+
+def orientation_tutorial(all_combinations: bool = True, **settings):
+    """Spec 013: the tutorial of the orientations of the tunnel of the reference program as its file has it
+    (``_reference.ORIENTATION_TUTORIAL_JOINTS``), its block of orientations with every combination; ``settings`` change
+    the part ``orientation``."""
+
+    from _reference import ORIENTATION_TUTORIAL_JOINTS
+
+    project = project_with(QUICK_START_SECTION, list(ORIENTATION_TUTORIAL_JOINTS),
+                           properties=(joint_property("rough", 10.0, 35.0), joint_property("smooth", 0.0, 20.0)),
+                           trend=45.0)
+    settings["all_combinations"] = all_combinations
+    return project.with_section("orientation", replace(project.section("orientation"), **settings))

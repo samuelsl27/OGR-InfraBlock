@@ -54,6 +54,20 @@ INVENTORY: dict[str, Entry] = {
                                               "water_grid_get gives them"),
     "water_grid": Entry(("water_grid_set",)),
     "field_stress": Entry(("stress_get", "stress_set")),
+    # spec 013: the orientation of the tunnel
+    "tunnel_axis_plot": Entry(("orientation_plot",)),
+    "axis_plot_contours": Entry(interface_only="how the plot is drawn is a choice of the view; orientation_plot gives "
+                                               "its data"),
+    "axis_plot_bars": Entry(interface_only="how the plot is drawn is a choice of the view; orientation_plot gives its "
+                                           "data"),
+    "axis_plot_minimum": Entry(("orientation_plot", "excavation_set")),
+    "axis_plot_maximum": Entry(("orientation_plot", "excavation_set")),
+    "tunnel_orientation_analyzer": Entry(("orientation_get", "orientation_set", "orientation_compute",
+                                          "orientation_critical", "orientation_use", "orientation_export")),
+    "axis_plot_settings": Entry(("orientation_get", "orientation_set")),
+    "axis_plot_user_data": Entry(("orientation_get", "orientation_set", "user_data_check")),
+    "compute_orientations": Entry(("orientation_compute",)),
+    "export_axis_plot": Entry(("orientation_export",)),
     # spec 012: the probabilistic analysis
     "statistics_joint_orientations": Entry(("excavation_get", "joints_get", "input_data_set")),
     "statistics_joint_properties": Entry(("excavation_get", "joints_get", "input_data_set")),

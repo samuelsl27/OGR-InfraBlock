@@ -150,9 +150,9 @@ class SettingsSection:
 
     @staticmethod
     def _registered() -> tuple[str, ...]:
-        from ogr_infrablock.core.project.compute import ANALYSES
+        from ogr_infrablock.core.project.compute import boxed_analyses
 
-        return tuple(ANALYSES)
+        return boxed_analyses()  # spec 013: an analysis on demand has no box
 
     def default(self) -> Settings:
         # spec 012, decision 2: an analysis may be registered unticked (the probabilistic one)

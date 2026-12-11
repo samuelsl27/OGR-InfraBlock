@@ -34,6 +34,16 @@ from ogr_infrablock.api.ops.joints import (
     joints_import_read,
     joints_set,
 )
+from ogr_infrablock.api.ops.orientation import (
+    orientation_compute,
+    orientation_critical,
+    orientation_export,
+    orientation_get,
+    orientation_plot,
+    orientation_set,
+    orientation_use,
+    user_data_check,
+)
 from ogr_infrablock.api.ops.probabilistic import (
     probabilistic_export,
     probabilistic_get,
@@ -192,6 +202,15 @@ OPERATIONS: dict[str, Callable] = {
     "probabilistic_model": probabilistic_model,
     "probabilistic_export": probabilistic_export,
     "probability_display_set": probability_display_set,
+    # spec 013: the orientation of the tunnel (the sweep is computed only by «orientation_compute»)
+    "orientation_get": orientation_get,
+    "orientation_set": orientation_set,
+    "orientation_compute": orientation_compute,
+    "user_data_check": user_data_check,
+    "orientation_plot": orientation_plot,
+    "orientation_critical": orientation_critical,
+    "orientation_use": orientation_use,
+    "orientation_export": orientation_export,
 }
 
 

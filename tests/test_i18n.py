@@ -140,6 +140,7 @@ IDENTICAL = {
     "Sigma X": "the name of a stress, the same in Spanish (spec 011)",
     "Sigma Y": "the name of a stress, the same in Spanish (spec 011)",
     "Tau XY": "the name of a stress, the same in Spanish (spec 011)",
+    "Variables": "the same word in Spanish (a tab of the data of the user, spec 013)",
 }
 
 
@@ -195,6 +196,16 @@ def declared_keys(messages=MESSAGES) -> set[str]:
     keys |= set(charts.VALUES_TEXTS.values())
     keys |= set(project_settings.TYPE_TEXTS.values()) | set(project_settings.METHOD_TEXTS.values())
     keys |= set(statistics_dialog.TITLES.values()) | set(statistics_dialog.COLUMNS)
+    # spec 013: the orientation of the tunnel
+    from ogr_infrablock.api.ops import orientation as sweep_api
+    from ogr_infrablock.core.orientation.data import DATA as SWEEP_DATA
+
+    keys |= set(sweep_api.STEPS.values()) | set(sweep_api.LIST_COLUMNS) | {d.text for d in SWEEP_DATA}
+    from ogr_infrablock.gui import orientation_dialogs as sweep_dialogs
+
+    for table in (sweep_dialogs.AXIS_TEXTS, sweep_dialogs.WEDGE_TEXTS, sweep_dialogs.COMBINE_TEXTS,
+                  sweep_dialogs.CRITICAL_TEXTS, sweep_dialogs.FUNCTION_TEXTS, sweep_dialogs.OPERATOR_TEXTS):
+        keys |= set(table.values())
     return keys
 
 

@@ -180,7 +180,7 @@ def test_only_the_data_that_move_a_number_are_in_the_fingerprint():
 def test_rf21_the_sample_of_version_8_opens_and_version_7_opens_without_stresses():
     # spec 009 raised the format to version 9 (the support): the sample of version 8 opens converted, without
     # stresses and with the pressures as boundary conditions (spec 009, RF-29), and is saved as the current one
-    current = (DATA / "format_v12.ogrib").read_bytes()
+    current = (DATA / "format_v13.ogrib").read_bytes()
     loaded = fileformat.from_bytes((DATA / "format_v8.ogrib").read_bytes(), UNIT_KEYS)
     assert loaded.converted_from == 8 and loaded.project.section("stress") == FieldStress()
     assert fileformat.to_bytes(loaded.project, loaded.results, "0.0.0", "0.0.0") == current

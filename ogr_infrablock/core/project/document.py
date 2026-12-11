@@ -69,7 +69,9 @@ class Document:
     # -------------------------------------------------------- the results (RF-12, RF-19, RF-21, RF-27)
 
     def state_of(self, key: str) -> State:
-        if key not in active_analyses(self.project):
+        # spec 013, decision 16: an analysis on demand is never disabled
+        analysis = ANALYSES.get(key)
+        if (analysis is None or not analysis.on_demand) and key not in active_analyses(self.project):
             return State.DISABLED
         result = self.results.get(key)
         if result is None:
@@ -84,7 +86,8 @@ class Document:
     def out_of_date(self) -> tuple[str, ...]:
         """The active analyses whose result does not belong to the model in use."""
 
-        return tuple(k for k, s in self.states().items() if s in (State.STALE, State.MISSING))
+        return tuple(k for k, s in self.states().items() if s in (State.STALE, State.MISSING)
+                     and not ANALYSES[k].on_demand)  # spec 013: «Compute» never takes an analysis on demand
 
     def store(self, results: Mapping[str, Result]) -> None:
         self.results.update(results)

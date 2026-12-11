@@ -406,3 +406,27 @@ SCALING_TUTORIAL_FLOOR = {"trace": 3.00994, "volume": 2.17879, "weight": 0.05882
 QUICK_START_CURRENT = {"trace": (16.9536, 17.237, 19.3129), "persistence": (14.2462, 17.237, 18.6909),
                        "volume": 89.0237, "weight": 2.40364, "exposed_area": 70.3921, "apex_height": 4.99724,
                        "z_length": 15.7288}
+#: spec 013: its tutorial of the orientations of the tunnel, as its example file stores it: the section of the
+#: quick-start tutorial, trend 45, plunge 0, γ 0.027 MN/m³, design FS 1; J1 60/030, J4 50/180, J5 55/005 rough (c 0.01
+#: MPa, φ 35°), J2 60/150, J3 60/270 smooth (φ 20°); its block of orientations: trend 0–360 in 36, plunge 0–90 in 9,
+#: «All Wedges», every combination
+ORIENTATION_TUTORIAL_JOINTS = ((60.0, 30.0, "rough"), (60.0, 150.0, "smooth"), (60.0, 270.0, "smooth"),
+                               (50.0, 180.0, "rough"), (55.0, 5.0, "rough"))
+#: the picture of its combination analyzer in that tutorial (axis 45/0, «All Wedges»): the largest required pressure
+#: of each combination, MPa with three decimals (decision 2 (a) of the spec)
+ORIENTATION_TUTORIAL_PRESSURES = {(1, 2, 4): 0.075, (2, 4, 5): 0.051, (1, 2, 3): 0.032, (2, 3, 5): 0.029,
+                                  (1, 2, 5): 0.017, (1, 3, 4): 0.013, (3, 4, 5): 0.010, (1, 4, 5): 0.001,
+                                  (1, 3, 5): 0.000, (2, 3, 4): 0.000}
+#: the rows its analyzer lists for the least factor of safety with every combination (the picture of the tutorial):
+#: (combination, trend, plunge), FS 0 (decision 2 (b))
+ORIENTATION_TUTORIAL_MIN_FS_ROWS = tuple((1, 0.0, 10.0 * k) for k in range(10)) + ((1, 10.0, 0.0), (1, 10.0, 10.0),
+                                                                                  (1, 10.0, 20.0), (1, 10.0, 30.0))
+#: the rows of its capture 102 for the least of the largest pressure with every combination, 0 MPa (decision 2 (c)):
+#: the first six, then eight more: two also 0 here (20/0, 20/20), six with a falling wedge of less than 2 N here
+ORIENTATION_TUTORIAL_PRESSURE_ROWS = ((5, 0.0, 0.0), (5, 0.0, 10.0), (5, 0.0, 20.0), (5, 0.0, 90.0), (5, 10.0, 0.0),
+                                      (5, 10.0, 10.0))
+ORIENTATION_TUTORIAL_TINY_ROWS = ((5, 10.0, 20.0), (5, 20.0, 0.0), (5, 20.0, 20.0), (5, 20.0, 30.0), (5, 30.0, 0.0),
+                                  (5, 30.0, 20.0), (5, 40.0, 10.0), (5, 40.0, 20.0))
+#: the six peaks of the contours of the largest pressure with every combination (capture 104), (trend, plunge) read to
+#: the node of the grid (decision 2 (d))
+ORIENTATION_TUTORIAL_PEAKS = ((330.0, 50.0), (310.0, 40.0), (300.0, 30.0), (290.0, 20.0), (220.0, 40.0), (240.0, 30.0))

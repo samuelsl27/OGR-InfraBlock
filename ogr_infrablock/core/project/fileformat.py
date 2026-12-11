@@ -50,8 +50,9 @@ SUFFIX = ".ogrib"
 #: spec 005; 6: the surfaces and planes that bound the wedges, spec 006; 7: the water of the joint properties and
 #: the grid of water pressures, spec 007; 8: the field stress, spec 008; 9: the support, spec 009; 10: the continuity of
 #: the joint properties, the limits of the scaling and the filters, spec 010; 11: the display options and the
-#: annotations, spec 011; 12: the probabilistic analysis, its variables and the options of its view, spec 012)
-CURRENT_VERSION = 12
+#: annotations, spec 011; 12: the probabilistic analysis, its variables and the options of its view, spec 012; 13: the
+#: settings of the sweep of orientations and its result, spec 013)
+CURRENT_VERSION = 13
 
 
 def _add_the_section(document: dict) -> dict:
@@ -235,11 +236,22 @@ def _add_the_probabilistic(document: dict) -> dict:
     return document
 
 
+def _add_the_orientation(document: dict) -> dict:
+    """12 → 13 (spec 013, decision 28): a file of version 12 has no settings of the sweep of orientations: the default
+    part. The analysis on demand has no box: the settings do not change."""
+
+    model = document.get("model")
+    if isinstance(model, dict) and "orientation" not in model and "orientation" in SECTIONS:
+        document["model"] = {**model, "orientation": SECTIONS["orientation"].write(SECTIONS["orientation"].default())}
+    return document
+
+
 #: version n → the step that turns a file of version n into one of version n + 1
 MIGRATIONS: dict[int, Callable[[dict], dict]] = {1: _add_the_section, 2: _add_the_excavation, 3: _add_the_joints,
                                                  4: _add_the_wedges, 5: _add_the_boundaries, 6: _add_the_water,
                                                  7: _add_the_stress, 8: _add_the_support, 9: _add_the_scaling,
-                                                 10: _add_the_views, 11: _add_the_probabilistic}
+                                                 10: _add_the_views, 11: _add_the_probabilistic,
+                                                 12: _add_the_orientation}
 
 _ENVELOPE = ("format", "format_version", "written_by", "units", "model", "results")
 _RESULT = ("model_fingerprint", "program", "ogr_coreblock", "data")
