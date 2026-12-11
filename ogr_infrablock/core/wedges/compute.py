@@ -66,7 +66,7 @@ from ogr_infrablock.core.stress.sampling import joint_samples
 from ogr_infrablock.core.water.pressure import PressureField, water_context, water_notes
 from ogr_infrablock.core.wedges import ends, perimeter, scaling, truncation
 from ogr_infrablock.core.wedges.filters import apply_filters
-from ogr_infrablock.core.wedges.solid import cut_solid, measures, perimeter_solid
+from ogr_infrablock.core.wedges.solid import cut_solid, face_data, measures, perimeter_solid
 from ogr_infrablock.core.wedges.stress import stressed_equilibrium
 from ogr_infrablock.core.wedges.support import bolt_data, support_context, wedge_loads
 from ogr_infrablock.core.wedges.water import DRY, wedge_water
@@ -121,7 +121,9 @@ class Wedge:
     ``supported``, some support acts on it.
 
     Spec 010, RF-8: ``scale_factor``, the linear ratio of its size to that of the largest wedge (1 unscaled), and
-    ``scaled_by``, what governs it (``{"parameter", "joint"}``, None unscaled)."""
+    ``scaled_by``, what governs it (``{"parameter", "joint"}``, None unscaled).
+
+    Spec 011, RF-24: ``faces``, its faces as the views draw them (``solid.face_data``)."""
 
     number: int
     kind: str
@@ -161,6 +163,7 @@ class Wedge:
     supported: bool = False
     scale_factor: float = 1.0
     scaled_by: dict | None = None
+    faces: tuple = ()
 
     @property
     def code_text(self) -> str:
@@ -190,7 +193,8 @@ class Wedge:
                 "fs_without_stress": self.fs_without_stress, "fs_with_stress": self.fs_with_stress,
                 "stress_governs": self.stress_governs, "fs_unsupported": self.fs_unsupported,
                 "supported": self.supported, "scale_factor": self.scale_factor,
-                "scaled_by": None if self.scaled_by is None else dict(self.scaled_by)}
+                "scaled_by": None if self.scaled_by is None else dict(self.scaled_by),
+                "faces": [dict(face) for face in self.faces]}
 
 
 @dataclass(frozen=True)
@@ -458,6 +462,26 @@ def perimeter_shapes(project) -> list[_Shape]:
     return shapes
 
 
+def all_shapes(project) -> list[_Shape]:
+    """The perimeter and end wedges of the combination of ``project`` before their equilibrium, scaled and cut as
+    :func:`compute_wedges` makes them: what spec 011 samples the water pressure on (``water.wedge_face_pressures``)."""
+
+    section_value = project.section("section")
+    if section_value is None or parallel_pairs(project.section("joints")):
+        return []
+    frame = axes(*axis_of(project))
+    joints = wedge_joints(project)
+    section = np.asarray(section_value.vertices, dtype=float)
+    cuts, _ = truncation.active_cuts(project)
+    context = scale_context(project)
+    shapes, _, _ = _perimeter_shapes(section, frame, joints.normals, joints.numbers, cuts, context)
+    if project.section("analysis").end_wedges:
+        ends_shapes, _ = _end_shapes(section, frame, joints.normals, joints.numbers, truncation.end_cuts(project),
+                                     context)
+        shapes += ends_shapes
+    return shapes
+
+
 def _stress_notes(stress: StressContext, wedges: list[Wedge]) -> list[Said]:
     """Spec 008, decision 20: what the field says (RF-7, RF-22, the cover, a short excavation, the elements) and,
     when it acts, that the end wedges have none (RF-17) and that the required pressure is without it (RF-23)."""
@@ -615,7 +639,8 @@ def _equilibrium(project, shapes: list[_Shape], joints, frame, trend, plunge, ce
             truncated_by=shape.truncated_by, pieces=shape.pieces, cut_distance=shape.cut_distance,
             water_raises_fs=raises, fs_without_stress=without_stress, fs_with_stress=with_stress,
             stress_governs=bool(eq.governs[i]), scale_factor=float(shape.scale_factor),
-            scaled_by=None if shape.scaled_by is None else dict(shape.scaled_by)))
+            scaled_by=None if shape.scaled_by is None else dict(shape.scaled_by),
+            faces=face_data(shape.solid, shape.size, joints.numbers) if shape.solid is not None else ()))
         if reason is None and loads[i] is not None and loads[i].bolts is not None:
             moving = eq.direction[i] if moves else np.full(3, np.nan)
             bolts += bolt_data(shape.number, loads[i].bolts, moving)

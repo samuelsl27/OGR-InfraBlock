@@ -41,11 +41,12 @@ def test_the_program_starts_with_the_default_project_and_every_action_in_a_menu(
         assert menus.unreachable(window, window.actions_by_key) == []
         assert menus.silent_disabled(window, window.actions_by_key) == []
         assert menus.silent_disabled(window) == []
-        assert _menu_titles(window) == ["File", "Edit", "View", "Analysis", "Geometry", "Joints", "Support", "Window",
-                                    "Help"]
+        assert _menu_titles(window) == ["File", "Edit", "View", "Analysis", "Geometry", "Joints", "Support", "Tools",
+                                        "Window", "Help"]  # Tools: spec 011
         file_menu = [a.text() for a in window.menus["file"].actions() if not a.isSeparator()]
         assert file_menu == ["New", "Open...", "Open Recent", "Open File Location", "Save", "Save As...",
-                             "Import DXF...", "Export DXF...", "Close", "Preferences...", "Exit"]  # DXF: spec 002
+                             "Import DXF...", "Export DXF...", "Export Image...", "Close", "Preferences...",
+                             "Exit"]  # DXF: spec 002; the image of a view: spec 011
         # an entry that opens a dialog ends in three dots, as in OGR-GUI (decision of 2026-12-08)
         texts = [a.text() for menu in window.menus.values() for a in menu.actions()]
         assert not [t for t in texts if "…" in t], texts
@@ -71,7 +72,12 @@ def test_the_file_menu_has_the_shortcuts_of_the_spec():
                   # spec 009, RF-1, RF-2: the section and the two designers, as the reference program; the letter
                   # that turns round a stretch being picked (decision 10)
                   "opening_section_view": "Ctrl+1", "perimeter_designer": "Ctrl+7", "end_designer": "Ctrl+8",
-                  "reverse_direction": "R"}
+                  "reverse_direction": "R",
+                  # spec 011, RF-1: the other views of the selector, as the reference program
+                  "stereonet_view": "Ctrl+2", "wedge_view_3d": "Ctrl+3", "multi_perspective": "Ctrl+4",
+                  "end_wedges_view": "Ctrl+5", "front_perspective": "Ctrl+6",
+                  # spec 011, RF-22: copy the view, as the reference program
+                  "copy_view": "Ctrl+C"}
         have = {key: window.actions_by_key[key].shortcut().toString() for key in wanted}
         assert have == wanted
         others = [a.shortcut().toString() for key, a in window.actions_by_key.items() if key not in wanted]
@@ -83,7 +89,9 @@ def test_the_toolbar_has_the_commands_of_the_spec_and_undo_its_history():
     with program() as app:
         window = app.new_project()
         keys = [a.data() for a in window.toolbar.actions() if not a.isSeparator()]
-        assert keys == ["new", "open", "save", "undo", "redo", "find_command", "compute", "project_settings"]
+        # spec 011, RF-1: and, last, the drop-down of the views
+        assert keys == ["new", "open", "save", "undo", "redo", "find_command", "compute", "project_settings", None]
+        assert window.toolbar.widgetForAction(window.toolbar.actions()[-1]) is window.view_selector
         assert window.toolbar.widgetForAction(window.actions_by_key["undo"]).menu() is window.undo_menu
         # every button with its text, the command search too (decision of 2026-12-08)
         find = window.toolbar.widgetForAction(window.actions_by_key["find_command"])
@@ -214,7 +222,8 @@ def test_a_file_already_open_brings_its_window_and_the_window_menu_lists_the_pro
         second = app.new_project()
         second._fill_window_menu()
         entries = [(a.text(), a.isChecked()) for a in second.menus["window"].actions()]
-        assert entries == [("a.ogrib", False), ("Project 2", True)]
+        # spec 011, RF-23: «New View Window» first, then the projects
+        assert entries == [("New View Window", False), ("", False), ("a.ogrib", False), ("Project 2", True)]
 
 
 def test_closing_asks_only_for_changes_of_the_model():

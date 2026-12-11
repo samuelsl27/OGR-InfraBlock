@@ -135,3 +135,47 @@ def wedge_water(polygons, polygon_joint, fields, frame, depth: float, kind: str 
         for row, f in enumerate(other):
             per_joint[joint[f]] += float(result.magnitude[0, row])
     return WedgeWater(total, (per_joint[0], per_joint[1], per_joint[2]))
+
+
+def wedge_face_pressures(project, number: int, count: int | None = None) -> list[dict] | None:
+    """Spec 011, RF-17 (from spec 007, RF-15): the triangles of the face of each joint of wedge ``number`` of
+    ``project`` (the sampling of spec 008, about ``count`` per joint: that of the field stress by default) with the
+    water pressure (kPa) at their centroids, as :func:`wedge_water` integrates it (zero on the excavation where the
+    property says so); None when the wedge is not formed. Vertices and centroids global, in metres, where the
+    calculation puts the wedge (an end wedge with its face at z = 0)."""
+
+    from ogr_infrablock.core.excavation.frame import axes
+    from ogr_infrablock.core.excavation.model import axis_of
+    from ogr_infrablock.core.stress.sampling import joint_samples
+    from ogr_infrablock.core.wedges.compute import _water_fields, all_shapes
+
+    shape = next((s for s in all_shapes(project) if s.number == int(number)), None)
+    if shape is None or shape.size.joint_polygons is None or len(shape.size.joint_polygons) == 0:
+        return None
+    fields, _notes, context = _water_fields(project)
+    samples = joint_samples(shape.size.joint_polygons, shape.size.polygon_joint,
+                            int(count or project.section("stress").sample_points))
+    frame = axes(*axis_of(project))
+    section = project.section("section").vertices
+    depth = context.depth_of_section(shape.kind, shape.end)
+    numbers = project.section("joints").combination
+    out = []
+    for joint in range(3):
+        mine = samples.joint == joint
+        centroids = samples.centroids[mine]
+        field = fields[joint]
+        values = np.zeros(len(centroids))
+        if field is not None and len(centroids):
+            local = np.einsum("...d,ad->...a", centroids, frame)
+            values = np.asarray(field.pressure(local, depth), dtype=float)
+            if field.zero:
+                polygons = np.asarray(shape.size.joint_polygons)[np.asarray(shape.size.polygon_joint) == joint]
+                reach = _distance(np.einsum("...d,ad->...a", polygons, frame), shape.kind, section)
+                span = float(np.nanmax(reach)) if np.isfinite(reach).any() else 0.0
+                d = _distance(local, shape.kind, section)
+                values = values * (np.minimum(1.0, d / span) if span > 0.0 else 0.0)
+            values = np.where(np.isfinite(values), np.maximum(values, 0.0), 0.0)
+        out.append({"joint": int(numbers[joint]), "vertices": samples.vertices[mine].tolist(),
+                    "centroids": centroids.tolist(), "areas": samples.areas[mine].tolist(),
+                    "pressure": values.tolist(), "wet": field is not None})
+    return out

@@ -119,7 +119,16 @@ class SupportWindow:
             preview = getattr(self.command, "support_preview", None)
             scene.preview = preview() if preview is not None else None
             scene.marks = list(self.support_marks)
+            display = self.document.project.section("views").display  # spec 011, RF-19
+            self.view.grayscale = display.grayscale
+            scene.point_size = display.end_bolt_size / 100.0
+            if display.grayscale:
+                from ogr_infrablock.gui.support_drawing import grey_scene
+                from ogr_infrablock.gui.view3d_pages import grey
+
+                grey_scene(scene, grey)
         self.view.mode = self.view_mode
+        self.view.grayscale = self.document.project.section("views").display.grayscale  # spec 011, RF-19
         changed = (scene is None) != (self.view.scene is None)
         self.view.scene = scene
         if changed and self.view._auto_frame:
@@ -143,6 +152,9 @@ class SupportWindow:
             self.refresh()
             return False
         self.view_mode = mode
+        if hasattr(self, "stack"):  # spec 011: the view of the section comes to the front of the stack of views
+            self.current_view = mode
+            self.stack.setCurrentWidget(self.view)
         self.view._auto_frame = True
         self.refresh()
         self.view.fit()

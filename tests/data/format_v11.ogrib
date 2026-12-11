@@ -1,0 +1,537 @@
+{
+  "format": "ogrib",
+  "format_version": 11,
+  "written_by": {
+    "program": "0.0.0",
+    "ogr_coreblock": "0.0.0"
+  },
+  "units": "metric_kpa",
+  "model": {
+    "settings": {
+      "analyses": {
+        "wedges": true
+      }
+    },
+    "section": {
+      "vertices": [
+        [
+          -5.0,
+          6.123233995736766e-16
+        ],
+        [
+          -4.938441702975689,
+          -0.7821723252011537
+        ],
+        [
+          -4.755282581475769,
+          -1.5450849718747346
+        ],
+        [
+          -4.455032620941839,
+          -2.2699524986977333
+        ],
+        [
+          -4.045084971874737,
+          -2.938926261462365
+        ],
+        [
+          -3.5355339059327386,
+          -3.5355339059327373
+        ],
+        [
+          -2.9389262614623664,
+          -4.045084971874736
+        ],
+        [
+          -2.2699524986977346,
+          -4.455032620941839
+        ],
+        [
+          -1.5450849718747377,
+          -4.755282581475767
+        ],
+        [
+          -0.7821723252011552,
+          -4.938441702975688
+        ],
+        [
+          -9.184850993605148e-16,
+          -5.0
+        ],
+        [
+          0.7821723252011534,
+          -4.938441702975689
+        ],
+        [
+          1.5450849718747361,
+          -4.755282581475768
+        ],
+        [
+          2.2699524986977333,
+          -4.45503262094184
+        ],
+        [
+          2.9389262614623646,
+          -4.045084971874738
+        ],
+        [
+          3.535533905932737,
+          -3.5355339059327386
+        ],
+        [
+          4.045084971874736,
+          -2.938926261462367
+        ],
+        [
+          4.455032620941839,
+          -2.2699524986977346
+        ],
+        [
+          4.755282581475767,
+          -1.5450849718747384
+        ],
+        [
+          4.938441702975688,
+          -0.7821723252011554
+        ],
+        [
+          5.0,
+          0.0
+        ],
+        [
+          4.938441702975689,
+          0.7821723252011543
+        ],
+        [
+          4.755282581475767,
+          1.545084971874737
+        ],
+        [
+          4.455032620941839,
+          2.2699524986977337
+        ],
+        [
+          4.045084971874737,
+          2.938926261462366
+        ],
+        [
+          3.5355339059327378,
+          3.5355339059327378
+        ],
+        [
+          2.938926261462366,
+          4.045084971874737
+        ],
+        [
+          2.269952498697734,
+          4.455032620941839
+        ],
+        [
+          1.5450849718747373,
+          4.755282581475767
+        ],
+        [
+          0.7821723252011547,
+          4.938441702975689
+        ],
+        [
+          3.061616997868383e-16,
+          5.0
+        ],
+        [
+          -0.782172325201153,
+          4.938441702975689
+        ],
+        [
+          -1.5450849718747368,
+          4.755282581475768
+        ],
+        [
+          -2.2699524986977337,
+          4.455032620941839
+        ],
+        [
+          -2.938926261462365,
+          4.045084971874737
+        ],
+        [
+          -3.5355339059327373,
+          3.5355339059327378
+        ],
+        [
+          -4.045084971874736,
+          2.9389262614623664
+        ],
+        [
+          -4.455032620941839,
+          2.269952498697734
+        ],
+        [
+          -4.755282581475767,
+          1.5450849718747375
+        ],
+        [
+          -4.938441702975688,
+          0.7821723252011549
+        ]
+      ]
+    },
+    "analysis": {
+      "mode": "tunnel",
+      "end_wedges": true,
+      "design_fs": 1.0,
+      "design_standard": {
+        "name": "none",
+        "predefined": true,
+        "factors": [
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "standards": []
+    },
+    "excavation": {
+      "trend": 0.0,
+      "plunge": 0.0,
+      "length": {
+        "on": false,
+        "value": 50.0
+      },
+      "unit_weight": {
+        "rock": 27.0,
+        "water": 9.81
+      },
+      "seismic": {
+        "on": false,
+        "direction": "sliding",
+        "coefficient": 0.0,
+        "local": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "north_east_down": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "trend": 0.0,
+        "plunge": 0.0
+      },
+      "minimum_size": {
+        "on": false,
+        "weight": 1.0,
+        "apex_angle": 0.0
+      }
+    },
+    "joints": {
+      "joints": [
+        {
+          "dip": 45.0,
+          "dip_direction": 180.0,
+          "property": "p1"
+        },
+        {
+          "dip": 45.0,
+          "dip_direction": 60.0,
+          "property": "p1"
+        },
+        {
+          "dip": 45.0,
+          "dip_direction": 300.0,
+          "property": "p1"
+        }
+      ],
+      "combination": [
+        1,
+        2,
+        3
+      ],
+      "properties": [
+        {
+          "key": "p1",
+          "name": "Joint Property 1",
+          "colour": "#e69f00",
+          "model": "mohr_coulomb",
+          "parameters": {
+            "mohr_coulomb": [
+              100.0,
+              35.0,
+              0.0
+            ],
+            "barton_bandis": [
+              10.0,
+              30000.0,
+              30.0
+            ],
+            "power_curve": [
+              0.7,
+              1.0,
+              3.0,
+              0.0
+            ]
+          },
+          "waviness": 0.0,
+          "water": {
+            "type": "none",
+            "pressure": 0.0,
+            "elevation": 0.0,
+            "distance": 0.0,
+            "zero_on_boundary": false
+          },
+          "continuity": {
+            "type": "infinite",
+            "value": 5.0
+          }
+        }
+      ]
+    },
+    "boundaries": {
+      "ground_surface": null,
+      "truncation_surface": null,
+      "near_end_plane": {
+        "on": false,
+        "distance": 1.0
+      },
+      "far_end_plane": {
+        "on": false,
+        "distance": 1.0
+      },
+      "ground_plane": {
+        "on": false,
+        "distance": 1.0
+      }
+    },
+    "water": {
+      "grid": {
+        "kind": "pore_pressure",
+        "method": "local_thin_plate_spline",
+        "points": []
+      }
+    },
+    "stress": {
+      "use": false,
+      "type": "constant",
+      "constant": {
+        "sigma1": 1000.0,
+        "sigma1_trend": 0.0,
+        "sigma1_plunge": 90.0,
+        "sigma2": 1000.0,
+        "sigma3": 1000.0,
+        "sigma3_trend": 90.0,
+        "sigma3_plunge": 0.0
+      },
+      "gravitational": {
+        "ground_elevation": 0.0,
+        "major_trend": 0.0,
+        "major_ratio": 1.0,
+        "minor_ratio": 1.0
+      },
+      "poisson": 0.25,
+      "elements": 200,
+      "sample_points": 200,
+      "stressed_only": false,
+      "pressures_as_boundary": true
+    },
+    "support": {
+      "bolt_properties": [
+        {
+          "key": "bolt1",
+          "name": "Bolt Property 1",
+          "colour": "#1f4fd8",
+          "type": "mechanically_anchored",
+          "parameters": {
+            "simple_bolt_force": [
+              100.0,
+              0.0,
+              0.0,
+              0.0,
+              null,
+              0.0
+            ],
+            "mechanically_anchored": [
+              100.0,
+              100.0,
+              100.0,
+              0.0,
+              null,
+              10.0
+            ],
+            "grouted_dowel": [
+              240.0,
+              100.0,
+              0.0,
+              340.0,
+              null,
+              20.0
+            ],
+            "cable_bolt": [
+              200.0,
+              100.0,
+              0.0,
+              340.0,
+              null,
+              20.0
+            ],
+            "split_set": [
+              100.0,
+              50.0,
+              0.0,
+              30.0,
+              null,
+              10.0
+            ],
+            "swellex": [
+              100.0,
+              50.0,
+              0.0,
+              120.0,
+              null,
+              10.0
+            ],
+            "user_defined": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              null,
+              0.0
+            ]
+          },
+          "table": [],
+          "use_efficiency": true,
+          "efficiency": "cosine",
+          "use_shear": false
+        }
+      ],
+      "shotcrete_properties": [
+        {
+          "key": "shotcrete1",
+          "name": "Shotcrete Property 1",
+          "colour": "#c9a227",
+          "thickness": 0.1,
+          "strength": 1000.0,
+          "unit_weight": 26.0
+        }
+      ],
+      "patterns": [],
+      "spot_bolts": [],
+      "shotcrete_layers": [],
+      "pressures": [],
+      "end_patterns": [],
+      "end_spot_bolts": [],
+      "end_shotcrete": [],
+      "end_pressure": {
+        "applied": false,
+        "magnitude": 100.0,
+        "active": false
+      }
+    },
+    "scaling": {
+      "all": {
+        "trace": [
+          {
+            "on": false,
+            "value": null
+          },
+          {
+            "on": false,
+            "value": null
+          },
+          {
+            "on": false,
+            "value": null
+          }
+        ],
+        "persistence": [
+          {
+            "on": false,
+            "value": null
+          },
+          {
+            "on": false,
+            "value": null
+          },
+          {
+            "on": false,
+            "value": null
+          }
+        ],
+        "volume": {
+          "on": false,
+          "value": null
+        },
+        "weight": {
+          "on": false,
+          "value": null
+        },
+        "exposed_area": {
+          "on": false,
+          "value": null
+        },
+        "apex_height": {
+          "on": false,
+          "value": null
+        },
+        "z_length": {
+          "on": false,
+          "value": null
+        }
+      },
+      "wedges": {}
+    },
+    "filter": {
+      "modes": {
+        "apply": false,
+        "sliding_12": true,
+        "sliding_13": true,
+        "sliding_23": true,
+        "sliding_1": true,
+        "sliding_2": true,
+        "sliding_3": true,
+        "stable": true,
+        "falling": true,
+        "lifting": true
+      },
+      "codes": {
+        "apply": false,
+        "allow": [
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true
+        ]
+      }
+    },
+    "views": {
+      "display": {
+        "excavation_colour": "#9aa5b1",
+        "excavation_opacity": 0.25,
+        "joint_colours": false,
+        "unused_joints": true,
+        "projection": "equal_angle",
+        "end_bolt_size": 100,
+        "grayscale": false
+      },
+      "annotations": []
+    }
+  },
+  "results": {}
+}

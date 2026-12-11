@@ -27,6 +27,7 @@ from ogr_infrablock.api.ops.excavation import excavation_get, excavation_set
 from ogr_infrablock.api.ops.history import history, history_go_to, redo, undo
 from ogr_infrablock.api.ops.input_data import input_data_set
 from ogr_infrablock.api.ops.joints import (
+    joint_orientation_set,
     joints_combination,
     joints_get,
     joints_import,
@@ -65,7 +66,21 @@ from ogr_infrablock.api.ops.support import (
     support_get,
     support_properties_set,
 )
-from ogr_infrablock.api.ops.water import water_grid_export, water_grid_get, water_grid_read, water_grid_set
+from ogr_infrablock.api.ops.views import (
+    annotation_add,
+    annotation_delete,
+    annotation_edit,
+    annotations_shown,
+    display_set,
+    views_get,
+)
+from ogr_infrablock.api.ops.water import (
+    water_grid_export,
+    water_grid_get,
+    water_grid_read,
+    water_grid_set,
+    wedge_water_get,
+)
 from ogr_infrablock.api.ops.wedges import combinations_compute, wedge_get, wedges_get
 from ogr_infrablock.api.workspace import ApiError
 from ogr_infrablock.core.messages import say
@@ -108,6 +123,8 @@ OPERATIONS: dict[str, Callable] = {
     "joints_import_read": joints_import_read,
     "joints_import": joints_import,
     "input_data_set": input_data_set,
+    # spec 011: a joint moved on the stereonet
+    "joint_orientation_set": joint_orientation_set,
     # spec 005: the wedges and the combination analyzer
     "wedges_get": wedges_get,
     "wedge_get": wedge_get,
@@ -144,6 +161,14 @@ OPERATIONS: dict[str, Callable] = {
     "scaling_maximize": scaling_maximize,
     "filter_get": filter_get,
     "filter_set": filter_set,
+    # spec 011: the display options and the annotations; the water pressure on the joint faces of a wedge
+    "views_get": views_get,
+    "display_set": display_set,
+    "annotation_add": annotation_add,
+    "annotation_edit": annotation_edit,
+    "annotation_delete": annotation_delete,
+    "annotations_shown": annotations_shown,
+    "wedge_water_get": wedge_water_get,
 }
 
 

@@ -140,3 +140,24 @@ def save_csv_path(window, name: str) -> str:
     if path and not path.lower().endswith(".csv"):
         path += ".csv"
     return path
+
+
+# ------------------------------------------------------------ spec 011: images and exported views
+
+
+def open_image_path(window) -> str:
+    """An image to put on a view as an annotation (spec 011, RF-20), or ''."""
+
+    path, _ = file_folders.get_open_file_name(window, tr("Image"),
+                                              tr("Images (*.png *.jpg *.jpeg *.bmp *.gif)"))
+    return path
+
+
+def save_image_path(window, name: str, svg: bool) -> str:
+    """Where to export the view (spec 011, RF-22), or ''; with the extension of its format when left out."""
+
+    filters = tr("PNG images (*.png)") + (";;" + tr("SVG drawings (*.svg)") if svg else "")
+    path, chosen = file_folders.get_save_file_name(window, tr("Export Image"), filters, name)
+    if path and not path.lower().endswith((".png", ".svg")):
+        path += ".svg" if "svg" in (chosen or "").lower() else ".png"
+    return path

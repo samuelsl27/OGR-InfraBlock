@@ -58,6 +58,7 @@ class Scene:
     marks: list = field(default_factory=list)  # paths marked as an error (RF-19)
     numbers: dict = field(default_factory=dict)  # spec 010: number → what is written («8s»)
     filtered: list = field(default_factory=list)  # spec 010: (number, outline points, label point), grey
+    point_size: float = 1.0  # spec 011, RF-19: the size of the bolts of the end support designer (1 = 100 %)
 
     def extent(self) -> list:
         out = []
@@ -308,7 +309,7 @@ def paint_scene(painter: QPainter, view, scene: Scene) -> None:
         at = view.to_screen(*xy)
         painter.setPen(QPen(accent if chosen else QColor(colour), 1.6))
         painter.setBrush(QColor(colour) if crossing else Qt.BrushStyle.NoBrush)
-        painter.drawEllipse(at, 4.0, 4.0)
+        painter.drawEllipse(at, 4.0 * scene.point_size, 4.0 * scene.point_size)
         painter.setBrush(Qt.BrushStyle.NoBrush)
     for path in scene.marks:
         painter.setPen(QPen(QColor(theme_color("error")), 4.0))
@@ -380,3 +381,13 @@ def _paint_legend(painter: QPainter, view, legend, ink: QColor) -> None:
         painter.setPen(ink)
         painter.drawText(QPointF(box.left() + 28, y + metrics.ascent()), text)
         y += metrics.height()
+
+
+def grey_scene(scene: Scene, paint: Callable[[str], str]) -> None:
+    """Spec 011, RF-19 (decision 26): every colour of ``scene`` through ``paint`` (the grayscale of every view)."""
+
+    scene.wedges = [(n, paint(c), points, label) for n, c, points, label in scene.wedges]
+    scene.bolts = [(k, i, h, e, paint(c), crossing) for k, i, h, e, c, crossing in scene.bolts]
+    scene.points = [(k, i, xy, paint(c), crossing) for k, i, xy, c, crossing in scene.points]
+    scene.layers = [(i, path, paint(c), rank) for i, path, c, rank in scene.layers]
+    scene.legend = [(None if c is None else paint(c), text) for c, text in scene.legend]

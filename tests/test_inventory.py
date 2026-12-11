@@ -38,12 +38,12 @@ def test_every_operation_is_used_by_some_action_or_is_for_agents():
     # spec 005: wedge_get, one wedge by its number, is for agents (the window shows them all); spec 006:
     # boundaries_get too (the window reads the document); spec 007: water_grid_get too, and reading and exporting a
     # grid as a file in internal units (the dialog of the grid reads and writes its table in the units of the
-    # project, as the table of coordinates does); spec 008: the stresses at points and on the faces of a wedge (the
-    # views of spec 011 will draw them)
+    # project, as the table of coordinates does); spec 008: the stresses at points (the views of spec 011 draw those on
+    # the faces of a wedge: «contours»); spec 011: views_get (the window reads the document)
     assert set(OPERATIONS) - used == {"project_validate", "project_summary", "section_get", "section_check",
                                       "joints_set", "excavation_set", "wedge_get", "boundaries_get",
                                       "water_grid_get", "water_grid_read", "water_grid_export", "stress_at",
-                                      "wedge_stress_get"}
+                                      "views_get"}
 
 
 def test_the_same_edit_by_the_window_and_by_the_api_leaves_the_same_document():

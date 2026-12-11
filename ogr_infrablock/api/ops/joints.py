@@ -22,7 +22,9 @@ from ogr_infrablock.core.joints.model import DEFAULT_COLOUR, JOINTS, MODEL_KEYS,
 from ogr_infrablock.core.messages import say
 
 #: the names of the steps of this spec (texts of the interface)
-STEPS: dict[str, str] = {"set": "Joints", "combination": "Joint combination", "import": "Import joints"}
+STEPS: dict[str, str] = {"set": "Joints", "combination": "Joint combination", "import": "Import joints",
+                         # spec 011, RF-5: a joint moved on the stereonet or in its fields
+                         "orientation": "Joint orientation"}
 
 
 def describe(project) -> dict:
@@ -111,6 +113,23 @@ def joints_set(workspace: Workspace, project_id: str, joints: Sequence[Mapping[s
 
     current = workspace.get(project_id).project.section("joints")
     return _put(workspace, project_id, STEPS["set"], joints_value(current, joints, combination, properties), compute)
+
+
+def joint_orientation_set(workspace: Workspace, project_id: str, number: int, dip: float, dip_direction: float,
+                          compute: bool | None = None) -> dict:
+    """Spec 011, RF-5: the dip and the dip direction of joint ``number`` (from 1), in one step «Joint orientation»
+    (what the stereonet of the views changes); a bad value is refused by its path."""
+
+    from ogr_infrablock.core.messages import FieldError
+
+    current = workspace.get(project_id).project.section("joints")
+    written = JOINTS.write(current)
+    index = int(number) - 1
+    if not 0 <= index < len(written["joints"]):
+        raise FieldError("field.between", f"joints.joints[{number}]", minimum="1", maximum=str(len(written["joints"])))
+    written["joints"][index] = {**written["joints"][index], "dip": dip, "dip_direction": dip_direction}
+    value = JOINTS.read(written, "joints")
+    return _put(workspace, project_id, STEPS["orientation"], value, compute)
 
 
 def joints_combination(workspace: Workspace, project_id: str, step: int | None = None,

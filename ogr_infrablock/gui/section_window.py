@@ -64,11 +64,16 @@ class SectionWindow:
     """The section's part of the main window."""
 
     def _build_view(self) -> None:
-        """The view of the section as the central widget (spec 002, RF-35), until spec 011 brings
-        the selector of views."""
+        """The view of the section (spec 002, RF-35), the first of the stack of views of the central area (spec
+        011, RF-1: ``gui.views_window``)."""
+
+        from PySide6.QtWidgets import QStackedWidget
 
         self.view = SectionView(self)
-        self.setCentralWidget(self.view)
+        self.stack = QStackedWidget()
+        self.stack.setObjectName("views")
+        self.stack.addWidget(self.view)
+        self.setCentralWidget(self.stack)
         self.view.cursor_moved.connect(self._show_cursor)
         self.command = None
         self.view.picked.connect(lambda x, y: self.command is not None and self.command.point(x, y))

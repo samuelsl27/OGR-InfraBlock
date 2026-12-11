@@ -36,6 +36,14 @@ from ogr_infrablock.core.messages import MESSAGES, TYPE_NAMES
 from ogr_infrablock.core.project.compute import ANALYSES
 from ogr_infrablock.core.joints.model import CONTINUITY_TEXTS
 from ogr_infrablock.core.wedges.filters import MODE_TEXTS as FILTER_MODES
+from ogr_infrablock.core.views.model import KIND_NAMES
+from ogr_infrablock.api.ops.views import STEPS as VIEWS_STEPS
+from ogr_infrablock.gui.view3d_pages import WEDGE_VISIBILITY_TEXTS
+from ogr_infrablock.gui.view_panel import CONTOUR_TEXTS
+from ogr_infrablock.gui.views_window import SUBMENU_TITLES
+from ogr_infrablock.gui.annotations import PROMPTS as ANNOTATION_PROMPTS
+from ogr_infrablock.gui.annotation_dialogs import LINE_TEXTS
+from ogr_infrablock.gui.view_panel import FAILURE_TEXTS as PANEL_FAILURES
 from ogr_infrablock.gui.continuity_page import NOTES as CONTINUITY_NOTES
 from ogr_infrablock.gui.scale_dialog import BLOCK_ROWS, GROUP_TITLES
 from ogr_infrablock.gui.wedge_fields import SCALED_BY_TEXTS
@@ -98,6 +106,15 @@ EXCEPTIONS: dict[tuple[str, str], str] = {
     ("gui/joints_window.py", '<span style="color:{}">&#9632;</span> J{}: {}'):
         "a square of the colour of a joint, its name by its number (J1) and its orientation: the same in every "
         "language (spec 004, RF-34)",
+    ("gui/view3d_pages.py", "w{}"): "the key of a wedge in the 3D view, never shown",
+    ("gui/export.py", "PNG"): "the name of a format of image, the same in every language",
+    ("gui/export.py", "SVG"): "the name of a format of drawing, the same in every language",
+    ("gui/stereonet_page.py", "j{}"): "the key of a joint in the stereonet, never shown",
+    ("gui/stereonet_page.py", "J{}"): "the name of a joint by its number (J1), the same in every language (spec 004, RF-5)",
+    ("gui/view3d_pages.py", "bolts{}"): "the key of the bolts of a wedge in the 3D view, never shown",
+    ("gui/view3d_pages.py", "c{}"): "the key of the contours of a wedge in the 3D view, never shown",
+    ("gui/contours.py", "c{}"): "the key of the contours of a wedge in the 3D view, never shown",
+    ("gui/contours.py", "f{}"): "the key of the field of the contours of a wedge in the 3D view, never shown",
 }
 #: Spanish entries equal to their English key, with the reason
 IDENTICAL = {
@@ -108,6 +125,14 @@ IDENTICAL = {
     "{name}[*] — OGR InfraBlock": "the name of the program is a proper name",
     "General": "the same word in Spanish (the first tab of «Input Data», spec 003)",
     "Chugh": "a proper name: the method of interpolation of Chugh (1981) (spec 007)",
+    "FS": "the factor of safety, written FS in Spanish too (spec 011)",
+    "{width} × {height} px": "the size of an image: fields and the symbol of the pixel (spec 011)",
+    "{project} — {view}": "the title of a window of views: only fields (spec 011)",
+    "Sigma 1": "the name of a stress, the same in Spanish (spec 011)",
+    "Sigma 3": "the name of a stress, the same in Spanish (spec 011)",
+    "Sigma X": "the name of a stress, the same in Spanish (spec 011)",
+    "Sigma Y": "the name of a stress, the same in Spanish (spec 011)",
+    "Tau XY": "the name of a stress, the same in Spanish (spec 011)",
 }
 
 
@@ -144,6 +169,10 @@ def declared_keys(messages=MESSAGES) -> set[str]:
     keys |= set(CONTINUITY_TEXTS.values()) | set(FILTER_MODES.values()) | set(SCALING_STEPS.values())
     keys |= set(CONTINUITY_NOTES.values()) | {text for _, text, _ in BLOCK_ROWS} | set(GROUP_TITLES.values())
     keys |= set(SCALED_BY_TEXTS.values())
+    # spec 011: the kinds of annotation
+    keys |= set(KIND_NAMES.values()) | set(VIEWS_STEPS.values()) | set(WEDGE_VISIBILITY_TEXTS.values())
+    keys |= set(PANEL_FAILURES.values()) | set(CONTOUR_TEXTS.values()) | set(SUBMENU_TITLES.values())
+    keys |= set(ANNOTATION_PROMPTS.values()) | set(LINE_TEXTS.values())
     return keys
 
 
@@ -203,8 +232,10 @@ def test_spanish_rebuilds_the_window_with_the_same_project_and_history():
         qapp().processEvents()
         (new,) = app.windows()
         assert new is not window and new.project_id == project_id and new.document is document
+        # spec 011 brings «Tools» (the annotations)
         assert [a.text() for a in new.menuBar().actions()] == ["Archivo", "Editar", "Ver", "Análisis", "Geometría",
-                                                               "Juntas", "Sostenimiento", "Ventana", "Ayuda"]
+                                                               "Juntas", "Sostenimiento", "Herramientas", "Ventana",
+                                                               "Ayuda"]
         assert new.actions_by_key["undo"].text() == "Deshacer: Ajustes del proyecto"
         assert new.document.history.steps() == ["Project settings"] and new.isWindowModified()
         assert new.calc_label.text() == "Listo"

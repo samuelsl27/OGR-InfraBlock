@@ -80,3 +80,17 @@ def water_grid_export(workspace: Workspace, project_id: str, path: str | Path) -
     except OSError as exc:
         raise ProjectError(say("file.cannot_write", name=Path(path).name, reason=exc.strerror or str(exc))) from exc
     return {"path": str(path), "count": grid.count}
+
+
+def wedge_water_get(workspace: Workspace, project_id: str, number: int) -> dict:
+    """Spec 011, RF-17, RF-24: the triangles of the face of each joint of wedge ``number`` (their vertices, centroids
+    and areas, global, m and m², where the calculation puts the wedge) with the water pressure at their centroids
+    (kPa) and whether its joint has water: what the views draw as contours."""
+
+    from ogr_infrablock.api.workspace import ApiError
+    from ogr_infrablock.core.wedges.water import wedge_face_pressures
+
+    faces = wedge_face_pressures(workspace.get(project_id).project, int(number))
+    if faces is None:
+        raise ApiError(say("wedge.unknown", number=number, numbers="—"))
+    return {"project_id": project_id, "number": int(number), "joints": faces}

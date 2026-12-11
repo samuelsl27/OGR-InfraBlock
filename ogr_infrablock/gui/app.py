@@ -50,6 +50,10 @@ STRESS_WARNING_KEY = "field_stress_warning"
 #: spec 009, RF-25, RF-27: the columns of «Bolt Information» and the bolts the designers draw
 BOLT_FIELDS_KEY = "bolt_fields"
 BOLT_VISIBILITY_KEY = "bolt_visibility"
+#: spec 011, RF-18: how much a data tip says
+DATA_TIPS_KEY = "data_tips"
+#: spec 011, RF-19: the display options the user made those of the new projects
+DISPLAY_DEFAULTS_KEY = "display_defaults"
 
 
 def preferences() -> Preferences:
@@ -148,6 +152,19 @@ class InfraBlockApp:
         for window in self.windows():
             window.refresh()
 
+    def data_tip_mode(self):
+        """Spec 011, RF-18 (decision 25): how much a data tip says, «Max» by default."""
+
+        from ogr_ui.data_tip_mode import DataTipMode
+
+        value = self._get(DATA_TIPS_KEY)
+        return next((m for m in DataTipMode if m.value == value), DataTipMode.MAXIMUM)
+
+    def set_data_tip_mode(self, mode) -> None:
+        self._set(DATA_TIPS_KEY, mode.value)
+        for window in self.windows():
+            window.refresh()
+
     def field_stress_warning_hidden(self) -> bool:
         """Spec 008, RF-1: whether the user ticked «Do not show this warning again» (decision 1)."""
 
@@ -194,6 +211,24 @@ class InfraBlockApp:
     def forget_user_defaults(self) -> None:
         self._set(DEFAULTS_KEY, None)
 
+    def display_defaults(self) -> dict | None:
+        """Spec 011, RF-19 (decision 26): the display options of the new projects, as the file writes them (None: those
+        of the program); one this version does not read is not trusted."""
+
+        from ogr_infrablock.core.messages import FieldError
+        from ogr_infrablock.core.views.model import read_display, write_display
+
+        text = self._get(DISPLAY_DEFAULTS_KEY)
+        try:
+            return write_display(read_display(json.loads(text), "display")) if text else None
+        except (TypeError, ValueError, FieldError):
+            return None
+
+    def save_display_defaults(self, display: dict | None) -> None:
+        """«Make current settings the default» of «Display Options» (None: back to those of the program)."""
+
+        self._set(DISPLAY_DEFAULTS_KEY, None if display is None else json.dumps(display))
+
     def grid(self) -> dict:
         """The grid of the view (spec 002, RF-23): shown, «lines» or «dots», spacing in metres (None:
         automatic) and colour (None: the theme's). A stored value that is not valid is not trusted."""
@@ -235,7 +270,11 @@ class InfraBlockApp:
         return window
 
     def new_project(self) -> MainWindow:
-        summary = call(self.workspace, "project_new", defaults=self.user_defaults(), compute=False)
+        defaults = self.user_defaults()
+        display = self.display_defaults()
+        if display is not None:  # spec 011, RF-19: the display options the user made the default
+            defaults = {**(defaults or {}), "views": {"display": display, "annotations": []}}
+        summary = call(self.workspace, "project_new", defaults=defaults, compute=False)
         window = self._show(summary["project_id"])
         window.changed()
         return window

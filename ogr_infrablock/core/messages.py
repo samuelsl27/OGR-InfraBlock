@@ -179,6 +179,16 @@ MESSAGES: dict[str, str] = {
     "scaling.three": "{path}: a limit for each of the three joints of the combination",
     "scaling.wedge_number": "{path}: a wedge is numbered from 1 to 10",
     "filter.codes": "{path}: one value, true or false, for each of the eight joint codes",
+    # the display options and the annotations (spec 011, RF-19, RF-21, RF-24, RF-25)
+    "views.whole": "{path}: a whole number from {minimum} to {maximum}",
+    "annotation.points": "{path}: a {kind} has {count} points",
+    "annotation.no_item": "There is no annotation {number}: there are {count}",
+    "annotation.none": "Nothing to change: give the points, the text, the style, the decimals, the image or whether it is "
+                       "hidden",
+    "views.unknown_option": "{path}: there is no display option «{found}»",
+    "contour.no_stress": "The stress contours need the field stress used in the analysis («Field Stress...»)",
+    "contour.not_perimeter": "Wedge [{number}] is an end wedge: the field stress acts only on the perimeter wedges",
+    "contour.no_water": "Wedge [{number}] has no water on its joints",
     "wedge.filtered_mode_sliding_12": "Excluded by the failure mode filter: sliding on joints 1 and 2",
     "wedge.filtered_mode_sliding_13": "Excluded by the failure mode filter: sliding on joints 1 and 3",
     "wedge.filtered_mode_sliding_23": "Excluded by the failure mode filter: sliding on joints 2 and 3",

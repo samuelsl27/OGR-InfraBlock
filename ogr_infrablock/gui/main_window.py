@@ -27,6 +27,7 @@ from ogr_infrablock.core.project.compute import ANALYSES
 from ogr_infrablock.core.project.document import State
 from ogr_infrablock.gui import questions
 from ogr_infrablock.gui.actions import ACTIONS, gate, menus_in_use
+from ogr_infrablock.gui.annotations_window import AnnotationsWindow
 from ogr_infrablock.gui.boundaries_window import BoundariesWindow
 from ogr_infrablock.gui.excavation_window import ExcavationWindow
 from ogr_infrablock.gui.history_dialog import HistoryDialog, step_names
@@ -37,11 +38,12 @@ from ogr_infrablock.gui.scaling_window import ScalingWindow
 from ogr_infrablock.gui.section_window import SectionWindow
 from ogr_infrablock.gui.stress_window import StressWindow
 from ogr_infrablock.gui.support_window import SupportWindow
+from ogr_infrablock.gui.views_window import ViewsWindow
 from ogr_infrablock.gui.water_window import WaterWindow
 from ogr_infrablock.gui.wedges_window import WedgesWindow
 
 
-class MainWindow(SupportWindow, SectionWindow, BoundariesWindow, ExcavationWindow, JointsWindow, WedgesWindow, WaterWindow,
+class MainWindow(ViewsWindow, AnnotationsWindow, SupportWindow, SectionWindow, BoundariesWindow, ExcavationWindow, JointsWindow, WedgesWindow, WaterWindow,
                  StressWindow, ScalingWindow, QMainWindow):
     def __init__(self, app, project_id: str) -> None:
         super().__init__()
@@ -63,6 +65,8 @@ class MainWindow(SupportWindow, SectionWindow, BoundariesWindow, ExcavationWindo
         self._build_axis_panel()
         self._build_wedges_panel()
         self._build_scaling()
+        self._build_views()
+        self._build_annotations()
         self.reasons = disabled_reasons.install(self)
         self.resize(1100, 700)
         self.refresh()
@@ -206,6 +210,8 @@ class MainWindow(SupportWindow, SectionWindow, BoundariesWindow, ExcavationWindo
         self._show_stress()
         self._show_support()
         self._show_scaling()
+        self._show_views()
+        self._show_annotations()
         self._show_calculation()
         if self.history_dialog is not None:
             self.history_dialog.refresh()
@@ -431,12 +437,21 @@ class MainWindow(SupportWindow, SectionWindow, BoundariesWindow, ExcavationWindo
     def _fill_window_menu(self) -> None:
         menu = self.menus["window"]
         menu.clear()
+        # spec 011, RF-23: the actions of «Window» first, then the projects with their windows of views
+        for spec in ACTIONS:
+            if spec.menu == "window":
+                menu.addAction(self.actions_by_key[spec.key])
+        menu.addSeparator()
         for window in self.app.windows():
             action = menu.addAction(window.project_name())
             action.setCheckable(True)
             action.setChecked(window is self)
             action.setStatusTip(tr("Bring this project's window to the front"))
             action.triggered.connect(lambda _=False, w=window: self.app.activate(w))
+            for view_window in getattr(window, "view_windows", []):
+                entry = menu.addAction("    " + view_window.title())
+                entry.setStatusTip(tr("Bring this window of views to the front"))
+                entry.triggered.connect(lambda _=False, v=view_window: (v.show(), v.raise_(), v.activateWindow()))
 
     def do_about(self) -> None:
         box = QMessageBox(QMessageBox.Icon.Information, tr("About OGR InfraBlock"), self.app.about_text(),
@@ -456,6 +471,8 @@ class MainWindow(SupportWindow, SectionWindow, BoundariesWindow, ExcavationWindo
                 event.ignore()
                 return
             event.accept()
+            for view_window in list(getattr(self, "view_windows", [])):  # spec 011, RF-23: they close with it
+                view_window.close()
             self.app.forget(self)
         else:
             event.ignore()

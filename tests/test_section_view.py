@@ -33,7 +33,9 @@ def _close(a, b, tol=1e-9):
 def test_the_window_shows_the_section_in_its_view_with_the_drawing_status_bar():
     with program() as app:
         window = _window(app)
-        assert isinstance(window.centralWidget(), SectionView) and window.view is window.centralWidget()
+        # spec 011, RF-1: the view of the section is the first of the stack of views of the central area
+        assert isinstance(window.view, SectionView) and window.stack.currentWidget() is window.view
+        assert window.centralWidget() is window.stack
         assert isinstance(window.statusBar(), OgrStatusBar)
         assert window.view.section == window.document.project.section("section").vertices
 
@@ -85,6 +87,9 @@ def test_the_cursor_coordinates_are_in_the_length_unit_of_the_project():
         window = _window(app)
         view = window.view
         at = view.to_screen(3.048, -1.524)
+        # from somewhere else first: a cursor already at the point (left there by another test of the same process)
+        # moves nowhere and the view hears of no move
+        QTest.mouseMove(view, (at + QPointF(7, 5)).toPoint())
         QTest.mouseMove(view, at.toPoint())
         label = window.statusBar().coord_label.text()
         assert label.endswith(" m") and "X:" in label

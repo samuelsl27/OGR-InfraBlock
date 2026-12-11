@@ -181,7 +181,8 @@ class Measures:
     (spec 006), by its origin; ``joint_polygons`` (F, K, 3), the faces of the three joints in each convex part,
     global, their vertices anticlockwise seen from outside and NaN after the last, and ``polygon_joint`` (F,),
     the joint of each (0 to 2): what spec 007 integrates the water pressure on (OGR-CoreBlock 007,
-    ``face_polygons``)."""
+    ``face_polygons``); ``face_polygons``, the faces of every convex part as OGR-CoreBlock gives them (the polygons,
+    NaN after the last vertex, and the half-space of each): what the views of spec 011 draw (``face_data``)."""
 
     volume: float
     centroid: np.ndarray
@@ -196,6 +197,7 @@ class Measures:
     clip_area: dict | None = None
     joint_polygons: np.ndarray | None = None
     polygon_joint: np.ndarray | None = None
+    face_polygons: tuple = ()  # spec 011: (polygons (F, K, 3), their half-spaces (F,)) of every face of every part
 
 
 def measures(solid: Solid, frame: np.ndarray) -> Measures:
@@ -228,7 +230,34 @@ def measures(solid: Solid, frame: np.ndarray) -> Measures:
             clip_area[source] = clip_area.get(source, 0.0) + float(area[j])
     polygons = face_polygons(result.vertices, result.faces)
     keep = (polygons.half_space[0] < 3) & ~np.isnan(polygons.polygons[0]).all(axis=(-2, -1))
+    drawn = (polygons.polygons[0], polygons.half_space[0])  # spec 011: read only when the result is written
     return Measures(float(result.volume[0]), np.asarray(result.centroid[0]), area[:3].copy(),
                     np.asarray(result.persistence[0][:3]), np.asarray(traces[:3]), float(area[free].sum()),
                     (area[free, None] * normal[free]).sum(axis=0), z_length, segment_area, code, clip_area,
-                    polygons.polygons[0][keep], polygons.half_space[0][keep])
+                    polygons.polygons[0][keep], polygons.half_space[0][keep], drawn)
+
+
+def face_data(solid: Solid, size: Measures, joint_numbers) -> tuple[dict, ...]:
+    """Spec 011, RF-24: the faces of a wedge as the result keeps them: ``{"kind": "joint" | "free" | "clip",
+    "joint": its number (a joint), "clip": the origin of the cut (a clip), "points": [[x, y, z], …]}``, global, in
+    metres, anticlockwise seen from outside (their right-hand normal points out of the wedge)."""
+
+    out = []
+    if not size.face_polygons:
+        return ()
+    kinds = solid.layout.kinds
+    clips = solid.clips or (None,) * len(kinds)
+    polygons, half_spaces = size.face_polygons
+    for polygon, j in zip(polygons, half_spaces):
+        j = int(j)
+        points = polygon[~np.isnan(polygon).any(axis=1)]
+        if len(points) < 3:
+            continue
+        kind = FaceKind(kinds[j])
+        name = {FaceKind.JOINT: "joint", FaceKind.FREE: "free", FaceKind.CLIP: "clip"}.get(kind)
+        if name is None or len(points) < 3:
+            continue
+        out.append({"kind": name, "joint": int(joint_numbers[j]) if kind == FaceKind.JOINT else None,
+                    "clip": clips[j] if kind == FaceKind.CLIP else None,
+                    "points": [[float(v) for v in p] for p in points]})
+    return tuple(out)

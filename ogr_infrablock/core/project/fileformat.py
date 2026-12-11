@@ -49,8 +49,9 @@ SUFFIX = ".ogrib"
 #: analysis and the data of the excavation, spec 003; 4: the joints, spec 004; 5: the analysis «wedges»,
 #: spec 005; 6: the surfaces and planes that bound the wedges, spec 006; 7: the water of the joint properties and
 #: the grid of water pressures, spec 007; 8: the field stress, spec 008; 9: the support, spec 009; 10: the continuity of
-#: the joint properties, the limits of the scaling and the filters, spec 010)
-CURRENT_VERSION = 10
+#: the joint properties, the limits of the scaling and the filters, spec 010; 11: the display options and the
+#: annotations, spec 011)
+CURRENT_VERSION = 11
 
 
 def _add_the_section(document: dict) -> dict:
@@ -187,10 +188,21 @@ def _add_the_scaling(document: dict) -> dict:
     return document
 
 
+def _add_the_views(document: dict) -> dict:
+    """10 → 11 (spec 011, RF-25): a file of version 10 has no display options nor annotations: it takes the default
+    part (the options of the program, no annotation)."""
+
+    model = document.get("model")
+    if isinstance(model, dict) and "views" not in model and "views" in SECTIONS:
+        document["model"] = {**model, "views": SECTIONS["views"].write(SECTIONS["views"].default())}
+    return document
+
+
 #: version n → the step that turns a file of version n into one of version n + 1
 MIGRATIONS: dict[int, Callable[[dict], dict]] = {1: _add_the_section, 2: _add_the_excavation, 3: _add_the_joints,
                                                  4: _add_the_wedges, 5: _add_the_boundaries, 6: _add_the_water,
-                                                 7: _add_the_stress, 8: _add_the_support, 9: _add_the_scaling}
+                                                 7: _add_the_stress, 8: _add_the_support, 9: _add_the_scaling,
+                                                 10: _add_the_views}
 
 _ENVELOPE = ("format", "format_version", "written_by", "units", "model", "results")
 _RESULT = ("model_fingerprint", "program", "ogr_coreblock", "data")

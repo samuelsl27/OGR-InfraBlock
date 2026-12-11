@@ -42,6 +42,10 @@ PICK_PX = 8
 AUTO_GRID_PX = 40
 #: a grid whose lines would be closer than this (pixels) is not drawn (RF-23)
 HIDDEN_GRID_PX = 4
+#: spec 011, RF-3: the height of the ruler at the top (the one at the left is 2.4 times as wide), and the least room
+#: between two values written, in pixels
+RULER_PX = 18.0
+RULER_LABEL_PX = 60.0
 #: spec 006, RF-25: the ground surface, a green with a contrast of 3:1 or more on the canvas of each theme (the
 #: WCAG 2.1 minimum for graphics, as the state colours of OGR-CoreBlock); the truncation surface is dashed in
 #: the colour «caution» of the theme
@@ -68,6 +72,8 @@ class SectionView(QWidget):
     finished = Signal()
     #: spec 010, RF-10: the right button at a point of the section (x, y) and where on the screen
     context_requested = Signal(float, float, object)
+    #: spec 011, RF-20: the cursor moved with the left button down (the pencil), at the world point
+    dragged = Signal(float, float)
 
     def __init__(self, parent=None) -> None:
         super().__init__(parent)
@@ -92,6 +98,23 @@ class SectionView(QWidget):
         self.selected: set[int] = set()
         self.markers: list = []
         self.empty_text = ""
+        #: spec 011, RF-18: the data tip shown now
+        self.tip_text = ""
+        #: spec 011, RF-19: every colour in grays
+        self.grayscale = False
+        #: spec 011, RF-20, RF-21: the annotations of this view ((index, annotation)), the one chosen, the one being
+        #: dragged ((index, annotation) as it goes), the folder of the project (images by their relative path), the
+        #: length unit of the project ((shown, symbol), for the rulers and the dimensions) and who hears the mouse on
+        #: an annotation (the window)
+        self.annotations: list = []
+        self.chosen_annotation = None
+        self.dragging = None
+        self.annotation_folder = None
+        self.length_unit = (lambda value: value, "m")
+        self.hook = None
+        self._hooked = False
+        #: spec 011, RF-3: the rulers
+        self.rulers = True
         #: the snapped point under the cursor and how it was snapped
         self.cursor: SnapPoint | None = None
         self.snap_kind = SnapKind.NONE
@@ -290,6 +313,11 @@ class SectionView(QWidget):
 
     def mousePressEvent(self, event) -> None:  # noqa: N802 (Qt API)
         self.setFocus()
+        if (event.button() == Qt.MouseButton.LeftButton and self.hook is not None
+                and self.hook.annotation_press(self, event.position())):
+            self._hooked = True  # spec 011, RF-21: an annotation chosen, and its drag
+            event.accept()
+            return
         if event.button() == Qt.MouseButton.MiddleButton:
             self._pan_from = event.position()
         elif event.button() == Qt.MouseButton.LeftButton:
@@ -299,6 +327,12 @@ class SectionView(QWidget):
 
     def mouseMoveEvent(self, event) -> None:  # noqa: N802 (Qt API)
         at = event.position()
+        if self._hooked:
+            self.hook.annotation_move(self, at)
+            return
+        if self._press is not None and not self.windows_enabled and event.buttons() & Qt.MouseButton.LeftButton:
+            world = self.to_world(at)
+            self.dragged.emit(world[0], world[1])  # spec 011, RF-20: the pencil
         if self._pan_from is not None:
             dx, dy = at.x() - self._pan_from.x(), at.y() - self._pan_from.y()
             self.centre = (self.centre[0] - dx / self.scale, self.centre[1] + dy / self.scale)
@@ -312,6 +346,11 @@ class SectionView(QWidget):
         self.update()
 
     def mouseReleaseEvent(self, event) -> None:  # noqa: N802 (Qt API)
+        if self._hooked and event.button() == Qt.MouseButton.LeftButton:
+            self._hooked = False
+            self.hook.annotation_release(self, event.position())
+            event.accept()
+            return
         if event.button() == Qt.MouseButton.MiddleButton:
             self._pan_from = None
         elif event.button() == Qt.MouseButton.LeftButton and self._press is not None:
@@ -326,14 +365,29 @@ class SectionView(QWidget):
         self.update()
         event.accept()
 
-    def contextMenuEvent(self, event) -> None:  # noqa: N802 (Qt API)
-        """Spec 010, RF-10: the point of the section under the right button, for the window's menu of a wedge."""
+    def mouseDoubleClickEvent(self, event) -> None:  # noqa: N802 (Qt API)
+        """Spec 011, RF-21: a double click on an annotation opens its format."""
 
+        if self.hook is not None and self.hook.annotation_double(self, event.position()):
+            event.accept()
+            return
+        super().mouseDoubleClickEvent(event)
+
+    def contextMenuEvent(self, event) -> None:  # noqa: N802 (Qt API)
+        """Spec 010, RF-10: the point of the section under the right button, for the window's menu of a wedge; spec
+        011, RF-21: the menu of an annotation first."""
+
+        if self.hook is not None and self.hook.annotation_menu(self, QPointF(event.pos()), event.globalPos()):
+            event.accept()
+            return
         x, y = self.to_world(QPointF(event.pos()))
         self.context_requested.emit(float(x), float(y), event.globalPos())
         event.accept()
 
     def keyPressEvent(self, event) -> None:  # noqa: N802 (Qt API)
+        if self.hook is not None and self.hook.annotation_key(event.key()):
+            event.accept()
+            return
         if event.key() in (Qt.Key.Key_Return, Qt.Key.Key_Enter):
             self.finished.emit()
             event.accept()
@@ -380,6 +434,7 @@ class SectionView(QWidget):
             from ogr_infrablock.gui.support_drawing import paint_scene
 
             paint_scene(painter, self, self.scene)
+        self._paint_annotations(painter)
         if self.preview:
             painter.setPen(QPen(accent, 1.6))
             path = QPainterPath(self.to_screen(*self.preview[0]))
@@ -400,7 +455,78 @@ class SectionView(QWidget):
             band_fill.setAlpha(30)
             painter.setBrush(band_fill)
             painter.drawRect(self._band)
+        if self.rulers:
+            self._paint_rulers(painter)
         painter.end()
+
+    def _paint_annotations(self, painter: QPainter) -> None:
+        """Spec 011, RF-20, RF-21: the annotations of this view, the one being dragged where it goes, and the control
+        points of the one chosen."""
+
+        from ogr_infrablock.gui.annotations import paint_annotation, paint_handles
+
+        dragging = self.dragging
+        for index, annotation in self.annotations:
+            if dragging is not None and dragging[0] == index:
+                annotation = dragging[1]
+            if annotation.hidden:
+                continue
+            paint_annotation(painter, self, annotation, self.length_unit, self.annotation_folder, self.shown_colour)
+            if index == self.chosen_annotation:
+                paint_handles(painter, self, annotation)
+
+    def ruler_ticks(self, low: float, high: float, pixels: float) -> list[tuple[float, bool]]:
+        """Spec 011, RF-3 (decision 7): the ticks of a ruler from ``low`` to ``high`` metres: every step of the grid,
+        each with whether it is written (at least :data:`RULER_LABEL_PX` between two written)."""
+
+        step = self.grid_step()
+        if step <= 0.0 or high <= low:
+            return []
+        every = max(1, math.ceil(RULER_LABEL_PX / max(step * self.scale, 1e-9)))
+        first, last = math.ceil(low / step - 1e-9), math.floor(high / step + 1e-9)
+        if last - first > 2000:
+            return []
+        return [(k * step, k % every == 0) for k in range(first, last + 1)]
+
+    def _paint_rulers(self, painter: QPainter) -> None:
+        """Spec 011, RF-3 (decision 7): a band at the top and one at the left, ticked at the grid and written in the
+        length unit of the project."""
+
+        from ogr_ui.numbers import format_number
+
+        shown, symbol = self.length_unit
+        band = QColor(theme_color("canvas_bg"))
+        band.setAlpha(225)
+        ink = QColor(theme_color("muted"))
+        width, height = float(self.width()), float(self.height())
+        x0, y0, x1, y1 = self.visible_rect()
+        painter.save()
+        painter.setPen(Qt.PenStyle.NoPen)
+        painter.setBrush(band)
+        painter.drawRect(QRectF(0.0, 0.0, width, RULER_PX))
+        painter.drawRect(QRectF(0.0, 0.0, RULER_PX * 2.4, height))
+        font = painter.font()
+        if font.pointSizeF() > 0:
+            font.setPointSizeF(max(6.5, font.pointSizeF() - 1.5))
+        painter.setFont(font)
+        painter.setPen(QPen(ink, 1.0))
+        painter.drawLine(QPointF(0.0, RULER_PX), QPointF(width, RULER_PX))
+        painter.drawLine(QPointF(RULER_PX * 2.4, 0.0), QPointF(RULER_PX * 2.4, height))
+        # as many decimals as the step of the rulers needs in the unit shown
+        step = abs(shown(self.grid_step()) - shown(0.0)) or 1.0
+        decimals = max(0, min(6, -math.floor(math.log10(step) + 1e-9)))
+        for value, written in self.ruler_ticks(x0, x1, width):
+            at = self.to_screen(value, 0.0).x()
+            painter.drawLine(QPointF(at, RULER_PX), QPointF(at, RULER_PX - (6.0 if written else 3.0)))
+            if written:
+                painter.drawText(QPointF(at + 2.0, RULER_PX - 6.0), format_number(shown(value), decimals))
+        for value, written in self.ruler_ticks(y0, y1, height):
+            at = self.to_screen(0.0, value).y()
+            painter.drawLine(QPointF(RULER_PX * 2.4, at), QPointF(RULER_PX * 2.4 - (6.0 if written else 3.0), at))
+            if written:
+                painter.drawText(QPointF(2.0, at - 2.0), format_number(shown(value), decimals))
+        painter.drawText(QPointF(2.0, RULER_PX - 5.0), symbol)
+        painter.restore()
 
     def _paint_grid(self, painter: QPainter) -> None:
         step = self.grid_step()
@@ -420,12 +546,21 @@ class SectionView(QWidget):
         for j in range(j0, j1 + 1):
             painter.drawLine(self.to_screen(x0, j * step), self.to_screen(x1, j * step))
 
+    def shown_colour(self, colour: str) -> QColor:
+        """Spec 011, RF-19: ``colour``, or its gray when the view is in grayscale."""
+
+        if self.grayscale:
+            from ogr_infrablock.gui.view3d_pages import grey
+
+            return QColor(grey(colour))
+        return QColor(colour)
+
     def surface_pens(self) -> dict[str, QPen]:
         """Spec 006, RF-25 (B10): the pen of each surface — the ground continuous and thick, the truncation
         dashed in another colour —, distinct between them and from the section (ink, 1.6 px)."""
 
-        ground = QPen(QColor(ground_colour()), 2.4)
-        truncation = QPen(QColor(theme_color("caution")), 2.0, Qt.PenStyle.DashLine)
+        ground = QPen(self.shown_colour(ground_colour()), 2.4)
+        truncation = QPen(self.shown_colour(theme_color("caution")), 2.0, Qt.PenStyle.DashLine)
         return {"ground": ground, "truncation": truncation}
 
     def _paint_boundaries(self, painter: QPainter) -> None:
@@ -454,7 +589,7 @@ class SectionView(QWidget):
 
         if not self.water_points:
             return
-        colour = QColor(theme_color("accent"))
+        colour = self.shown_colour(theme_color("accent"))
         painter.setPen(QPen(colour, 1.2))
         fill = QColor(colour)
         fill.setAlpha(110)

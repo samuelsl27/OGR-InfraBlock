@@ -197,11 +197,14 @@ def test_rf12_rf13_a_filter_not_applied_is_out_of_the_fingerprint():
 # ------------------------------------------------------------ RF-17: the format 10
 
 
-def test_rf17_the_sample_of_version_10_goes_and_comes_back_and_version_9_opens_unscaled_and_unfiltered():
-    current = (DATA / "format_v10.ogrib").read_bytes()
-    loaded = fileformat.from_bytes(current, UNIT_KEYS)
-    assert loaded.converted_from is None and b'"format_version": 10' in current
-    assert fileformat.to_bytes(loaded.project, loaded.results, "0.0.0", "0.0.0") == current
+def test_rf17_the_sample_of_version_10_opens_and_version_9_opens_unscaled_and_unfiltered():
+    # spec 011 raised the format to version 11 (the display options and the annotations): the sample of version 10
+    # opens converted, with its limits and filters, and is saved as the current one
+    sample = (DATA / "format_v10.ogrib").read_bytes()
+    loaded = fileformat.from_bytes(sample, UNIT_KEYS)
+    assert loaded.converted_from == 10 and b'"format_version": 10' in sample
+    assert loaded.project.section("scaling") == Scaling() and loaded.project.section("filter") == WedgeFilter()
+    assert fileformat.to_bytes(loaded.project, loaded.results, "0.0.0", "0.0.0") == (DATA / "format_v11.ogrib").read_bytes()
     old = fileformat.from_bytes((DATA / "format_v9.ogrib").read_bytes(), UNIT_KEYS)
     assert old.converted_from == 9
     assert old.project.section("scaling") == Scaling() and old.project.section("filter") == WedgeFilter()
