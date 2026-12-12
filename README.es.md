@@ -13,7 +13,7 @@ cualquiera y pozos verticales) formadas por tres familias de juntas. En
 Python, legible, probado y libre.
 
 [![estado](https://img.shields.io/badge/estado-en%20desarrollo%20(0.0.0)-orange)](#dónde-es-fiable-y-dónde-todavía-no)
-[![tests](https://img.shields.io/badge/tests-1061%20de%201062%20en%20verde-yellowgreen)](#tests)
+[![tests](https://img.shields.io/badge/tests-1062%20en%20verde-brightgreen)](#tests)
 [![specs](https://img.shields.io/badge/specs-15%20de%2015%20hechas-blue)](#cómo-se-construye)
 [![licencia](https://img.shields.io/badge/licencia-AGPL--3.0--or--later-blue)](LICENSE)
 [![python](https://img.shields.io/badge/python-3.11%2B-informational)](#desde-el-código-fuente)
@@ -294,9 +294,9 @@ MCP, lotes y automatización.
   los bloques generales de más de tres planos de junta.
 - La plantilla de proyecto de **intersección** de galerías está pospuesta y
   necesita su propia spec.
-- Un test de tiempos falla hoy: escalar el tutorial de inicio rápido por una
-  traza tarda unos 820 ms frente al límite de 600 ms en el PC de desarrollo.
-  Los números son correctos; el tiempo se está estudiando.
+- Los 20 tests de tiempos miden tiempo real contra límites fijados en el PC
+  de desarrollo; con la máquina muy cargada por otros trabajos, los más justos
+  pueden fallar. Van al final de la batería, solos.
 - En el tutorial probabilístico, la desviación típica de un tramo sale un
   7,2 % por encima de la publicada con 1000 muestras; la media coincide.
 
@@ -361,8 +361,7 @@ clave), toda acción es alcanzable desde un menú y desde el buscador de
 órdenes, todo fichero Python lleva su cabecera de licencia SPDX y ningún
 fichero versionado nombra al programa de referencia ni a su empresa.
 
-En este commit: **1062 tests** en 131 ficheros (1061 en verde y el de
-tiempos de arriba en rojo), unas 45 000 líneas de programa
+En este commit: **1062 tests** en 131 ficheros, todos en verde, unas 45 000 líneas de programa
 y 24 000 de tests; la batería entera tarda unos 2 minutos y 20 segundos con
 15 procesos en el PC de desarrollo.
 

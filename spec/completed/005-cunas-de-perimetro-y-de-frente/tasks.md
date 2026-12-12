@@ -77,7 +77,7 @@ completar la spec).
   RF-22 (decisión 11)
   - Hecho cuando: `test_wedges_panel.py::test_decision11_…` en verde (en rojo antes del cambio: la etiqueta con
     63 px de los 89 que necesita).
-- [ ] **T16** Validación de la corrección — RF-22
+- [x] **T16** Validación de la corrección — RF-22
   - Hecho cuando: la suite entera pasa y «Validación» dice la corrección.
 
 Todos los RF de la spec aparecen en alguna tarea salvo RF-6, que pasa a la spec 010 (decisión 1).
@@ -144,5 +144,11 @@ la misma ventana la lista recibe 88 px y la zona de avisos 68, con su barra de d
 rehechas en inglés y español, muestran los avisos desde su primera línea. Suite entera: **Passed: 1061  Failed: 1**, en
 paralelo, sin `--dev-core`. El fallo es `test_scaling_timing.py::test_the_quick_start_tutorial_scaled_by_a_trace_takes_less_than_600_ms`
 (unos 820 ms en cuatro repeticiones con la máquina en reposo, también en `a8b3dd6`, antes de esta corrección, que solo
-toca el panel): anomalía avisada a la propietaria (regla 6), no de esta corrección. T16 queda abierta hasta que ella
-decida sobre ese fallo.
+toca el panel): anomalía avisada a la propietaria (regla 6), no de esta corrección.
+
+Investigado el mismo día a petición de la propietaria: el caso del test, medido como él (su Python, la mejor de tres) e
+intercalando el núcleo instalado y los árboles de las etiquetas `v0.1.2`, `v0.1.4`, `v0.1.5` y `v0.1.6` por
+`PYTHONPATH`, da entre 466 y 506 ms con todos (tres rondas): ni el núcleo ni este repositorio lo han hecho más lento
+desde la validación de la 010 (~410 ms). Los 820 ms eran la carga de la máquina (unos 130 procesos de Python de otras
+sesiones). Repetida la suite con la máquina más libre (CPU 15 % ocupada): **Passed: 1062  Failed: 0**, en paralelo, sin
+`--dev-core`. T16 cerrada.
