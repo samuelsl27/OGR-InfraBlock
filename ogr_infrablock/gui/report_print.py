@@ -8,7 +8,8 @@ their words. Here the document is laid out in the pages of the device itself (it
 inch, the unit of the window), a document wider than that is drawn smaller rather than cut, the title of a view goes
 to the next page with its view when they would part, and so does the line over a table when the table starts on the next
 page (the header row of a table is never parted: ``to_html`` writes it as the head of the table, which Qt repeats on
-every page the table takes), and every page has its number under the text."""
+every page the table takes), the title of a section goes to the next page with what it heads, and every page has its
+number under the text."""
 
 from __future__ import annotations
 
@@ -59,9 +60,20 @@ def _starts(block) -> bool:
     return table is not None and table.cellAt(0, 0).firstCursorPosition().block() == block
 
 
+def _always_before(block) -> bool:
+    return bool(block.blockFormat().pageBreakPolicy() & QTextFormat.PageBreakFlag.PageBreak_AlwaysBefore)
+
+
+def _set_break(block, before: bool) -> None:
+    form = block.blockFormat()
+    form.setPageBreakPolicy(QTextFormat.PageBreakFlag.PageBreak_AlwaysBefore if before
+                            else QTextFormat.PageBreakFlag.PageBreak_Auto)
+    QTextCursor(block).setBlockFormat(form)
+
+
 def _keep_titles(document: QTextDocument) -> None:
     """The title of a view, or the line over a table, starts the next page when the view or the table went there
-    without it."""
+    without it; so does the title of a section (a heading) when what it heads went to the next page."""
 
     height = document.pageSize().height()
     for _ in range(256):
@@ -69,12 +81,13 @@ def _keep_titles(document: QTextDocument) -> None:
         block, previous, moved = document.begin(), None, False
         while block.isValid():
             if (previous is not None and previous.text().strip() and QTextCursor(previous).currentTable() is None
-                    and _starts(block)
-                    and not previous.blockFormat().pageBreakPolicy() & QTextFormat.PageBreakFlag.PageBreak_AlwaysBefore
+                    and not _always_before(previous)
+                    and (_starts(block) or previous.blockFormat().headingLevel() > 0)
                     and _page_of(document, previous, height, last=True) != _page_of(document, block, height)):
-                form = previous.blockFormat()
-                form.setPageBreakPolicy(QTextFormat.PageBreakFlag.PageBreak_AlwaysBefore)
-                QTextCursor(previous).setBlockFormat(form)
+                _set_break(previous, True)
+                # what came after it now follows it on the new page: a break of its own would leave the title alone
+                if _always_before(block):
+                    _set_break(block, False)
                 moved = True
                 break
             previous, block = block, block.next()

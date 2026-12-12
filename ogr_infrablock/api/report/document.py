@@ -178,8 +178,10 @@ def to_html(report: Report, dark: bool = False,
            f'<h1 style="color: {c["title"]}; text-align: center; font-size: 18pt;">{_e(report.title)}</h1>']
     images = 0
     for heading in report.headings:
+        # never alone at the foot of a page: the browser keeps it with what follows (decision 39), as do the pages of
+        # the window (gui/report_print.py)
         out.append(f'<h2 style="color: {c["title"]}; font-size: 14pt; margin-top: 16px; '
-                   f'border-bottom: 1px solid {c["rule"]};">{_e(heading.title)}</h2>')
+                   f'border-bottom: 1px solid {c["rule"]}; page-break-after: avoid;">{_e(heading.title)}</h2>')
         for block in heading.blocks:
             if isinstance(block, Pairs):
                 out.append(_pairs_html(block, c))

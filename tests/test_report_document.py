@@ -81,3 +81,8 @@ def test_decision39_the_header_row_of_a_table_is_its_head():
     assert text.count("<thead><tr><th") == 1 and "</th></tr></thead>" in text
     # the pairs have no head
     assert text.count("<thead>") == 1
+
+
+def test_decision39_the_title_of_a_section_is_not_left_at_the_foot_of_a_page():
+    text = to_html(_report())
+    assert text.count("page-break-after: avoid;\">") == 2 and "page-break-after: avoid;\">Project Summary</h2>" in text

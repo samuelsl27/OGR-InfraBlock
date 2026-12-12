@@ -9,7 +9,7 @@
 > cerrarla y pasarla a `spec/completed/`.
 >
 > **Corrección del 2026-12-12** tras revisar la propietaria un PDF de un caso: el PDF y la impresión con las páginas
-> propias (decisión 39) y las tres claves de la decisión 37 resueltas como ella eligió (T25–T28).
+> propias (decisión 39) y las tres claves de la decisión 37 resueltas como ella eligió (T25–T29).
 
 ## Dependencias
 
@@ -391,7 +391,8 @@ en la tabla), B11 (lo favorable marcado: RF-5), B12 (unidad en cada fila y colum
     La fila de cabecera de una tabla es su cabecera (`<thead>`): Qt no la parte entre páginas (la cabecera de la tabla
     de cuñas quedaba con «Hastial» al pie de una página y «inferior derecho [3]» en la siguiente) y la repite en cada
     página que ocupa la tabla, como hace el navegador al imprimir; la línea sobre una tabla (su título) pasa a la
-    página siguiente con ella, como el título de una vista.
+    página siguiente con ella, como el título de una vista, y el título de una sección pasa con lo que encabeza
+    («Imágenes de las vistas» quedaba solo al pie de una página; en el HTML, `page-break-after: avoid`).
 
 ## Dudas abiertas
 

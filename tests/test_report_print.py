@@ -199,3 +199,58 @@ def test_decision39_the_header_row_of_a_table_is_never_parted_and_its_title_goes
     assert parted_before > 0 and alone_before > 0
     del writer
     buffer.close()
+
+
+def _heading_document(lines: int, table: bool):
+    """``lines`` lines and a section, as ``to_html`` writes it, that starts with a view or with a table."""
+
+    from PySide6.QtGui import QTextDocument
+
+    from ogr_infrablock.api.report.document import Grid, Heading, Image, Report, to_html
+
+    first = Grid(("", "Roof [1]"), (("Factor of Safety", "1.000"),), title="TABLE TITLE") if table \
+        else Image("VIEW TITLE", b"", 680, 500)
+    text = to_html(Report("REPORT", (Heading("views", "SECTION", (first,)),)),
+                   image_source=lambda _i, image: _picture(image.width, image.height))
+    filler = "".join(f"<p>line {i}</p>" for i in range(lines))
+    document = QTextDocument()
+    document.setHtml(text.replace("</h1>", "</h1>" + filler, 1))
+    return document
+
+
+def _heading_and_next(document, height: float):
+    """The page of the line of the heading of the section and that of the first line under the title under it."""
+
+    document.pageCount()
+    layout = document.documentLayout()
+    block = document.begin()
+    while not (block.blockFormat().headingLevel() == 2 and block.text() == "SECTION"):
+        block = block.next()
+    after = block.next().next()  # the title of the view or of the table, then what it is the title of
+
+    def page(b) -> int:
+        return int((layout.blockBoundingRect(b).top() + b.layout().lineAt(0).y() + 0.5) // height)
+
+    return page(block), page(after)
+
+
+def test_decision39_the_title_of_a_section_goes_to_the_next_page_with_what_it_heads():
+    qapp()
+    from ogr_infrablock.gui.report_print import paged
+
+    writer, buffer, _data = _writer()
+    for table in (False, True):
+        alone_before = 0
+        for lines in range(20, 70):
+            pages = paged(_heading_document(lines, table), writer)
+            heading, after = _heading_and_next(pages.document, pages.document.pageSize().height())
+            assert heading == after, (table, lines, heading, after)
+            # Qt alone leaves the heading at the foot of a page with some of these lengths
+            alone = _heading_document(lines, table)
+            alone.setDocumentMargin(0)
+            alone.setPageSize(pages.document.pageSize())
+            heading, after = _heading_and_next(alone, alone.pageSize().height())
+            alone_before += heading != after
+        assert alone_before > 0, table
+    del writer
+    buffer.close()

@@ -73,6 +73,9 @@ verde. Una tarea cada vez (la propietaria pidió el 2026-12-11 seguir hasta comp
   tabla con ella — RF-9 (decisión 39)
   - Hecho cuando: `test_report_print.py::test_decision39_the_header_row_of_a_table…` y
     `test_report_document.py::test_decision39_the_header_row_of_a_table_is_its_head` en verde.
+- [x] **T29** El título de una sección pasa a la página siguiente con lo que encabeza — RF-9 (decisión 39)
+  - Hecho cuando: `test_report_print.py::test_decision39_the_title_of_a_section…` y
+    `test_report_document.py::test_decision39_the_title_of_a_section…` en verde.
 
 ## Validación (2026-12-11)
 
@@ -129,9 +132,11 @@ de specs anteriores (decisión 37, sin tocar); tests de tiempos que fallan tambi
 de la copia dejaba datos en el portapapeles y el proceso acababa con un fallo de acceso al salir: ahora lo vacía (regla
 5).
 
-Corrección del 2026-12-12 (T25–T28): `test_report_print.py` comprueba sobre los píxeles de las páginas dibujadas que
+Corrección del 2026-12-12 (T25–T29): `test_report_print.py` comprueba sobre los píxeles de las páginas dibujadas que
 la página toma los 18 cm del texto, que un documento más ancho se reduce, que la vista no se separa de su título (con
 el mismo documento, la impresión de Qt sí los separaba) y que cada página lleva su número; el PDF del caso de revisión (tutorial de
 inicio con la malla de bulones, sismo 0.1, resumen y cuatro vistas) sale en 8 páginas, cada vista entera con su título. T28: con la
 cabecera de la tabla como fila corriente, Qt la partía entre dos páginas o dejaba el título de la tabla al pie de una
-página en algunas de las longitudes probadas; con `<thead>` y el título con la tabla, en ninguna.
+página en algunas de las longitudes probadas; con `<thead>` y el título con la tabla, en ninguna. T29: Qt dejaba el
+título de la sección solo al pie de una página, delante de una vista o de una tabla, en algunas longitudes; ahora en
+ninguna, y en el PDF del caso «Imágenes de las vistas» abre la página de su primera vista.
