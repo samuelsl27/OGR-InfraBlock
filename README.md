@@ -1,57 +1,522 @@
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+
+<div align="center">
+
 # OGR InfraBlock
 
-Desktop program of the [OpenGeoRock](https://opengeorock.org) suite for
-stability of **wedges around underground excavations** (tunnels of any axis and vertical shafts) formed by three joint sets: perimeter and end wedges, factor of safety, required support pressure, rock support, water, seismic, in-situ stress, probabilistic analysis and optimum tunnel orientation.
+### part of the **OpenGeoRock** suite
 
-It builds on **OGR CoreBlock** (the shared rock-block core) and **OGR GUI**
-(the suite's common interface).
+**Open-source geotechnical software, built in the open.**
 
-> **Status:** early development. Spec 001 (window, project file `.ogrib`,
-> undo, settings, languages and themes) is being built; the excavation, the
-> joints and the wedges come with the next specifications. The work is
-> defined in `spec/` and done one approved specification at a time
-> (spec-driven development).
+Stability of rock wedges around underground excavations (tunnels of any
+axis and vertical shafts) formed by three joint sets. Written in Python,
+readable, tested and free.
 
-## Running it
+[![status](https://img.shields.io/badge/status-in%20development%20(0.0.0)-orange)](#where-it-is-reliable-and-where-not-yet)
+[![tests](https://img.shields.io/badge/tests-1060%20of%201061%20passing-yellowgreen)](#tests)
+[![specs](https://img.shields.io/badge/specs-15%20of%2015%20done-blue)](#how-it-is-built)
+[![licence](https://img.shields.io/badge/licence-AGPL--3.0--or--later-blue)](LICENSE)
+[![python](https://img.shields.io/badge/python-3.11%2B-informational)](#from-the-source-code)
 
-With the repository's `.venv` (Python 3.11 or later):
+**English** · [Español](README.es.md)
 
-```bash
-python -m pip install -e ".[mcp]"
-python -m ogr_infrablock [project.ogrib …]
-```
+[opengeorock.org](https://opengeorock.org) ·
+[What it does](#what-ogr-infrablock-does) ·
+[Validation](#validation) ·
+[Install](#from-the-source-code) ·
+[Tests](#tests) ·
+[Licence](#licence)
 
-This installs the OGR CoreBlock tag the program pins (`pyproject.toml`).
+<img src="docs/images/wedges-3d-en.png" alt="The 3D wedge view of a horseshoe tunnel: plan, perspective, front and side, with the perimeter and end wedges in colour, the rock bolts in blue and the side panels for the tunnel axis, wedge visibility and the wedge list" width="860">
 
-## From Python and from an agent
+</div>
 
-Every operation of the window is an operation of the API, without a window (values in kN, kPa, m, kN/m³ and degrees):
+---
+
+## Why it exists
+
+Almost every program a geotechnical engineer depends on is closed, expensive
+and opaque: a black box at the centre of decisions about dams, slopes,
+tunnels and foundations. When a roof wedge comes out with a factor of safety
+of 1.3, there is no way to read *why*.
+
+OpenGeoRock rebuilds those tools in the open: a computation core in plain
+Python, a desktop interface and a test suite anyone can inspect. Results can
+be checked instead of believed.
+
+**OGR InfraBlock** is the underground program of the suite's rock-block
+family. Three joint sets cut the rock around an opening into blocks; some of
+them are free to fall or slide into it. The program finds those wedges
+(Goodman & Shi 1985, block theory; Hoek & Brown 1980), computes their factor
+of safety and the support pressure they need, and lets the support be
+designed, checked and reported. Every calculation is checked against a
+published case, a closed-form solution or a verification case, never against
+a snapshot of what the code prints today.
+
+---
+
+## What OGR InfraBlock does
+
+### The excavation
+
+- **Section** drawn with the mouse, typed in a coordinate table, built from a
+  template (circular, horseshoe, D-shaped) or imported from **DXF**; vertices
+  added, moved and deleted with grid, snaps and a command line; the section is
+  checked, cleaned up and simplified, and exported back to DXF.
+- **Axis** of any trend and plunge, always at hand in the side panel, or a
+  **vertical shaft**; tunnel of infinite or **finite length**.
+- **Ground surface** and **truncation surfaces** that cut the perimeter wedges,
+  **end truncation planes** that cut the end wedges and a **ground plane over a
+  shaft**.
+- Unit weights of rock and water, **pseudo-static seismic** force given in
+  several ways, a **minimum wedge size**, the **design factor of safety** and
+  **Eurocode 7** partial factors (DA1-C1, DA1-C2, DA2, DA3) or a user-defined
+  design standard.
+
+### Joints
+
+- A table of joint sets (dip, dip direction, property) with a live
+  **stereonet** of the joints and the tunnel axis.
+- **Joint properties**: Mohr-Coulomb, Barton-Bandis and power-curve strength,
+  waviness, continuity (infinite, persistence or trace length) and water.
+- With more than three sets, the triplet to analyse is chosen from a counter
+  that runs through them all, and the **combination analyzer** computes every
+  triplet and ranks them.
+- **Import** of sets or individual planes from a stereonet program's data or
+  a CSV table, with Fisher statistics of each set.
+
+### Wedges
+
+- The **maximum wedge** of each joint code (000–111): up to six **perimeter
+  wedges** and one at each **end** of the tunnel, named by their place (roof,
+  floor, upper and lower walls, near and far end).
+- For each wedge: **factor of safety**, failure **mode** (falling, sliding on
+  one joint or on the intersection of two, unconditionally stable), sliding
+  direction, volume, weight, apex height and angle, exposed area, the area,
+  persistence and trace of each joint face, the normal, water and shear forces
+  and the **support pressure needed** for the design factor of safety.
+- **Scaling** of the wedges to what is seen in the field (trace length or
+  persistence of each joint, volume, weight, exposed area, apex height, length
+  along the axis), for all wedges or one; **filters** of failure modes and of
+  joint codes.
+
+<img src="docs/images/wedges-multi-en.png" alt="The multi-perspective view: one panel per wedge, each with its factor of safety, weight, required support pressure and failure mode" width="820">
+
+### Water and in-situ stress
+
+- **Water pressure** on the joints: constant, from the elevation of a water
+  table, from the ground or a truncation surface used as a piezometric line,
+  or from a **pressure grid** interpolated by seven methods (thin-plate spline,
+  local thin-plate spline, Chugh, modified Chugh, Delaunay, inverse distance,
+  linear by elevation); in a shaft, from the depth of the water table over the
+  roof face; optional zero pressure on the excavation boundary.
+- **In-situ stress**: a constant or gravitational field, not necessarily aligned
+  with the axis, solved around the section by a **2D boundary element method in
+  complete plane strain** (in-plane and antiplane shear; Crouch & Starfield
+  1983, Brady & Bray 1978), sampled on the triangles of each joint face. The
+  normal force adds to the active force and the factor of safety is the
+  greater of the values with and without the stresses, because a wedge that
+  moves loses that clamping (Hoek & Brown 1980).
+
+### Support
+
+- Two **designers**: the perimeter one (the section with the outline of each
+  wedge) and the end one (the face with the end wedges).
+- **Bolt patterns** between two points of the boundary (normal to it, by local
+  trend and plunge, by angle or radial from a drilling point; in-plane and
+  out-of-plane spacing, offset), **spot bolts** moved with handles in 3D,
+  **shotcrete** layers and **support pressures**, on the perimeter and on the
+  ends.
+- **Seven bolt types**: simple bolt force, mechanically anchored, grouted
+  dowel, cable bolt, split set, swellex and user-defined, with their capacity
+  where they cross each wedge, cosine efficiency and optional shear.
+- The maximum apex height as a guide for the bolt length, and the
+  information of each bolt (where it crosses, how much it carries).
+
+<img src="docs/images/support-perimeter-en.png" alt="The perimeter support designer: the horseshoe section with the outline of each wedge in its joint colour and the bolts in blue" width="820">
+
+### Views
+
+Section, **stereonet**, **3D in four panels** (plan, perspective, front and
+side), one perspective **per wedge**, the end wedges, the two support
+designers, the tunnel axis plot, the probability view and the report, all in
+one selector. Wedge and bolt visibility, a slider that moves the wedges out of
+the rock, animation, **measurement** of lengths and angles in 3D, **contours**
+over the joint faces and annotation tools.
+
+<img src="docs/images/stereonet-en.png" alt="The stereonet view: great circles and poles of the three joint sets and the tunnel axis, with the joint table beside it for editing" width="820">
+
+### Probabilistic analysis
+
+Joint orientations (Fisher or by dip and dip direction), joint strength,
+continuity and support capacity as **random variables**; Latin hypercube or
+Monte Carlo sampling with a fixed or random seed and correlation of strength
+parameters. Results **per segment of the perimeter** at a chosen percentile
+(maximum support pressure, depth and weight, minimum factor of safety,
+**probability of failure**), drawn as bars normal to the boundary; probability
+of failure of the end wedges, mean wedges, histograms, cumulative curves and
+scatter plots with distribution fitting, data export and a deterministic
+model built from a chosen sample.
+
+### Tunnel orientation
+
+A sweep of the axis over trend and plunge for the current triplet or all of
+them, listing the orientations that give the critical value of a quantity
+(number of wedges by mode, minimum factor of safety, volume, weight, area,
+maximum pressure for the design factor of safety), and the **tunnel axis
+plot**: that quantity against trend and plunge as contours, 3D bars or a
+curve, with the current axis marked and draggable and **user data** defined
+as expressions.
+
+<img src="docs/images/tunnel-axis-plot-en.png" alt="The tunnel axis plot: contours of the maximum support pressure for the design factor of safety against trend and plunge, the current axis as a dashed line" width="820">
+
+### Report and export
+
+A **report** in the program's language and the project's units: project
+summary, general data, seismic, scaling, joints and properties, bolts,
+shotcrete, perimeter and end support and the wedge table with the fields
+chosen, plus views as images. Saved as self-contained HTML, **PDF** or text,
+printed, copied or opened in the browser. Also: the wedge table to CSV, the
+whole project as a spreadsheet workbook (`.xlsx`), the 3D geometry
+(excavation, surfaces, wedges, bolts) to **3D DXF** in local or global
+coordinates, and a JSON exchange file for the other programs of the suite.
+
+<img src="docs/images/report-en.png" alt="The report view: project summary, general data and the section, with the report actions in the side panel" width="820">
+
+### And also
+
+**Spanish / English** interface, light and dark themes, **undo and redo**
+with a history to jump through, a command search that reaches every action,
+six unit systems (metric with MPa, kPa or tonnes; imperial with tons, ksf or
+psf), a project file `.ogrib` in plain JSON that keeps the results, and every
+older format version still opening.
+
+### From Python, from an AI agent, in batches
+
+Every operation of the window is an operation of a **Python API without a
+window** (102 operations, values in kN, kPa, m, kN/m³ and degrees):
 
 ```python
 from ogr_infrablock.client import Api
 
-api = Api(language="en")                    # or "es"
-p = api.project_open("tunnel.ogrib")["project_id"]
-api.excavation_set(p, trend=30.0)
-print(api.wedge_get(p, number=8)["wedge"]["fs"])
-print(api.help("automation_run"))
+api = Api(language="en")                         # or "es"
+p = api.project_new()["project_id"]              # the default project
+api.section_template(p, kind="horseshoe")
+api.excavation_set(p, trend=30.0, plunge=0.0)
+api.joints_set(p, joints=[
+    {"dip": 60.0, "dip_direction": 30.0, "property": "p1"},
+    {"dip": 60.0, "dip_direction": 150.0, "property": "p1"},
+    {"dip": 55.0, "dip_direction": 270.0, "property": "p1"},
+])
+for w in api.wedges_get(p)["wedges"]["wedges"]:
+    print(f'{w["name"]:>12} [{w["number"]}]  FS {w["fs"]:7.3f}  {w["weight"]:8.1f} kN  {w["mode"]}')
+api.project_save(p, path="tunnel.ogrib")
+print(api.help("automation_run"))                # every operation documents itself
 ```
 
-The MCP server (the extra `[mcp]`) gives a tool per operation over stdio; with the program's window open, the calls
-act on its projects:
+```text
+       Floor [1]  FS     inf     931.6 kN  stable
+  Lower Left [2]  FS  44.611       6.6 kN  sliding_two
+ Lower Right [3]  FS  59.918       3.3 kN  sliding_two
+  Upper Left [6]  FS  13.156       5.1 kN  sliding_one
+ Upper Right [7]  FS  12.627       7.7 kN  sliding_one
+        Roof [8]  FS   0.000     131.0 kN  falling
+    Near End [9]  FS   4.378     711.0 kN  sliding_one
+     Far End [10]  FS   7.195     489.0 kN  sliding_two
+```
+
+The **MCP server** (the `[mcp]` extra) gives an AI agent one tool per
+operation over stdio. If the program's window is open, the agent works on
+*its* projects: the user sees every edit and can undo it.
 
 ```bash
 ogr-infrablock-mcp --workdir C:\path\to\projects --language en
+# --no-window: never act on an open window;  --log-file: log to a file
 ```
 
-«File → Batch Compute...» computes a queue of projects; «Analysis → Automate from Spreadsheet...» computes a case per
-row of a sheet (the same operations: `batch_run`, `automation_template`, `automation_run`).
+**File → Batch Compute...** computes a queue of projects and writes a results
+workbook for each. **Analysis → Automate from Spreadsheet...** computes one
+case per row of a sheet: the user picks which data vary by column (any path
+of the model), and gets the results, optionally each case saved as a project,
+and a log of errors by cell. The same operations exist in the API
+(`batch_run`, `automation_template`, `automation_run`).
 
-## For contributors
+---
 
-Read [`AGENTS.md`](AGENTS.md) (in Spanish) before changing anything, and the
-constitution in [`spec/constitution/`](spec/constitution/).
+## Validation
 
-## License
+### Each calculation against an external reference
 
-AGPL-3.0-or-later. © 2026 Samuel Sáez López (UPCT).
+The tests check numbers against **published cases, closed-form solutions and
+identities**, never against a snapshot of the program's own output: a
+snapshot locks in whatever bug may be there. The behaviour reference is a
+commercial underground-wedge program whose tutorials and theory manual are
+read but not published or named (a rule of the project); their numbers are
+transcribed into the tests with their source.
+
+| What | Reference | Result |
+|---|---|---|
+| Perimeter and end wedges: geometry, forces, FS, mode, pressure | quick-start tutorial of the reference program, every field of every wedge | wedges 1, 3, 6, 8 to 1e-9; 9 and 10 to 1e-4 |
+| Ten joint triplets with end wedges | a second tutorial of the reference program | all within tolerance |
+| Wedge solids | worked examples of the theory manual (§7, §9), flat roof, symmetries | analytic |
+| Truncation by surfaces and planes | two tutorials (weights 4.082, 3.341, 2.157, 0.719, 0.538 MN) | within half a unit of the last published digit |
+| Truncated cone of a plane | 1 − (1 − d/h)³ | 1e-12 |
+| Water force on a joint face | closed-form integral γw·A·(a/3 − h/6) | 1.3e-5 |
+| Water: shaft with a water table | a tutorial, every number of its three result screens | within half a unit of the last digit |
+| Pressure-grid interpolation | linear field in six methods; thin-plate spline | 1e-9; 1e-12 |
+| Boundary element stresses | Kirsch (1898), circular hole, with in-plane and antiplane shear | < 2 % from 1.01 radii (0.5 % with 200 elements); traction-free boundary to 1e-9 |
+| FS with in-situ stress | theory manual §9 (σn = 150, FS 0.46); a tutorial: 1.337, 0.729, 0.746, 1.166 | 1e-9; tutorial within 0.005 (its table says 1.165) |
+| Bolts and shotcrete | theory manual §7 (FS 0.933); the twelve FS of a support tutorial; the forces of one bolt | as published |
+| Scaling | homothety ×0.5, ×0.25, ×0.125; a scaling tutorial in four steps | 1e-12; weights and FS within 1 % |
+| Probabilistic | a tutorial with 1000 samples: segment 9 mean 11.339 kPa vs 11.29 | 0.4 standard errors (standard deviation +7.2 %) |
+| Tunnel orientation | a tutorial: maximum pressure of ten triplets; its 14 rows of minimum FS | within 0.0005 MPa; the same 14 rows |
+| Report, CSV and 3D DXF | the reference's text of every cell; its batch volumes | equal; volumes to 1e-9 |
+| API, window, MCP and batch | the same project computed by the four routes | identical |
+| Automation | a tutorial redone from a sheet (water table from 0 to 90 m) | water forces within half a unit of the third decimal |
+| Project format | one sample file of each of the 14 format versions | all open |
+
+The tests that read the reference program's own example files are skipped,
+saying why, where those private files are not present; the numbers
+transcribed into `tests/_reference.py` run everywhere.
+
+### Where it is reliable, and where not yet
+
+**What is done.** The fifteen specifications of the 0.x series are
+implemented and validated, each with the owner's approval: window and project
+file, section, axis, joints, wedges, ground and truncation surfaces, water,
+in-situ stress, support, scaling and filters, views, probabilistic analysis,
+tunnel orientation, report and export, API, MCP, batch and automation.
+
+**What is not yet.**
+
+- There is **no release**: the version is 0.0.0, there are no installers and
+  the repository is private for now. It runs from the source code.
+- **Out of scope** in the 0.x series: stress-strain analysis of the rock mass
+  (that is OGR FEM2D), support design by convergence-confinement, and general
+  blocks of more than three joint planes.
+- The project template for an **intersection** of galleries is postponed and
+  needs its own specification.
+- One timing test fails today: scaling the quick-start tutorial by a trace
+  takes about 820 ms against a limit of 600 ms on the development PC. The
+  numbers are right; the time is being looked into.
+- In the probabilistic tutorial, the standard deviation of one segment is
+  7.2 % above the published one with 1000 samples; the mean agrees.
+
+As the licence says, **there is no warranty**: check the results against an
+independent calculation before basing a design on them. A project is signed
+by a person, not by a program.
+
+---
+
+## From the source code
+
+Python **3.11 or newer** and **git**. The shared core `ogr-coreblock` is
+installed from its GitHub repository at the tag that `pyproject.toml` pins
+(today `v0.1.5`), so the install needs access to that repository.
+
+```bash
+git clone https://github.com/samuelsl27/OGR-InfraBlock.git
+cd OGR-InfraBlock
+python -m venv .venv
+.venv/bin/python -m pip install -e ".[mcp]"        # Windows: .venv\Scripts\python
+.venv/bin/python -m ogr_infrablock                 # the window (optionally: project.ogrib …)
+.venv/bin/ogr-infrablock-mcp                       # the MCP server
+```
+
+What it brings: **OGR CoreBlock** (`ogr-coreblock`, the core shared with the
+rock-slope program: block geometry, kinematics, joint strength, factor of
+safety, bolts, stereonet, statistics, the 3D block widget), **OGR GUI**
+(`ogr-gui`, the suite's common look), PySide6, VTK (pyvista), NumPy, SciPy and
+matplotlib. It does not depend on `ogr-core`.
+
+---
+
+## Tests
+
+```bash
+QT_QPA_PLATFORM=offscreen python tests/_runner.py
+```
+
+In PowerShell: `$env:QT_QPA_PLATFORM='offscreen'; .venv\Scripts\python tests\_runner.py`.
+
+- The project uses **its own runner** (OGR CoreBlock's
+  `ogr_coreblock.testing.runner`, set up by `tests/_runner.py`): **pytest is not
+  needed**. Test files are `tests/test_<area>.py` with argument-less `test_*`
+  functions.
+- `QT_QPA_PLATFORM=offscreen` is needed because the interface tests build real
+  Qt windows, 3D views included, that never reach a screen.
+- It runs in parallel by default (half the logical processors), in series
+  every 100 commits (`--serial`, `--parallel`, `-j N`); the timing tests
+  (`TIMED`) run at the end, on their own.
+- Each run starts with `tree:` and `shared:` and **refuses** (exit code 2) if
+  the installed core is not the version `pyproject.toml` pins.
+  `--dev-core` with `PYTHONPATH` pointing at an OGR-CoreBlock tree tests an
+  unreleased change of the core; it says `DEV CORE` and is never evidence for
+  a version.
+- Preferences go to a folder of the run (`OGR_SETTINGS_DIR`), and every test
+  puts back what it changes: language, theme, settings, seeds, caches.
+
+Besides the numbers, the suite enforces the project's rules: every visible
+text goes through `tr()` with its Spanish entry (and no key is left over),
+every action is reachable from a menu and from the command search, every
+Python file carries its SPDX licence header, and no versioned file names the
+reference program or its company.
+
+At this commit: **1061 tests** in 131 files (1060 passing, the timing test
+above failing), about 45,000 lines of program
+and 24,000 of tests; the full suite takes about 2 minutes 20 seconds with 15
+processes on the development PC.
+
+---
+
+## Layout
+
+| Path | Contents |
+|---|---|
+| `ogr_infrablock/core/section/` | Excavation section and boundary surfaces (specs 002, 006) |
+| `ogr_infrablock/core/excavation/` | Axis, length, tunnel or shaft, seismic, design standard (spec 003) |
+| `ogr_infrablock/core/joints/` | Joints, properties, combinations, import (spec 004) |
+| `ogr_infrablock/core/wedges/` | Perimeter and end wedges, scaling and filters (specs 005, 010) |
+| `ogr_infrablock/core/water/` | Water pressure and its grid (spec 007) |
+| `ogr_infrablock/core/stress/` | In-situ stress by 2D boundary elements (spec 008) |
+| `ogr_infrablock/core/support/` | Bolts, shotcrete and pressures (spec 009) |
+| `ogr_infrablock/core/views/` | The model of the views and annotations (spec 011) |
+| `ogr_infrablock/core/probabilistic/` | Sampling and results per segment (spec 012) |
+| `ogr_infrablock/core/orientation/` | Axis sweep, data and user expressions (spec 013) |
+| `ogr_infrablock/core/report/` | Project summary, report settings, `.xlsx` writer (spec 014) |
+| `ogr_infrablock/core/automation/` | Variables of the spreadsheet automation (spec 015) |
+| `ogr_infrablock/core/project/` | Project model, `.ogrib` file, undo, the host of the analyses (spec 001) |
+| `ogr_infrablock/api/` | Named operations without a window, their catalogue, jobs, batch, the bridge to the window (spec 015) |
+| `ogr_infrablock/client.py` | The API from Python with translated messages |
+| `ogr_infrablock/mcp_server/` | MCP server: one tool per operation |
+| `ogr_infrablock/gui/` | PySide6 window, dialogs and views; `actions.py` is the table of every action and menu |
+| `ogr_infrablock/i18n/` | Spanish dictionaries and the translator, without Qt |
+| `tests/` | One file per area, helpers, a sample of each project format version |
+| `spec/` | Constitution and the specifications, done ones in `spec/completed/` |
+
+Layers go one way: `core → api → {gui, mcp_server, client}`; the core imports
+neither Qt nor VTK. What is the same in a slope and in a tunnel is not written
+here: it belongs to OGR CoreBlock.
+
+---
+
+## How it is built
+
+Spec-driven development
+([hello-sdd](https://github.com/mouredev/hello-sdd)), like the rest of the
+suite: every feature is a written specification with requirements in EARS
+form, a plan, small tasks with tests first, and a validation report that maps
+each requirement to its test. Each phase waits for the owner's approval.
+
+| Spec | What | Done |
+|---|---|---|
+| 001 | Window, `.ogrib` project and skeleton | 2026-12-08 |
+| 002 | Excavation section | 2026-12-08 |
+| 003 | Axis and analysis mode | 2026-12-08 |
+| 004 | Joints and combinations | 2026-12-08 |
+| 005 | Perimeter and end wedges | 2026-12-08 |
+| 006 | Ground surfaces and truncation | 2026-12-08 |
+| 007 | Water | 2026-12-08 |
+| 008 | In-situ stress | 2026-12-09 |
+| 009 | Perimeter and end support | 2026-12-09 |
+| 010 | Scaling and filters | 2026-12-09 |
+| 011 | Views | 2026-12-11 |
+| 012 | Probabilistic analysis | 2026-12-11 |
+| 013 | Tunnel orientation | 2026-12-11 |
+| 014 | Report and export | 2026-12-12 |
+| 015 | API, MCP, batch and automation | 2026-12-12 |
+
+The specifications are in Spanish, in [`spec/completed/`](spec/completed/).
+
+---
+
+## The suite
+
+OGR InfraBlock belongs to the **Block** family of OpenGeoRock:
+
+| Program | Scope |
+|---|---|
+| OGR CoreBlock | Shared core of the rock-block programs |
+| OGR SupraBlock | Rock slopes: planar, wedge and toppling failure |
+| **OGR InfraBlock** | Wedges around underground excavations |
+
+The rest of the suite: OGR Slip2D (2D slope stability, finite-element seepage
+and probabilistic analysis), OGR Data (material properties), OGR FEM2D (2D
+elastoplastic finite elements), and OGR Slip3D and OGR FEM3D, planned.
+
+---
+
+## Contributing
+
+Read [`AGENTS.md`](AGENTS.md) (in Spanish) before changing anything: stack,
+commands, the ten rules, the workflow and what not to do; and the
+constitution in [`spec/constitution/`](spec/constitution/). The first rule
+matters most: **numerical work is validated against something external**,
+never against a snapshot of the current output. The most valuable
+contribution is a validation case: an underground wedge whose factor of
+safety you know from a publication, another program or a hand calculation.
+
+AI-assisted code is accepted by the same standard as everything else: if you
+cannot explain why a line is there, do not submit it.
+
+---
+
+## Licence
+
+**GNU Affero General Public License v3.0 or later** (AGPL-3.0-or-later). The
+full text is in [`LICENSE`](LICENSE).
+
+In practice:
+
+- You may use OGR InfraBlock freely, **including for professional engineering
+  work**, and bill that work without paying or publishing anything.
+- If you **modify** it and let others use your version **remotely over a
+  network** (a web service or SaaS), you must offer them the source of your
+  version.
+- **There is no warranty of any kind.** Results must be checked against
+  independent calculations before anything is based on them.
+
+Every Python file carries its SPDX identifier, and a test fails if any is
+missing.
+
+---
+
+## Team
+
+**Samuel Sáez López**: author, copyright holder and maintainer. Mining
+engineer and PhD candidate at the **Universidad Politécnica de Cartagena
+(UPCT)**, in the *Technology and Modelling in Civil, Mining and Environmental
+Engineering* programme.
+
+**Prof. Emilio Trigueros Tornero**: academic supervisor of the doctoral
+research at UPCT and collaborator in the scientific direction of the project.
+
+Collaborators: **Universidad Politécnica de Cartagena** (academic framework)
+and **IMGA S.L.P.**, Ingeniería Minera, Geológica y Ambiental (professional
+collaborator).
+
+---
+
+## Citing
+
+```bibtex
+@software{ogr_infrablock,
+  author  = {Sáez López, Samuel},
+  title   = {{OGR InfraBlock}: open-source stability of rock wedges around
+             underground excavations ({OpenGeoRock} suite)},
+  year    = {2026},
+  url     = {https://github.com/samuelsl27/OGR-InfraBlock},
+  note    = {Universidad Politécnica de Cartagena. AGPL-3.0-or-later}
+}
+```
+
+---
+
+<div align="center">
+
+**[opengeorock.org](https://opengeorock.org)**
+
+© 2026 Samuel Sáez López, Universidad Politécnica de Cartagena ·
+AGPL-3.0-or-later
+
+</div>
