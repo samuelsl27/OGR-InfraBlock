@@ -13,7 +13,7 @@ cualquiera y pozos verticales) formadas por tres familias de juntas. En
 Python, legible, probado y libre.
 
 [![estado](https://img.shields.io/badge/estado-en%20desarrollo%20(0.0.0)-orange)](#dónde-es-fiable-y-dónde-todavía-no)
-[![tests](https://img.shields.io/badge/tests-1060%20de%201061%20en%20verde-yellowgreen)](#tests)
+[![tests](https://img.shields.io/badge/tests-1061%20de%201062%20en%20verde-yellowgreen)](#tests)
 [![specs](https://img.shields.io/badge/specs-15%20de%2015%20hechas-blue)](#cómo-se-construye)
 [![licencia](https://img.shields.io/badge/licencia-AGPL--3.0--or--later-blue)](LICENSE)
 [![python](https://img.shields.io/badge/python-3.11%2B-informational)](#desde-el-código-fuente)
@@ -361,7 +361,7 @@ clave), toda acción es alcanzable desde un menú y desde el buscador de
 órdenes, todo fichero Python lleva su cabecera de licencia SPDX y ningún
 fichero versionado nombra al programa de referencia ni a su empresa.
 
-En este commit: **1061 tests** en 131 ficheros (1060 en verde y el de
+En este commit: **1062 tests** en 131 ficheros (1061 en verde y el de
 tiempos de arriba en rojo), unas 45 000 líneas de programa
 y 24 000 de tests; la batería entera tarda unos 2 minutos y 20 segundos con
 15 procesos en el PC de desarrollo.

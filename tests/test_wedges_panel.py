@@ -126,3 +126,24 @@ def test_in_spanish_and_in_the_dark_theme_the_panel_and_the_table_read_in_spanis
         assert info.windowTitle() == "Información de cuñas"
         assert info.table.horizontalHeaderItem(4).text() == "Frente cercano [9]"
         app.change_theme("light")
+
+
+def test_decision11_the_notes_under_the_list_are_read_whole_from_their_first_line_and_take_no_room_when_none():
+    """Decision 11 (2026-12-13): in a low panel the notes were cut at the top and at the bottom (63 px of the 89
+    two long notes need at 1500×950); they scroll on their own, aligned at the top."""
+
+    with program() as app:
+        window = quick_start_window(app)
+        window.resize(1500, 950)
+        for _ in range(10):
+            qapp().processEvents()
+        notes = window.wedges_panel.notes
+        assert notes.text().count("\n") >= 1  # two codes form no wedge: two long notes
+        assert notes.height() >= notes.heightForWidth(notes.width()), "the notes are cut"
+        assert notes.alignment() & Qt.AlignmentFlag.AlignTop  # what does not fit scrolls from the first line
+        area = window.wedges_panel.notes_area
+        assert area.isVisible() and area.verticalScrollBar().maximum() >= 0
+        assert notes.width() <= area.viewport().width()  # nothing cut at the side either
+        window.wedges_panel.show_wedges(None, "metric_kpa", (), True)
+        qapp().processEvents()
+        assert not area.isVisible()  # no notes, no room taken from the list

@@ -8,6 +8,9 @@
 >
 > **Hecha (2026-12-08).** Validada con 446 tests en verde (`tasks.md`, «Validación»); la propietaria dio
 > por buenas las capturas y las decisiones de la reevaluación (5 a 10) y la cerró.
+>
+> **Corrección del 2026-12-13** (tras cerrarla, a petición de la propietaria, sin spec aparte): con el panel bajo
+> en altura, los avisos de debajo de la lista se cortaban arriba y abajo (RF-22; decisión 11; tareas T15 y T16).
 
 ## Dependencias
 
@@ -377,6 +380,13 @@ propietaria del 2026-12-08):
    filtro de campos es una preferencia del usuario, no del proyecto (como en la referencia).
 10. **Formato 5**: registrar el análisis «wedges» añade su clave a `settings.analyses`; un fichero de la
     versión 4 se convierte con el análisis activo (spec 001, RF-8).
+11. **Los avisos del panel se leen enteros (RF-22).** Hallado al hacer las capturas del README (2026-12-13): en una
+    ventana de 1500×950 el panel «Wedges» recibe 194 px de alto y los avisos («Code 011: …», dos líneas largas)
+    63 px de los 89 que necesitan; la etiqueta centra el texto en vertical y corta la primera línea por arriba y
+    la última por abajo. Los avisos van en una zona con desplazamiento propio, alineados arriba, que toma el alto
+    que necesitan si hay sitio y se desplaza si no; sin avisos, la zona no ocupa sitio. Alternativa descartada:
+    meter los avisos como filas de la lista, porque la lista es de cuñas (su número en cada fila, que leen el
+    escalado y el menú contextual).
 
 ## Dudas abiertas
 

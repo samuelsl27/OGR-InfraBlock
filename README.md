@@ -13,7 +13,7 @@ axis and vertical shafts) formed by three joint sets. Written in Python,
 readable, tested and free.
 
 [![status](https://img.shields.io/badge/status-in%20development%20(0.0.0)-orange)](#where-it-is-reliable-and-where-not-yet)
-[![tests](https://img.shields.io/badge/tests-1060%20of%201061%20passing-yellowgreen)](#tests)
+[![tests](https://img.shields.io/badge/tests-1061%20of%201062%20passing-yellowgreen)](#tests)
 [![specs](https://img.shields.io/badge/specs-15%20of%2015%20done-blue)](#how-it-is-built)
 [![licence](https://img.shields.io/badge/licence-AGPL--3.0--or--later-blue)](LICENSE)
 [![python](https://img.shields.io/badge/python-3.11%2B-informational)](#from-the-source-code)
@@ -362,7 +362,7 @@ every action is reachable from a menu and from the command search, every
 Python file carries its SPDX licence header, and no versioned file names the
 reference program or its company.
 
-At this commit: **1061 tests** in 131 files (1060 passing, the timing test
+At this commit: **1062 tests** in 131 files (1061 passing, the timing test
 above failing), about 45,000 lines of program
 and 24,000 of tests; the full suite takes about 2 minutes 20 seconds with 15
 processes on the development PC.

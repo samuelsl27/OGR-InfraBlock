@@ -73,6 +73,13 @@ completar la spec).
   - Hecho cuando: cada RF tiene su test en verde, la lista UX de la spec está marcada y la suite entera
     pasa.
 
+- [x] **T15** Los avisos del panel en una zona con desplazamiento, alineados arriba y sin sitio cuando no hay —
+  RF-22 (decisión 11)
+  - Hecho cuando: `test_wedges_panel.py::test_decision11_…` en verde (en rojo antes del cambio: la etiqueta con
+    63 px de los 89 que necesita).
+- [ ] **T16** Validación de la corrección — RF-22
+  - Hecho cuando: la suite entera pasa y «Validación» dice la corrección.
+
 Todos los RF de la spec aparecen en alguna tarea salvo RF-6, que pasa a la spec 010 (decisión 1).
 Desviación del plan: el bloque de OGR-CoreBlock y sus medidas quedaron en `core/wedges/solid.py` (las
 comparten las cuñas de perímetro y de frente), anotado en el plan.
@@ -130,3 +137,12 @@ un fallo propio: un triángulo de frente de tamaño nulo en una rama de la poda 
 
 **Veredicto: completa.** La propietaria dio por buenas las capturas y las decisiones de la reevaluación el
 2026-12-08 y la spec pasó a `spec/completed/`.
+
+Corrección del 2026-12-13 (T15, T16; spec, decisión 11), con la `v0.1.5` fijada: `test_wedges_panel.py::test_decision11_…`
+falló antes del cambio («the notes are cut»: 63 px de los 89 que necesitan los dos avisos a 1500×950) y pasa después; en
+la misma ventana la lista recibe 88 px y la zona de avisos 68, con su barra de desplazamiento. Las capturas del README,
+rehechas en inglés y español, muestran los avisos desde su primera línea. Suite entera: **Passed: 1061  Failed: 1**, en
+paralelo, sin `--dev-core`. El fallo es `test_scaling_timing.py::test_the_quick_start_tutorial_scaled_by_a_trace_takes_less_than_600_ms`
+(unos 820 ms en cuatro repeticiones con la máquina en reposo, también en `a8b3dd6`, antes de esta corrección, que solo
+toca el panel): anomalía avisada a la propietaria (regla 6), no de esta corrección. T16 queda abierta hasta que ella
+decida sobre ese fallo.

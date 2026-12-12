@@ -15,7 +15,8 @@ import math
 
 from PySide6.QtCore import QSize, Qt
 from PySide6.QtGui import QBrush, QColor, QFont, QIcon, QPixmap
-from PySide6.QtWidgets import QDockWidget, QLabel, QListWidget, QListWidgetItem, QPushButton, QVBoxLayout, QWidget
+from PySide6.QtWidgets import (QDockWidget, QFrame, QLabel, QListWidget, QListWidgetItem, QPushButton, QScrollArea,
+                               QVBoxLayout, QWidget)
 
 from ogr_ui.i18n import tr
 from ogr_ui.themes import theme_color
@@ -87,10 +88,21 @@ class WedgesPanel(QDockWidget):
         self.list.setWordWrap(True)
         self.list.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
         layout.addWidget(self.list, 1)
+        # decision 11 of spec 005: in a low panel a bare label got less height than its text and, centred,
+        # lost its first line at the top and its last at the bottom. The notes scroll on their own from the top,
+        # take the height they need when there is room, and no room at all when there are none.
         self.notes = QLabel()
         self.notes.setObjectName("wedges_notes")
         self.notes.setWordWrap(True)
-        layout.addWidget(self.notes)
+        self.notes.setAlignment(Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignTop)
+        self.notes_area = QScrollArea()
+        self.notes_area.setObjectName("wedges_notes_area")
+        self.notes_area.setWidget(self.notes)
+        self.notes_area.setWidgetResizable(True)
+        self.notes_area.setFrameShape(QFrame.Shape.NoFrame)
+        self.notes_area.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
+        self.notes_area.setVisible(False)
+        layout.addWidget(self.notes_area)
         self.filter_button = QPushButton(tr("Filter List..."))
         self.filter_button.setObjectName("wedges_filter")
         self.filter_button.setToolTip(tr("Choose the data the panel and the table of the wedges show"))
@@ -105,7 +117,7 @@ class WedgesPanel(QDockWidget):
         self.list.clear()
         if data is None:
             self.state.setText(tr("The wedges are not computed: use Compute (F9) or Auto Compute"))
-            self.notes.setText("")
+            self._set_notes("")
             return
         self.state.setText("" if current else tr("Out of date: the model has changed since they were computed"))
         self.state.setVisible(not current)
@@ -152,7 +164,11 @@ class WedgesPanel(QDockWidget):
         seismic = seismic_text(data.get("seismic"), units)
         if seismic:
             notes.append(seismic)
-        self.notes.setText("\n".join(notes))
+        self._set_notes("\n".join(notes))
+
+    def _set_notes(self, text: str) -> None:
+        self.notes.setText(text)
+        self.notes_area.setVisible(bool(text))
 
     def numbers(self) -> list[int]:
         return [self.list.item(i).data(Qt.ItemDataRole.UserRole) for i in range(self.list.count())]
