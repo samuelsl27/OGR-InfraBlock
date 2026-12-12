@@ -241,7 +241,7 @@ class OrientationWindow:
         from ogr_infrablock.gui import questions
 
         if not path:
-            path = questions.save_csv_path(self, tr("Tunnel Axis Plot"))
+            path = questions.save_table_path(self, tr("Tunnel Axis Plot"))  # spec 014, RF-16
             if not path:
                 return False
         done = self.run("orientation_export", path=str(path), what="grid", datum=self.plot_datum())

@@ -80,7 +80,7 @@ EXCEPTIONS: dict[tuple[str, str], str] = {
     ("core/project/fileformat.py", "{}.data"): _PATH,
     ("core/project/model.py", "defaults.{}"): _PATH,
     ("gui/support_dialogs.py", "shotcrete{}"): "the key of a new shotcrete property, never shown",
-    ("gui/wedge_fields.py", "{}s"): "the number of a scaled wedge with its «s» (spec 010, RF-8: «8s»), a mark, "
+    ("api/report/fields.py", "{}s"): "the number of a scaled wedge with its «s» (spec 010, RF-8: «8s»), a mark, "
                                     "not a word",
     ("api/ops/support.py", "bolt_properties[{}]"): _PATH,
     ("api/ops/support.py", "shotcrete_properties[{}]"): _PATH,
@@ -99,9 +99,9 @@ EXCEPTIONS: dict[tuple[str, str], str] = {
     ("gui/combination_analyzer.py", "J{}"): "the name of a joint by its number (J1), the same in every language "
                                             "(spec 004, RF-5)",
     ("gui/combination_analyzer.py", "j{}"): "the key of a joint in the stereonet, never shown",
-    ("gui/wedge_fields.py", "J{} {}"): "a joint by its number and its orientation (J1 45/180), the same in every "
+    ("api/report/fields.py", "J{} {}"): "a joint by its number and its orientation (J1 45/180), the same in every "
                                        "language (spec 004, RF-5)",
-    ("gui/wedge_fields.py", "{} — J{}"): "a datum already translated and the number of a joint (spec 004, RF-5)",
+    ("api/report/fields.py", "{} — J{}"): "a datum already translated and the number of a joint (spec 004, RF-5)",
     ("gui/joints_tab.py", "j{}"): "the key of a joint in the stereonet, never shown",
     ("gui/joints_window.py", '<span style="color:{}">&#9632;</span> J{}: {}'):
         "a square of the colour of a joint, its name by its number (J1) and its orientation: the same in every "
@@ -117,6 +117,20 @@ EXCEPTIONS: dict[tuple[str, str], str] = {
     ("gui/view3d_pages.py", "c{}"): "the key of the contours of a wedge in the 3D view, never shown",
     ("gui/contours.py", "c{}"): "the key of the contours of a wedge in the 3D view, never shown",
     ("gui/contours.py", "f{}"): "the key of the field of the contours of a wedge in the 3D view, never shown",
+    # spec 014
+    ("api/ops/exports.py", "OGR InfraBlock {}"): "the name of the program and its version, a proper name",
+    ("api/report/content.py", "OGR InfraBlock {}"): "the name of the program and its version, a proper name",
+    ("api/report/content.py", "J{}"): "the name of a joint by its number (J1), the same in every language (spec 004, "
+                                      "RF-5)",
+    ("api/report/content.py", " J{}"): "the name of a joint by its number (J1) after a datum already translated",
+    ("core/report/model.py", "{}.headings"): _PATH,
+    ("core/report/model.py", "{}.fields"): _PATH,
+    ("core/report/model.py", "{}.images"): _PATH,
+    ("core/report/xlsx.py", ' s="{}"'): "an attribute of the XML of a spreadsheet, a file format",
+    ("core/report/xlsx.py", "xl/worksheets/sheet{}.xml"): "the name of a part of a spreadsheet, a file format",
+    ("core/views/dxf3d.py", "WEDGE_{}_{}"): "the name of a layer of a DXF, fixed ASCII (spec 014, decision 21)",
+    ("core/views/dxf3d.py", "BOLTS_{}"): "the name of a layer of a DXF, fixed ASCII (spec 014, decision 21)",
+    ("gui/report_window.py", "ogr-infrablock-report-{}-{}.html"): "the name of a temporary file, never shown",
 }
 #: Spanish entries equal to their English key, with the reason
 IDENTICAL = {
@@ -141,6 +155,21 @@ IDENTICAL = {
     "Sigma Y": "the name of a stress, the same in Spanish (spec 011)",
     "Tau XY": "the name of a stress, the same in Spanish (spec 011)",
     "Variables": "the same word in Spanish (a tab of the data of the user, spec 013)",
+    # spec 014: proper names and words that are the same, as OGR-CoreBlock's editors write them
+    "Variable": "the same word in Spanish (a column of the random variables, spec 014)",
+    "No": "the same word in Spanish (spec 014)",
+    "{view} — {reason}": "only fields (spec 014)",
+    "Mohr-Coulomb": "a proper name: the criterion of Mohr and Coulomb (spec 014, as OGR-CoreBlock)",
+    "Barton-Bandis": "a proper name: the criterion of Barton and Bandis (spec 014, as OGR-CoreBlock)",
+    "Fisher": "a proper name: the distribution of Fisher (spec 014, as OGR-CoreBlock)",
+    "Normal": "the same word in Spanish (a distribution, spec 014)",
+    "Triangular": "the same word in Spanish (a distribution, spec 014)",
+    "Beta": "the same word in Spanish (a distribution, spec 014)",
+    "Lognormal": "the same word in Spanish (a distribution, spec 014)",
+    "Gamma": "the same word in Spanish (a distribution, spec 014)",
+    "Swellex": "a proper name: a type of bolt (spec 014, as OGR-CoreBlock)",
+    "Split Set": "a proper name: a type of bolt (spec 014)",
+    "Cosine Tension/Shear": "the name of a method as OGR-CoreBlock's editor writes it in Spanish too (spec 014)",
 }
 
 
@@ -206,6 +235,18 @@ def declared_keys(messages=MESSAGES) -> set[str]:
     for table in (sweep_dialogs.AXIS_TEXTS, sweep_dialogs.WEDGE_TEXTS, sweep_dialogs.COMBINE_TEXTS,
                   sweep_dialogs.CRITICAL_TEXTS, sweep_dialogs.FUNCTION_TEXTS, sweep_dialogs.OPERATOR_TEXTS):
         keys |= set(table.values())
+    # spec 014: the report (its words go through a translator called «tr»: the census reads them; its tables here)
+    from ogr_infrablock.api.ops import report as report_api
+    from ogr_infrablock.api.report import content
+
+    keys |= {report_api.STEP}
+    for table in (content.TITLES, content.UNUSED_TEXTS, content.MODEL_TEXTS, content.BOLT_TYPE_TEXTS,
+                  content.EFFICIENCY_TEXTS, content.ORIENTATION_KIND_TEXTS, content.DISTRIBUTION_TEXTS,
+                  content.SEISMIC_TEXTS, content.WATER_KIND_TEXTS, content.FAVOURABLE_TEXTS, content.STANDARD_TEXTS,
+                  content.GROUP_TEXTS, content.FACTOR_TEXTS):
+        keys |= set(table.values())
+    keys |= {label for rows in content.PARAMETER_TEXTS.values() for label, _ in rows}
+    keys |= {label for label, _ in content.BOLT_PARAMETER_TEXTS}
     return keys
 
 
@@ -235,8 +276,10 @@ def test_no_key_has_two_spanish_texts_in_two_dictionaries():
 
     seen: dict[str, str] = {}
     clashes = []
+    from ogr_infrablock.i18n import es_report  # spec 014: the report says what the rest of the window says
+
     for table in (es_messages.ES, es_window.ES, es_project.ES, es_section.ES, es_excavation.ES, es_joints.ES,
-                  es_wedges.ES, es_boundaries.ES, es_water.ES, es_stress.ES):
+                  es_wedges.ES, es_boundaries.ES, es_water.ES, es_stress.ES, es_report.ES):
         for key, value in table.items():
             if key in seen and seen[key] != value:
                 clashes.append(key)

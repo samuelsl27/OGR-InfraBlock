@@ -1,0 +1,216 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+"""How each datum of a wedge is written (spec 005, RF-10, RF-11, RF-16; spec 010, RF-8; spec 014, decision 3; plan of
+spec 014, «El formato de un valor pasa a la API»).
+
+The panel of the wedges, the window «Wedge Information», the data tips, the report and the exports write a value
+with these functions, so the same wedge reads the same everywhere. ``tr`` translates the words (English by default:
+the API; the window passes its own). Values in the units of the project with their unit (B12), or without it
+(:func:`number_text`) where the unit is in a header.
+"""
+
+from __future__ import annotations
+
+import math
+from typing import Callable
+
+from ogr_infrablock.api import units as unit_systems
+from ogr_infrablock.api.ops.wedges import mode_words
+from ogr_infrablock.core.wedges.fields import DEFAULT_FIELDS, FIELD_KEYS, FIELDS, Field, chosen, field  # noqa: F401
+
+Words = Callable[[str], str]
+
+
+def _same(text: str) -> str:
+    return text
+
+
+def orientation_text(dip: float, dip_direction: float) -> str:
+    """«45/060»: the dip and the dip direction of three figures, as the reference program writes them; a
+    decimal only when there is one."""
+
+    def written(value: float, width: int) -> str:
+        rounded = round(value, 1)
+        if rounded == int(rounded):
+            return f"{int(rounded):0{width}d}"
+        return f"{rounded:0{width + 2}.1f}"
+
+    return written(dip, 1) + "/" + written(dip_direction % 360.0, 3)
+
+
+def is_scaled(wedge: dict) -> bool:
+    """Spec 010, RF-8: the wedge is smaller than the largest (a result written before spec 010 is not)."""
+
+    return float(wedge.get("scale_factor", 1.0)) < 1.0
+
+
+def wedge_number(wedge: dict) -> str:
+    """«8», or «8s» for a scaled wedge (spec 010, RF-8, as the reference program marks it)."""
+
+    return f"{wedge['number']}s" if is_scaled(wedge) else str(wedge["number"])
+
+
+def wedge_title(wedge: dict, tr: Words = _same) -> str:
+    """«Roof [8]»: its name, translated, and its number (spec 003, RF-9 to RF-11); «Roof [8s]» when it is scaled
+    (spec 010, RF-8)."""
+
+    return f"{tr(wedge['name'])} [{wedge_number(wedge)}]"
+
+
+#: spec 010, RF-8: what scaled a wedge (English texts of the interface; {joint} its number, {orientation} «70/036»)
+SCALED_BY_TEXTS = {"trace_length": "Trace length of J{joint} {orientation}",
+                   "persistence": "Persistence of J{joint} {orientation}", "volume": "Volume", "weight": "Weight",
+                   "exposed_area": "Excavation face area", "apex_height": "Apex height",
+                   "z_length": "Out-of-plane length", "tunnel_length": "Tunnel length", "none": "Not scaled"}
+
+
+def scaled_by_text(wedge: dict, tr: Words = _same) -> str:
+    """Spec 010, RF-8: «Trace length of J3 47/264», «Volume»…, or «Not scaled»."""
+
+    by = wedge.get("scaled_by")
+    if not by:
+        return tr(SCALED_BY_TEXTS["none"])
+    joint = by.get("joint")
+    orientation = ""
+    if joint is not None:
+        face = next((j for j in wedge["joints"] if j["number"] == joint), None)
+        orientation = orientation_text(face["dip"], face["dip_direction"]) if face else ""
+    return tr(SCALED_BY_TEXTS[by["parameter"]]).format(joint=joint, orientation=orientation).strip()
+
+
+def fs_text(value: float, tr: Words = _same) -> str:
+    """RF-16: «Stable» for an infinitely stable wedge, never a large number; «—» for one that is not valid."""
+
+    if math.isinf(value):
+        return tr("Stable")
+    if math.isnan(value):
+        return "—"
+    return f"{value:.3f}"
+
+
+def _raw(wedge: dict, item: Field, joint: int | None):
+    return wedge["joints"][joint][item.key] if item.per_joint else wedge[item.key]
+
+
+def value_text(wedge: dict, item: Field, units: str, joint: int | None = None, tr: Words = _same) -> str:
+    """The value of ``item`` for ``wedge`` (of joint ``joint``, 0 to 2, for a field per joint), in ``units``
+    with its unit; «—» where there is none."""
+
+    if item.per_joint:
+        value = _raw(wedge, item, joint)
+        return "—" if value is None or math.isnan(value) else unit_systems.write(value, item.quantity, units)
+    key = item.key
+    if key == "fs":
+        return fs_text(wedge["fs"], tr)
+    if key == "mode":
+        return mode_words(wedge["mode"], wedge["sliding_joints"], tr)
+    if key == "code":
+        return wedge["code"]
+    if key == "scale_factor":
+        return f"{float(wedge.get('scale_factor', 1.0)):.4f}"
+    if key == "scaled_by":
+        return scaled_by_text(wedge, tr)
+    if key == "sliding_orientations":
+        faces = [j for j in wedge["joints"] if j["number"] in wedge["sliding_joints"]]
+        return ", ".join(f"J{j['number']} {orientation_text(j['dip'], j['dip_direction'])}" for j in faces) or "—"
+    if key == "direction":
+        direction = wedge["direction"]
+        return "—" if direction is None else ", ".join(f"{v:.2f}" for v in direction)
+    if key == "trend_plunge":
+        if wedge["trend"] is None:
+            return "—"
+        return f"{wedge['trend']:06.2f}/{wedge['plunge']:05.2f}"
+    value = wedge[key]
+    if key == "required_pressure" and math.isnan(value) and wedge["valid"]:
+        return tr("Unreachable")
+    if value is None or math.isnan(value):
+        return "—"
+    return unit_systems.write(value, item.quantity, units)
+
+
+def number_text(wedge: dict, item: Field, units: str, joint: int | None = None, tr: Words = _same) -> str:
+    """Spec 014, decision 3: :func:`value_text` without the unit (a cell of a CSV whose header has it); words and
+    values without unit as :func:`value_text` writes them."""
+
+    text = value_text(wedge, item, units, joint, tr)
+    if item.quantity is None:
+        return text
+    unit = unit_systems.symbol(item.quantity, units)
+    if unit and text.endswith(unit):
+        text = text[: -len(unit)].rstrip()
+    return text
+
+
+def header_text(item: Field, units: str, joint_number: int | None = None, tr: Words = _same) -> str:
+    """Spec 014, RF-10 (B12): the header of the column of a field, «Wedge Weight (kN)», «Joint Area — J2 (m²)»."""
+
+    text = tr(item.text)
+    if joint_number is not None:
+        text = f"{text} — J{joint_number}"
+    unit = unit_systems.symbol(item.quantity, units) if item.quantity else ""
+    return f"{text} ({unit})" if unit else text
+
+
+#: spec 006, RF-21: what each origin of a cut is called (``truncation.SOURCES``), English texts of the interface
+CUT_TEXTS: dict[str, str] = {
+    "ground_surface": "the ground surface",
+    "truncation_surface": "the truncation surface",
+    "near_end_plane": "the near end truncation plane",
+    "far_end_plane": "the far end truncation plane",
+    "ground_plane": "the ground plane at the roof end",
+}
+
+
+def truncated_text(wedge: dict, tr: Words = _same) -> str:
+    """RF-21: what truncates ``wedge`` («the ground surface, …»), or "" when nothing does (a result written
+    before spec 006 has no such datum)."""
+
+    return ", ".join(tr(CUT_TEXTS[source]) for source in wedge.get("truncated_by", ()) if source in CUT_TEXTS)
+
+
+#: spec 008, RF-17, RF-18: what a wedge says of the field stress (English texts of the interface)
+STRESS_TEXTS = {"end": "No field stress: end wedge",
+                "both": "Field stress: FS {with_stress} with it, {without} without it",
+                "cell_end": "Not applied: end wedge",
+                "cell_both": "FS {with_stress} with it, {without} without it"}
+
+
+def stress_text(wedge: dict, data: dict | None, tr: Words = _same, cell: bool = False) -> str:
+    """Spec 008, RF-17, RF-18: the factors of safety of ``wedge`` with and without the field stress, or that it has
+    none (an end wedge), when the field stress of the result ``data`` acts; "" otherwise (a result written before
+    spec 008 has no such data). ``cell``: in a row «Field Stress» of a table, which already says what it is."""
+
+    if not data or not (data.get("stress") or {}).get("acts") or not wedge.get("valid"):
+        return ""
+    if wedge.get("fs_with_stress") is None:
+        return tr(STRESS_TEXTS["cell_end" if cell else "end"])
+    return tr(STRESS_TEXTS["cell_both" if cell else "both"]).format(
+        with_stress=fs_text(wedge["fs_with_stress"], tr), without=fs_text(wedge["fs_without_stress"], tr))
+
+
+#: spec 009, RF-26: what a wedge says of its support (English texts of the interface)
+SUPPORT_TEXTS = {"line": "Support: FS {with_support} with it, {without} without it",
+                 "cell": "FS {with_support} with it, {without} without it"}
+
+
+def support_text(wedge: dict, tr: Words = _same, cell: bool = False) -> str:
+    """Spec 009, RF-26 (B11): the factors of safety of ``wedge`` with and without its support, when some support
+    acts on it; "" otherwise (a result written before spec 009 has no such data)."""
+
+    if not wedge.get("supported") or not wedge.get("valid") or wedge.get("fs_unsupported") is None:
+        return ""
+    return tr(SUPPORT_TEXTS["cell" if cell else "line"]).format(
+        with_support=fs_text(wedge["fs"], tr), without=fs_text(wedge["fs_unsupported"], tr))
+
+
+def rows_of(fields: tuple[Field, ...], numbers=(1, 2, 3), tr: Words = _same) -> list[tuple[str, Field, int | None]]:
+    """The rows of the table of the wedges: a field, or a field and each joint of the combination, whose
+    ``numbers`` are given («Joint Area — J1»)."""
+
+    rows = []
+    for item in fields:
+        if item.per_joint:
+            rows += [(f"{tr(item.text)} — J{numbers[k]}", item, k) for k in range(3)]
+        else:
+            rows.append((tr(item.text), item, None))
+    return rows

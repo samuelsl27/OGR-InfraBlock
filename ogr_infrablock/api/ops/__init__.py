@@ -24,6 +24,7 @@ from ogr_infrablock.api.ops.boundaries import (
 from ogr_infrablock.api.ops.compute import compute
 from ogr_infrablock.api.ops.dxf import dxf_export, dxf_import, dxf_read
 from ogr_infrablock.api.ops.excavation import excavation_get, excavation_set
+from ogr_infrablock.api.ops.exports import dxf3d_export, exchange_export, wedges_export, workbook_export
 from ogr_infrablock.api.ops.history import history, history_go_to, redo, undo
 from ogr_infrablock.api.ops.input_data import input_data_set
 from ogr_infrablock.api.ops.joints import (
@@ -63,6 +64,7 @@ from ogr_infrablock.api.ops.project import (
     project_summary,
     project_validate,
 )
+from ogr_infrablock.api.ops.report import report_generate, report_get, report_set
 from ogr_infrablock.api.ops.section import (
     section_add_vertex,
     section_check,
@@ -211,6 +213,14 @@ OPERATIONS: dict[str, Callable] = {
     "orientation_critical": orientation_critical,
     "orientation_use": orientation_use,
     "orientation_export": orientation_export,
+    # spec 014: the report and the exports (the summary of the project goes with «settings_set»)
+    "report_get": report_get,
+    "report_set": report_set,
+    "report_generate": report_generate,
+    "wedges_export": wedges_export,
+    "workbook_export": workbook_export,
+    "dxf3d_export": dxf3d_export,
+    "exchange_export": exchange_export,
 }
 
 

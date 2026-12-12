@@ -265,7 +265,7 @@ class ProbabilisticWindow:
         from ogr_infrablock.gui import questions
 
         if path is None:
-            path = questions.save_csv_path(self, tr("Samples") if what == "samples" else tr("Probability View"))
+            path = questions.save_table_path(self, tr("Samples") if what == "samples" else tr("Probability View"))
             if not path:
                 return False
         state = self.probability_state

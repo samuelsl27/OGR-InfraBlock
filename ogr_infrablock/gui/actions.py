@@ -58,6 +58,18 @@ ACTIONS: tuple[ActionSpec, ...] = (
     ActionSpec("export_dxf", "Export DXF...", "file", "", "Write the section to a 2D DXF"),
     # spec 011, RF-22: the view in front as an image
     ActionSpec("export_image", "Export Image...", "file", "", "Save the view in front as a PNG image or an SVG drawing"),
+    # spec 014, RF-9 to RF-14: the report and the exports (decision 28: entries of «File», as those of 002 and 011)
+    ActionSpec("save_report", "Save Report...", "file", "", "Save the report as an HTML page, a PDF or a text file",
+               separator_before=True),
+    ActionSpec("print_report", "Print Report...", "file", "", "Print the report, with a preview"),
+    ActionSpec("export_wedge_table", "Export Wedge Table...", "file", "",
+               "The data of the wedges, a row per wedge, to a CSV file or a spreadsheet"),
+    ActionSpec("export_workbook", "Export Project Workbook...", "file", "",
+               "The data of the project and of every wedge in a spreadsheet, a sheet per wedge"),
+    ActionSpec("export_dxf_3d", "Export 3D DXF...", "file", "",
+               "The excavation, the wedges and the bolts shown in the 3D views to a 3D DXF"),
+    ActionSpec("export_exchange", "Export Exchange Data...", "file", "",
+               "The section, the axis, the joints and their properties for other programs of the suite, as JSON"),
     # spec 012, RF-19: a deterministic project with the values of the sample picked
     ActionSpec("deterministic_from_picked", "Create Deterministic Model from Picked", "file", "",
                "A new deterministic project with the values of the sample picked", separator_before=True),
@@ -71,6 +83,8 @@ ACTIONS: tuple[ActionSpec, ...] = (
     # spec 011, RF-22: Ctrl+C, as the reference program (a field of text with the focus keeps its own Ctrl+C)
     ActionSpec("copy_view", "Copy View", "edit", "Ctrl+C", "Copy the view in front to the clipboard as an image",
                separator_before=True),
+    # spec 014, RF-9: the report to the clipboard, for a word processor
+    ActionSpec("copy_report", "Copy Report", "edit", "", "Copy the report to the clipboard, with its tables"),
     # OGR-GUI's command search (RF-28): the window takes its action, with this text, Ctrl+K and this
     # tip; the three dots are OGR-GUI's
     ActionSpec("find_command", "Find Command...", "view", "Ctrl+K", "Find a menu command by its name and run it.",
@@ -124,6 +138,11 @@ ACTIONS: tuple[ActionSpec, ...] = (
     ActionSpec("probability_view", "Probability View", "view", "Ctrl+0",
                "The section with a bar on each segment: the support pressure, depth, weight, factor of safety or "
                "probability of failure of the probabilistic analysis", checkable=True),
+    # spec 014, RF-1: the report as a view (Ctrl+I, the shortcut of the reference program) and in the browser (RF-9)
+    ActionSpec("info_viewer", "Info Viewer", "view", "Ctrl+I",
+               "The report of the project: its data, its support and its wedges", checkable=True),
+    ActionSpec("open_report_browser", "Open Report in Browser", "view", "",
+               "Open the report in the web browser of the system"),
     # spec 013, RF-10, RF-11, RF-14: the plot of the axis (Ctrl+9, the shortcut of the reference program), how it is
     # drawn and the orientation of its least and largest values (also in its context menu)
     ActionSpec("tunnel_axis_plot", "Tunnel Axis Plot", "view", "Ctrl+9",
@@ -233,8 +252,15 @@ ACTIONS: tuple[ActionSpec, ...] = (
     ActionSpec("export_axis_plot", "Export Axis Plot Data...", "analysis", "",
                "The datum of the plot in every orientation, to a CSV file"),
     # spec 005: every datum of every wedge (RF-22); Ctrl+I, the shortcut of the reference program
-    ActionSpec("wedge_info", "Wedge Information...", "analysis", "Ctrl+I",
+    # spec 014, decision 5: Ctrl+I is the report's now
+    ActionSpec("wedge_info", "Wedge Information...", "analysis", "",
                "Every datum of every wedge in a table you can copy", separator_before=True),
+    # spec 014, RF-4, RF-7: what the report shows, kept with the project
+    ActionSpec("report_headings", "Report Headings...", "analysis", "", "Choose the headings of the report"),
+    ActionSpec("report_wedge_data", "Report Wedge Data...", "analysis", "",
+               "Choose the data of the table of the wedges of the report"),
+    ActionSpec("report_images", "Report Images...", "analysis", "",
+               "Choose the views whose images the report takes when it is saved, printed or copied"),
     # spec 009: the support (the menu «Support»), its properties, what is installed and «Bolt Information»
     ActionSpec("bolt_properties", "Bolt Properties...", "support", "",
                "Type, capacities, orientation efficiency and shear of each bolt property"),

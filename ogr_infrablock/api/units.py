@@ -57,3 +57,20 @@ def unit_list(units: str) -> list[tuple[str, str]]:
 
     chosen = system(units)
     return [(name, chosen.symbol(q)) for q, name in LISTED.items()]
+
+
+def symbol(quantity_name: str | Quantity, units: str) -> str:
+    """The symbol of the unit of ``quantity_name`` in the system ``units`` («kN», «°», "" without unit)."""
+
+    return system(units).symbol(quantity(quantity_name))
+
+
+def number(value: float, quantity_name: str | Quantity, units: str, decimals=None) -> str:
+    """An internal ``value`` written as :func:`write` writes it, without its unit (spec 014, decision 3: a cell of a
+    CSV whose unit is in the header): «49.21», «∞», «—»."""
+
+    text = write(value, quantity_name, units, decimals)
+    unit = symbol(quantity_name, units)
+    if unit and text.endswith(unit):
+        text = text[: -len(unit)].rstrip()
+    return text

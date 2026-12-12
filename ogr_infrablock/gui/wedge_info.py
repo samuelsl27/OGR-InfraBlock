@@ -152,11 +152,13 @@ class WedgeInfoWindow(QDialog):
 class FieldFilterDialog(QDialog):
     """The data the panel and the table of the wedges show; ``chosen()`` once accepted."""
 
-    def __init__(self, window, keys) -> None:
+    def __init__(self, window, keys, report: bool = False, panel_keys=None) -> None:
         super().__init__(window)
-        self.setWindowTitle(tr("Filter Wedge Info"))
+        # spec 014, decision 9: the same dialog chooses the data of the table of the report, with «As in the Panel»
+        self.setWindowTitle(tr("Report Wedge Data") if report else tr("Filter Wedge Info"))
         layout = QVBoxLayout(self)
-        layout.addWidget(QLabel(tr("The data the panel and the table of the wedges show:")))
+        layout.addWidget(QLabel(tr("The data of the table of the wedges of the report:") if report else
+                                tr("The data the panel and the table of the wedges show:")))
         grid = QGridLayout()
         self.boxes: dict[str, QCheckBox] = {}
         half = (len(FIELDS) + 1) // 2
@@ -164,6 +166,7 @@ class FieldFilterDialog(QDialog):
             box = QCheckBox(tr(item.text))
             box.setObjectName(f"field_{item.key}")
             box.setChecked(item.key in keys)
+            box.toggled.connect(lambda _on: self._check())
             self.boxes[item.key] = box
             grid.addWidget(box, index % half, index // half)
         layout.addLayout(grid)
@@ -173,20 +176,38 @@ class FieldFilterDialog(QDialog):
             button = QPushButton(text)
             button.clicked.connect(lambda _=False, k=keys_of: self.set_keys(k()))
             row.addWidget(button)
+        if report:
+            self.as_panel = QPushButton(tr("As in the Panel"))
+            self.as_panel.setObjectName("as_in_the_panel")
+            self.as_panel.setToolTip(tr("The data the panel of the wedges shows"))
+            self.as_panel.clicked.connect(lambda: self.set_keys(list(panel_keys or ())))
+            row.addWidget(self.as_panel)
         row.addStretch(1)
         layout.addLayout(row)
         buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Ok | QDialogButtonBox.StandardButton.Cancel)
+        self.ok = buttons.button(QDialogButtonBox.StandardButton.Ok)
         buttons.button(QDialogButtonBox.StandardButton.Ok).setText(tr("OK"))
         buttons.button(QDialogButtonBox.StandardButton.Cancel).setText(tr("Cancel"))
         buttons.accepted.connect(self.accept)
         buttons.rejected.connect(self.reject)
         layout.addWidget(buttons)
+        self._check()
         self.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose)
         open_at_content_size(self, QSize(420, 360))
 
     def set_keys(self, keys) -> None:
         for key, box in self.boxes.items():
             box.setChecked(key in keys)
+        self._check()
+
+    def _check(self) -> None:
+        """Spec 014, B6: with no datum chosen OK is grey and says why."""
+
+        if not hasattr(self, "ok"):
+            return
+        some = any(box.isChecked() for box in self.boxes.values())
+        self.ok.setEnabled(some)
+        self.ok.setToolTip("" if some else tr("Choose one datum at least"))
 
     def chosen(self) -> list[str]:
         return [key for key, box in self.boxes.items() if box.isChecked()]

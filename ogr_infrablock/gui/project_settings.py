@@ -343,9 +343,70 @@ class DesignPage(QWidget):
         return self.design_fs.invalid_reason() or self.editor.invalid_reason()
 
 
-#: the pages of the dialog, in order; each spec adds its own (spec 003: «Excavation» and «Design»)
+class SummaryPage(QWidget):
+    """Spec 014, RF-15 (decision 6): the summary of the project that heads its report: title, author, company, date
+    (as the user writes it; «Today» writes today's) and comments. «Restore original program defaults» leaves it: it
+    is no setting."""
+
+    title = "Project Summary"
+    changed = Signal()
+
+    def __init__(self, settings: dict) -> None:
+        from PySide6.QtCore import QDate
+        from PySide6.QtWidgets import QLineEdit, QPlainTextEdit
+
+        super().__init__()
+        layout = QFormLayout(self)
+        self.fields: dict = {}
+        for key, label in (("title", tr("Project Title")), ("author", tr("Author")), ("company", tr("Company"))):
+            edit = QLineEdit()
+            edit.setObjectName(f"summary_{key}")
+            layout.addRow(label, edit)
+            self.fields[key] = edit
+        row = QHBoxLayout()
+        self.date = QLineEdit()
+        self.date.setObjectName("summary_date")
+        self.today = QPushButton(tr("Today"))
+        self.today.setObjectName("summary_today")
+        self.today.setToolTip(tr("Write today's date"))
+        self.today.clicked.connect(lambda: self.date.setText(QDate.currentDate().toString("yyyy-MM-dd")))
+        row.addWidget(self.date, 1)
+        row.addWidget(self.today)
+        layout.addRow(tr("Date"), row)
+        self.fields["date"] = self.date
+        self.comments = QPlainTextEdit()
+        self.comments.setObjectName("summary_comments")
+        self.comments.setTabChangesFocus(True)
+        # five lines, as the summary of the reference program; the page does not push the tree of pages aside
+        self.comments.setFixedHeight(self.comments.fontMetrics().lineSpacing() * 5 + 12)
+        self.comments.setMinimumWidth(220)
+        layout.addRow(tr("Comments"), self.comments)
+        note = QLabel(tr("The summary heads the report of the project"))
+        note.setWordWrap(True)
+        layout.addRow(note)
+        self.set_values(settings)
+
+    def set_values(self, settings: dict) -> None:
+        summary = settings.get("summary")
+        if summary is None:  # the factory settings have no summary: it stays as it is
+            return
+        for key, edit in self.fields.items():
+            edit.setText(summary.get(key, ""))
+        self.comments.setPlainText(summary.get("comments", ""))
+
+    def values(self) -> dict:
+        out = {key: edit.text() for key, edit in self.fields.items()}
+        out["comments"] = self.comments.toPlainText()
+        return {"summary": out}
+
+    def problem(self) -> str:
+        return ""
+
+
+#: the pages of the dialog, in order; each spec adds its own (spec 003: «Excavation» and «Design»; spec 014: «Project
+#: Summary», last, as in the reference program)
 PAGES: list[Callable[[dict], QWidget]] = [UnitsPage, AnalysisPage, ExcavationPage, DesignPage, SamplingPage,
-                                          RandomNumbersPage]
+                                          RandomNumbersPage, SummaryPage]
 #: the factory settings «Restore original program defaults» puts back (RF-26; spec 003, RF-7, RF-14,
 #: RF-16, RF-23: a tunnel, end wedges computed, design FS 1 and no standard; the user's standards stay)
 FACTORY = {"units": unit_systems.DEFAULT_UNITS, "mode": "tunnel", "end_wedges": True, "design_fs": 1.0,
@@ -383,7 +444,8 @@ class ProjectSettingsDialog(QDialog):
         self.tree.currentItemChanged.connect(lambda *_: self.stack.setCurrentIndex(
             self.tree.indexOfTopLevelItem(self.tree.currentItem())))
         self.tree.setCurrentItem(self.tree.topLevelItem(0))
-        self.tree.setMaximumWidth(180)
+        self.tree.setMaximumWidth(200)
+        self.tree.setMinimumWidth(170)  # spec 014: a wide page (the summary) does not squeeze the names of the pages
 
         body = QHBoxLayout()
         body.addWidget(self.tree)

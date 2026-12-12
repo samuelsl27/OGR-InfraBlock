@@ -37,6 +37,8 @@ VIEWS: tuple[tuple[str, str, str], ...] = (
     # spec 013, RF-10: the plot of the axis (Ctrl+9); spec 012, RF-14: the probability view (Ctrl+0)
     ("axis_plot", "Tunnel Axis Plot", "tunnel_axis_plot"),
     ("probability", "Probability View", "probability_view"),
+    # spec 014, RF-1: the report (Ctrl+I)
+    ("report", "Info Viewer", "info_viewer"),
 )
 #: the views that are modes of the view of the section (spec 009)
 SECTION_VIEWS = ("section", "perimeter", "end")
@@ -905,6 +907,10 @@ def make_page(host, key: str, controls: bool = False):
         from ogr_infrablock.gui.probability_view import ProbabilityPage
 
         return ProbabilityPage(host)
+    if key == "report":  # spec 014, RF-1
+        from ogr_infrablock.gui.report_page import ReportPage
+
+        return ReportPage(host)
     if key == "axis_plot":  # spec 013, RF-10
         from ogr_infrablock.gui.axis_plot import AxisPlotPage
 

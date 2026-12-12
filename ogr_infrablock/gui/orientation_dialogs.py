@@ -621,7 +621,7 @@ class OrientationAnalyzer(QDialog):
         if self.found is None:
             return False
         if not path:
-            path = questions.save_csv_path(self, tr("Critical orientations"))
+            path = questions.save_table_path(self, tr("Critical orientations"))  # spec 014, RF-16
             if not path:
                 return False
         done = self.window_.run("orientation_export", path=str(path), what="list", datum=self.datum.currentData(),

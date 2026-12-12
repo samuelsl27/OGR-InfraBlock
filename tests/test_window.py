@@ -45,9 +45,11 @@ def test_the_program_starts_with_the_default_project_and_every_action_in_a_menu(
                                         "Statistics", "Tools", "Window", "Help"]  # Tools: spec 011; Statistics: 012
         file_menu = [a.text() for a in window.menus["file"].actions() if not a.isSeparator()]
         assert file_menu == ["New", "Open...", "Open Recent", "Open File Location", "Save", "Save As...",
-                             "Import DXF...", "Export DXF...", "Export Image...",
-                             "Create Deterministic Model from Picked", "Close", "Preferences...",
-                             "Exit"]  # DXF: spec 002; the image of a view: spec 011; the model of a sample: spec 012
+                             "Import DXF...", "Export DXF...", "Export Image...", "Save Report...", "Print Report...",
+                             "Export Wedge Table...", "Export Project Workbook...", "Export 3D DXF...",
+                             "Export Exchange Data...", "Create Deterministic Model from Picked", "Close",
+                             "Preferences...", "Exit"]
+        # DXF: spec 002; the image of a view: spec 011; the report and the exports: spec 014; the model of a sample: 012
         # an entry that opens a dialog ends in three dots, as in OGR-GUI (decision of 2026-12-08)
         texts = [a.text() for menu in window.menus.values() for a in menu.actions()]
         assert not [t for t in texts if "…" in t], texts
@@ -68,8 +70,9 @@ def test_the_file_menu_has_the_shortcuts_of_the_spec():
                   "cancel_command": "Esc",
                   # spec 003, RF-25: «Input Data», as the reference program
                   "input_data": "Ctrl+D",
-                  # spec 005, RF-22: «Wedge Information», as the reference program
-                  "wedge_info": "Ctrl+I",
+                  # spec 014, decision 5: the report («Info Viewer»), as the reference program (it was «Wedge
+                  # Information»'s, spec 005, RF-22, until the report came)
+                  "info_viewer": "Ctrl+I",
                   # spec 009, RF-1, RF-2: the section and the two designers, as the reference program; the letter
                   # that turns round a stretch being picked (decision 10)
                   "opening_section_view": "Ctrl+1", "perimeter_designer": "Ctrl+7", "end_designer": "Ctrl+8",

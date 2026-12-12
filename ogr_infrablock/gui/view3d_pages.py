@@ -31,6 +31,7 @@ from ogr_ui.themes import theme_color
 
 from ogr_infrablock.gui.joint_values import joint_colour
 from ogr_infrablock.gui.wedge_colours import wedge_colour
+from ogr_infrablock.core.views.visibility import WEDGE_VISIBILITY, bolt_shown, wedge_shown  # noqa: F401
 from ogr_infrablock.gui.wedge_fields import fs_text, wedge_number, wedge_title
 
 #: the cut faces of a wedge (spec 006, RF-22; decision 15)
@@ -49,7 +50,6 @@ HANDLE_MIDDLE = "#8c8c8c"
 STEEP_PLUNGE = 70.0
 #: the sources of the spot bolts in the result «bolts» (spec 009)
 SPOT_SOURCES = ("spot", "end_spot")
-WEDGE_VISIBILITY = ("all", "perimeter", "end", "below_design", "chosen", "none")
 WEDGE_VISIBILITY_TEXTS = {"all": "All Wedges", "perimeter": "Perimeter Wedges", "end": "End Wedges",
                           "below_design": "FS < Design", "chosen": "Chosen Wedges", "none": "No Wedges"}
 
@@ -84,31 +84,10 @@ class ViewState:
 
 
 def shown_wedge(wedge, state: ViewState, design_fs: float) -> bool:
-    """RF-12: whether ``wedge`` (a ``WedgeSolid``) is shown with the visibility of ``state``."""
+    """RF-12: whether ``wedge`` (a ``WedgeSolid``) is shown with the visibility of ``state`` (the rule is the core's:
+    spec 014 exports what the views show)."""
 
-    mode = state.wedges
-    if mode == "none":
-        return False
-    if mode == "perimeter":
-        return wedge.kind == "perimeter"
-    if mode == "end":
-        return wedge.kind == "end"
-    if mode == "below_design":
-        fs = wedge.data.get("fs")
-        return wedge.valid and fs is not None and fs == fs and fs < design_fs
-    if mode == "chosen":
-        return wedge.number in state.chosen
-    return True
-
-
-def bolt_shown(bolt, visibility: str, failure: str | None) -> bool:
-    """RF-13, decision 19: a bolt drawn with the visibility of the designers and, when given, the mode of failure."""
-
-    if visibility == "none":
-        return False
-    if failure is not None:
-        return bolt.wedge is not None and bolt.failure == failure
-    return visibility == "all" or bolt.wedge is not None
+    return wedge_shown(wedge, state.wedges, state.chosen, design_fs)
 
 
 def block_key(number: int) -> str:

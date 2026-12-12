@@ -16,6 +16,7 @@ from ogr_infrablock.api.workspace import ApiError, Workspace
 from ogr_infrablock.core.excavation.model import ANALYSIS
 from ogr_infrablock.core.messages import FieldError, say
 from ogr_infrablock.core.project.sections import SETTINGS
+from ogr_infrablock.core.report.model import SUMMARY
 
 #: the name of the step an accepted «Project Settings» makes (a text of the interface)
 STEP = "Project settings"
@@ -32,7 +33,9 @@ def settings_get(workspace: Workspace, project_id: str) -> dict:
     return {"units": project.units, "units_label": unit_systems.label(project.units),
             "unit_list": unit_systems.unit_list(project.units),
             "analyses": dict(project.section("settings").analyses), **analysis,
-            "predefined_standards": list(STANDARDS), "probabilistic": sampling}
+            "predefined_standards": list(STANDARDS), "probabilistic": sampling,
+            # spec 014, RF-15: the summary of the project
+            "summary": SUMMARY.write(project.section("summary"))}
 
 
 def analysis_data(current: dict, mode, end_wedges, design_fs, design_standard, standards) -> dict:
@@ -62,14 +65,16 @@ def settings_set(workspace: Workspace, project_id: str, units: str | None = None
                  analyses: Mapping[str, bool] | None = None, mode: str | None = None, end_wedges: bool | None = None,
                  design_fs: float | None = None, design_standard: str | None = None,
                  standards: Sequence[Mapping[str, Any]] | None = None, probabilistic: Mapping[str, Any] | None = None,
-                 compute: bool | None = None) -> dict:
+                 summary: Mapping[str, str] | None = None, compute: bool | None = None) -> dict:
     """One step of the history for everything changed at once (RF-23, RF-26: «Project settings»).
     The unit system changes no internal value (RF-25) and leaves the results current (decision 5);
     all analyses unticked is refused (RF-24). Spec 003: ``mode`` (tunnel, shaft), ``end_wedges``,
     ``design_fs`` (> 0), ``design_standard`` (a key of a predefined standard or the name of one of
     ``standards``) and ``standards``, the user's ({"name", "factors": fifteen numbers}). Spec 012: ``probabilistic``,
     the settings of the sampling named (``method``, ``samples``, ``seed`` {"random", "value"}, ``location_scaling``,
-    ``all_combinations``); the type of analysis is the box ``probabilistic`` of ``analyses``."""
+    ``all_combinations``); the type of analysis is the box ``probabilistic`` of ``analyses``. Spec 014, RF-15:
+    ``summary``, the fields of the summary of the project named (``title``, ``author``, ``company``, ``date``,
+    ``comments``), free text."""
 
     document = workspace.get(project_id)
     project = document.project
@@ -93,6 +98,11 @@ def settings_set(workspace: Workspace, project_id: str, units: str | None = None
                 raise FieldError("field.unknown", "probabilistic." + str(key))
             data[key] = {**data[key], **value} if key == "seed" and isinstance(value, Mapping) else value
         project = project.with_section("probabilistic", PROBABILISTIC.read(data, "probabilistic"))
+    if summary is not None:
+        if not isinstance(summary, Mapping):
+            SUMMARY.read(summary, "summary")  # says what is wrong by its path
+        project = project.with_section("summary", SUMMARY.read({**SUMMARY.write(project.section("summary")),
+                                                                 **summary}, "summary"))
     document.edit(STEP, project)
     recompute(workspace, project_id, compute)
     return project_summary(workspace, project_id)

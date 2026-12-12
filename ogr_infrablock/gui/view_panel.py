@@ -140,6 +140,7 @@ class ViewPanel(QDockWidget):
         self.pages.addWidget(self.options)
         self._build_probability(window)
         self._build_axis_plot(window)
+        self._build_report(window)
         self.setWidget(self.pages)
 
         self.wedges.activated.connect(lambda _i: window.set_wedge_visibility(self.wedges.currentData()))
@@ -354,6 +355,32 @@ class ViewPanel(QDockWidget):
                 lines.append(tr("Value: {value}").format(value=value_text(row["value"], state.datum, units)))
         self.probability_summary.setText("\n".join(lines))
 
+    def _build_report(self, window) -> None:
+        """Spec 014, RF-4, RF-7, RF-9 (decision 29): what the report shows and where it goes, each a button of its
+        action (the same text, reason and tip), and what the report is now."""
+
+        from PySide6.QtWidgets import QSizePolicy, QToolButton
+
+        self.report = QWidget()
+        box = QVBoxLayout(self.report)
+        box.setContentsMargins(4, 4, 4, 4)
+        self.report_buttons = []
+        for key in ("report_headings", "report_wedge_data", "report_images", "save_report", "print_report",
+                    "copy_report", "open_report_browser"):
+            button = QToolButton()
+            button.setDefaultAction(window.actions_by_key[key])
+            button.setToolButtonStyle(Qt.ToolButtonStyle.ToolButtonTextOnly)
+            button.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed)
+            button.setObjectName(key + "_button")
+            box.addWidget(button)
+            self.report_buttons.append(button)
+        self.report_summary = QLabel()
+        self.report_summary.setObjectName("report_summary")
+        self.report_summary.setWordWrap(True)
+        self.report_summary.setAlignment(Qt.AlignmentFlag.AlignTop)
+        box.addWidget(self.report_summary, 1)
+        self.pages.addWidget(self.report)
+
     def show_view(self) -> None:
         """The options of the view the window shows, as they are (B6: what cannot be used says why)."""
 
@@ -368,6 +395,10 @@ class ViewPanel(QDockWidget):
         if key == "axis_plot":  # spec 013
             self.pages.setCurrentWidget(self.axis_plot)
             self._show_axis_plot()
+            return
+        if key == "report":  # spec 014
+            self.pages.setCurrentWidget(self.report)
+            self.report_summary.setText(window.report_status())
             return
         if key not in VIEWS_3D:
             self.pages.setCurrentWidget(self.none)

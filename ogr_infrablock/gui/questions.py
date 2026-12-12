@@ -161,3 +161,74 @@ def save_image_path(window, name: str, svg: bool) -> str:
     if path and not path.lower().endswith((".png", ".svg")):
         path += ".svg" if "svg" in (chosen or "").lower() else ".png"
     return path
+
+
+# ------------------------------------------------------------ spec 014: the report and the exports
+
+
+def _with_suffix(path: str, chosen: str, suffixes: tuple[str, ...]) -> str:
+    """``path`` with the suffix of the filter ``chosen`` (the first of ``suffixes`` it names) when it has none of
+    them."""
+
+    if not path or path.lower().endswith(suffixes):
+        return path
+    for suffix in suffixes:
+        if suffix[1:] in (chosen or "").lower():
+            return path + suffix
+    return path + suffixes[0]
+
+
+def save_report_path(window, name: str) -> str:
+    """Spec 014, RF-9: where to save the report (HTML, PDF or text), or ''."""
+
+    filters = ";;".join((tr("HTML pages (*.html)"), tr("PDF documents (*.pdf)"), tr("Text files (*.txt)")))
+    path, chosen = file_folders.get_save_file_name(window, tr("Save Report"), filters, name)
+    return _with_suffix(path, chosen, (".html", ".pdf", ".txt"))
+
+
+def save_table_path(window, name: str) -> str:
+    """Spec 014, RF-10, RF-16: where to export a table (CSV or spreadsheet), or ''."""
+
+    filters = tr("CSV files (*.csv)") + ";;" + tr("Spreadsheets (*.xlsx)")
+    path, chosen = file_folders.get_save_file_name(window, tr("Export Table"), filters, name)
+    return _with_suffix(path, chosen, (".csv", ".xlsx"))
+
+
+def save_workbook_path(window, name: str) -> str:
+    """Spec 014, RF-11: where to export the workbook of the project, or ''."""
+
+    path, chosen = file_folders.get_save_file_name(window, tr("Export Project Workbook"), tr("Spreadsheets (*.xlsx)"),
+                                                   name)
+    return _with_suffix(path, chosen, (".xlsx",))
+
+
+def save_dxf3d_path(window, name: str) -> str:
+    """Spec 014, RF-12: where to export the 3D DXF, or ''."""
+
+    path, chosen = file_folders.get_save_file_name(window, tr("Export 3D DXF"), tr("DXF drawings (*.dxf)"), name)
+    return _with_suffix(path, chosen, (".dxf",))
+
+
+def save_json_path(window, name: str) -> str:
+    """Spec 014, RF-14: where to export the data of exchange, or ''."""
+
+    path, chosen = file_folders.get_save_file_name(window, tr("Export Exchange Data"), tr("JSON files (*.json)"), name)
+    return _with_suffix(path, chosen, (".json",))
+
+
+def open_in_browser(path) -> bool:
+    """Spec 014, RF-9: a file in the web browser of the system (a local file: no network)."""
+
+    return QDesktopServices.openUrl(QUrl.fromLocalFile(str(path)))
+
+
+def print_preview(window, document) -> bool:
+    """Spec 014, RF-9: the print preview of a ``QTextDocument``; True when it was printed."""
+
+    from PySide6.QtPrintSupport import QPrintPreviewDialog, QPrinter
+
+    printer = QPrinter(QPrinter.PrinterMode.HighResolution)
+    dialog = QPrintPreviewDialog(printer, window)
+    dialog.setWindowTitle(tr("Print Report"))
+    dialog.paintRequested.connect(document.print_)
+    return dialog.exec() == QPrintPreviewDialog.DialogCode.Accepted

@@ -233,3 +233,21 @@ def test_rf7_the_list_and_the_grid_to_csv_in_the_units_of_the_project():
                  "field.choice", "what")
     finally:
         call(workspace, "undo", project_id=pid)
+
+
+def test_spec014_rf16_the_list_and_the_grid_to_a_spreadsheet_with_the_rows_of_the_csv():
+    from tempfile import TemporaryDirectory
+
+    from _xlsx_reader import read
+
+    workspace, pid = _computed()
+    with TemporaryDirectory() as folder:
+        for what, sheet_name in (("grid", "Tunnel Axis Plot"), ("list", "Critical Orientations")):
+            call(workspace, "orientation_export", project_id=pid, path=f"{folder}/{what}.csv", what=what)
+            call(workspace, "orientation_export", project_id=pid, path=f"{folder}/{what}.xlsx", what=what)
+            rows = list(csv.reader(open(f"{folder}/{what}.csv", encoding="utf-8")))
+            book = read(f"{folder}/{what}.xlsx")
+            assert list(book) == [sheet_name] and book[sheet_name]["rows"][0] == rows[0]
+            assert len(book[sheet_name]["rows"]) == len(rows)
+            first = book[sheet_name]["rows"][1]
+            assert first[0] == float(rows[1][0])

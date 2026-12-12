@@ -393,7 +393,7 @@ def orientation_export(workspace: Workspace, project_id: str, path: str | Path, 
                        datum: str | None = None, critical: str = "minimum", following: int = 10,
                        wedges: str | int | None = None, combine: str | None = None) -> dict:
     """RF-7 (decision 27): the critical list (``what`` «list») or the grid of the plot («grid») to a CSV file in the
-    units of the project."""
+    units of the project; spec 014, RF-16: a spreadsheet with the same rows when ``path`` ends in .xlsx."""
 
     if what == "list":
         text = critical_table(orientation_critical(workspace, project_id, datum, critical, following, wedges),
@@ -402,6 +402,13 @@ def orientation_export(workspace: Workspace, project_id: str, path: str | Path, 
         text = grid_table(orientation_plot(workspace, project_id, datum, wedges, combine))
     else:
         raise FieldError("field.choice", "what", found=str(what), allowed="list, grid")
+    if Path(path).suffix.lower() == ".xlsx":  # spec 014, RF-16: a spreadsheet with the same rows
+        from ogr_infrablock.api.ops.exports import write_out
+        from ogr_infrablock.core.report import xlsx
+
+        sheet = "Critical Orientations" if what == "list" else "Tunnel Axis Plot"
+        write_out(Path(path), xlsx.workbook([(sheet, xlsx.from_csv(text))]))
+        return {"project_id": project_id, "path": str(path), "lines": text.count("\n")}
     try:
         Path(path).write_text(text, encoding="utf-8")
     except OSError as error:

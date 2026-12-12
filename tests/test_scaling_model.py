@@ -204,7 +204,7 @@ def test_rf17_the_sample_of_version_10_opens_and_version_9_opens_unscaled_and_un
     loaded = fileformat.from_bytes(sample, UNIT_KEYS)
     assert loaded.converted_from == 10 and b'"format_version": 10' in sample
     assert loaded.project.section("scaling") == Scaling() and loaded.project.section("filter") == WedgeFilter()
-    assert fileformat.to_bytes(loaded.project, loaded.results, "0.0.0", "0.0.0") == (DATA / "format_v13.ogrib").read_bytes()
+    assert fileformat.to_bytes(loaded.project, loaded.results, "0.0.0", "0.0.0") == (DATA / "format_v14.ogrib").read_bytes()
     old = fileformat.from_bytes((DATA / "format_v9.ogrib").read_bytes(), UNIT_KEYS)
     assert old.converted_from == 9
     assert old.project.section("scaling") == Scaling() and old.project.section("filter") == WedgeFilter()

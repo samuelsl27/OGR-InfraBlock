@@ -339,11 +339,18 @@ def export_text(result: dict, what: str, units: str, datum: str = "pressure", pe
 
 def probabilistic_export(workspace: Workspace, project_id: str, path: str | Path, what: str = "samples",
                          datum: str = "pressure", percentile: float = 100.0) -> dict:
-    """RF-24: write the CSV of ``what`` («samples» or «view») to ``path``."""
+    """RF-24: write the CSV of ``what`` («samples» or «view») to ``path``; spec 014, RF-16: a spreadsheet with the same
+    rows when ``path`` ends in .xlsx."""
 
     result = result_of(workspace, project_id)
     text = export_text(result, what, workspace.get(project_id).project.units, datum, percentile)
     path = Path(path)
+    if path.suffix.lower() == ".xlsx":
+        from ogr_infrablock.api.ops.exports import write_out
+        from ogr_infrablock.core.report import xlsx
+
+        write_out(path, xlsx.workbook([("Samples" if what == "samples" else "Probability View", xlsx.from_csv(text))]))
+        return {"project_id": project_id, "path": str(path), "rows": text.count("\n") - 1}
     try:
         path.write_text(text, encoding="utf-8", newline="")
     except OSError as error:

@@ -33,6 +33,7 @@ from ogr_infrablock.gui.excavation_window import ExcavationWindow
 from ogr_infrablock.gui.history_dialog import HistoryDialog, step_names
 from ogr_infrablock.gui.joints_window import JointsWindow
 from ogr_infrablock.gui.orientation_window import OrientationWindow
+from ogr_infrablock.gui.report_window import ReportWindow
 from ogr_infrablock.gui.probabilistic_window import ProbabilisticWindow
 from ogr_infrablock.gui.project_settings import ProjectSettingsDialog
 from ogr_infrablock.gui.said import text_of
@@ -46,7 +47,7 @@ from ogr_infrablock.gui.wedges_window import WedgesWindow
 
 
 class MainWindow(ViewsWindow, AnnotationsWindow, SupportWindow, SectionWindow, BoundariesWindow, ExcavationWindow, JointsWindow, WedgesWindow, WaterWindow,
-                 StressWindow, ScalingWindow, ProbabilisticWindow, OrientationWindow, QMainWindow):
+                 StressWindow, ScalingWindow, ProbabilisticWindow, OrientationWindow, ReportWindow, QMainWindow):
     def __init__(self, app, project_id: str) -> None:
         super().__init__()
         self.app = app
@@ -69,6 +70,7 @@ class MainWindow(ViewsWindow, AnnotationsWindow, SupportWindow, SectionWindow, B
         self._build_scaling()
         self._build_probabilistic()
         self._build_orientation()
+        self._build_report()
         self._build_views()
         self._build_annotations()
         self.reasons = disabled_reasons.install(self)
@@ -217,6 +219,7 @@ class MainWindow(ViewsWindow, AnnotationsWindow, SupportWindow, SectionWindow, B
         self._show_probabilistic()
         self._show_views()
         self._show_orientation()
+        self._show_report()
         self._show_annotations()
         self._show_calculation()
         if self.history_dialog is not None:

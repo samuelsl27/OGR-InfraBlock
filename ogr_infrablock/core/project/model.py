@@ -18,6 +18,7 @@ from ogr_infrablock.core.messages import FieldError
 from ogr_infrablock.core.orientation.model import ORIENTATION
 from ogr_infrablock.core.probabilistic.model import PROBABILISTIC
 from ogr_infrablock.core.project.sections import SECTIONS, register
+from ogr_infrablock.core.report.model import REPORT, SUMMARY
 from ogr_infrablock.core.section.boundaries import BOUNDARIES
 from ogr_infrablock.core.section.model import SECTION
 from ogr_infrablock.core.stress.model import STRESS
@@ -32,7 +33,8 @@ from ogr_infrablock.core.wedges.options import FILTER, SCALING
 # spec 007, the grid of water pressures; spec 008, the field stress; spec 009, the support; spec 010, the limits of
 # the scaling of the wedges and the filters of modes and codes; spec 011, the display options and the annotations; spec
 # 012, the settings of the probabilistic analysis and the variables of the support and the field stress; spec 013, the
-# settings of the sweep of orientations and of the plot of the axis
+# settings of the sweep of orientations and of the plot of the axis; spec 014, the summary of the project and what the
+# report shows
 register(SECTION)
 register(ANALYSIS)
 register(EXCAVATION)
@@ -46,6 +48,8 @@ register(FILTER)
 register(VIEWS_PART)
 register(PROBABILISTIC)
 register(ORIENTATION)
+register(SUMMARY)
+register(REPORT)
 
 
 @dataclass(frozen=True)

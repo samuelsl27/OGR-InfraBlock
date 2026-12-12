@@ -207,3 +207,24 @@ def test_rf4_importing_sets_brings_their_fisher_k_and_the_table_turns_to_k():
     assert [j["dispersion"] for j in joints["joints"][3:]] == [s["k"] for s in read["sets"]]
     assert math.isclose(joints["joints"][0]["dispersion"], (81.0 / 7.0) ** 2)
     assert all(s["k"] > 0 for s in read["sets"])
+
+
+def test_spec014_rf16_the_samples_and_the_view_to_a_spreadsheet_with_the_rows_of_the_csv():
+    from _gui import folder
+    from _xlsx_reader import read
+
+    workspace, pid = _computed()
+    with folder() as where:
+        for what in ("samples", "view"):
+            call(workspace, "probabilistic_export", project_id=pid, path=str(Path(where) / f"{what}.csv"), what=what)
+            done = call(workspace, "probabilistic_export", project_id=pid, path=str(Path(where) / f"{what}.xlsx"),
+                        what=what)
+            with open(Path(where) / f"{what}.csv", encoding="utf-8") as handle:
+                rows = list(csv.reader(handle))
+            (name, sheet), = read(Path(where) / f"{what}.xlsx").items()
+            assert name == ("Samples" if what == "samples" else "Probability View")
+            assert done["rows"] == len(rows) - 1 and sheet["rows"][0] == rows[0]
+            for text_row, sheet_row in zip(rows[1:], sheet["rows"][1:]):
+                for text, value in zip(text_row, sheet_row + [None] * len(text_row)):
+                    assert (value is None and text == "") or (value == float(text) if isinstance(value, float)
+                                                              else value == text), (text, value)

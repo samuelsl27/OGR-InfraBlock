@@ -18,6 +18,7 @@ from ogr_coreblock.strength import StrengthModel
 from ogr_coreblock.ui.colours import block_colour
 from ogr_coreblock.ui.editors import DistributionValue, JointProperty, JointRow
 
+from ogr_infrablock.api.report.fields import orientation_text  # noqa: F401 (spec 014: written by the API)
 from ogr_infrablock.core.joints.model import MODEL_KEYS, MODELS_BY_KEY
 from ogr_infrablock.core.probabilistic.model import KIND_KEYS, KINDS
 
@@ -26,19 +27,6 @@ def joint_colour(number: int) -> str:
     """RF-6: the colour of joint ``number`` (from 1): J1 the first of ``BLOCK_PALETTE``, round and round."""
 
     return block_colour(number - 1)
-
-
-def orientation_text(dip: float, dip_direction: float) -> str:
-    """«45/060»: the dip and the dip direction of three figures, as the reference program writes them; a
-    decimal only when there is one."""
-
-    def written(value: float, width: int) -> str:
-        rounded = round(value, 1)
-        if rounded == int(rounded):
-            return f"{int(rounded):0{width}d}"
-        return f"{rounded:0{width + 2}.1f}"
-
-    return written(dip, 1) + "/" + written(dip_direction % 360.0, 3)
 
 
 def distribution_value(dist: dict | None, mean: float) -> DistributionValue:

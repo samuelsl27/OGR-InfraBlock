@@ -319,6 +319,14 @@ MESSAGES: dict[str, str] = {
     "expression.function": "{path}: «{name}» is not a function of the list (character {position})",
     "expression.not_allowed": "{path}: «{what}» is not allowed in an expression (character {position})",
     "expression.arguments": "{path}: {name} takes {count} arguments",
+    # spec 014: the report and the exports
+    "export.locked": "{name} cannot be written: another program may have it open. Close it there and export again; "
+                     "nothing was lost",
+    "export.suffix": "{name}: the file must end in {suffixes}",
+    "export.no_wedges": "There are no wedges to export: no valid wedge forms",
+    "report.default_fields": "No wedge datum is chosen for the report: the default ones are shown",
+    "report.images_by_window": "The images of the views are added by the window when the report is saved",
+    "report.image_left_out": "The view «{view}» is left out of the images: {reason}",
     # the API (RF-35)
     "api.no_project": "There is no open project «{project_id}»",
     "api.unsaved": "The project has unsaved changes",

@@ -379,7 +379,7 @@ def test_rf24_the_samples_and_the_view_are_exported_from_the_menu():
     with program() as app, folder() as where:
         window = _tutorial(app)
         samples = Path(where) / "samples.csv"
-        with answers(save_csv_path=lambda w, name: str(samples)):
+        with answers(save_table_path=lambda w, name: str(samples)):
             window.actions_by_key["export_samples"].trigger()
         rows = list(csv.reader(samples.open(encoding="utf-8")))
         assert len(rows) == 9 and rows[0][0] == "sample"

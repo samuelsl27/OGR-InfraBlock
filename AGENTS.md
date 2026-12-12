@@ -75,6 +75,7 @@ paralelo por defecto, en serie cada 100 commits (`--serial`, `--parallel`,
 | `ogr_infrablock/core/water/, core/support/` | Agua y sostenimiento (specs 007, 009) |
 | `ogr_infrablock/core/probabilistic/` | Probabilístico (spec 012) |
 | `ogr_infrablock/core/orientation/` | Orientación del túnel: barrido del eje, datos, expresiones de usuario (spec 013) |
+| `ogr_infrablock/core/report/` | Resumen del proyecto, ajustes del informe y hoja de cálculo (.xlsx) propia (spec 014); el informe lo arma `api/report/` |
 | `ogr_infrablock/core/project/` | Modelo por secciones, fichero `.ogrib`, huellas, deshacer y anfitrión del cálculo (`compute.py`: cada análisis se registra allí) (spec 001) |
 | `ogr_infrablock/core/messages.py` | Mensajes del núcleo como plantillas inglesas; la ventana los traduce (spec 001) |
 | `ogr_infrablock/api/` | Operaciones con nombre sin ventana. No importa PySide6, `gui` ni `mcp` |

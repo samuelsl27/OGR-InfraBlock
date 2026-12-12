@@ -104,8 +104,8 @@ def test_rf19_a_file_of_version_12_opens_with_the_default_sweep():
 
     data = Path(__file__).resolve().parent / "data"
     loaded = fileformat.from_bytes((data / "format_v12.ogrib").read_bytes(), UNIT_KEYS)
-    assert loaded.converted_from == 12 and fileformat.CURRENT_VERSION == 13
+    assert loaded.converted_from == 12 and fileformat.CURRENT_VERSION >= 13  # spec 014 raised it to 14
     assert loaded.project.section("orientation") == Orientation()
     assert "orientation" not in loaded.project.section("settings").analyses
     again = fileformat.to_bytes(loaded.project, loaded.results, "0.0.0", "0.0.0")
-    assert again == (data / "format_v13.ogrib").read_bytes()
+    assert again == (data / "format_v14.ogrib").read_bytes()
