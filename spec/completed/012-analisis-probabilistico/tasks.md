@@ -85,6 +85,10 @@ verde. Una tarea cada vez (la propietaria pidió el 2026-12-11 seguir hasta comp
   - Hecho cuando: `test_probabilistic_window.py::test_decision42_…` y `test_i18n.py` en verde.
 - [x] **T27** Validación de la corrección — RF-20, RF-21
   - Hecho cuando: la suite entera pasa y «Validación» dice la corrección.
+- [x] **T28** Las casillas de la ventana de la gráfica en una tabla que ve el test de las claves, con su español —
+  regla 2 (decisión 43)
+  - Hecho cuando: `test_i18n.py::test_every_key_has_its_spanish_and_none_is_left_over` en verde con `OPTION_TEXTS`
+    declarada (en rojo sin las tres claves).
 
 ## Validación (2026-12-11)
 
@@ -164,4 +168,12 @@ Hallado al validar (regla 6, sin corregir; para la propietaria):
   (`[-1,5e308, 1,5e308, 0]`); aquí ya no se le llama en ese caso (decisión 41). Se avisa a OGR-CoreBlock.
 - En la ventana de la gráfica, tres casillas no tienen español: «Input Distribution», «Markers» y «Sampler»
   (`gui/charts.py`, `texts`). El test de `tr()` no lo ve porque el texto llega a `tr()` por una variable
-  (`tr(texts[name])`), no como literal. Es de la spec 012 desde el principio, no de esta corrección.
+  (`tr(texts[name])`), no como literal. Es de la spec 012 desde el principio, no de esta corrección. **Corregido**
+  con el OK de la propietaria (decisión 43, T28): `test_i18n.py` declara la tabla y falló sin las tres claves.
+
+T28 (2026-12-13): suite entera **Passed: 1059  Failed: 2**, con la máquina cargada por otras sesiones (unos 160 procesos
+de Python, entre ellos la suite de otro programa). Los dos fallos son tests de tiempos (`TIMED`) y no se repiten entre
+corridas: en una, `test_scaling_timing.py` y `test_views_timing.py`; en la otra, `test_scaling_timing.py` y
+`test_orientation_timing.py`. T28 solo cambia textos. Con la misma carga, `test_scaling_timing.py` falla igual en
+`07351ce`, sin T28 (894 y 955 ms, frente a 993 y 1009 ms con T28; el límite es 600 ms). Queda repetir la suite con la
+máquina libre. La propietaria los dio por buenos por la carga de la máquina (2026-12-13).

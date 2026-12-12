@@ -51,6 +51,10 @@ RESULT_TEXTS = {"pressure": "Support Pressure", "depth": "Wedge Depth", "weight"
 RESULT_QUANTITIES = {"pressure": "stress", "depth": "length", "weight": "force", "fs": None}
 #: the kinds of chart, as the menu names them
 KIND_TEXTS = {"histogram": "Histogram", "cumulative": "Cumulative", "scatter": "Scatter"}
+#: the boxes on top of the window of a chart; a table, so that the test of the Spanish sees its keys (spec 012,
+# correction of 2026-12-12, T28: three of them had no Spanish)
+OPTION_TEXTS = {"fit": "Best Fit Distribution", "input": "Input Distribution", "markers": "Markers",
+                "failed": "Show Failed Wedges", "regression": "Show Regression Line", "sampler": "Sampler"}
 #: the places of a chart (RF-20)
 PLACE_TEXTS = {"single": "Single Segment", "multiple": "Multiple Segments", "end": "End Wedge"}
 END_TEXTS = {"near": "Near End Wedge", "far": "Far End Wedge"}
@@ -296,13 +300,11 @@ class ChartWindow(QDialog):
         self.boxes = {}
         names = {"histogram": ("fit", "input", "markers", "failed"), "cumulative": ("markers", "sampler"),
                  "scatter": ("failed", "regression")}[kind]
-        texts = {"fit": "Best Fit Distribution", "input": "Input Distribution", "markers": "Markers",
-                 "failed": "Show Failed Wedges", "regression": "Show Regression Line", "sampler": "Sampler"}
         top = QHBoxLayout()
         top.addWidget(QLabel(tr("Segment To View")))
         top.addWidget(self.segment, 1)
         for name in names:
-            box = QCheckBox(tr(texts[name]))
+            box = QCheckBox(tr(OPTION_TEXTS[name]))
             box.setObjectName("option_" + name)
             box.setChecked(bool(parameters.get(name, name == "sampler")))
             box.toggled.connect(self.draw)

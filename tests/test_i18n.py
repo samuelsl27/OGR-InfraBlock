@@ -245,7 +245,7 @@ def declared_keys(messages=MESSAGES) -> set[str]:
     keys -= {"a", "b", "d", "{datum}"}  # symbols of the power curve, and only a field: the same in every language
     keys |= set(probability_view.DATUM_TEXTS.values()) | set(charts.RESULT_TEXTS.values())
     keys |= set(charts.KIND_TEXTS.values()) | set(charts.PLACE_TEXTS.values()) | set(charts.END_TEXTS.values())
-    keys |= set(charts.VALUES_TEXTS.values())
+    keys |= set(charts.VALUES_TEXTS.values()) | set(charts.OPTION_TEXTS.values())  # correction of 2026-12-12 (T28)
     keys |= set(project_settings.TYPE_TEXTS.values()) | set(project_settings.METHOD_TEXTS.values())
     keys |= set(statistics_dialog.TITLES.values()) | set(statistics_dialog.COLUMNS)
     # spec 013: the orientation of the tunnel

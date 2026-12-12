@@ -11,6 +11,7 @@
 > **Corrección del 2026-12-12** tras el aviso de OGR-CoreBlock de la `v0.1.5` (histograma de valores casi iguales): un
 > histograma que no se puede partir en intervalos lo dice en lugar de dar bordes NaN (y no tiene ajuste), y una
 > variable constante no tiene ajuste (RF-20, RF-21; decisiones 41 y 42; T25–T27). La propietaria pidió el cambio el mismo día.
+> Al validarla salieron tres casillas de la ventana de la gráfica sin español (decisión 43, T28).
 
 ## Dependencias
 
@@ -560,6 +561,12 @@ revisión.]
     (≈ 1e-16 relativo) y muy por debajo de cualquier dispersión con sentido en presiones, profundidades, pesos o FS.
     Un caso real: con solo variables de resistencia aleatorias, la profundidad y el peso de un tramo son los mismos en
     todas las muestras. Descartado: una tolerancia absoluta, que no sirve a la vez para FS (≈ 1) y para pesos en kN.
+43. **Las casillas de la ventana de la gráfica en español (regla 2).** «Input Distribution», «Markers» y «Sampler» no
+    tenían español: el texto llegaba a `tr()` por una variable (`tr(texts[name])`) y el test de las claves solo ve los
+    literales y las tablas que declara. Las casillas pasan a una tabla del módulo (`OPTION_TEXTS` de `gui/charts.py`)
+    que el test declara, como las demás de la ventana, y tienen su español: «Distribución de entrada», «Marcadores» y
+    «Lector» (el nombre del lector en la decisión 30). Hallado al validar la corrección; la propietaria pidió
+    corregirlo el 2026-12-12.
 
 ## Dudas abiertas
 
