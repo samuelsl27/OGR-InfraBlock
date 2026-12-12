@@ -41,6 +41,10 @@ ES: dict[str, str] = {
     "{path}: there is no input variable «{name}»": "{path}: no hay variable de entrada «{name}»",
     "{path}: there is no {area} property «{key}»": "{path}: no hay propiedad de {area} «{key}»",
     "Give one place: segments, or an end wedge": "Dé un lugar: tramos o una cuña de frente",
+    "The range of the values cannot be divided into intervals: no histogram is drawn":
+        "El rango de los valores no se puede partir en intervalos: no se dibuja el histograma",
+    "All the values are equal: no distribution is fitted":
+        "Todos los valores son iguales: no se ajusta ninguna distribución",
     "The calculation could not use several processes ({reason}): it ran in one":
         "El cálculo no pudo usar varios procesos ({reason}): se hizo en uno",
     # the analysis (its name)

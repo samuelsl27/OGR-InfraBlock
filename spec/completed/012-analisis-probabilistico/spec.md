@@ -7,6 +7,10 @@
 >
 > **Hecha (2026-12-11).** Validada con 896 tests en verde (`tasks.md`, «Validación»); la propietaria confirmó C-010 y
 > C-016c con la `v0.1.3` y dio el OK para cerrarla y pasarla a `spec/completed/`.
+>
+> **Corrección del 2026-12-12** tras el aviso de OGR-CoreBlock de la `v0.1.5` (histograma de valores casi iguales): un
+> histograma que no se puede partir en intervalos lo dice en lugar de dar bordes NaN (y no tiene ajuste), y una
+> variable constante no tiene ajuste (RF-20, RF-21; decisiones 41 y 42; T25–T27). La propietaria pidió el cambio el mismo día.
 
 ## Dependencias
 
@@ -49,6 +53,13 @@ Nota del 2026-12-11 (aviso de OGR-CoreBlock, `../../Promps/2026_12_11_coreblock_
 está publicada y es compatible; solo añade las reglas de la vista 3D en los ejes del programa (cambio de la 015 de
 OGR-CoreBlock, RF-38), que toca a la spec 011 (su decisión 46), no a esta. Esta spec no usa nada de la `v0.1.4`: sigue con
 la `v0.1.3` fijada; subir la etiqueta va en un commit propio (AGENTS.md, «Relación con OGR-CoreBlock», punto 2).
+
+Nota del 2026-12-12 (aviso de OGR-CoreBlock, `../../Promps/2026_12_12_coreblock_avisa_infrablock_v0.1.5.md`): la `v0.1.5`
+está fijada (commit `4140f97`, suite en verde). Su `histogram` (C-010, cambio del 2026-12-12) ya no lanza una excepción
+con valores iguales salvo en las últimas cifras: abre media unidad por cada lado, y un rango que no se puede partir es
+el código `HISTOGRAM_RANGE_INVALID` con los bordes en NaN. La corrección del 2026-12-12 (decisiones 41 y 42) usa ese
+código: es dura sobre la `v0.1.5`, que es la fijada. Comprobado el 2026-12-12: C-010 «Hecho» en el roadmap de
+OGR-CoreBlock y la `v0.1.5` en el `.venv`.
 
 La necesitan (dependencia dura): ninguna todavía (blanda: 013, 014, 015).
 
@@ -198,10 +209,12 @@ rotura y el ajuste son de OGR-CoreBlock (spec 010), y las cuñas de cada muestra
 - **RF-20** (evento): CUANDO el usuario pida un histograma, EL SISTEMA dará a elegir el dato (presión, profundidad,
   peso, FS o cualquier variable de entrada), el lugar (un tramo, varios tramos o una cuña de frente) y los intervalos
   (30 por defecto, de 1 a 50 000), y lo dibujará en una ventana no modal con la media, la desviación, el mínimo y el
-  máximo (decisiones 27 y 28).
+  máximo (decisiones 27 y 28). SI los valores no se pueden partir en intervalos, ENTONCES EL SISTEMA no dibujará
+  barras y lo dirá, con las estadísticas y la acumulada igual (decisión 41).
 - **RF-21** (ubicuo): EL SISTEMA permitirá superponer en un histograma la distribución de entrada (si es una variable
   escalar) o el mejor ajuste por Kolmogorov-Smirnov (si es un resultado, OGR-CoreBlock 010), marcadores en los
-  intervalos y las roturas resaltadas (decisión 29).
+  intervalos y las roturas resaltadas (decisión 29). SI los valores son todos iguales (salvo en las últimas cifras),
+  ENTONCES EL SISTEMA no ajustará ninguna distribución y lo dirá (decisión 42).
 - **RF-22** (ubicuo): EL SISTEMA tendrá acumuladas (con un lector del valor y la probabilidad al hacer clic) y
   dispersiones entre dos datos con recta de regresión (coeficiente de correlación, ordenada α y pendiente β), y un
   selector de tramo en la ventana de la gráfica para cambiar de tramo sin rehacerla (decisión 30).
@@ -521,6 +534,32 @@ revisión.]
 40. **Anomalía de la referencia (regla 6): el fichero del Tutorial 07 guarda «fisher k val: 70» con «fisher stdv: 7».**
     K = (81/7)² = 133,9; 70 es el valor que queda de antes («fisher option: 0» elige la desviación). Se valida con la
     desviación, que es la que el tutorial escribe.
+
+**Corrección del 2026-12-12 (aviso de OGR-CoreBlock, `v0.1.5`)**
+
+41. **Un rango que no se puede partir (RF-20).** El `histogram` de la `v0.1.5` da `valid` en falso y los bordes en NaN
+    (`HISTOGRAM_RANGE_INVALID`) cuando el rango de los valores no se puede partir en los intervalos pedidos: valores de
+    1e16 o más, o un rango que desborda. Antes, `histogram_data` daba esos bordes NaN, cuentas y roturas a cero y, con
+    ajuste, la curva en NaN, sin avisar (con el NumPy del `.venv`, `np.histogram` con bordes NaN no lanza: devuelve
+    ceros). Ahora no hay barras (`edges`, `counts`, `failed` y `curve` vacíos, como sin valores) y el resultado lleva la
+    nota «The range of the values cannot be divided into intervals: no histogram is drawn», que la ventana escribe al
+    pie. Las estadísticas y la acumulada se dan igual: no dependen de los intervalos. El ajuste no (`fit` vacío): se
+    dibuja sobre las barras (RF-21) y, además, `best_fit` de la `v0.1.5` lanza `ValueError: All-NaN slice encountered`
+    con un rango que desborda (`[-1,5e308, 1,5e308, 0]`), **anomalía de OGR-CoreBlock** (regla 6) que se le avisa en la
+    respuesta a su aviso, sin tocar su código. Descartado: lanzar un error, que quitaría también las estadísticas y la
+    acumulada, que sí valen.
+42. **Una variable constante no tiene ajuste (RF-21).** Con valores iguales salvo en la última cifra (dos cuñas que
+    empatan a 1e-15, caso del aviso: 0,7002075382097 y 0,7002075382097 + 2e-16), `best_fit` de OGR-CoreBlock da
+    «normal» con una desviación de 1e-16 y la curva sale toda a 0; con valores exactamente iguales da «Ninguna» y el pie
+    escribía «FIT: None mean=… s.d.=0…». El núcleo deja al programa decidir qué es constante a efectos de la gráfica.
+    Ahora, si el mayor y el menor de los valores finitos difieren en no más de 1e-12 · max(|mín|, |máx|, 1), la variable
+    es constante: no se ajusta (`fit` es «none» con la media y sin dispersión, sin curva) y, si se pidió el ajuste, el
+    resultado lleva la nota «All the values are equal: no distribution is fitted», que la ventana escribe al pie en
+    lugar de la línea «FIT». Es la regla de OGR SupraBlock (su spec 014, RF-8, `_equal` de `api/ops/charts.py`), con
+    el mismo texto, para que los dos programas digan lo mismo. 1e-12 relativo queda muy por encima del ruido de redondeo
+    (≈ 1e-16 relativo) y muy por debajo de cualquier dispersión con sentido en presiones, profundidades, pesos o FS.
+    Un caso real: con solo variables de resistencia aleatorias, la profundidad y el peso de un tramo son los mismos en
+    todas las muestras. Descartado: una tolerancia absoluta, que no sirve a la vez para FS (≈ 1) y para pesos en kN.
 
 ## Dudas abiertas
 

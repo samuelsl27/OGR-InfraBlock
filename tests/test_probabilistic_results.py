@@ -128,7 +128,7 @@ def test_rf20_rf21_histogram_with_failed_ones_best_fit_and_input_density():
     failed = values > 15.0
     data = histogram_data(values, failed, bins=20, fit=True)
     assert len(data["edges"]) == 21 and sum(data["counts"]) == 400 and sum(data["failed"]) == int(failed.sum())
-    assert data["fit"]["kind"] == "lognormal" and len(data["curve"]) == 20
+    assert data["fit"]["kind"] == "lognormal" and len(data["curve"]) == 20 and data["notes"] == []
     assert abs(sum(data["curve"]) - 400) < 40  # the expected counts of the fit add up to about the samples
     normal = rng.normal(35.0, 5.0, 400)
     data = histogram_data(np.clip(normal, 20, 50), bins=10, distribution={"kind": "normal",
@@ -143,6 +143,64 @@ def test_rf20_rf21_histogram_with_failed_ones_best_fit_and_input_density():
             assert error.path == "bins"
         else:
             raise AssertionError(bad)
+
+
+# ------------------------------------------------------------ correction of 2026-12-12 (decisions 41, 42)
+# The cases of OGR-CoreBlock's notice of its v0.1.5 (../../Promps/2026_12_12_coreblock_avisa_infrablock_v0.1.5.md).
+
+
+def _codes(data: dict) -> list[str]:
+    return [note["code"] for note in data["notes"]]
+
+
+def test_decision41_a_range_that_cannot_be_divided_has_no_bars_and_says_so():
+    values = np.array([1e17, 1e17 + 16.0])
+    for failed in (None, np.array([True, False])):
+        data = histogram_data(values, failed, bins=30)
+        # no NaN edges, no counts of zero: no bars at all, and why
+        assert data["edges"] == [] and data["counts"] == [] and data["failed"] == [] and data["curve"] == []
+        assert _codes(data) == ["probabilistic.histogram_range"]
+        assert data["notes"][0]["message"] == "The range of the values cannot be divided into intervals: no histogram " \
+                                              "is drawn"
+        # the statistics do not depend on the intervals
+        assert data["statistics"]["finite_count"] == 2 and data["statistics"]["minimum"] == 1e17
+    # a range that overflows: no bars, so no fit drawn over them (best_fit of v0.1.5 would raise here), but the
+    # statistics and the cumulative
+    wide = np.array([-1.5e308, 1.5e308, 0.0])
+    data = histogram_data(wide, bins=30, fit=True)
+    assert data["edges"] == [] and data["curve"] == [] and _codes(data) == ["probabilistic.histogram_range"]
+    assert data["fit"] is None and data["statistics"]["maximum"] == 1.5e308
+    assert histogram_data(values, bins=30, fit=True)["fit"] is None
+    # a histogram that can be drawn says nothing
+    assert histogram_data(np.array([1.0, 2.0, 3.0]), bins=3)["notes"] == []
+
+
+def test_decision42_values_equal_but_in_the_last_digits_have_no_fit_and_say_so():
+    v = 0.7002075382097
+    values = np.array([v, v + 2e-16, v])
+    failed = np.array([True, False, True])
+    # without the fit: the histogram of OGR-CoreBlock v0.1.5 (half a unit on each side), nothing to say
+    data = histogram_data(values, failed, bins=30)
+    assert math.isclose(data["edges"][0], v - 0.5) and math.isclose(data["edges"][-1], v + 0.5)
+    assert sum(data["counts"]) == 3 and sum(data["failed"]) == 2 and data["notes"] == [] and data["fit"] is None
+    # with the fit: none (best_fit says "normal" with a deviation of 1e-16 and a curve of zeros), and why
+    data = histogram_data(values, failed, bins=30, fit=True)
+    assert data["fit"]["kind"] == "none" and data["curve"] == []
+    assert math.isclose(data["fit"]["params"][0], v) and data["fit"]["params"][1:] == [0.0, 0.0, 0.0]
+    assert math.isnan(data["fit"]["statistic"])
+    assert _codes(data) == ["probabilistic.constant_values"]
+    assert data["notes"][0]["message"] == "All the values are equal: no distribution is fitted"
+    # exactly equal, and in kN (the rule is relative): the same
+    for same in (np.full(5, 0.7), np.array([1234.5, 1234.5 * (1 + 5e-13)])):
+        data = histogram_data(same, bins=10, fit=True)
+        assert data["fit"]["kind"] == "none" and _codes(data) == ["probabilistic.constant_values"]
+    # a dispersion that means something is fitted
+    data = histogram_data(np.array([1234.5, 1234.5 * (1 + 1e-9), 1234.5 * (1 + 2e-9)]), bins=3, fit=True)
+    assert "probabilistic.constant_values" not in _codes(data)
+    # around zero the scale is 1: 1e-13 apart is constant, 1e-6 apart is not
+    assert _codes(histogram_data(np.array([0.0, 1e-13]), bins=2, fit=True)) == ["probabilistic.constant_values"]
+    assert "probabilistic.constant_values" not in _codes(histogram_data(np.array([0.0, 1e-6, 2e-6]), bins=2,
+                                                                         fit=True))
 
 
 def test_rf22_rf18_cumulative_scatter_and_the_nearest_sample():

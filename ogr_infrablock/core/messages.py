@@ -290,6 +290,9 @@ MESSAGES: dict[str, str] = {
     "probabilistic.no_property": "{path}: there is no {area} property «{key}»",
     "probabilistic.location": "Give one place: segments, or an end wedge",
     "probabilistic.serial": "The calculation could not use several processes ({reason}): it ran in one",
+    # spec 012, correction of 2026-12-12 (decisions 41, 42): the notes of a histogram
+    "probabilistic.histogram_range": "The range of the values cannot be divided into intervals: no histogram is drawn",
+    "probabilistic.constant_values": "All the values are equal: no distribution is fitted",
     # spec 013: the orientation of the tunnel
     "orientation.whole": "{path}: must be a whole number from {minimum} to {maximum}",
     "orientation.angle": "{path}: must be an angle from {minimum}° to {maximum}°",

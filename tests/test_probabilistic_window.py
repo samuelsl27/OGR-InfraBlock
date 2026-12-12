@@ -347,6 +347,33 @@ def test_rf21_the_histogram_of_an_input_with_its_distribution_and_a_fisher_dip_w
         assert not dialog.input_distribution.isEnabled()
 
 
+def test_decision42_a_datum_the_same_in_every_sample_has_no_fit_and_the_foot_says_why():
+    """Spec 012, correction of 2026-12-12: with only φ random (joints without dispersion), the depth of a segment is the
+    same in every sample; the foot says there is no fit instead of «FIT: None …», and only with the box checked."""
+
+    with program() as app:
+        window = app.new_project()
+        workspace, pid = app.workspace, window.project_id
+        call(workspace, "section_set", project_id=pid, vertices=[list(v) for v in QUICK_START_SECTION], compute=False)
+        call(workspace, "joints_set", project_id=pid, compute=False,
+             joints=[{"dip": 45.0, "dip_direction": d, "property": "p1"} for d in (180.0, 60.0, 300.0)],
+             properties=[{"key": "p1", "name": "Joint Property 1", "parameters": {"mohr_coulomb": [100.0, 35.0, 0.0]},
+                          "distributions": {"friction_angle": NORMAL}}])
+        call(workspace, "probabilistic_set", project_id=pid, type="probabilistic", samples=8, compute=False)
+        window.changed()
+        window.do_compute()
+        chart = window.open_chart("histogram", {"place": "single", "segments": [13], "bins": 5, "datum": "depth",
+                                                "column": None, "fit": True, "input": False, "markers": False,
+                                                "failed": False})
+        assert chart.data["fit"]["kind"] == "none" and sum(chart.data["counts"]) == 8
+        footer = chart.footer.text()
+        assert "All the values are equal: no distribution is fitted" in footer and "FIT: " not in footer
+        chart.boxes["fit"].setChecked(False)
+        chart.draw()
+        assert "All the values are equal" not in chart.footer.text()
+        chart.close()
+
+
 def test_rf18_rf22_rf25_cumulative_and_scatter_pick_a_sample_and_copy_their_data():
     from PySide6.QtGui import QGuiApplication
 

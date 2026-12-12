@@ -20,7 +20,7 @@ import numpy as np
 from ogr_coreblock.statistics import DISTRIBUTIONS, Distribution, best_fit, distribution_density, histogram, \
     value_statistics
 
-from ogr_infrablock.core.messages import FieldError
+from ogr_infrablock.core.messages import FieldError, say
 from ogr_infrablock.core.probabilistic.engine import END_DATA, ENDS, SEGMENT_DATA
 from ogr_infrablock.core.probabilistic.model import KINDS
 
@@ -189,16 +189,24 @@ def histogram_data(values: np.ndarray, failed: np.ndarray | None = None, bins: i
                    distribution: dict | None = None) -> dict:
     """RF-20, RF-21: the histogram of the valid finite values (``bins`` intervals, 1 to 50 000), the counts of those
     that fail in each, the best fit of OGR-CoreBlock 010 (``fit``) or the density of the input ``distribution``, both
-    as the expected count at the centre of each interval (to be drawn over the bars), and the statistics."""
+    as the expected count at the centre of each interval (to be drawn over the bars), the statistics and ``notes``
+    (messages as the API gives them). A range OGR-CoreBlock cannot divide into intervals has no bars and no fit, and
+    says so (decision 41); a constant variable (:func:`_constant`) has no fit, and says so when one was asked for
+    (decision 42)."""
 
     if isinstance(bins, bool) or not isinstance(bins, (int, np.integer)) or not 1 <= bins <= 50_000:
         raise FieldError("probabilistic.whole", "bins", minimum="1", maximum="50000")
     stats = statistics(values)
-    out = {"statistics": stats, "edges": [], "counts": [], "failed": [], "fit": None, "curve": []}
+    out = {"statistics": stats, "edges": [], "counts": [], "failed": [], "fit": None, "curve": [], "notes": []}
     finite = np.isfinite(values)
     if not finite.any():
         return out
     drawn = histogram(values, bins=int(bins))
+    if not bool(np.asarray(drawn.valid).reshape(-1)[0]):
+        # decision 41: HISTOGRAM_RANGE_INVALID (OGR-CoreBlock v0.1.5) gives NaN edges; no bars, and no fit to draw
+        # over them (best_fit of v0.1.5 raises on a range that overflows)
+        out["notes"].append(say("probabilistic.histogram_range").as_dict())
+        return out
     edges = np.asarray(drawn.edges).reshape(-1)
     counts = np.asarray(drawn.counts).reshape(-1)
     out["edges"], out["counts"] = edges.tolist(), counts.tolist()
@@ -208,7 +216,12 @@ def histogram_data(values: np.ndarray, failed: np.ndarray | None = None, bins: i
     centres = (edges[:-1] + edges[1:]) / 2.0
     width = float(edges[1] - edges[0])
     total = int(finite.sum())
-    if fit:
+    if fit and _constant(values[finite]):
+        # decision 42: best_fit gives "normal" with a deviation of 1e-16 for values equal but in the last digits
+        out["fit"] = {"kind": DISTRIBUTIONS[Distribution.NONE].key,
+                      "params": [float(np.mean(values[finite])), 0.0, 0.0, 0.0], "statistic": math.nan}
+        out["notes"].append(say("probabilistic.constant_values").as_dict())
+    elif fit:
         best = best_fit(values)
         kind = Distribution(int(np.asarray(best.kind).reshape(-1)[0]))
         params = np.asarray(best.params).reshape(-1, 4)[0].tolist()
@@ -221,6 +234,16 @@ def histogram_data(values: np.ndarray, failed: np.ndarray | None = None, bins: i
     elif distribution is not None and distribution["kind"] != "none":
         out["curve"] = (_density(distribution["kind"], distribution["params"], centres) * width * total).tolist()
     return out
+
+
+def _constant(values: np.ndarray) -> bool:
+    """Decision 42: whether the finite ``values`` are all equal to the last figures of a float, their range no more
+    than 1e-12 times the largest of their magnitudes and 1 (OGR SupraBlock's rule, its spec 014 RF-8, so that both
+    programs say the same). A range that overflows is not constant."""
+
+    low, high = float(np.min(values)), float(np.max(values))
+    with np.errstate(over="ignore"):
+        return high - low <= 1e-12 * max(abs(low), abs(high), 1.0)
 
 
 def cumulative_data(values: np.ndarray) -> dict:

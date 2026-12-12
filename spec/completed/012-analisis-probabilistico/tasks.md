@@ -75,6 +75,17 @@ verde. Una tarea cada vez (la propietaria pidió el 2026-12-11 seguir hasta comp
   - Hecho cuando: cada RF tiene su test en verde, la lista UX de la spec está marcada (capturas offscreen en los dos
     idiomas y temas) y la suite entera pasa.
 
+**Corrección del 2026-12-12** (aviso de OGR-CoreBlock de la `v0.1.5`; spec, decisiones 41 y 42):
+
+- [x] **T25** `histogram_data`: sin barras y con su nota si el histograma del núcleo no es válido; variable constante sin
+  ajuste y con su nota; `notes` en el resultado — RF-20, RF-21 (decisiones 41, 42)
+  - Hecho cuando: `test_probabilistic_results.py::test_decision41_…` y `…::test_decision42_…` en verde.
+- [x] **T26** La ventana de la gráfica escribe las notas al pie; sin línea «FIT» con ajuste «none»; español de las
+  notas — RF-20, RF-21 (decisiones 41, 42)
+  - Hecho cuando: `test_probabilistic_window.py::test_decision42_…` y `test_i18n.py` en verde.
+- [x] **T27** Validación de la corrección — RF-20, RF-21
+  - Hecho cuando: la suite entera pasa y «Validación» dice la corrección.
+
 ## Validación (2026-12-11)
 
 Dependencias duras comprobadas contra la etiqueta fijada (`v0.1.3`): C-010 y C-016c «Hecho» en OGR-CoreBlock, con su
@@ -135,3 +146,22 @@ escritos en el panel. Corregido al mirarlas: la tabla de variables no tenía alt
 
 Hallado al implementar (regla 6, ya corregido): los procesos del grupo sobrevivían a su padre con `shutdown(wait=False)`
 y retenían sus tuberías (el test con tiempo esperó 600 s); ahora se cierran al terminar y se terminan al cancelar.
+
+Corrección del 2026-12-12 (T25–T27; spec, decisiones 41 y 42), con la `v0.1.5` fijada (commit `4140f97`): suite entera
+**Passed: 1061  Failed: 0** (en paralelo, sin `--dev-core`).
+
+| RF | Test que lo cubre | Resultado |
+|---|---|---|
+| RF-20 (decisión 41) | `test_probabilistic_results.py::test_decision41_a_range_that_cannot_be_divided_has_no_bars_and_says_so` (`[1e17, 1e17 + 16]` del aviso de OGR-CoreBlock, con y sin roturas: sin barras ni bordes NaN, con su nota y las estadísticas; un rango que desborda, sin ajuste) | ✓ |
+| RF-21 (decisión 42) | `test_probabilistic_results.py::test_decision42_values_equal_but_in_the_last_digits_have_no_fit_and_say_so` (el caso del aviso: bordes 0,2002…–1,2002…, 3 valores, 2 que fallan; con ajuste, «none» y su nota; iguales exactos, en kN y cerca de cero), `test_probabilistic_window.py::test_decision42_a_datum_the_same_in_every_sample_has_no_fit_and_the_foot_says_why` | ✓ |
+
+La API da `notes` en `probabilistic_values` y el cliente en español las traduce (comprobado con `Api(language="es")`).
+Captura offscreen en español (profundidad del tramo 13 con solo φ aleatorio): el pie dice «Todos los valores son
+iguales: no se ajusta ninguna distribución» en lugar de la línea «FIT».
+
+Hallado al validar (regla 6, sin corregir; para la propietaria):
+- `best_fit` de OGR-CoreBlock `v0.1.5` lanza `ValueError: All-NaN slice encountered` con un rango que desborda
+  (`[-1,5e308, 1,5e308, 0]`); aquí ya no se le llama en ese caso (decisión 41). Se avisa a OGR-CoreBlock.
+- En la ventana de la gráfica, tres casillas no tienen español: «Input Distribution», «Markers» y «Sampler»
+  (`gui/charts.py`, `texts`). El test de `tr()` no lo ve porque el texto llega a `tr()` por una variable
+  (`tr(texts[name])`), no como literal. Es de la spec 012 desde el principio, no de esta corrección.

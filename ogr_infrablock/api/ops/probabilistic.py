@@ -187,7 +187,8 @@ def probabilistic_values(workspace: Workspace, project_id: str, datum: str = "pr
     """RF-20 to RF-23: the values of ``datum`` in a place (``segments`` or ``end``), or of the input ``column``, per
     sample (NaN without a value), which samples are valid there and which fail, the statistics with the ones left out,
     the histogram (``bins``) with the failed counts, the best fit (``fit``, a result) or the density of the input
-    (``input_distribution``, a scalar input), and the cumulative."""
+    (``input_distribution``, a scalar input), the cumulative, and ``notes``: why there are no bars (a range that cannot
+    be divided into intervals) or no fit (a constant variable; spec 012, decisions 41 and 42)."""
 
     result = result_of(workspace, project_id)
     values, valid, failed = _place(result, datum, segments, end, column)

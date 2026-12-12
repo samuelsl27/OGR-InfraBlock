@@ -43,6 +43,7 @@ from ogr_ui.i18n import tr
 from ogr_ui.themes import theme_color
 
 from ogr_infrablock.api import units as unit_systems
+from ogr_infrablock.gui.said import said_of, text_of
 
 #: decision 27: the data a result gives, as the reference names them («Data Type»)
 RESULT_TEXTS = {"pressure": "Support Pressure", "depth": "Wedge Depth", "weight": "Wedge Weight",
@@ -450,7 +451,7 @@ class ChartWindow(QDialog):
                 centres = (edges[:-1] + edges[1:]) / 2.0
                 axes.plot(centres, curve, color=ink, linewidth=1.6,
                           marker="v" if self.boxes["markers"].isChecked() else None)
-            if data.get("fit") and self.boxes["fit"].isChecked():
+            if data.get("fit") and data["fit"]["kind"] != "none" and self.boxes["fit"].isChecked():
                 fit = data["fit"]
                 mean, std, low, high = fit["params"]
                 shown = _to_shown([mean, mean - low, mean + high], quantity, units)
@@ -458,6 +459,10 @@ class ChartWindow(QDialog):
                 extra = tr("FIT: {kind} mean={mean} s.d.={std} min={minimum} max={maximum}").format(
                     kind=_distribution_name(fit["kind"]), mean=f"{shown[0]:.5g}", std=f"{spread:.5g}",
                     minimum=f"{shown[1]:.5g}", maximum=f"{shown[2]:.5g}")
+        # spec 012, decisions 41 and 42: why there are no bars, or no fit (that one only with its box checked)
+        notes = [text_of(said_of(note)) for note in data.get("notes", ())
+                 if note["code"] != "probabilistic.constant_values" or self.boxes["fit"].isChecked()]
+        extra = "\n".join(t for t in (extra, *notes) if t)
         axes.set_xlabel(label)
         axes.set_ylabel(tr("Relative Frequency"))
         self._footer(data["statistics"], quantity, extra)

@@ -103,6 +103,23 @@ como los demás (claves de la tabla de arriba).
   validación.
 - Tiempos: `test_probabilistic_timing.py` (`TIMED`: Tutorial 07 con 1000 muestras).
 
+## Corrección del 2026-12-12 (decisiones 41 y 42 de la spec)
+
+Sin cambio de formato ni de API nueva: `probabilistic_values` da lo que da `histogram_data`, que gana una clave.
+
+| Decisión | Alternativa descartada y por qué | RF |
+|---|---|---|
+| **`histogram_data` mira `valid` del histograma de OGR-CoreBlock** (`core/probabilistic/results.py`): si es falso (`HISTOGRAM_RANGE_INVALID`, `v0.1.5`), bordes, cuentas, roturas y curva vacíos, y la nota `probabilistic.histogram_range`; sin ajuste (`fit` vacío: va sobre las barras, y `best_fit` lanza con un rango que desborda, decisión 41). Se mira antes que la variable constante. | Lanzar un `ProjectError`: la ventana perdería las estadísticas y la acumulada, que valen. Llamar igual a `best_fit`: lanza con un rango que desborda. | RF-20 |
+| **Variable constante** (`_constant` en `results.py`): rango de los valores finitos ≤ 1e-12 · max(\|mín\|, \|máx\|, 1), la regla de OGR SupraBlock. Con `fit`: no se llama a `best_fit`; `fit` es `{"kind": "none", "params": [media, 0, 0, 0], "statistic": NaN}` (la forma que da el núcleo con valores exactamente iguales), sin curva, y la nota `probabilistic.constant_values`. | Pedir al núcleo una tolerancia en `best_fit`: el aviso de OGR-CoreBlock deja decidir qué es constante al programa. | RF-21 |
+| **Las notas** van en `notes` del resultado de `histogram_data` (lista de mensajes `say(...).as_dict()`, como las notas del resultado del cálculo, decisión 38), siempre presente (vacía sin nada que decir); la API las da tal cual y el cliente las traduce como las demás. | Un campo booleano por caso: la ventana tendría que redactar el texto y la API no lo diría. | RF-20, RF-21 |
+| **La ventana** (`gui/charts.py`): el pie escribe cada nota (`text_of(said_of(...))`); la de la variable constante solo con la casilla «Best Fit Distribution» marcada, en lugar de la línea «FIT»; sin línea «FIT» cuando el ajuste es «none». | Escribirlas en un diálogo: la ventana de la gráfica no es modal y el pie ya dice lo que se excluyó. | RF-20, RF-21 |
+
+Tests: `test_probabilistic_results.py` con los dos casos del aviso de OGR-CoreBlock (`[0.7002075382097, +2e-16,
+0.7002075382097]`: bordes 0,2002…–1,2002…, 3 valores, 2 que fallan, sin ajuste y con su nota; `[1e17, 1e17 + 16]`:
+sin barras, con su nota, estadísticas dadas) y uno de valores exactamente iguales; `test_probabilistic_window.py` con un
+proyecto de juntas sin dispersión y solo φ aleatorio, donde la profundidad del tramo es la misma en todas las muestras:
+el pie dice que no hay ajuste y no escribe «FIT»; `test_i18n.py` (español de las dos notas).
+
 ## Riesgos
 
 - **Tiempo de cálculo**: ~150 ms por muestra del Tutorial 07; con varios procesos, 1000 muestras en ~20 s aquí, más en
