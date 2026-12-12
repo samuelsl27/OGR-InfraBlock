@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 # Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
-"""``python -m ogr_infrablock [files…]``: open the program (spec 001, RF-5, RF-13, RF-14, RF-33).
+"""``python -m ogr_infrablock [files…]``: open the program (spec 001, RF-5, RF-13, RF-14, RF-33), with the channel of
+the MCP server (spec 015, RF-9).
 
 With the program already open for this user, the files (or a new project, with none) go to it and
 this process ends (RF-14). Otherwise: the language and the theme of the last session, then the files
@@ -39,8 +40,17 @@ def main(argv: list[str] | None = None) -> int:
     apply_saved_look(qapp, prefs)
     app = InfraBlockApp(qapp, prefs)
     server = single_instance.Server(lambda paths: app.open_paths(paths) if paths else app.new_project())
+    bridge = None
     if not quit_after_show:
         server.listen()
+        # spec 015, RF-9: the channel of the MCP server, while the window is open
+        from ogr_infrablock.gui.agent_bridge import AgentBridge
+
+        bridge = AgentBridge(app)
+        try:
+            bridge.start()
+        except OSError:
+            bridge = None  # the program works without it: the MCP server acts on its own projects
     shown = app.open_paths(files) if files else []
     if not shown:
         app.new_project()
@@ -50,6 +60,8 @@ def main(argv: list[str] | None = None) -> int:
         QTimer.singleShot(0, qapp.quit)
     code = qapp.exec()
     server.close()
+    if bridge is not None:
+        bridge.close()
     return code
 
 

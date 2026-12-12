@@ -70,6 +70,9 @@ ACTIONS: tuple[ActionSpec, ...] = (
                "The excavation, the wedges and the bolts shown in the 3D views to a 3D DXF"),
     ActionSpec("export_exchange", "Export Exchange Data...", "file", "",
                "The section, the axis, the joints and their properties for other programs of the suite, as JSON"),
+    # spec 015, RF-13: a queue of projects computed, a workbook each and a summary
+    ActionSpec("batch_compute", "Batch Compute...", "file", "",
+               "Compute a queue of projects or folders: a workbook of each and a summary", separator_before=True),
     # spec 012, RF-19: a deterministic project with the values of the sample picked
     ActionSpec("deterministic_from_picked", "Create Deterministic Model from Picked", "file", "",
                "A new deterministic project with the values of the sample picked", separator_before=True),
@@ -249,6 +252,9 @@ ACTIONS: tuple[ActionSpec, ...] = (
                "Data of your own for the plot and the analyzer: expressions of the data of the wedges"),
     ActionSpec("compute_orientations", "Compute Orientations", "analysis", "",
                "Sweep the orientations of the axis: the wedges of each one, in the background"),
+    # spec 015, RF-17 to RF-23: a case per row of a spreadsheet
+    ActionSpec("automate", "Automate from Spreadsheet...", "analysis", "",
+               "Compute a case of the project per row of a spreadsheet, the data that vary chosen here"),
     ActionSpec("export_axis_plot", "Export Axis Plot Data...", "analysis", "",
                "The datum of the plot in every orientation, to a CSV file"),
     # spec 005: every datum of every wedge (RF-22); Ctrl+I, the shortcut of the reference program

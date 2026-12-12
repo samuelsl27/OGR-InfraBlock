@@ -335,6 +335,36 @@ MESSAGES: dict[str, str] = {
     "api.nothing_to_redo": "There is nothing to redo",
     "api.no_step": "There is no step {index} in the history",
     "api.unknown_operation": "There is no operation «{name}»",
+    # spec 015, RF-3 (decision 7): what a call gives that the operation cannot take, and what it did not expect
+    "api.argument_unknown": "{operation} has no argument «{argument}»: it takes {arguments}",
+    "api.argument_missing": "{operation} needs the argument «{argument}»",
+    "api.internal": "{operation} failed unexpectedly ({kind}): {detail}",
+    # spec 015, decision 27: a spreadsheet read
+    "sheet.not_xlsx": "The file is not a spreadsheet that can be read ({detail})",
+    "sheet.no_sheet": "The spreadsheet has no sheet «{name}»: it has {sheets}",
+    # spec 015, RF-17 to RF-23: the automation from a spreadsheet and its log (decisions 23 to 33)
+    "automation.unknown_key": "There is no datum «{key}» in the project",
+    "automation.no_keys_chosen": "Choose at least one datum that varies",
+    "automation.no_key_row": "The sheet has no row of keys: write it from a template of the program",
+    "automation.sheet_needs_xlsx": "The results in another sheet need a spreadsheet (.xlsx), not a CSV",
+    "automation.no_errors": "No errors found",
+    "automation.errors": "Errors found: {count}",
+    "automation.empty": "{cell}: empty",
+    "automation.not_number": "{cell}: not a number ({text})",
+    "automation.out_of_range": "{cell}: out of range: {reason}",
+    "automation.no_datum": "{cell}: the project has no datum «{key}»: the column is left out",
+    "automation.unused": "{cell}: {title}: the project does not use this datum ({reason})",
+    "automation.row_skipped": "Row {row}: empty, skipped",
+    "automation.no_wedges": "Row {row}: no wedge: {reason}",
+    "automation.none": "No combination of joints forms a wedge",
+    # spec 015, RF-13 to RF-16: the batch calculation
+    "batch.empty": "There is no project in the queue",
+    # spec 015, RF-9 to RF-12: the jobs and the window of the MCP server
+    "job.unknown": "There is no job «{job_id}»",
+    "api.project_needed": "Give the project (project_id): {count} projects are open",
+    "bridge.no_window": "The pictures of the views are drawn by the window of OGR InfraBlock: open the program and "
+                        "call again",
+    "bridge.view_not_shown": "The view «{view}» cannot be shown now: {reason}",
 }
 
 #: the English types a field.type message names
@@ -381,6 +411,20 @@ class Said:
         if terms:
             written["terms"] = terms
         return written
+
+
+def said_of(message: Mapping) -> Said:
+    """A message the API gave as a dict (``Said.as_dict``) as a message again, to translate it, with the
+    fields that are messages themselves (``said``) as messages too and those that are terms (``terms``) as terms
+    (spec 007, RF-22: the window translates them; a message written before has none and keeps its words). Spec 015
+    (decision 8): the API translates with it too, so it is here, without Qt."""
+
+    fields = dict(message.get("fields", {}))
+    for key in message.get("terms", ()):
+        if isinstance(fields.get(key), str):
+            fields[key] = Term(fields[key])
+    fields.update({key: said_of(value) for key, value in message.get("said", {}).items()})
+    return Said(message["code"], fields)
 
 
 def say(code: str, **fields) -> Said:

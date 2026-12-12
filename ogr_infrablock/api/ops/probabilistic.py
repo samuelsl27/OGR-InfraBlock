@@ -69,6 +69,8 @@ def describe(project) -> dict:
 
 
 def probabilistic_get(workspace: Workspace, project_id: str) -> dict:
+    """The probabilistic analysis: its type, sampling, seed and the random variables of bolts, shotcrete and stress."""
+
     document = workspace.get(project_id)
     return {"project_id": project_id, "units": document.project.units, **describe(document.project),
             "state": document.state_of(KEY).value}

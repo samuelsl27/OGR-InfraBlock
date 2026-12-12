@@ -70,6 +70,8 @@ def put(workspace: Workspace, project_id: str, step: str, section: Section | Non
 
 
 def section_get(workspace: Workspace, project_id: str) -> dict:
+    """The section of the excavation: its vertices (x, y in metres, local axes), area and checks."""
+
     return {"project_id": project_id, "section": describe(workspace.get(project_id).project.section("section"))}
 
 

@@ -28,6 +28,7 @@ from ogr_infrablock.core.project.document import State
 from ogr_infrablock.gui import questions
 from ogr_infrablock.gui.actions import ACTIONS, gate, menus_in_use
 from ogr_infrablock.gui.annotations_window import AnnotationsWindow
+from ogr_infrablock.gui.automation_window import AutomationWindow
 from ogr_infrablock.gui.boundaries_window import BoundariesWindow
 from ogr_infrablock.gui.excavation_window import ExcavationWindow
 from ogr_infrablock.gui.history_dialog import HistoryDialog, step_names
@@ -47,7 +48,8 @@ from ogr_infrablock.gui.wedges_window import WedgesWindow
 
 
 class MainWindow(ViewsWindow, AnnotationsWindow, SupportWindow, SectionWindow, BoundariesWindow, ExcavationWindow, JointsWindow, WedgesWindow, WaterWindow,
-                 StressWindow, ScalingWindow, ProbabilisticWindow, OrientationWindow, ReportWindow, QMainWindow):
+                 StressWindow, ScalingWindow, ProbabilisticWindow, OrientationWindow, ReportWindow, AutomationWindow,
+                 QMainWindow):
     def __init__(self, app, project_id: str) -> None:
         super().__init__()
         self.app = app
@@ -221,6 +223,7 @@ class MainWindow(ViewsWindow, AnnotationsWindow, SupportWindow, SectionWindow, B
         self._show_orientation()
         self._show_report()
         self._show_annotations()
+        self._show_automation()
         self._show_calculation()
         if self.history_dialog is not None:
             self.history_dialog.refresh()

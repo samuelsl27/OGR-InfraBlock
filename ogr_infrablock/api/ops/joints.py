@@ -39,6 +39,8 @@ def describe(project) -> dict:
 
 
 def joints_get(workspace: Workspace, project_id: str) -> dict:
+    """The joints (dip, dip direction in degrees, property), the combination and the joint properties."""
+
     return {"project_id": project_id, "joints": describe(workspace.get(project_id).project)}
 
 

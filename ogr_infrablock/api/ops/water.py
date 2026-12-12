@@ -39,6 +39,8 @@ def describe(project) -> dict:
 
 
 def water_grid_get(workspace: Workspace, project_id: str) -> dict:
+    """The grid of water pressures: its kind, method of interpolation and points (x, y, value)."""
+
     return {"project_id": project_id, **describe(workspace.get(project_id).project)}
 
 

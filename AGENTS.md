@@ -76,10 +76,12 @@ paralelo por defecto, en serie cada 100 commits (`--serial`, `--parallel`,
 | `ogr_infrablock/core/probabilistic/` | Probabilístico (spec 012) |
 | `ogr_infrablock/core/orientation/` | Orientación del túnel: barrido del eje, datos, expresiones de usuario (spec 013) |
 | `ogr_infrablock/core/report/` | Resumen del proyecto, ajustes del informe y hoja de cálculo (.xlsx) propia (spec 014); el informe lo arma `api/report/` |
+| `ogr_infrablock/core/automation/` | Variables de la automatización desde hoja de cálculo: rutas en el modelo escrito (spec 015) |
 | `ogr_infrablock/core/project/` | Modelo por secciones, fichero `.ogrib`, huellas, deshacer y anfitrión del cálculo (`compute.py`: cada análisis se registra allí) (spec 001) |
 | `ogr_infrablock/core/messages.py` | Mensajes del núcleo como plantillas inglesas; la ventana los traduce (spec 001) |
-| `ogr_infrablock/api/` | Operaciones con nombre sin ventana. No importa PySide6, `gui` ni `mcp` |
-| `ogr_infrablock/mcp_server/` | Servidor MCP: una herramienta por operación de la API |
+| `ogr_infrablock/api/` | Operaciones con nombre sin ventana, su catálogo, trabajos, canal con la ventana, lotes y automatización (spec 015). No importa PySide6, `gui`, `i18n` ni `mcp` |
+| `ogr_infrablock/client.py` | La API desde Python con los mensajes traducidos (`Api(language=...)`, spec 015) |
+| `ogr_infrablock/mcp_server/` | Servidor MCP (`ogr-infrablock-mcp`): una herramienta por operación de la API; con la ventana abierta, trabaja en ella (spec 015) |
 | `ogr_infrablock/i18n/` | Diccionarios `es_*.py` y traductor, sin Qt |
 | `ogr_infrablock/gui/` | Ventana PySide6, diálogos y vistas; `actions.py` es la tabla de toda acción y menú, `inventory.py` su operación de la API |
 | `tests/` | `test_<area>.py`, funciones `test_*` sin argumentos |
@@ -88,7 +90,7 @@ paralelo por defecto, en serie cada 100 commits (`--serial`, `--parallel`,
 | `spec/completed/NNN-nombre/` | Specs terminadas y validadas |
 | `.claude/skills/` | Las fases del flujo SDD como *skills* |
 
-Capas en un solo sentido: `core → api → {gui, mcp_server}`; el núcleo no
+Capas en un solo sentido: `core → api → {gui, mcp_server, client}`; el núcleo no
 importa Qt ni VTK. Lo que es igual en un talud y en un túnel **no se escribe
 aquí**: se pide a OGR-CoreBlock (abajo).
 

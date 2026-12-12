@@ -23,6 +23,30 @@ python -m ogr_infrablock [project.ogrib …]
 
 This installs the OGR CoreBlock tag the program pins (`pyproject.toml`).
 
+## From Python and from an agent
+
+Every operation of the window is an operation of the API, without a window (values in kN, kPa, m, kN/m³ and degrees):
+
+```python
+from ogr_infrablock.client import Api
+
+api = Api(language="en")                    # or "es"
+p = api.project_open("tunnel.ogrib")["project_id"]
+api.excavation_set(p, trend=30.0)
+print(api.wedge_get(p, number=8)["wedge"]["fs"])
+print(api.help("automation_run"))
+```
+
+The MCP server (the extra `[mcp]`) gives a tool per operation over stdio; with the program's window open, the calls
+act on its projects:
+
+```bash
+ogr-infrablock-mcp --workdir C:\path\to\projects --language en
+```
+
+«File → Batch Compute...» computes a queue of projects; «Analysis → Automate from Spreadsheet...» computes a case per
+row of a sheet (the same operations: `batch_run`, `automation_template`, `automation_run`).
+
 ## For contributors
 
 Read [`AGENTS.md`](AGENTS.md) (in Spanish) before changing anything, and the

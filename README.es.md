@@ -20,6 +20,12 @@ python -m ogr_infrablock [proyecto.ogrib …]
 
 Así se instala la etiqueta de OGR CoreBlock que fija el programa (`pyproject.toml`).
 
+Desde Python, sin ventana, cada operación de la ventana es una operación de la API (valores en kN, kPa, m, kN/m³ y
+grados): `from ogr_infrablock.client import Api; api = Api(language="es")`. El servidor MCP (extra `[mcp]`) da una
+herramienta por operación: `ogr-infrablock-mcp --workdir <carpeta> --language es`; con la ventana abierta, las
+llamadas actúan sobre sus proyectos. «Archivo → Cálculo por lotes...» calcula una cola de proyectos y «Análisis →
+Automatizar desde hoja de cálculo...», un caso por fila de una hoja.
+
 El contrato de trabajo está en [`AGENTS.md`](AGENTS.md) y la constitución en
 [`spec/constitution/`](spec/constitution/).
 

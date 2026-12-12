@@ -238,3 +238,42 @@ def print_preview(window, document) -> bool:
     # decision 39: the pages of the PDF, not Qt's own printing (2 cm more a side, the views cut)
     dialog.paintRequested.connect(lambda device: print_pages(document, device))
     return dialog.exec() == QPrintPreviewDialog.DialogCode.Accepted
+
+
+# ------------------------------------------------------------ spec 015: the batch calculation and the automation
+
+
+def open_project_paths(window, parent=None) -> list[str]:
+    """Spec 015, RF-13: the projects chosen for the queue of the batch, or none."""
+
+    from PySide6.QtWidgets import QFileDialog
+
+    paths, _ = QFileDialog.getOpenFileNames(parent or window, tr("Add Projects"), file_folders.start_folder(window),
+                                            _filters())
+    if paths:
+        file_folders.remember_folder(window, paths[0])
+    return list(paths)
+
+
+def open_folder_path(window, parent=None) -> str:
+    """Spec 015, RF-13: a folder whose projects go to the queue of the batch, or ''."""
+
+    from PySide6.QtWidgets import QFileDialog
+
+    return QFileDialog.getExistingDirectory(parent or window, tr("Add Folder"), file_folders.start_folder(window))
+
+
+def save_sheet_path(window, title: str, name: str, parent=None) -> str:
+    """Spec 015, RF-15, RF-18: where to write a spreadsheet or a CSV (a summary, a template), or ''."""
+
+    filters = tr("Spreadsheets (*.xlsx)") + ";;" + tr("CSV files (*.csv)")
+    path, chosen = file_folders.get_save_file_name(window, title, filters, name, parent)
+    return _with_suffix(path, chosen, (".xlsx", ".csv"))
+
+
+def open_sheet_path(window, parent=None) -> str:
+    """Spec 015, RF-19: the filled sheet to compute, or ''."""
+
+    path, _ = file_folders.get_open_file_name(window, tr("Open Sheet"),
+                                              tr("Spreadsheets and CSV files (*.xlsx *.csv)"), parent)
+    return path

@@ -40,8 +40,9 @@ def test_every_operation_is_used_by_some_action_or_is_for_agents():
     # grid as a file in internal units (the dialog of the grid reads and writes its table in the units of the
     # project, as the table of coordinates does); spec 008: the stresses at points (the views of spec 011 draw those on
     # the faces of a wedge: «contours»); spec 011: views_get (the window reads the document); spec 013: «Go to
-    # Minimum/Maximum» of the plot of the axis put the axis with excavation_set, so it is an action's now
-    assert set(OPERATIONS) - used == {"project_validate", "project_summary", "section_get", "section_check",
+    # Minimum/Maximum» of the plot of the axis put the axis with excavation_set, so it is an action's now; spec 015:
+    # the list of the open projects (the window has its menu «Window»)
+    assert set(OPERATIONS) - used == {"project_validate", "project_summary", "project_list", "section_get", "section_check",
                                       "joints_set", "wedge_get", "boundaries_get",
                                       "water_grid_get", "water_grid_read", "water_grid_export", "stress_at",
                                       "views_get"}

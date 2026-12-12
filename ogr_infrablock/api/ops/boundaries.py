@@ -62,6 +62,8 @@ def describe(project) -> dict:
 
 
 def boundaries_get(workspace: Workspace, project_id: str) -> dict:
+    """The ground and truncation surfaces and the end and ground planes that bound the wedges."""
+
     return {"project_id": project_id, **describe(workspace.get(project_id).project)}
 
 

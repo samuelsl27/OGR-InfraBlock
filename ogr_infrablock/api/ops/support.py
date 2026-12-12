@@ -92,6 +92,8 @@ def describe(project) -> dict:
 
 
 def support_get(workspace: Workspace, project_id: str) -> dict:
+    """The support: bolt and shotcrete properties, patterns, spot bolts, layers and pressures of perimeter and ends."""
+
     return {"project_id": project_id, **describe(workspace.get(project_id).project),
             "max_apex_height": max_apex_heights(workspace, project_id)}
 

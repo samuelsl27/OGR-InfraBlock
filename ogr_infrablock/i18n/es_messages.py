@@ -175,4 +175,36 @@ ES: dict[str, str] = {
     "There is nothing to redo": "No hay nada que rehacer",
     "There is no step {index} in the history": "No hay ningún paso {index} en el historial",
     "There is no operation «{name}»": "No hay ninguna operación «{name}»",
+    "{operation} has no argument «{argument}»: it takes {arguments}":
+        "{operation} no tiene el argumento «{argument}»: admite {arguments}",
+    "{operation} needs the argument «{argument}»": "{operation} necesita el argumento «{argument}»",
+    "{operation} failed unexpectedly ({kind}): {detail}": "{operation} falló de forma inesperada ({kind}): {detail}",
+    "The file is not a spreadsheet that can be read ({detail})":
+        "El fichero no es una hoja de cálculo que se pueda leer ({detail})",
+    "The spreadsheet has no sheet «{name}»: it has {sheets}": "La hoja de cálculo no tiene la hoja «{name}»: tiene {sheets}",
+    "There is no datum «{key}» in the project": "El proyecto no tiene el dato «{key}»",
+    "Choose at least one datum that varies": "Elige al menos un dato que varíe",
+    "The sheet has no row of keys: write it from a template of the program":
+        "La hoja no tiene la fila de claves: escríbela a partir de una plantilla del programa",
+    "The results in another sheet need a spreadsheet (.xlsx), not a CSV":
+        "Los resultados en otra hoja necesitan una hoja de cálculo (.xlsx), no un CSV",
+    "No errors found": "No se encontraron errores",
+    "Errors found: {count}": "Errores encontrados: {count}",
+    "{cell}: empty": "{cell}: vacía",
+    "{cell}: not a number ({text})": "{cell}: no es un número ({text})",
+    "{cell}: out of range: {reason}": "{cell}: fuera de rango: {reason}",
+    "{cell}: the project has no datum «{key}»: the column is left out":
+        "{cell}: el proyecto no tiene el dato «{key}»: la columna no se usa",
+    "{cell}: {title}: the project does not use this datum ({reason})":
+        "{cell}: {title}: el proyecto no usa este dato ({reason})",
+    "Row {row}: empty, skipped": "Fila {row}: vacía, se salta",
+    "Row {row}: no wedge: {reason}": "Fila {row}: ninguna cuña: {reason}",
+    "No combination of joints forms a wedge": "Ninguna combinación de juntas forma cuña",
+    "There is no project in the queue": "No hay ningún proyecto en la cola",
+    "There is no job «{job_id}»": "No hay ningún trabajo «{job_id}»",
+    "Give the project (project_id): {count} projects are open":
+        "Indica el proyecto (project_id): hay {count} proyectos abiertos",
+    "The pictures of the views are drawn by the window of OGR InfraBlock: open the program and call again":
+        "Las imágenes de las vistas las dibuja la ventana de OGR InfraBlock: abre el programa y vuelve a llamar",
+    "The view «{view}» cannot be shown now: {reason}": "La vista «{view}» no se puede mostrar ahora: {reason}",
 }

@@ -1,0 +1,91 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+"""What a language model needs to know to use OGR InfraBlock (spec 015, non-functional requirement «Documentation»).
+
+English on purpose: the reader is a model (as the guides of OGR Slip2D and OGR Data). ``INSTRUCTIONS`` travels with
+every connection; ``GUIDE`` is the whole text, served as the resource ``ogr-infrablock://guide``. Every rule that
+changes a number is in the short one.
+"""
+
+SOURCE_URL = "https://github.com/samuelsl27/OGR-InfraBlock"
+
+INSTRUCTIONS = """\
+OGR InfraBlock: stability of the wedges that three joint sets form around an underground excavation
+(a tunnel of any axis or a vertical shaft): perimeter and end wedges, factor of safety, required
+support pressure, support, water, seismic force, field stress, probabilistic analysis, tunnel
+orientation, report, batch calculation and automation from a spreadsheet.
+Units in and out: kN, kPa, m, kN/m3, degrees (whatever units the project shows). A factor of safety
+of an unconditionally stable wedge is "inf".
+Workflow: project_new (a circular section and three joints) or project_open -> section_set /
+section_template -> input_data_set (axis, joints, properties) -> wedges_get -> project_save.
+Pass the project_id you get back; it may be left out while only one project is open.
+Rules that change the number:
+- The wedges are formed by the THREE joints of the combination (joints_set combination, default
+  1-2-3); combinations_compute tries every combination.
+- The axis is trend/plunge of the tunnel; in a vertical shaft (settings_set mode='shaft') the plunge
+  is 90 and cannot change; the end wedges are computed unless settings_set end_wedges=false.
+- The length of the tunnel acts only with length_on=true; a water pressure of a joint property acts
+  only with its type (none, constant, elevation, distance...); the field stress only with use=true.
+- The required support pressure is the uniform pressure normal to the boundary that brings the wedge
+  to the design factor of safety (settings_set design_fs).
+- Edits do not compute by themselves unless compute=true (or the window's Autocompute); results read
+  with wedges_get are computed when out of date. compute(everything=true) computes all.
+- compute, orientation_compute, combinations_compute, batch_run and automation_run may answer a job:
+  poll job_get, stop with job_cancel.
+Every edit is one undo step (undo, redo, history). If the OGR InfraBlock window is open, the calls act
+on ITS projects: the user sees each change and can undo it; server_info says where calls go.
+view_image gives a picture of a view (needs the window). Full guide: resource ogr-infrablock://guide.
+"""
+
+GUIDE = """\
+# OGR InfraBlock — guide for agents
+
+## Where the calls go
+* `server_info` says it: to the window of the program when it is open (its projects, its history: the user sees
+  every change and undoes it with Ctrl+Z), else to the server's own projects. Relative paths are taken from the
+  working folder (`--workdir`, by default the folder the server started in).
+* `language_set('es')` gives the messages (and the files that batch_run, automation_run and the exports write) in
+  Spanish; the keys and the values do not change.
+
+## Units
+Every value you send or receive is in internal units: lengths m, forces kN, stresses and pressures kPa, unit weights
+kN/m3, angles degrees, areas m2, volumes m3. The unit system of a project (settings_set units) changes only what the
+window shows and what the files of the user (reports, workbooks, automation sheets) are written in. An infinitely
+stable factor of safety is "inf"; a value that does not exist is null.
+
+## The model
+* Section (`section_*`): the opening in its own plane, x to the right and y up, metres. `section_template` makes
+  circular, horseshoe and D-shaped ones; `section_set` takes vertices.
+* Axis and data (`excavation_set`, or `input_data_set` for the dialog «Input Data» in one step): trend, plunge,
+  length (with length_on), unit weights of rock and water, seismic force, minimum wedge size.
+* Joints (`joints_set`): dip and dip direction of each joint, the property it takes, the combination of three that
+  forms the wedges, and the joint properties (strength model and its parameters, waviness, water, continuity).
+* Surfaces (`surface_*`, `end_planes_set`, `ground_plane_set`), water grid (`water_grid_*`), field stress
+  (`stress_*`), support (`support_*`), scaling and filters (`scaling_*`, `filter_*`), views (`display_set`,
+  `annotation_*`), probabilistic analysis (`probabilistic_*`, `settings_set analyses={'probabilistic': true}`),
+  orientation of the tunnel (`orientation_*`), report and exports (`report_*`, `*_export`).
+
+## Results
+* `wedges_get` (all) and `wedge_get` (one, by its number 1 to 10): factor of safety, weight, volume, required
+  pressure, failure mode, apex height, the faces of each joint… `wedges_get` also gives the codes of joints that form
+  no wedge, with their reason, and the critical wedges.
+* `combinations_compute`: every combination of three joints, sorted. `orientation_compute` then `orientation_plot`:
+  the sweep of tunnel axes.
+
+## Long calculations
+compute, orientation_compute, combinations_compute, batch_run and automation_run answer their result when they end
+within 2 s; otherwise `{job_id, state: 'running'}`. `job_get(job_id)` gives the state (running, done, failed,
+cancelled), the progress and, at the end, the result or the error; `job_cancel` stops it.
+
+## Batch and automation
+* `batch_run(paths, summary_path)`: every .ogrib of the paths (files or folders) computed apart; a workbook per project
+  in a folder with its name next to it, and a summary with a row per project. No project changes.
+* Automation: `automation_variables` lists the data a sheet can vary (their key, unit and value);
+  `automation_template(keys, path)` writes a sheet with a column per key (row 1 the names with their units, row 2 the
+  keys, row 3 the values of the project); add a row per case; `automation_run(sheet, fields, ...)` computes each row
+  as a copy of the project and writes the results and the log of errors in a folder next to the sheet.
+
+## Errors
+An error says its code, its message, the field it refers to (`excavation.trend`) and the value refused, when there
+are. A value refused leaves the project as it was.
+"""

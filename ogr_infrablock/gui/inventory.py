@@ -25,6 +25,9 @@ class Entry:
 
 INVENTORY: dict[str, Entry] = {
     "new": Entry(("project_new",)),
+    # spec 015: the batch calculation and the automation from a spreadsheet
+    "batch_compute": Entry(("batch_run",)),
+    "automate": Entry(("automation_variables", "automation_template", "automation_run")),
     "open": Entry(("project_open",)),
     "open_location": Entry(interface_only="shows the folder of the file in the system's file explorer"),
     "save": Entry(("project_save",)),

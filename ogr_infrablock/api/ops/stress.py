@@ -37,6 +37,8 @@ def describe(project) -> dict:
 
 
 def stress_get(workspace: Workspace, project_id: str) -> dict:
+    """The field stress: whether it is used, constant or gravitational, its values (kPa, degrees) and settings."""
+
     return {"project_id": project_id, **describe(workspace.get(project_id).project)}
 
 

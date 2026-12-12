@@ -57,6 +57,14 @@ def project_summary(workspace: Workspace, project_id: str) -> dict:
     }
 
 
+def project_list(workspace: Workspace) -> dict:
+    """Spec 015, RF-1: the open projects: their id, file, whether they changed since saved and their units."""
+
+    return {"projects": [{"project_id": project_id, "path": str(document.path) if document.path else None,
+                          "modified": document.modified, "units": document.project.units}
+                         for project_id, document in workspace.documents.items()]}
+
+
 def recompute(workspace: Workspace, project_id: str, wanted: bool | None) -> None:
     """After a change: compute what is out of date when asked, or when the workspace computes
     automatically (RF-19, RF-20); the long analyses only with the operation «compute» (spec 012, decision 17)."""

@@ -74,3 +74,23 @@ def number(value: float, quantity_name: str | Quantity, units: str, decimals=Non
     if unit and text.endswith(unit):
         text = text[: -len(unit)].rstrip()
     return text
+
+
+def to_units(value: float, quantity_name: str | Quantity | None, units: str) -> float:
+    """Spec 015, decision 25: an internal ``value`` in the system ``units`` (a value without quantity as it is)."""
+
+    if quantity_name is None:
+        return float(value)
+    from ogr_coreblock.units import from_internal
+
+    return float(from_internal(value, quantity(quantity_name), system(units)))
+
+
+def from_units(value: float, quantity_name: str | Quantity | None, units: str) -> float:
+    """Spec 015, decision 25: a ``value`` in the system ``units`` in internal units."""
+
+    if quantity_name is None:
+        return float(value)
+    from ogr_coreblock.units import to_internal
+
+    return float(to_internal(value, quantity(quantity_name), system(units)))

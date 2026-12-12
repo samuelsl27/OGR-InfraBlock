@@ -32,6 +32,8 @@ mcp = ["mcp>=2.1,<3"]
 
 [project.scripts]
 ogr-infrablock = "ogr_infrablock.__main__:main"
+# spec 015, decision 12: the MCP server (with the extra [mcp])
+ogr-infrablock-mcp = "ogr_infrablock.mcp_server.cli:main"
 
 [tool.setuptools.dynamic]
 version = { attr = "ogr_infrablock.__version__" }

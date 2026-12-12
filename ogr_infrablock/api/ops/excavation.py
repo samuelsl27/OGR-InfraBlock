@@ -33,6 +33,8 @@ def describe(project) -> dict:
 
 
 def excavation_get(workspace: Workspace, project_id: str) -> dict:
+    """The axis (trend, plunge in degrees), length, unit weights (kN/m³), seismic force and minimum size."""
+
     return {"project_id": project_id, **describe(workspace.get(project_id).project)}
 
 

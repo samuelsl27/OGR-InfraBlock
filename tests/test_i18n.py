@@ -118,6 +118,28 @@ EXCEPTIONS: dict[tuple[str, str], str] = {
     ("gui/contours.py", "c{}"): "the key of the contours of a wedge in the 3D view, never shown",
     ("gui/contours.py", "f{}"): "the key of the field of the contours of a wedge in the 3D view, never shown",
     # spec 014
+    # spec 015: the paths of the data a spreadsheet varies, the parts of a spreadsheet read and the names of the files
+    # a run writes (English, as the reference program's «Results.xlsx»: a script finds them by name)
+    **{("core/automation/variables.py", text): _PATH for text in (
+        "excavation.unit_weight.{}", "excavation.seismic.{}", "excavation.seismic.{}[{}]", "joints.joints[{}].{}",
+        "joints.properties[{}].parameters.{}[{}]", "joints.properties[{}].waviness", "joints.properties[{}].water.{}",
+        "joints.properties[{}].continuity.value", "stress.{}.{}", "scaling.all.{}.value", "scaling.all.{}[{}].value",
+        "support.bolt_properties[{}].parameters.{}[{}]", "support.shotcrete_properties[{}].{}",
+        "support.patterns[{}].{}", "support.end_patterns[{}].{}", "support.pressures[{}].magnitude")},
+    **{("core/report/xlsx_read.py", text): "a name of the XML of a spreadsheet, a file format" for text in (
+        "{}t", "{}row", "{}c", "{}v", "{}is", "{}si", "{}Relationship", "{}sheet", "xl/worksheets/sheet{}.xml",
+        "{}id", "Sheet{}")},
+    **{("api/ops/automation.py", text): "the name of a file a run writes, the same in every language" for text in (
+        "{} results", "{}{} [{}].ogrib", "{} results{}", "{} errors.txt")},
+    ("api/ops/batch.py", "{}.xlsx"): "the name of the workbook of a project, its own name",
+    ("api/bridge.py", "\\\\.\\pipe\\ogr-infrablock-{}-{}"): "the address of the channel of the window, never shown",
+    ("api/bridge.py", "ogr-infrablock-{}-{}.sock"): "the address of the channel of the window, never shown",
+    ("api/jobs.py", "j{}"): "the id of a job of the MCP server («j1»), not a word",
+    ("mcp_server/server.py", "«{}»: see the description of the tool."):
+        "a description of the MCP tools: in English, the language of the API for a model (decision 13)",
+    ("mcp_server/server.py", "[api.internal] {}"): "the code of a message before the message, the same in every language",
+    ("client.py", "{}{}\n\n{}\n\nKind: {}"): "the help of the Python client: in English, as the docstrings of the API",
+    ("client.py", "\nExample: {}({})"): "the help of the Python client: in English, as the docstrings of the API",
     ("api/ops/exports.py", "OGR InfraBlock {}"): "the name of the program and its version, a proper name",
     ("api/report/content.py", "OGR InfraBlock {}"): "the name of the program and its version, a proper name",
     ("api/report/content.py", "J{}"): "the name of a joint by its number (J1), the same in every language (spec 004, "
@@ -248,6 +270,17 @@ def declared_keys(messages=MESSAGES) -> set[str]:
         keys |= set(table.values())
     keys |= {label for rows in content.PARAMETER_TEXTS.values() for label, _ in rows}
     keys |= {label for label, _ in content.BOLT_PARAMETER_TEXTS}
+    # spec 015: the data a spreadsheet varies
+    from ogr_infrablock.core.automation import variables as automation
+
+    for table in (automation.PARAMETER_TEXTS, automation.REASONS, automation.GROUPS, automation.TEXTS):
+        keys |= set(table.values())
+    keys |= set(automation.SEISMIC_TEXTS)
+    from ogr_infrablock.api.ops import automation as automation_api
+    from ogr_infrablock.api.ops import batch
+
+    keys |= set(automation_api.SHEET_TEXTS.values()) | {"internal units"}
+    keys |= set(batch.STATES.values()) | set(batch.COLUMNS) | {"Batch Compute", "Stable"}
     return keys
 
 

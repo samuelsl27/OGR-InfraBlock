@@ -23,6 +23,8 @@ STEP = "Project settings"
 
 
 def settings_get(workspace: Workspace, project_id: str) -> dict:
+    """The project settings: units, analyses, mode, end wedges, design FS and standard, sampling and summary."""
+
     project = workspace.get(project_id).project
     analysis = ANALYSIS.write(project.section("analysis"))
     from ogr_infrablock.core.probabilistic.model import PROBABILISTIC

@@ -17,6 +17,8 @@ def history(workspace: Workspace, project_id: str) -> dict:
 
 
 def undo(workspace: Workspace, project_id: str, compute: bool | None = None) -> dict:
+    """Undo the last step of the history (the window's Ctrl+Z)."""
+
     document = workspace.get(project_id)
     if not document.history.can_undo():
         raise ApiError(say("api.nothing_to_undo"))
@@ -26,6 +28,8 @@ def undo(workspace: Workspace, project_id: str, compute: bool | None = None) -> 
 
 
 def redo(workspace: Workspace, project_id: str, compute: bool | None = None) -> dict:
+    """Redo the step undone last (the window's Ctrl+Y)."""
+
     document = workspace.get(project_id)
     if not document.history.can_redo():
         raise ApiError(say("api.nothing_to_redo"))

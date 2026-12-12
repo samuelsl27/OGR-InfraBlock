@@ -132,6 +132,8 @@ def scaling_maximize(workspace: Workspace, project_id: str, compute: bool | None
 
 
 def filter_get(workspace: Workspace, project_id: str) -> dict:
+    """The failure mode filter and the joint code filter of the wedges."""
+
     return {"project_id": project_id, "filter": FILTER.write(workspace.get(project_id).project.section("filter"))}
 
 

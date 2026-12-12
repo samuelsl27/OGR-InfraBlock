@@ -30,6 +30,8 @@ FORBIDDEN = {
     "api": _QT_VTK + ("{pkg}.gui", "{pkg}.mcp_server", "{pkg}.i18n"),
     "gui": ("{pkg}.mcp_server", "mcp"),
     "mcp_server": ("{pkg}.gui", "PySide6", "ogr_ui"),
+    # spec 015, decision 9: the Python client, a front without a window
+    "client": _QT_VTK + ("{pkg}.gui", "{pkg}.mcp_server"),
 }
 #: OGR-Core (OGR Slip2D's core) as a whole word: ``ogr_coreblock`` is another name
 OGR_CORE = re.compile(r"\bogr[_-]core\b")

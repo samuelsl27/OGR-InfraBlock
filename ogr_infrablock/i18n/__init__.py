@@ -11,7 +11,7 @@ them (``es_boundaries``, spec 006), the water in the joints (``es_water``, spec 
 (``es_stress``, spec 008), the support (``es_support``, spec 009), the scaling and the filters (``es_scaling``,
 spec 010), the views (``es_views``, spec 011), the probabilistic analysis (``es_probabilistic``,
 spec 012), the orientation of the tunnel (``es_orientation``, spec 013) and the report and the exports
-(``es_report``, spec 014).
+(``es_report``, spec 014), and the API, the batch calculation and the automation (``es_automation``, spec 015).
 :func:`install` gives them to
 ``ogr_ui.i18n`` at start; a key OGR-GUI already translates keeps OGR-GUI's translation (the list of
 keys it would change must be empty: a test says so).
@@ -19,6 +19,9 @@ keys it would change must be empty: a test says so).
 
 from __future__ import annotations
 
+from typing import Callable
+
+from ogr_infrablock.i18n.es_automation import ES as _AUTOMATION
 from ogr_infrablock.i18n.es_boundaries import ES as _BOUNDARIES
 from ogr_infrablock.i18n.es_excavation import ES as _EXCAVATION
 from ogr_infrablock.i18n.es_joints import ES as _JOINTS
@@ -41,7 +44,29 @@ def spanish() -> dict[str, str]:
     """Every Spanish text of the program, by its English key."""
 
     return {**_MESSAGES, **_WINDOW, **_PROJECT, **_SECTION, **_EXCAVATION, **_JOINTS, **_WEDGES, **_BOUNDARIES,
-            **_WATER, **_STRESS, **_SUPPORT, **_SCALING, **_VIEWS, **_PROBABILISTIC, **_ORIENTATION, **_REPORT}
+            **_WATER, **_STRESS, **_SUPPORT, **_SCALING, **_VIEWS, **_PROBABILISTIC, **_ORIENTATION, **_REPORT,
+            **_AUTOMATION}
+
+
+#: spec 015, decision 8: the languages the API can answer in
+LANGUAGES = ("en", "es")
+
+
+def words(language: str = "en") -> Callable[[str], str]:
+    """Spec 015, RF-7 (decision 8): a translator of the texts of the program to ``language`` without Qt, for the API's
+    fronts (the Python client and the MCP server): English as it is; Spanish by these dictionaries (a text without
+    its Spanish stays English)."""
+
+    if language == "en":
+        return _english
+    if language == "es":
+        table = spanish()
+        return lambda text: table.get(text, text)
+    raise ValueError(f"no language «{language}»: {', '.join(LANGUAGES)}")
+
+
+def _english(text: str) -> str:
+    return text
 
 
 def install() -> list[str]:
