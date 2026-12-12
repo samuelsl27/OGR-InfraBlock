@@ -170,6 +170,7 @@ IDENTICAL = {
     "Swellex": "a proper name: a type of bolt (spec 014, as OGR-CoreBlock)",
     "Split Set": "a proper name: a type of bolt (spec 014)",
     "Cosine Tension/Shear": "the name of a method as OGR-CoreBlock's editor writes it in Spanish too (spec 014)",
+    "Linear Tension/Shear": "the name of a method as OGR-CoreBlock's editor writes it in Spanish too (spec 014)",
 }
 
 
@@ -270,21 +271,36 @@ def test_every_key_has_its_spanish_and_none_is_left_over():
 
 
 def test_no_key_has_two_spanish_texts_in_two_dictionaries():
-    # spec 002: «File» of a dialog once hid «File» of the menu bar
-    from ogr_infrablock.i18n import es_boundaries, es_excavation, es_joints, es_messages, es_project, es_section, \
-        es_stress, es_water, es_wedges, es_window
+    # spec 002: «File» of a dialog once hid «File» of the menu bar; spec 014 (decision 37): three keys had two texts
+    # and the dictionary read last won without a word, so every dictionary is in the check
+    import importlib
+    import pkgutil
 
-    seen: dict[str, str] = {}
+    import ogr_infrablock.i18n as package
+
+    seen: dict[str, tuple[str, str]] = {}
     clashes = []
-    from ogr_infrablock.i18n import es_report  # spec 014: the report says what the rest of the window says
-
-    for table in (es_messages.ES, es_window.ES, es_project.ES, es_section.ES, es_excavation.ES, es_joints.ES,
-                  es_wedges.ES, es_boundaries.ES, es_water.ES, es_stress.ES, es_report.ES):
-        for key, value in table.items():
-            if key in seen and seen[key] != value:
-                clashes.append(key)
-            seen[key] = value
+    names = sorted(m.name for m in pkgutil.iter_modules(package.__path__) if m.name.startswith("es_"))
+    assert len(names) >= 16, names
+    for name in names:
+        for key, value in importlib.import_module(f"ogr_infrablock.i18n.{name}").ES.items():
+            if key in seen and seen[key][1] != value:
+                clashes.append((key, seen[key][0], name))
+            seen.setdefault(key, (name, value))
     assert clashes == [], clashes
+
+
+def test_decision37_the_three_keys_say_what_the_owner_chose():
+    # spec 014, decision 37 (2026-12-12): «no es ninguno de»; «círculo» in the command of the section and «un círculo»
+    # for the annotation, by keys of their own; «Tipo de dato» in the probabilistic chart and the tunnel axis plot
+    from ogr_infrablock.core.views.model import KIND_NAMES
+    from ogr_infrablock.gui.section_commands import LETTER_WORDS
+
+    es = spanish()
+    assert es["{path}: «{found}» is not one of: {allowed}"] == "{path}: «{found}» no es ninguno de: {allowed}"
+    assert es[LETTER_WORDS["i"]] == "círculo"
+    assert es[KIND_NAMES["circle"]] == "un círculo"
+    assert es["Data Type"] == "Tipo de dato"
 
 
 def test_a_message_of_the_core_without_its_spanish_is_named():

@@ -49,7 +49,9 @@ BOLT_SLOTS = {"simple_bolt_force": (0,), "mechanically_anchored": (0, 1, 2), "gr
               "cable_bolt": (0, 1, 3), "split_set": (0, 1, 3), "swellex": (0, 1, 3), "user_defined": ()}
 BOLT_PARAMETER_TEXTS = (("Tensile Capacity", "force"), ("Plate Capacity", "force"), ("Anchor Capacity", "force"),
                         ("Bond Strength", "force_per_length"), ("Bonded Length", "length"), ("Shear Capacity", "force"))
-EFFICIENCY_TEXTS = {"cosine": "Cosine Tension/Shear", "linear": "Linear", "binary": "Binary"}
+#: as the bolt editor of OGR-CoreBlock names them (decision 39)
+EFFICIENCY_TEXTS = {"cosine": "Cosine Tension/Shear", "linear": "Linear Tension/Shear",
+                    "binary": "Binary (1 in modes A–D, 0 in E and F)"}
 ORIENTATION_KIND_TEXTS = {"normal": "Normal to the boundary", "trend_plunge": "Trend and plunge",
                           "angle": "Angle from the X axis", "point": "Towards a point", "bisector": "Bisector"}
 DISTRIBUTION_TEXTS = {"none": "None", "normal": "Normal", "uniform": "Uniform", "triangular": "Triangular",

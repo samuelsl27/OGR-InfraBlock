@@ -225,10 +225,16 @@ def open_in_browser(path) -> bool:
 def print_preview(window, document) -> bool:
     """Spec 014, RF-9: the print preview of a ``QTextDocument``; True when it was printed."""
 
+    from PySide6.QtCore import QMarginsF
+    from PySide6.QtGui import QPageLayout
     from PySide6.QtPrintSupport import QPrintPreviewDialog, QPrinter
 
+    from ogr_infrablock.gui.report_print import PDF_MARGIN_MM, print_pages
+
     printer = QPrinter(QPrinter.PrinterMode.HighResolution)
+    printer.setPageMargins(QMarginsF(*(PDF_MARGIN_MM,) * 4), QPageLayout.Unit.Millimeter)
     dialog = QPrintPreviewDialog(printer, window)
     dialog.setWindowTitle(tr("Print Report"))
-    dialog.paintRequested.connect(document.print_)
+    # decision 39: the pages of the PDF, not Qt's own printing (2 cm more a side, the views cut)
+    dialog.paintRequested.connect(lambda device: print_pages(document, device))
     return dialog.exec() == QPrintPreviewDialog.DialogCode.Accepted

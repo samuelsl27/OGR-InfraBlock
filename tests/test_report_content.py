@@ -430,3 +430,14 @@ def test_rf8_every_word_of_the_report_has_its_spanish():
     call(workspace, "compute", project_id=pid)
     build_report(workspace, pid, tr=tr)
     assert sorted(missing) == [], sorted(missing)
+
+
+def test_decision39_the_methods_of_efficiency_are_named_as_the_bolt_editor_of_ogr_coreblock_names_them():
+    from ogr_coreblock.support import EfficiencyMethod
+    from ogr_coreblock.ui.editors.bolts import efficiency_name
+
+    from ogr_infrablock.api.report.content import EFFICIENCY_TEXTS
+
+    keys = ("cosine", "linear", "binary")
+    assert {key: EFFICIENCY_TEXTS[key] for key in keys} == {
+        key: efficiency_name(EfficiencyMethod[key.upper()]) for key in keys}

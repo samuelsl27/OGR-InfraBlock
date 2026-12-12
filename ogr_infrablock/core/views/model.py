@@ -43,10 +43,12 @@ KINDS: dict[str, tuple[int, int | None]] = {
     "polygon": (3, None), "rectangle": (2, 2), "circle": (2, 2), "image": (2, 2), "dimension_length": (2, 2),
     "dimension_x": (2, 2), "dimension_y": (2, 2), "dimension_angle": (3, 3), "axes": (2, 2),
 }
-#: the name of each kind, a text of the interface (the messages say it)
+#: the name of each kind, a text of the interface (the messages say it); the circle has a key of its own, as «circle»
+#: is the word of the command of the section, «círculo» in Spanish, and the kinds say their article (spec 014,
+#: decision 37)
 KIND_NAMES: dict[str, str] = {
     "text": "text box", "line": "line", "arrow": "arrow", "pencil": "pencil line", "polyline": "polyline",
-    "polygon": "polygon", "rectangle": "rectangle", "circle": "circle", "image": "image",
+    "polygon": "polygon", "rectangle": "rectangle", "circle": "circle annotation", "image": "image",
     "dimension_length": "length dimension", "dimension_x": "X dimension", "dimension_y": "Y dimension",
     "dimension_angle": "angle dimension", "axes": "axes",
 }

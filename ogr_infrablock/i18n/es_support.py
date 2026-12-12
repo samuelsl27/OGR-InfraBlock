@@ -20,7 +20,6 @@ ES: dict[str, str] = {
     "There is no section: the support is installed on its perimeter":
         "No hay sección: el sostenimiento se pone en su contorno",
     "{path}: there is no {kind} {number}": "{path}: no hay {kind} {number}",
-    "{path}: «{found}» is not one of: {allowed}": "{path}: «{found}» no es uno de: {allowed}",
     "The end wedges are not computed: tick «Compute end wedges» in «Project Settings»":
         "Las cuñas de frente no se calculan: marque «Calcular cuñas de frente» en «Ajustes del proyecto»",
     # the steps of the history (RF-28, RF-31) and the names of the items in the messages

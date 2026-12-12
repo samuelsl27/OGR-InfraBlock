@@ -61,3 +61,23 @@ def test_rf9_the_text_lays_every_table_out_in_columns():
     assert len(header) == len(weight) and header.endswith("Roof [8]") and weight.endswith("1056.99")
     assert "  † These forces can only raise the factor of safety" in lines and "[3D Wedge View]" in lines
     assert text.endswith("\n") and not text.endswith("\n\n")
+
+
+def test_decision39_a_view_and_its_title_go_together_and_the_image_is_alone_in_its_paragraph():
+    from ogr_infrablock.api.report.document import figure_html
+
+    text = to_html(_report())
+    figure = figure_html(Image("3D Wedge View", PIXEL, 1, 1), "data:image/png;base64,AAAA")
+    # a browser does not part them across pages; the pages of the window find the image alone in its paragraph
+    assert figure.startswith('<div style="page-break-inside: avoid;">') and figure.endswith("</div>")
+    assert '<p><img src="data:image/png;base64,AAAA" width="1" height="1" alt="3D Wedge View"></p>' in figure
+    assert '<div style="page-break-inside: avoid;"><p style="margin: 8px 0 2px 0; font-weight: bold;">3D Wedge View' \
+        in text
+
+
+def test_decision39_the_header_row_of_a_table_is_its_head():
+    text = to_html(_report())
+    # the head of the table: a browser repeats it on each page and Qt keeps it whole and repeats it too
+    assert text.count("<thead><tr><th") == 1 and "</th></tr></thead>" in text
+    # the pairs have no head
+    assert text.count("<thead>") == 1

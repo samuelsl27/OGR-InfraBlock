@@ -138,7 +138,8 @@ def _grid_html(block: Grid, c: dict) -> str:
         colour = block.colours[index] if index < len(block.colours) else ""
         square = f'<span style="color: {colour};">&#9632;</span> ' if colour else ""
         cells.append(f'<th style="background-color: {c["head"]};">{square}{_e(text)}</th>')
-    out.append("<tr>" + "".join(cells) + "</tr>")
+    # the head of the table: never parted across pages, and repeated on every page the table takes (decision 39)
+    out.append("<thead><tr>" + "".join(cells) + "</tr></thead>")
     for row in block.rows:
         cells = []
         for index, text in enumerate(row):
@@ -152,6 +153,17 @@ def _grid_html(block: Grid, c: dict) -> str:
         out.append("<tr>" + "".join(cells) + "</tr>")
     out.append("</table>")
     return "".join(out)
+
+
+def figure_html(image: Image, source: str) -> str:
+    """A view with its title over it, the image alone in its paragraph: a browser does not part them across pages
+    (``page-break-inside``) and the pages of the window keep them together too (``gui/report_print.py``, decision
+    39)."""
+
+    return (f'<div style="page-break-inside: avoid;">'
+            f'<p style="margin: 8px 0 2px 0; font-weight: bold;">{_e(image.title)}</p>'
+            f'<p><img src="{source}" width="{image.width}" height="{image.height}" alt="{_e(image.title)}"></p>'
+            f'</div>')
 
 
 def to_html(report: Report, dark: bool = False,
@@ -180,9 +192,7 @@ def to_html(report: Report, dark: bool = False,
                 out.append(f'<p style="margin: 2px 0 8px 0; color: {c["note"]};"><i>{_e(block.text)}</i></p>')
             elif isinstance(block, Image):
                 images += 1
-                out.append(f'<p style="margin: 8px 0 2px 0; font-weight: bold;">{_e(block.title)}</p>'
-                           f'<p><img src="{image_source(images, block)}" width="{block.width}" '
-                           f'height="{block.height}" alt="{_e(block.title)}"></p>')
+                out.append(figure_html(block, image_source(images, block)))
     out.append("</body></html>\n")
     return "".join(out)
 

@@ -58,6 +58,22 @@ verde. Una tarea cada vez (la propietaria pidió el 2026-12-11 seguir hasta comp
   - Hecho cuando: cada RF tiene su test en verde, la lista UX de la spec está marcada (capturas offscreen en los dos
     idiomas y temas) y la suite entera pasa.
 
+### Corrección del 2026-12-12 (revisión de un PDF por la propietaria)
+
+- [x] **T25** El PDF y la vista previa de impresión con páginas propias: el ancho del texto de la página, un documento
+  más ancho reducido, el título de cada vista con ella, el número de página; la vista y su título en un bloque en el
+  HTML — RF-9 (decisión 39)
+  - Hecho cuando: `test_report_print.py` (sobre los píxeles de las páginas) y `test_report_document.py` en verde.
+- [x] **T26** Los métodos de eficiencia con los nombres del editor de OGR-CoreBlock — RF-8 (decisión 39)
+  - Hecho cuando: `test_report_content.py::test_decision39_the_methods_of_efficiency…` en verde.
+- [x] **T27** Las tres claves de la decisión 37, como eligió la propietaria; el test de choques con todos los
+  diccionarios — RF-8 (decisión 37)
+  - Hecho cuando: `test_i18n.py` en verde.
+- [x] **T28** La fila de cabecera de cada tabla como su cabecera, entera y repetida en cada página; el título de una
+  tabla con ella — RF-9 (decisión 39)
+  - Hecho cuando: `test_report_print.py::test_decision39_the_header_row_of_a_table…` y
+    `test_report_document.py::test_decision39_the_header_row_of_a_table_is_its_head` en verde.
+
 ## Validación (2026-12-11)
 
 Dependencias duras comprobadas: I-005 e I-011 en `spec/completed/` y «Hecho» en el roadmap; nada de OGR-CoreBlock más
@@ -112,3 +128,10 @@ Hallado al implementar (regla 6): las cuñas de frente de la referencia (decisi�
 de specs anteriores (decisión 37, sin tocar); tests de tiempos que fallan también sin esta spec (decisión 38). El test
 de la copia dejaba datos en el portapapeles y el proceso acababa con un fallo de acceso al salir: ahora lo vacía (regla
 5).
+
+Corrección del 2026-12-12 (T25–T28): `test_report_print.py` comprueba sobre los píxeles de las páginas dibujadas que
+la página toma los 18 cm del texto, que un documento más ancho se reduce, que la vista no se separa de su título (con
+el mismo documento, la impresión de Qt sí los separaba) y que cada página lleva su número; el PDF del caso de revisión (tutorial de
+inicio con la malla de bulones, sismo 0.1, resumen y cuatro vistas) sale en 8 páginas, cada vista entera con su título. T28: con la
+cabecera de la tabla como fila corriente, Qt la partía entre dos páginas o dejaba el título de la tabla al pie de una
+página en algunas de las longitudes probadas; con `<thead>` y el título con la tabla, en ninguna.

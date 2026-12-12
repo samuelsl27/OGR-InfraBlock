@@ -7,6 +7,9 @@
 >
 > **Hecha (2026-12-12).** Validada con 1006 tests en verde (`tasks.md`, «Validación»); la propietaria dio el OK para
 > cerrarla y pasarla a `spec/completed/`.
+>
+> **Corrección del 2026-12-12** tras revisar la propietaria un PDF de un caso: el PDF y la impresión con las páginas
+> propias (decisión 39) y las tres claves de la decisión 37 resueltas como ella eligió (T25–T28).
 
 ## Dependencias
 
@@ -363,10 +366,32 @@ en la tabla), B11 (lo favorable marcado: RF-5), B12 (unidad en cada fila y colum
     `es_views` «un círculo») y «Data Type» (`es_probabilistic` «Tipo de dato», `es_orientation` «Dato»). El diccionario
     unido se queda con la última, así que en una de las dos pantallas se lee la otra. El test de choques de
     `test_i18n.py` solo miraba los diccionarios hasta la 008; esta spec le añade el suyo (sin choques) y deja los tres
-    para que la propietaria decida.
+    para que la propietaria decida. **Resuelto el 2026-12-12** con lo que eligió la propietaria: «no es ninguno de»
+    (se quita la entrada de `es_support`); el círculo de las anotaciones tiene su clave, «circle annotation» («un
+    círculo»), y «circle» queda para la orden de la sección («círculo»); «Tipo de dato» en el gráfico probabilístico y
+    en el de orientación del túnel (se quita «Dato» de `es_orientation`). El test de choques mira ahora todos los
+    diccionarios `es_*`.
 38. **Los tests de tiempos de arranque (001) y de escalado (010)** fallan de vez en cuando en esta máquina (5,2 s frente
     a 5 s; 613–656 ms frente a 600 ms), también con el código de antes de esta spec (medido con `git stash` el
     2026-12-11): no es de este cambio.
+
+**Corrección del 2026-12-12 (revisión de un PDF por la propietaria)**
+
+39. **El PDF y la impresión con páginas propias.** La impresión de Qt de un documento sin páginas añade 2 cm de margen
+    por lado a los 15 mm de la página: el texto quedaba en 14 cm de ancho en un A4, las vistas (680 px, los 18 cm de
+    la página) salían cortadas por la derecha y las tablas partían las palabras («sostenimie-nto»). Además el título
+    de una vista podía quedar al pie de una página y su imagen en la siguiente. Ahora el documento se maqueta en las
+    páginas del propio dispositivo (su área útil, a 96 px por pulgada, la unidad de la ventana), un documento más
+    ancho se dibuja más pequeño en lugar de cortarse, el título de una vista pasa a la página siguiente con ella y
+    cada página lleva «n / total» al pie (`gui/report_print.py`, para el PDF y para la vista previa de impresión). En
+    el HTML, la vista y su título van en un bloque con `page-break-inside: avoid`, que respeta el navegador al
+    imprimir. Descartado: la impresión de Qt con tamaño de página fijado, que quita los márgenes de 2 cm pero no
+    numera las páginas ni junta título e imagen. Los métodos de eficiencia del bulón se nombran como en el editor de
+    OGR-CoreBlock («Linear Tension/Shear», «Binary (1 in modes A–D, 0 in E and F)»), no «Linear» y «Binary».
+    La fila de cabecera de una tabla es su cabecera (`<thead>`): Qt no la parte entre páginas (la cabecera de la tabla
+    de cuñas quedaba con «Hastial» al pie de una página y «inferior derecho [3]» en la siguiente) y la repite en cada
+    página que ocupa la tabla, como hace el navegador al imprimir; la línea sobre una tabla (su título) pasa a la
+    página siguiente con ella, como el título de una vista.
 
 ## Dudas abiertas
 

@@ -28,10 +28,9 @@ from ogr_infrablock.core.messages import say
 from ogr_infrablock.core.project.document import State
 from ogr_infrablock.gui import questions
 from ogr_infrablock.gui.actions import gate
+from ogr_infrablock.gui.report_print import PDF_MARGIN_MM, print_pages
 from ogr_infrablock.gui.said import text_of
 
-#: decision 14: the margins of the PDF, in millimetres
-PDF_MARGIN_MM = 15.0
 #: decision 12: the widest an image of a view is laid out in the report, in pixels
 IMAGE_WIDTH = 680
 
@@ -163,7 +162,7 @@ class ReportWindow:
             writer.setPageMargins(QMarginsF(*(PDF_MARGIN_MM,) * 4), QPageLayout.Unit.Millimeter)
             writer.setTitle(tr("Analysis Information"))
             writer.setCreator("OGR InfraBlock")
-            document.print_(writer)
+            print_pages(document, writer)
             del writer
             buffer.close()
             from ogr_infrablock.api.ops.exports import write_out

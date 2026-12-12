@@ -174,7 +174,6 @@ ES: dict[str, str] = {
         "Un punto del trazado tiene un trend o un plunge que no es un número",
     "Tunnel Orientation Analyzer": "Analizador de orientaciones del túnel",
     "Critical Data": "Dato crítico",
-    "Data Type": "Dato",
     "Critical Value": "Valor crítico",
     "Also the next": "Y además los siguientes",
     "The orientations listed after those of the critical value, by value":

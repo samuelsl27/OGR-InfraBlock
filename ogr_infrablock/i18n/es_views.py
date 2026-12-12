@@ -305,7 +305,7 @@ ES: dict[str, str] = {
     "polyline": "una polilínea",
     "polygon": "un polígono",
     "rectangle": "un rectángulo",
-    "circle": "un círculo",
+    "circle annotation": "un círculo",
     "image": "una imagen",
     "length dimension": "una cota de longitud",
     "X dimension": "una cota de X",
