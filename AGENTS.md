@@ -43,7 +43,7 @@ python -m ogr_infrablock                              # abrir la aplicación
 En PowerShell: `$env:QT_QPA_PLATFORM='offscreen'; .venv\Scripts\python tests\_runner.py`.
 
 Cada corrida empieza con `tree:` y `shared:`; se niega con el código 2 si el
-núcleo no es la versión fijada en `pyproject.toml` (hoy la `v0.1.4`), y si no
+núcleo no es la versión fijada en `pyproject.toml` (hoy la `v0.1.5`), y si no
 hay núcleo lo dice, con cómo seguir, y sale con el mismo código.
 
 **Contra el árbol del núcleo** (para probar un cambio de OGR-CoreBlock que aún
