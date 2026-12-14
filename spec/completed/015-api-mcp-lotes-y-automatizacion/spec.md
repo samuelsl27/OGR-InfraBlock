@@ -14,8 +14,8 @@
 > pasa a ser la de OGR-CoreBlock `v0.1.7` (C-017), y con ella cambia lo que ve un agente: el servidor MCP solo escribe
 > dentro de su carpeta de trabajo (RF-24), sus herramientas son de mundo cerrado (RF-25), un «cancelar» del agente no
 > para lo que lanzó el usuario (RF-26) y sus peticiones esperan a que acabe (RF-27). RF-10 da la carpeta resuelta.
-> Decisiones 41 a 52; tareas T18 a T27. Validado el 2026-12-14 (`tasks.md`), salvo la demostración manual del
-> diálogo con un agente (decisión 51), que queda para la propietaria.
+> Decisiones 41 a 52; tareas T18 a T27. Validado el 2026-12-14 (`tasks.md`), con la demostración manual del
+> diálogo con un agente (decisión 51) dada por buena por la propietaria.
 
 ## Dependencias
 

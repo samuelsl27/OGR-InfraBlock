@@ -27,7 +27,7 @@ necesita para construirse (dependencia dura).
 | 008 | Tensiones in situ | C-005, C-006 (y I-006, I-007 en la reevaluación) | 5 | **Hecho** (2026-12-09), con OGR-CoreBlock `v0.1.2`; en `spec/completed/`. RF-10 pasa a la 009; RF-19 y RF-20 a la 011; la variabilidad a la 012 |
 | 012 | Análisis probabilístico | C-010, C-016c (con la `v0.1.3`: decisión del 2026-12-11); I-007–I-011 (reevaluación) | 6 | **Hecho** (2026-12-11), con OGR-CoreBlock `v0.1.3`; en `spec/completed/`. La hoja de cálculo (.xlsx) pasa a la 014; la `v0.1.4` (reglas 3D) toca a la 011 |
 | 013 | Orientación del túnel | — (I-005, I-011 duras; reevaluación del 2026-12-11) | 6 | **Hecho** (2026-12-11), con OGR-CoreBlock `v0.1.4`; en `spec/completed/`. La hoja de cálculo (.xlsx) pasa a la 014 |
-| 015 | API, MCP, lotes y automatización | — (I-001, I-005, I-014 duras; reevaluación del 2026-12-12) | 7 | **Hecho** (2026-12-12), con OGR-CoreBlock `v0.1.4`; en `spec/completed/`. Cambio del 2026-12-14 con la `v0.1.7` (C-017: la automatización del núcleo; escrituras del MCP solo en la carpeta de trabajo): implementado y validado (T18–T27), a falta de la demostración manual del diálogo con un agente |
+| 015 | API, MCP, lotes y automatización | — (I-001, I-005, I-014 duras; reevaluación del 2026-12-12) | 7 | **Hecho** (2026-12-12), con OGR-CoreBlock `v0.1.4`; en `spec/completed/`. Cambio del 2026-12-14 con la `v0.1.7` (C-017: la automatización del núcleo; escrituras del MCP solo en la carpeta de trabajo): implementado y validado (T18–T27), con la demostración manual del diálogo con un agente |
 
 ## Pendiente sin spec
 

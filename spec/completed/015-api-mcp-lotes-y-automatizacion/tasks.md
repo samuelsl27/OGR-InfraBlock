@@ -162,9 +162,8 @@ Con la `v0.1.7` fijada (`bac9e8c`) y el `.venv` instalado desde la etiqueta, sin
 - Capas: `test_layers.py` en verde; `core/messages.py` importa `ogr_coreblock.automation.messages` (sin Qt ni `mcp`).
 - Borrados: `api/language.py`, `api/jobs.py`, `api/bridge.py`, `tests/test_api_jobs.py` y los dos tests de
   `test_bridge.py` sin ventana (los prueba el núcleo); `test_messages.py` se queda (spec 007, RF-22).
-- **Pendiente: la demostración manual** del diálogo de progreso pedido por un agente, con su Cancelar (C-017, R14;
-  decisión 51). Con `offscreen` el diálogo no se ve; la hace la propietaria con la ventana abierta y se apunta aquí y en
-  el aviso de OGR-CoreBlock.
+- **Demostración manual** del diálogo de progreso pedido por un agente, con su Cancelar (C-017, R14; decisión 51):
+  la hizo la propietaria con la ventana abierta y la dio por buena el 2026-12-14 («todo ok»).
 
-**Veredicto: el cambio cumple RF-24 a RF-27 y conserva RF-1 a RF-23**, a falta de la demostración manual y de que la
-propietaria lo revise y decida sobre los cuatro tests de tiempos.
+**Veredicto: el cambio cumple RF-24 a RF-27 y conserva RF-1 a RF-23.** La propietaria dio el OK al cambio, a sus
+decisiones y a los cuatro tests de tiempos (commit `2531611`), y a la demostración manual el 2026-12-14.
