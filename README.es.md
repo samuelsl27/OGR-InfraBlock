@@ -310,7 +310,7 @@ una persona, no un programa.
 
 Python **3.11 o posterior** y **git**. El núcleo compartido `ogr-coreblock` se
 instala desde su repositorio de GitHub en la etiqueta que fija
-`pyproject.toml` (hoy la `v0.1.6`), así que la instalación necesita acceso a
+`pyproject.toml` (hoy la `v0.1.7`), así que la instalación necesita acceso a
 ese repositorio.
 
 ```bash
