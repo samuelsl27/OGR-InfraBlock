@@ -10,8 +10,9 @@ of spec 015 exposes them.
 
 from __future__ import annotations
 
-import inspect
 from typing import Callable
+
+from ogr_coreblock.automation.calls import call as automation_call
 
 from ogr_infrablock.api.ops.automation import automation_run, automation_template, automation_variables
 from ogr_infrablock.api.ops.batch import batch_run
@@ -110,9 +111,6 @@ from ogr_infrablock.api.ops.water import (
     wedge_water_get,
 )
 from ogr_infrablock.api.ops.wedges import combinations_compute, wedge_get, wedges_get
-from ogr_infrablock.api.workspace import ApiError
-from ogr_infrablock.core.messages import ProjectError, say
-from ogr_infrablock.core.project.compute import CalculationCancelled
 
 OPERATIONS: dict[str, Callable] = {
     "project_new": project_new,
@@ -235,39 +233,14 @@ OPERATIONS: dict[str, Callable] = {
 }
 
 
-def _check_arguments(name: str, operation: Callable, arguments: dict) -> None:
-    """Spec 015, RF-3 (decision 7): an argument the operation does not take, or one it needs and was not given, is
-    said by its name before the operation runs."""
-
-    every = list(inspect.signature(operation).parameters.values())[1:]
-    variable = (inspect.Parameter.VAR_KEYWORD, inspect.Parameter.VAR_POSITIONAL)
-    parameters = [p for p in every if p.kind not in variable]
-    names = [p.name for p in parameters]
-    open_ended = any(p.kind is inspect.Parameter.VAR_KEYWORD for p in every)  # «display_set(**options)»
-    for argument in arguments:
-        if argument not in names and not open_ended:
-            raise ApiError(say("api.argument_unknown", operation=name, argument=argument,
-                               arguments=", ".join(names) or "—"))
-    for p in parameters:
-        if p.default is inspect.Parameter.empty and p.name not in arguments:
-            raise ApiError(say("api.argument_missing", operation=name, argument=p.name))
-
-
 def call(workspace, name: str, **arguments):
     """Run the operation ``name``: what the MCP server and the window's inventory go through.
 
     Spec 015, RF-3 (decision 7): never an unhandled exception. A wrong argument is said by its name; an error of the
     project (a value refused by its path, a file that cannot be read…) goes up as it is; anything else becomes
-    ``api.internal`` with its type. A cancelled calculation goes up as it is: the caller asked for it."""
+    ``api.internal`` with its type. A cancelled calculation goes up as it is: the caller asked for it. Decision 42:
+    the call of OGR-CoreBlock's automation (C-017) with this program."""
 
-    try:
-        operation = OPERATIONS[name]
-    except KeyError:
-        raise ApiError(say("api.unknown_operation", name=name)) from None
-    _check_arguments(name, operation, arguments)
-    try:
-        return operation(workspace, **arguments)
-    except (ProjectError, CalculationCancelled):
-        raise
-    except Exception as error:  # noqa: BLE001  (decision 7: said with its type, never unhandled)
-        raise ApiError(say("api.internal", operation=name, kind=type(error).__name__, detail=str(error))) from error
+    from ogr_infrablock.api.program import PROGRAM  # here: ``api.program`` imports this table
+
+    return automation_call(PROGRAM, workspace, name, **arguments)

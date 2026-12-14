@@ -207,4 +207,7 @@ ES: dict[str, str] = {
     "The pictures of the views are drawn by the window of OGR InfraBlock: open the program and call again":
         "Las imágenes de las vistas las dibuja la ventana de OGR InfraBlock: abre el programa y vuelve a llamar",
     "The view «{view}» cannot be shown now: {reason}": "La vista «{view}» no se puede mostrar ahora: {reason}",
+    # spec 015, RF-24 (decision 44)
+    "{path} is outside the working folder {workdir}: files are written only inside it":
+        "{path} está fuera de la carpeta de trabajo {workdir}: los ficheros solo se escriben dentro de ella",
 }

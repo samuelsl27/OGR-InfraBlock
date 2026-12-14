@@ -132,12 +132,6 @@ EXCEPTIONS: dict[tuple[str, str], str] = {
     **{("api/ops/automation.py", text): "the name of a file a run writes, the same in every language" for text in (
         "{} results", "{}{} [{}].ogrib", "{} results{}", "{} errors.txt")},
     ("api/ops/batch.py", "{}.xlsx"): "the name of the workbook of a project, its own name",
-    ("api/bridge.py", "\\\\.\\pipe\\ogr-infrablock-{}-{}"): "the address of the channel of the window, never shown",
-    ("api/bridge.py", "ogr-infrablock-{}-{}.sock"): "the address of the channel of the window, never shown",
-    ("api/jobs.py", "j{}"): "the id of a job of the MCP server («j1»), not a word",
-    ("mcp_server/server.py", "«{}»: see the description of the tool."):
-        "a description of the MCP tools: in English, the language of the API for a model (decision 13)",
-    ("mcp_server/server.py", "[api.internal] {}"): "the code of a message before the message, the same in every language",
     ("client.py", "{}{}\n\n{}\n\nKind: {}"): "the help of the Python client: in English, as the docstrings of the API",
     ("client.py", "\nExample: {}({})"): "the help of the Python client: in English, as the docstrings of the API",
     ("api/ops/exports.py", "OGR InfraBlock {}"): "the name of the program and its version, a proper name",

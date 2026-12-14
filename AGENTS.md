@@ -79,9 +79,9 @@ paralelo por defecto, en serie cada 100 commits (`--serial`, `--parallel`,
 | `ogr_infrablock/core/automation/` | Variables de la automatización desde hoja de cálculo: rutas en el modelo escrito (spec 015) |
 | `ogr_infrablock/core/project/` | Modelo por secciones, fichero `.ogrib`, huellas, deshacer y anfitrión del cálculo (`compute.py`: cada análisis se registra allí) (spec 001) |
 | `ogr_infrablock/core/messages.py` | Mensajes del núcleo como plantillas inglesas; la ventana los traduce (spec 001) |
-| `ogr_infrablock/api/` | Operaciones con nombre sin ventana, su catálogo, trabajos, canal con la ventana, lotes y automatización (spec 015). No importa PySide6, `gui`, `i18n` ni `mcp` |
+| `ogr_infrablock/api/` | Operaciones con nombre sin ventana, su catálogo, lotes y automatización (spec 015); `program.py`, el programa tal como lo ve la automatización de OGR-CoreBlock (C-017: llamada, trabajos y canal con la ventana son del núcleo). No importa PySide6, `gui`, `i18n` ni `mcp` |
 | `ogr_infrablock/client.py` | La API desde Python con los mensajes traducidos (`Api(language=...)`, spec 015) |
-| `ogr_infrablock/mcp_server/` | Servidor MCP (`ogr-infrablock-mcp`): una herramienta por operación de la API; con la ventana abierta, trabaja en ella (spec 015) |
+| `ogr_infrablock/mcp_server/` | Servidor MCP (`ogr-infrablock-mcp`), el de OGR-CoreBlock (C-017): una herramienta por operación de la API; con la ventana abierta, trabaja en ella; solo escribe dentro de su carpeta de trabajo (spec 015). Aquí, su descripción y sus herramientas propias |
 | `ogr_infrablock/i18n/` | Diccionarios `es_*.py` y traductor, sin Qt |
 | `ogr_infrablock/gui/` | Ventana PySide6, diálogos y vistas; `actions.py` es la tabla de toda acción y menú, `inventory.py` su operación de la API |
 | `tests/` | `test_<area>.py`, funciones `test_*` sin argumentos |

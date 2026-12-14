@@ -4,10 +4,19 @@
 
 English on purpose: the reader is a model (as the guides of OGR Slip2D and OGR Data). ``INSTRUCTIONS`` travels with
 every connection; ``GUIDE`` is the whole text, served as the resource ``ogr-infrablock://guide``. Every rule that
-changes a number is in the short one.
+changes a number is in the short one. ``DESCRIPTION`` is all a server of OGR-CoreBlock's automation (C-017) needs to
+say of this program (spec 015, decision 47); it imports no SDK, so the command can read it before it knows whether the
+SDK is installed.
 """
 
+from ogr_coreblock.automation.mcp.description import ServerDescription
+
+from ogr_infrablock.api.workspace import Workspace
+
 SOURCE_URL = "https://github.com/samuelsl27/OGR-InfraBlock"
+
+#: RF-6: the line every description of a tool ends with
+UNITS_LINE = "Values in internal units: kN, kPa, m, kN/m3, degrees."
 
 INSTRUCTIONS = """\
 OGR InfraBlock: stability of the wedges that three joint sets form around an underground excavation
@@ -34,6 +43,8 @@ Rules that change the number:
   poll job_get, stop with job_cancel.
 Every edit is one undo step (undo, redo, history). If the OGR InfraBlock window is open, the calls act
 on ITS projects: the user sees each change and can undo it; server_info says where calls go.
+Files are read from any folder but written only inside the working folder (server_info gives it);
+batch_run and automation_run write next to their projects and sheet, so those must be inside it.
 view_image gives a picture of a view (needs the window). Full guide: resource ogr-infrablock://guide.
 """
 
@@ -44,6 +55,10 @@ GUIDE = """\
 * `server_info` says it: to the window of the program when it is open (its projects, its history: the user sees
   every change and undoes it with Ctrl+Z), else to the server's own projects. Relative paths are taken from the
   working folder (`--workdir`, by default the folder the server started in).
+* Files are read from any folder, but written only inside the working folder: a path to write outside it (or with
+  `..` that leads out) is refused with `mcp.outside_workdir`, and so is `project_save` without a path of a project
+  opened from outside. `batch_run` writes a workbook next to each project and `automation_run` its results next to
+  the sheet (unless `results_folder` is given), so their projects and sheet must be inside the working folder too.
 * `language_set('es')` gives the messages (and the files that batch_run, automation_run and the exports write) in
   Spanish; the keys and the values do not change.
 
@@ -89,3 +104,11 @@ cancelled), the progress and, at the end, the result or the error; `job_cancel` 
 An error says its code, its message, the field it refers to (`excavation.trend`) and the value refused, when there
 are. A value refused leaves the project as it was.
 """
+
+#: spec 015, decision 47: what the server of OGR-CoreBlock's automation says of this program; its own projects compute
+#: after each change (as the window's Autocompute)
+DESCRIPTION = ServerDescription(
+    text="Stability of the wedges around underground excavations: perimeter and end wedges, support, water, seismic "
+         "force, field stress, probabilistic analysis, tunnel orientation, report, batch calculation and automation.",
+    instructions=INSTRUCTIONS, guide=GUIDE, source_url=SOURCE_URL, units_line=UNITS_LINE,
+    units="kN, kPa, m, kN/m3, degrees", workspace=lambda: Workspace(auto_compute=True))

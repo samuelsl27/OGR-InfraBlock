@@ -88,3 +88,36 @@ Ninguna parte nueva del proyecto: el formato sigue en 14.
   y una conexión que falla se descarta y se usa el espacio propio.
 - Un cálculo largo por el MCP con la ventana abierta bloquea la ventana con su diálogo de avance (como un cálculo
   suyo): es lo que el usuario ve, y tiene Cancelar.
+
+## Cambio del 2026-12-14: la automatización de OGR-CoreBlock (C-017)
+
+Sin código. Spec, «Decisiones del cambio» (41 a 52). Dependencia dura C-017 comprobada el 2026-12-14: «Hecho» en el
+roadmap de OGR-CoreBlock, versión 0.1.7, y la `v0.1.7` fijada en `pyproject.toml`.
+
+| Decisión | Alternativa descartada y por qué | RF |
+|---|---|---|
+| **Primero el contrato**: antes de tocar el servidor, `contract(server)` del núcleo sobre nuestro servidor de hoy, guardado en `tests/data/mcp_contract.json`; al final, un test que construye el servidor nuevo y lo compara con lo guardado, con las únicas diferencias permitidas escritas en el test. | Comparar a ojo o fiarse de la comprobación en seco del núcleo: no queda en la suite. | RF-8, RF-25, RNF |
+| **Mensajes**: `core/messages.py` deja la maquinaria e importa la del núcleo; conserva `MESSAGES` (diccionario), `TYPE_NAMES` y los envoltorios `say`, `said_of`, `ProjectError`, `FieldError`; `CATALOGUE = Messages(MESSAGES)`. `api/report/content.py` deja de formar un `Said` a mano. | `MESSAGES = Messages(...)`: obliga a cambiar los lectores del diccionario. | RF-3, RF-7 |
+| **El programa**: `api/program.py` (`PROGRAM`); `api/catalog.py` añade las tablas de rutas, de campos abiertos y de proyectos abiertos o cerrados, y `CATALOG`; `api.ops.call` llama a `automation.calls.call(PROGRAM, …)` importando `PROGRAM` dentro de la función (si no, `api.ops` y `api.program` se importarían en círculo). | Poner `PROGRAM` en `api/ops/__init__.py`: mezcla la tabla con la descripción del programa. | RF-1 a RF-3, RF-24 |
+| **Servidor MCP**: `mcp_server/server.py` queda en `build_server(...)`, que llama al del núcleo y registra `language_set` y `view_image`; `mcp_server/guide.py` da `DESCRIPTION`; `mcp_server/cli.py`, una llamada a `cli.main`. | Registrar las dos herramientas propias fuera de `build_server`: los tests y la orden tendrían que acordarse de hacerlo. | RF-7 a RF-12, RF-24, RF-25 |
+| **Ventana**: `gui/agent_bridge.py` queda en el adaptador `_Host`, `view_image` y `agent_bridge(app)`, que arma el `AgentBridge` del núcleo; `__main__` lo usa. | Que `InfraBlockApp` cumpla la interfaz del anfitrión: le añadiría cinco métodos que solo usa el canal. | RF-9, RF-12, RF-26, RF-27 |
+| **Se borran** `api/language.py`, `api/jobs.py`, `api/bridge.py`, `tests/test_api_jobs.py`; de `test_bridge.py`, los dos tests sin ventana. `test_messages.py` se queda (spec 007, RF-22, por `gui.said`). | Conservarlos «por si acaso»: probarían el núcleo dos veces y frenarían la suite. | — |
+| **Anuncio**: `server_info` (texto del núcleo), la guía del servidor y los dos README dicen que los ficheros solo se escriben dentro de la carpeta de trabajo. | Un `CHANGELOG.md` nuevo: el programa no tiene publicaciones (0.0.0). | RF-24 |
+
+Capas: `core/messages.py` importa `ogr_coreblock.automation.messages` (sin Qt ni `mcp`: lo permite la capa `core`);
+`api/program.py`, `ogr_coreblock.automation`; `mcp_server/`, `ogr_coreblock.automation.mcp`; `gui/agent_bridge.py`,
+`ogr_coreblock.ui.agent_bridge`. El test de capas sigue igual: lo que prohíbe es Qt, VTK, `mcp`, `i18n` o `gui` en
+`core` y `api`, y la automatización del núcleo sin Qt no los trae (C-017, RF-2).
+
+Tests: el contrato; `check_messages` y `program_problems`; RF-24 por el cliente MCP en memoria (escribir fuera,
+leer fuera, guardar sin ruta fuera, `..`); RF-26 y RF-27 con la ventana del programa (`_gui.program()`), un
+`task_worker` puesto a mano como cálculo del usuario, la petición del agente desde un hilo. Los de antes que prueban
+nuestras operaciones y nuestra ventana se adaptan a las importaciones nuevas sin cambiar lo que comprueban.
+
+Riesgos:
+
+- Un `FieldError` que llega por el canal es el del núcleo, no el nuestro: quien capture el nuestro en ese camino no
+  lo ve. Hoy solo lo captura el servidor MCP, que usa el del núcleo; nuestras clases derivan de las del núcleo.
+- `tests/test_mcp_server.py` se colgó una vez 9 horas y falla de vez en cuando con nuestro canal (aviso de la
+  `v0.1.7`: las direcciones se repetían entre canales del mismo proceso). Con el canal del núcleo debe desaparecer: la
+  validación lo repite varias veces en un mismo proceso.

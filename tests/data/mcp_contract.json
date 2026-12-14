@@ -1,0 +1,5904 @@
+{
+ "resources": [
+  {
+   "description": "How to use OGR InfraBlock from an agent.",
+   "mimeType": "text/markdown",
+   "name": "guide",
+   "uri": "ogr-infrablock://guide"
+  }
+ ],
+ "tools": [
+  {
+   "annotations": {
+    "destructiveHint": false,
+    "readOnlyHint": false
+   },
+   "description": "RF-20, RF-21: a new annotation (``view``, ``text``, ``style``, ``decimals``, ``image``, ``hidden`` take their\ndefaults when not given), last of the list, in one step «Add annotation»; its ``number`` is given back.\n\nValues in internal units: kN, kPa, m, kN/m3, degrees.\n\nExample: {\"kind\": \"line\", \"points\": [[265.0, 300.0], [277.0, 300.0]]}",
+   "inputSchema": {
+    "properties": {
+     "fields": {
+      "anyOf": [
+       {
+        "additionalProperties": true,
+        "type": "object"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "The fields of the annotation (view, text, style, decimals, image, hidden), as views_get writes them.",
+      "title": "Fields"
+     },
+     "kind": {
+      "description": "Which kind of item (the docstring lists the choices).",
+      "title": "Kind",
+      "type": "string"
+     },
+     "points": {
+      "description": "Points [[x, y], …] (or [[x, y, value], …]) in metres.",
+      "items": {
+       "items": {
+        "type": "number"
+       },
+       "type": "array"
+      },
+      "title": "Points",
+      "type": "array"
+     },
+     "project_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "The project, as project_new or project_open gave it («p1»); may be left out while only one project is open.",
+      "title": "Project Id"
+     }
+    },
+    "required": [
+     "kind",
+     "points"
+    ],
+    "title": "annotation_addArguments",
+    "type": "object"
+   },
+   "name": "annotation_add"
+  },
+  {
+   "annotations": {
+    "destructiveHint": true,
+    "readOnlyHint": false
+   },
+   "description": "RF-21: the annotations of ``numbers`` taken away in one step «Delete annotations»; the others are renumbered.\n\nValues in internal units: kN, kPa, m, kN/m3, degrees.\n\nExample: {\"numbers\": [1]}",
+   "inputSchema": {
+    "properties": {
+     "numbers": {
+      "description": "«numbers»: see the description of the tool.",
+      "items": {
+       "type": "integer"
+      },
+      "title": "Numbers",
+      "type": "array"
+     },
+     "project_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "The project, as project_new or project_open gave it («p1»); may be left out while only one project is open.",
+      "title": "Project Id"
+     }
+    },
+    "required": [
+     "numbers"
+    ],
+    "title": "annotation_deleteArguments",
+    "type": "object"
+   },
+   "name": "annotation_delete"
+  },
+  {
+   "annotations": {
+    "destructiveHint": false,
+    "readOnlyHint": false
+   },
+   "description": "RF-21: what is given of annotation ``number`` (``points``, ``text``, ``style`` in part, ``decimals``, ``image``,\n``hidden``, ``view``) in one step «Edit annotation».\n\nValues in internal units: kN, kPa, m, kN/m3, degrees.\n\nExample: {\"number\": 1, \"text\": \"Floor\"}",
+   "inputSchema": {
+    "properties": {
+     "fields": {
+      "anyOf": [
+       {
+        "additionalProperties": true,
+        "type": "object"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "The fields of the annotation (view, text, style, decimals, image, hidden), as views_get writes them.",
+      "title": "Fields"
+     },
+     "number": {
+      "description": "The number of the item or the wedge, from 1 (the wedges 1 to 10, as the window names them).",
+      "title": "Number",
+      "type": "integer"
+     },
+     "project_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "The project, as project_new or project_open gave it («p1»); may be left out while only one project is open.",
+      "title": "Project Id"
+     }
+    },
+    "required": [
+     "number"
+    ],
+    "title": "annotation_editArguments",
+    "type": "object"
+   },
+   "name": "annotation_edit"
+  },
+  {
+   "annotations": {
+    "destructiveHint": false,
+    "readOnlyHint": false
+   },
+   "description": "RF-21: every annotation (of ``view``, when given) shown or hidden in one step.\n\nValues in internal units: kN, kPa, m, kN/m3, degrees.\n\nExample: {\"shown\": false}",
+   "inputSchema": {
+    "properties": {
+     "project_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "The project, as project_new or project_open gave it («p1»); may be left out while only one project is open.",
+      "title": "Project Id"
+     },
+     "shown": {
+      "description": "Show (true) or hide (false).",
+      "title": "Shown",
+      "type": "boolean"
+     },
+     "view": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "«view»: see the description of the tool.",
+      "title": "View"
+     }
+    },
+    "required": [
+     "shown"
+    ],
+    "title": "annotations_shownArguments",
+    "type": "object"
+   },
+   "name": "annotations_shown"
+  },
+  {
+   "annotations": {
+    "destructiveHint": false,
+    "readOnlyHint": false
+   },
+   "description": "RF-19 to RF-23: each case of ``sheet`` (its row of keys says which datum each column is; the values in the\nunits of the project) computed as a copy of the project with its values; the data ``fields`` of each wedge\n(RF-19: FS, required pressure, weight, mode and apex height by default) to the right of the cases\n(``output`` «right») or in a sheet «Results» («sheet»: a spreadsheet only), in «<sheet> results.xlsx» (or .csv)\nin ``results_folder`` (by default «<sheet> results» next to the sheet), with the log «<sheet> errors.txt»: each\ncell empty, not a number or out of range (its row is not computed), the empty rows skipped and the data the\nproject does not use. ``save_projects``: each case as «<case> [n].ogrib» there too (RF-21). With the\nprobabilistic analysis each case is a whole one and its probability of failure per segment and end wedge is\nwritten (RF-22). ``all_combinations``: with more than three joints, each case with each combination, a row each\n(RF-23). The project does not change.\n\nValues in internal units: kN, kPa, m, kN/m3, degrees.\n\nExample: {\"sheet\": \"{folder}/cases.xlsx\", \"fields\": [\"fs\", \"required_pressure\"]}",
+   "inputSchema": {
+    "properties": {
+     "all_combinations": {
+      "default": false,
+      "description": "Use every combination of three joints, not only the one in use.",
+      "title": "All Combinations",
+      "type": "boolean"
+     },
+     "fields": {
+      "anyOf": [
+       {
+        "items": {
+         "type": "string"
+        },
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "The data of the wedges, by key (fs, weight, required_pressure, mode, apex_height…).",
+      "title": "Fields"
+     },
+     "output": {
+      "default": "right",
+      "description": "«output»: see the description of the tool.",
+      "title": "Output",
+      "type": "string"
+     },
+     "project_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "The project, as project_new or project_open gave it («p1»); may be left out while only one project is open.",
+      "title": "Project Id"
+     },
+     "results_folder": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "«results_folder»: see the description of the tool.",
+      "title": "Results Folder"
+     },
+     "save_projects": {
+      "default": false,
+      "description": "«save_projects»: see the description of the tool.",
+      "title": "Save Projects",
+      "type": "boolean"
+     },
+     "sheet": {
+      "description": "«sheet»: see the description of the tool.",
+      "title": "Sheet",
+      "type": "string"
+     }
+    },
+    "required": [
+     "sheet"
+    ],
+    "title": "automation_runArguments",
+    "type": "object"
+   },
+   "name": "automation_run"
+  },
+  {
+   "annotations": {
+    "destructiveHint": false,
+    "readOnlyHint": false
+   },
+   "description": "RF-18: a sheet (.xlsx or .csv, by the suffix of ``path``) with a column per datum of ``keys`` (as\n``automation_variables`` names them): the header with its unit (those of the project), the row of keys and the\ncase «Project» with the values of the project; the cases go below.\n\nValues in internal units: kN, kPa, m, kN/m3, degrees.\n\nExample: {\"keys\": [\"excavation.trend\", \"joints.joints[0].dip\"], \"path\": \"{folder}/cases.xlsx\"}",
+   "inputSchema": {
+    "properties": {
+     "keys": {
+      "description": "«keys»: see the description of the tool.",
+      "items": {
+       "type": "string"
+      },
+      "title": "Keys",
+      "type": "array"
+     },
+     "path": {
+      "description": "Path of the file (relative ones are taken from the working folder).",
+      "title": "Path",
+      "type": "string"
+     },
+     "project_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "The project, as project_new or project_open gave it («p1»); may be left out while only one project is open.",
+      "title": "Project Id"
+     }
+    },
+    "required": [
+     "keys",
+     "path"
+    ],
+    "title": "automation_templateArguments",
+    "type": "object"
+   },
+   "name": "automation_template"
+  },
+  {
+   "annotations": {
+    "idempotentHint": true,
+    "readOnlyHint": true
+   },
+   "description": "RF-17: every datum of the project a spreadsheet can vary: ``key`` (its path, what the template and the run\ntake), its title, its quantity and unit in the project («internal» when the core cannot convert it), its value\n(internal units) and in the units of the project, and whether the project uses it now (``reason``: why not).\n\nValues in internal units: kN, kPa, m, kN/m3, degrees.\n\nExample: {}",
+   "inputSchema": {
+    "properties": {
+     "project_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "The project, as project_new or project_open gave it («p1»); may be left out while only one project is open.",
+      "title": "Project Id"
+     }
+    },
+    "title": "automation_variablesArguments",
+    "type": "object"
+   },
+   "name": "automation_variables"
+  },
+  {
+   "annotations": {
+    "destructiveHint": false,
+    "readOnlyHint": false
+   },
+   "description": "RF-13 to RF-16: every project of ``paths`` (.ogrib files, or folders whose .ogrib files are taken) opened\napart, computed (its active analyses, the probabilistic one too) and its workbook written to\n«<folder of the project>/<name>/<name>.xlsx», without changing the project; the summary (.xlsx or .csv, by\ndefault «batch summary.xlsx» next to the first project): a row per project with its state, the least factor of\nsafety and the largest required pressure (in the units of the project) with their wedges, the largest probability\nof failure and the warnings. A project that does not open or fails is noted with its reason and the batch goes on;\na cancelled batch leaves the rest «Not computed» and writes the summary.\n\nValues in internal units: kN, kPa, m, kN/m3, degrees.\n\nExample: {\"paths\": [\"{folder}/project.ogrib\"], \"summary_path\": \"{folder}/summary.xlsx\"}",
+   "inputSchema": {
+    "properties": {
+     "paths": {
+      "description": "Paths of .ogrib projects or of folders that hold them (relative ones from the working folder).",
+      "items": {
+       "type": "string"
+      },
+      "title": "Paths",
+      "type": "array"
+     },
+     "summary_path": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Where to write the summary (.xlsx or .csv); left out: «batch summary.xlsx» next to the first project.",
+      "title": "Summary Path"
+     }
+    },
+    "required": [
+     "paths"
+    ],
+    "title": "batch_runArguments",
+    "type": "object"
+   },
+   "name": "batch_run"
+  },
+  {
+   "annotations": {
+    "idempotentHint": true,
+    "readOnlyHint": true
+   },
+   "description": "The ground and truncation surfaces and the end and ground planes that bound the wedges.\n\nValues in internal units: kN, kPa, m, kN/m3, degrees.\n\nExample: {}",
+   "inputSchema": {
+    "properties": {
+     "project_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "The project, as project_new or project_open gave it («p1»); may be left out while only one project is open.",
+      "title": "Project Id"
+     }
+    },
+    "title": "boundaries_getArguments",
+    "type": "object"
+   },
+   "name": "boundaries_get"
+  },
+  {
+   "annotations": {
+    "idempotentHint": true,
+    "readOnlyHint": true
+   },
+   "description": "RF-27 to RF-31: the wedges of every combination of three joints, sorted and filtered, the worst, and the\nfingerprint of the model they were computed for (a later change leaves them out of date: RF-32).\n\nValues in internal units: kN, kPa, m, kN/m3, degrees.\n\nExample: {\"sort_by\": \"fs\", \"descending\": false}",
+   "inputSchema": {
+    "properties": {
+     "descending": {
+      "default": true,
+      "description": "Largest first.",
+      "title": "Descending",
+      "type": "boolean"
+     },
+     "project_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "The project, as project_new or project_open gave it («p1»); may be left out while only one project is open.",
+      "title": "Project Id"
+     },
+     "sort_by": {
+      "default": "required_pressure",
+      "description": "Sort the rows by required_pressure, fs, weight, volume or apex_height.",
+      "title": "Sort By",
+      "type": "string"
+     },
+     "then_by": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": "fs",
+      "description": "Then by required_pressure, fs, weight, volume or apex_height (or null).",
+      "title": "Then By"
+     },
+     "then_descending": {
+      "default": false,
+      "description": "Largest first in the second key.",
+      "title": "Then Descending",
+      "type": "boolean"
+     },
+     "which": {
+      "default": "all",
+      "description": "Which wedges: all, perimeter or end.",
+      "title": "Which",
+      "type": "string"
+     }
+    },
+    "title": "combinations_computeArguments",
+    "type": "object"
+   },
+   "name": "combinations_compute"
+  },
+  {
+   "annotations": {
+    "destructiveHint": false,
+    "readOnlyHint": false
+   },
+   "description": "The active analyses whose results are out of date, or all of them with ``everything``; only\nthose of ``analyses`` when it is given (the window computes the long ones apart, RF-22).\n\n``cancelled`` and ``progress`` are for the window's background task (RF-22): a cancelled run\nraises ``CalculationCancelled`` and stores nothing, so the previous results stay, out of date. Spec 012: ``workers``,\nthe processes of the probabilistic analysis (1: in this one; None: as it decides, decision 16).\n\nValues in internal units: kN, kPa, m, kN/m3, degrees.\n\nExample: {\"everything\": true}",
+   "inputSchema": {
+    "properties": {
+     "analyses": {
+      "anyOf": [
+       {
+        "items": {
+         "type": "string"
+        },
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "«analyses»: see the description of the tool.",
+      "title": "Analyses"
+     },
+     "everything": {
+      "default": false,
+      "description": "«everything»: see the description of the tool.",
+      "title": "Everything",
+      "type": "boolean"
+     },
+     "project_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "The project, as project_new or project_open gave it («p1»); may be left out while only one project is open.",
+      "title": "Project Id"
+     },
+     "workers": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Processes of the calculation (1: in this one; left out: as it decides).",
+      "title": "Workers"
+     }
+    },
+    "title": "computeArguments",
+    "type": "object"
+   },
+   "name": "compute"
+  },
+  {
+   "annotations": {
+    "destructiveHint": false,
+    "readOnlyHint": false
+   },
+   "description": "RF-19: the display options named (``excavation_colour``, ``excavation_opacity``, ``joint_colours``,\n``unused_joints``, ``projection``, ``end_bolt_size``, ``grayscale``) in one step «Display options».\n\nValues in internal units: kN, kPa, m, kN/m3, degrees.\n\nExample: {\"grayscale\": true}",
+   "inputSchema": {
+    "properties": {
+     "options": {
+      "anyOf": [
+       {
+        "additionalProperties": true,
+        "type": "object"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "The options named and their values, as views_get writes them.",
+      "title": "Options"
+     },
+     "project_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "The project, as project_new or project_open gave it («p1»); may be left out while only one project is open.",
+      "title": "Project Id"
+     }
+    },
+    "title": "display_setArguments",
+    "type": "object"
+   },
+   "name": "display_set"
+  },
+  {
+   "annotations": {
+    "destructiveHint": false,
+    "readOnlyHint": false
+   },
+   "description": "RF-12, RF-13 (decisions 19 to 21): the excavation, its surfaces, the wedges and the bolts shown to a DXF R12 at\n``path``, each in its layer: ``coordinates`` «local» (the section in XY, the axis along Z) or «global» (East,\nNorth, up); ``wedges``, a visibility of the 3D views («all», «perimeter», «end», «below_design», «none») or the\nnumbers of the wedges; ``bolts``, that of the designers («crossing», «all», «none») and ``failure``, a mode of\nfailure of the bolts shown; ``colours``, the colour of each wedge by its number (the window's).\n\nValues in internal units: kN, kPa, m, kN/m3, degrees.\n\nExample: {\"path\": \"{folder}/wedges 3d.dxf\"}",
+   "inputSchema": {
+    "properties": {
+     "bolts": {
+      "default": "crossing",
+      "description": "probabilistic_set: the random variables of the bolt properties, as probabilistic_get writes them; dxf3d_export: the bolts written («crossing», «all», «none»).",
+      "title": "Bolts",
+      "type": "string"
+     },
+     "colours": {
+      "anyOf": [
+       {
+        "additionalProperties": true,
+        "type": "object"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "«colours»: see the description of the tool.",
+      "title": "Colours"
+     },
+     "compute": {
+      "default": true,
+      "description": "Compute what is out of date after the change (true), or leave it for «compute» (false); left out: as the server or the window does.",
+      "title": "Compute",
+      "type": "boolean"
+     },
+     "coordinates": {
+      "default": "local",
+      "description": "«coordinates»: see the description of the tool.",
+      "title": "Coordinates",
+      "type": "string"
+     },
+     "failure": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "«failure»: see the description of the tool.",
+      "title": "Failure"
+     },
+     "path": {
+      "description": "Path of the file (relative ones are taken from the working folder).",
+      "title": "Path",
+      "type": "string"
+     },
+     "project_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "The project, as project_new or project_open gave it («p1»); may be left out while only one project is open.",
+      "title": "Project Id"
+     },
+     "wedges": {
+      "default": "all",
+      "description": "Which wedges: «all», «perimeter», «end» or a number.",
+      "title": "Wedges"
+     }
+    },
+    "required": [
+     "path"
+    ],
+    "title": "dxf3d_exportArguments",
+    "type": "object"
+   },
+   "name": "dxf3d_export"
+  },
+  {
+   "annotations": {
+    "destructiveHint": false,
+    "readOnlyHint": false
+   },
+   "description": "RF-30: the section in a DXF R12 at ``path``, closed, in the layer «SECTION»; spec 006, RF-24: and the\nsurfaces there are, in the layers «GROUND_SURFACE» (open) and «TRUNCATION_SURFACE» (open or closed).\n\nValues in internal units: kN, kPa, m, kN/m3, degrees.\n\nExample: {\"path\": \"{folder}/section.dxf\"}",
+   "inputSchema": {
+    "properties": {
+     "path": {
+      "description": "Path of the file (relative ones are taken from the working folder).",
+      "title": "Path",
+      "type": "string"
+     },
+     "project_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "The project, as project_new or project_open gave it («p1»); may be left out while only one project is open.",
+      "title": "Project Id"
+     }
+    },
+    "required": [
+     "path"
+    ],
+    "title": "dxf_exportArguments",
+    "type": "object"
+   },
+   "name": "dxf_export"
+  },
+  {
+   "annotations": {
+    "destructiveHint": false,
+    "readOnlyHint": false
+   },
+   "description": "RF-26–RF-29: the closed contour number ``contour`` (from 1; it may be left out when there is\nonly one) of the DXF at ``path`` as the section, in one step «Import DXF». Spec 006, RF-30: with\n``target`` «ground» or «truncation», the open chain number ``chain`` (from 1; it may be left out when\nthere is only one) or, for a truncation surface, a closed ``contour``, as that surface.\n\nValues in internal units: kN, kPa, m, kN/m3, degrees.\n\nExample: {\"project_id\": \"{other}\", \"path\": \"{folder}/section.dxf\"}",
+   "inputSchema": {
+    "properties": {
+     "chain": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "«chain»: see the description of the tool.",
+      "title": "Chain"
+     },
+     "compute": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Compute what is out of date after the change (true), or leave it for «compute» (false); left out: as the server or the window does.",
+      "title": "Compute"
+     },
+     "contour": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "«contour»: see the description of the tool.",
+      "title": "Contour"
+     },
+     "path": {
+      "description": "Path of the file (relative ones are taken from the working folder).",
+      "title": "Path",
+      "type": "string"
+     },
+     "project_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "The project, as project_new or project_open gave it («p1»); may be left out while only one project is open.",
+      "title": "Project Id"
+     },
+     "target": {
+      "default": "section",
+      "description": "«target»: see the description of the tool.",
+      "title": "Target",
+      "type": "string"
+     },
+     "tolerance": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Tolerance in metres (by default 1e-4 of the diagonal of the section).",
+      "title": "Tolerance"
+     },
+     "unit": {
+      "default": "m",
+      "description": "The unit of the drawing: mm, cm, m, in, ft.",
+      "title": "Unit",
+      "type": "string"
+     }
+    },
+    "required": [
+     "path"
+    ],
+    "title": "dxf_importArguments",
+    "type": "object"
+   },
+   "name": "dxf_import"
+  },
+  {
+   "annotations": {
+    "idempotentHint": true,
+    "readOnlyHint": true
+   },
+   "description": "RF-26–RF-29: what the DXF at ``path`` gives in ``unit``: each closed contour (its vertices, and\nwhether it makes a valid section and why not), the chains left open, the gap when nothing closed,\nwhat was not read, the unit its header proposes and the tolerance used to join ends.\n\nValues in internal units: kN, kPa, m, kN/m3, degrees.\n\nExample: {\"path\": \"{folder}/section.dxf\"}",
+   "inputSchema": {
+    "properties": {
+     "path": {
+      "description": "Path of the file (relative ones are taken from the working folder).",
+      "title": "Path",
+      "type": "string"
+     },
+     "tolerance": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Tolerance in metres (by default 1e-4 of the diagonal of the section).",
+      "title": "Tolerance"
+     },
+     "unit": {
+      "default": "m",
+      "description": "The unit of the drawing: mm, cm, m, in, ft.",
+      "title": "Unit",
+      "type": "string"
+     }
+    },
+    "required": [
+     "path"
+    ],
+    "title": "dxf_readArguments",
+    "type": "object"
+   },
+   "name": "dxf_read"
+  },
+  {
+   "annotations": {
+    "destructiveHint": false,
+    "readOnlyHint": false
+   },
+   "description": "RF-14: the truncation planes of the near and the far end, on or off and their distance from the face\n(metres, 0 or more); what is not given stays. One step «End truncation planes».\n\nValues in internal units: kN, kPa, m, kN/m3, degrees.\n\nExample: {\"near\": true, \"near_distance\": 2.0}",
+   "inputSchema": {
+    "properties": {
+     "compute": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Compute what is out of date after the change (true), or leave it for «compute» (false); left out: as the server or the window does.",
+      "title": "Compute"
+     },
+     "far": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Whether the truncation plane of the far end acts.",
+      "title": "Far"
+     },
+     "far_distance": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Distance of the far end plane from the face, metres (0 or more).",
+      "title": "Far Distance"
+     },
+     "near": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Whether the truncation plane of the near end acts.",
+      "title": "Near"
+     },
+     "near_distance": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Distance of the near end plane from the face, metres (0 or more).",
+      "title": "Near Distance"
+     },
+     "project_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "The project, as project_new or project_open gave it («p1»); may be left out while only one project is open.",
+      "title": "Project Id"
+     }
+    },
+    "title": "end_planes_setArguments",
+    "type": "object"
+   },
+   "name": "end_planes_set"
+  },
+  {
+   "annotations": {
+    "destructiveHint": false,
+    "readOnlyHint": false
+   },
+   "description": "RF-16: the shotcrete layers of the ends (the keys of their properties, in order) and their pressure\n(``applied``, ``magnitude`` kPa, ``active``; the fields given), in one step «End support».\n\nValues in internal units: kN, kPa, m, kN/m3, degrees.\n\nExample: {\"pressure\": {\"applied\": true, \"magnitude\": 50.0}}",
+   "inputSchema": {
+    "properties": {
+     "compute": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Compute what is out of date after the change (true), or leave it for «compute» (false); left out: as the server or the window does.",
+      "title": "Compute"
+     },
+     "pressure": {
+      "anyOf": [
+       {
+        "additionalProperties": true,
+        "type": "object"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "The pressure on the ends: {applied, magnitude (kPa), active}; those given change.",
+      "title": "Pressure"
+     },
+     "project_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "The project, as project_new or project_open gave it («p1»); may be left out while only one project is open.",
+      "title": "Project Id"
+     },
+     "shotcrete": {
+      "anyOf": [
+       {
+        "items": {
+         "type": "string"
+        },
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "end_support_set: the keys of the shotcrete properties of the end layers, in order; probabilistic_set: the random variables of the shotcrete properties, as probabilistic_get writes them.",
+      "title": "Shotcrete"
+     }
+    },
+    "title": "end_support_setArguments",
+    "type": "object"
+   },
+   "name": "end_support_set"
+  },
+  {
+   "annotations": {
+    "idempotentHint": true,
+    "readOnlyHint": true
+   },
+   "description": "The axis (trend, plunge in degrees), length, unit weights (kN/m³), seismic force and minimum size.\n\nValues in internal units: kN, kPa, m, kN/m3, degrees.\n\nExample: {}",
+   "inputSchema": {
+    "properties": {
+     "project_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "The project, as project_new or project_open gave it («p1»); may be left out while only one project is open.",
+      "title": "Project Id"
+     }
+    },
+    "title": "excavation_getArguments",
+    "type": "object"
+   },
+   "name": "excavation_get"
+  },
+  {
+   "annotations": {
+    "destructiveHint": false,
+    "readOnlyHint": false
+   },
+   "description": "RF-4, RF-26: change what is given, in one step. ``seismic`` and ``minimum_size`` are partial\n(``{\"on\": True, \"coefficient\": 0.1}``). In a vertical shaft the plunge cannot change (RF-8).\n\nValues in internal units: kN, kPa, m, kN/m3, degrees.\n\nExample: {\"rock_unit_weight\": 26.0}",
+   "inputSchema": {
+    "properties": {
+     "compute": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Compute what is out of date after the change (true), or leave it for «compute» (false); left out: as the server or the window does.",
+      "title": "Compute"
+     },
+     "length": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Length of the tunnel in metres (acts with length_on).",
+      "title": "Length"
+     },
+     "length_on": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Whether the length of the tunnel limits the wedges.",
+      "title": "Length On"
+     },
+     "minimum_size": {
+      "anyOf": [
+       {
+        "additionalProperties": true,
+        "type": "object"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "«minimum_size»: see the description of the tool.",
+      "title": "Minimum Size"
+     },
+     "plunge": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Plunge in degrees below the horizontal (−90 to 90).",
+      "title": "Plunge"
+     },
+     "project_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "The project, as project_new or project_open gave it («p1»); may be left out while only one project is open.",
+      "title": "Project Id"
+     },
+     "rock_unit_weight": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Unit weight of the rock, kN/m3.",
+      "title": "Rock Unit Weight"
+     },
+     "seismic": {
+      "anyOf": [
+       {
+        "additionalProperties": true,
+        "type": "object"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "«seismic»: see the description of the tool.",
+      "title": "Seismic"
+     },
+     "trend": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Trend in degrees from North (0 to 360).",
+      "title": "Trend"
+     },
+     "water_unit_weight": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Unit weight of the water, kN/m3.",
+      "title": "Water Unit Weight"
+     }
+    },
+    "title": "excavation_setArguments",
+    "type": "object"
+   },
+   "name": "excavation_set"
+  },
+  {
+   "annotations": {
+    "destructiveHint": false,
+    "readOnlyHint": false
+   },
+   "description": "RF-14: :func:`exchange_data` to a JSON file at ``path`` (UTF-8, indented by 2).\n\nValues in internal units: kN, kPa, m, kN/m3, degrees.\n\nExample: {\"path\": \"{folder}/exchange.json\"}",
+   "inputSchema": {
+    "properties": {
+     "path": {
+      "description": "Path of the file (relative ones are taken from the working folder).",
+      "title": "Path",
+      "type": "string"
+     },
+     "project_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "The project, as project_new or project_open gave it («p1»); may be left out while only one project is open.",
+      "title": "Project Id"
+     }
+    },
+    "required": [
+     "path"
+    ],
+    "title": "exchange_exportArguments",
+    "type": "object"
+   },
+   "name": "exchange_export"
+  },
+  {
+   "annotations": {
+    "idempotentHint": true,
+    "readOnlyHint": true
+   },
+   "description": "The failure mode filter and the joint code filter of the wedges.\n\nValues in internal units: kN, kPa, m, kN/m3, degrees.\n\nExample: {}",
+   "inputSchema": {
+    "properties": {
+     "project_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "The project, as project_new or project_open gave it («p1»); may be left out while only one project is open.",
+      "title": "Project Id"
+     }
+    },
+    "title": "filter_getArguments",
+    "type": "object"
+   },
+   "name": "filter_get"
+  },
+  {
+   "annotations": {
+    "destructiveHint": false,
+    "readOnlyHint": false
+   },
+   "description": "RF-12, RF-13: whether each filter is applied, the modes it allows (those named change: :data:`MODES`) and the\neight codes it allows, in one step «Failure mode filter».\n\nValues in internal units: kN, kPa, m, kN/m3, degrees.\n\nExample: {\"modes_on\": true, \"modes\": {\"falling\": false}}",
+   "inputSchema": {
+    "properties": {
+     "codes": {
+      "anyOf": [
+       {},
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Eight true/false, the codes 000 to 111 allowed.",
+      "title": "Codes"
+     },
+     "codes_on": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Whether the joint code filter is applied.",
+      "title": "Codes On"
+     },
+     "compute": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Compute what is out of date after the change (true), or leave it for «compute» (false); left out: as the server or the window does.",
+      "title": "Compute"
+     },
+     "modes": {
+      "anyOf": [
+       {
+        "additionalProperties": {
+         "type": "boolean"
+        },
+        "type": "object"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "The modes allowed by name (sliding_12, sliding_13, sliding_23, sliding_1, sliding_2, sliding_3, stable, falling, lifting): true or false.",
+      "title": "Modes"
+     },
+     "modes_on": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Whether the failure mode filter is applied.",
+      "title": "Modes On"
+     },
+     "project_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "The project, as project_new or project_open gave it («p1»); may be left out while only one project is open.",
+      "title": "Project Id"
+     }
+    },
+    "title": "filter_setArguments",
+    "type": "object"
+   },
+   "name": "filter_set"
+  },
+  {
+   "annotations": {
+    "destructiveHint": false,
+    "readOnlyHint": false
+   },
+   "description": "RF-17: the ground plane at the roof of a vertical shaft, on or off and its distance from the roof face\n(metres, 0 or more). It acts only in a shaft (spec 003). One step «End ground plane».\n\nValues in internal units: kN, kPa, m, kN/m3, degrees.\n\nExample: {\"on\": true, \"distance\": 1.0}",
+   "inputSchema": {
+    "properties": {
+     "compute": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Compute what is out of date after the change (true), or leave it for «compute» (false); left out: as the server or the window does.",
+      "title": "Compute"
+     },
+     "distance": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Distance from the roof face, metres (0 or more).",
+      "title": "Distance"
+     },
+     "on": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Whether it acts.",
+      "title": "On"
+     },
+     "project_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "The project, as project_new or project_open gave it («p1»); may be left out while only one project is open.",
+      "title": "Project Id"
+     }
+    },
+    "title": "ground_plane_setArguments",
+    "type": "object"
+   },
+   "name": "ground_plane_set"
+  },
+  {
+   "annotations": {
+    "idempotentHint": true,
+    "readOnlyHint": true
+   },
+   "description": "The names of the steps, oldest first, and where the project stands (0: before any).\n\nValues in internal units: kN, kPa, m, kN/m3, degrees.\n\nExample: {}",
+   "inputSchema": {
+    "properties": {
+     "project_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "The project, as project_new or project_open gave it («p1»); may be left out while only one project is open.",
+      "title": "Project Id"
+     }
+    },
+    "title": "historyArguments",
+    "type": "object"
+   },
+   "name": "history"
+  },
+  {
+   "annotations": {
+    "destructiveHint": false,
+    "readOnlyHint": false
+   },
+   "description": "Back or forward to the state after step ``index`` (0: as opened or created).\n\nValues in internal units: kN, kPa, m, kN/m3, degrees.\n\nExample: {\"index\": 1}",
+   "inputSchema": {
+    "properties": {
+     "compute": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Compute what is out of date after the change (true), or leave it for «compute» (false); left out: as the server or the window does.",
+      "title": "Compute"
+     },
+     "index": {
+      "description": "«index»: see the description of the tool.",
+      "title": "Index",
+      "type": "integer"
+     },
+     "project_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "The project, as project_new or project_open gave it («p1»); may be left out while only one project is open.",
+      "title": "Project Id"
+     }
+    },
+    "required": [
+     "index"
+    ],
+    "title": "history_go_toArguments",
+    "type": "object"
+   },
+   "name": "history_go_to"
+  },
+  {
+   "annotations": {
+    "destructiveHint": false,
+    "readOnlyHint": false
+   },
+   "description": "RF-31: ``excavation`` takes what ``excavation_set`` takes (``trend``, ``plunge``, ``length_on``,\n``length``, ``rock_unit_weight``, ``water_unit_weight``, ``seismic``, ``minimum_size``) and ``joints``\nwhat ``joints_set`` takes (``joints``, ``combination``, ``properties``); both in one step «Input data».\n\nValues in internal units: kN, kPa, m, kN/m3, degrees.\n\nExample: {\"excavation\": {\"rock_unit_weight\": 27.0}}",
+   "inputSchema": {
+    "properties": {
+     "compute": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Compute what is out of date after the change (true), or leave it for «compute» (false); left out: as the server or the window does.",
+      "title": "Compute"
+     },
+     "excavation": {
+      "anyOf": [
+       {
+        "additionalProperties": true,
+        "type": "object"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "«excavation»: see the description of the tool.",
+      "title": "Excavation"
+     },
+     "joints": {
+      "anyOf": [
+       {
+        "additionalProperties": true,
+        "type": "object"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "The joints, each {dip, dip_direction, property}, as joints_get writes them (the whole list).",
+      "title": "Joints"
+     },
+     "project_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "The project, as project_new or project_open gave it («p1»); may be left out while only one project is open.",
+      "title": "Project Id"
+     }
+    },
+    "title": "input_data_setArguments",
+    "type": "object"
+   },
+   "name": "input_data_set"
+  },
+  {
+   "annotations": {
+    "idempotentHint": false,
+    "readOnlyHint": false
+   },
+   "description": "RF-11: stop a job (its calculation stops; the results it had stay as they were). A job that ended stays as\nit ended.",
+   "inputSchema": {
+    "properties": {
+     "job_id": {
+      "description": "The job to stop («j1»).",
+      "title": "Job Id",
+      "type": "string"
+     }
+    },
+    "required": [
+     "job_id"
+    ],
+    "title": "job_cancelArguments",
+    "type": "object"
+   },
+   "name": "job_cancel"
+  },
+  {
+   "annotations": {
+    "idempotentHint": true,
+    "readOnlyHint": true
+   },
+   "description": "RF-11: the state of a job (running, done, failed, cancelled), its progress (done of total; null when the\nwindow computes it) and, when it ended, its result or its error.",
+   "inputSchema": {
+    "properties": {
+     "job_id": {
+      "description": "The job, as a long call gave it («j1»).",
+      "title": "Job Id",
+      "type": "string"
+     }
+    },
+    "required": [
+     "job_id"
+    ],
+    "title": "job_getArguments",
+    "type": "object"
+   },
+   "name": "job_get"
+  },
+  {
+   "annotations": {
+    "idempotentHint": true,
+    "readOnlyHint": true
+   },
+   "description": "RF-11: every job of this server with its state and progress.",
+   "inputSchema": {
+    "properties": {},
+    "title": "job_listArguments",
+    "type": "object"
+   },
+   "name": "job_list"
+  },
+  {
+   "annotations": {
+    "destructiveHint": false,
+    "readOnlyHint": false
+   },
+   "description": "Spec 011, RF-5: the dip and the dip direction of joint ``number`` (from 1), in one step «Joint orientation»\n(what the stereonet of the views changes); a bad value is refused by its path.\n\nValues in internal units: kN, kPa, m, kN/m3, degrees.\n\nExample: {\"number\": 4, \"dip\": 40.0, \"dip_direction\": 200.0}",
+   "inputSchema": {
+    "properties": {
+     "compute": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Compute what is out of date after the change (true), or leave it for «compute» (false); left out: as the server or the window does.",
+      "title": "Compute"
+     },
+     "dip": {
+      "description": "Dip in degrees (0 to 90).",
+      "title": "Dip",
+      "type": "number"
+     },
+     "dip_direction": {
+      "description": "Dip direction in degrees from North (0 to 360).",
+      "title": "Dip Direction",
+      "type": "number"
+     },
+     "number": {
+      "description": "The number of the item or the wedge, from 1 (the wedges 1 to 10, as the window names them).",
+      "title": "Number",
+      "type": "integer"
+     },
+     "project_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "The project, as project_new or project_open gave it («p1»); may be left out while only one project is open.",
+      "title": "Project Id"
+     }
+    },
+    "required": [
+     "number",
+     "dip",
+     "dip_direction"
+    ],
+    "title": "joint_orientation_setArguments",
+    "type": "object"
+   },
+   "name": "joint_orientation_set"
+  },
+  {
+   "annotations": {
+    "destructiveHint": false,
+    "readOnlyHint": false
+   },
+   "description": "RF-13: the combination ``step`` places after (1) or before (−1) the one in use, in lexicographic\norder and round, or the ``combination`` given, in one step «Joint combination». With three joints there\nis no other one to go to.\n\nValues in internal units: kN, kPa, m, kN/m3, degrees.\n\nExample: {\"step\": 1}",
+   "inputSchema": {
+    "properties": {
+     "combination": {
+      "anyOf": [
+       {
+        "items": {
+         "type": "integer"
+        },
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Three joint numbers from 1, e.g. [1, 2, 4].",
+      "title": "Combination"
+     },
+     "compute": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Compute what is out of date after the change (true), or leave it for «compute» (false); left out: as the server or the window does.",
+      "title": "Compute"
+     },
+     "project_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "The project, as project_new or project_open gave it («p1»); may be left out while only one project is open.",
+      "title": "Project Id"
+     },
+     "step": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "«step»: see the description of the tool.",
+      "title": "Step"
+     }
+    },
+    "title": "joints_combinationArguments",
+    "type": "object"
+   },
+   "name": "joints_combination"
+  },
+  {
+   "annotations": {
+    "idempotentHint": true,
+    "readOnlyHint": true
+   },
+   "description": "The joints (dip, dip direction in degrees, property), the combination and the joint properties.\n\nValues in internal units: kN, kPa, m, kN/m3, degrees.\n\nExample: {}",
+   "inputSchema": {
+    "properties": {
+     "project_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "The project, as project_new or project_open gave it («p1»); may be left out while only one project is open.",
+      "title": "Project Id"
+     }
+    },
+    "title": "joints_getArguments",
+    "type": "object"
+   },
+   "name": "joints_get"
+  },
+  {
+   "annotations": {
+    "destructiveHint": false,
+    "readOnlyHint": false
+   },
+   "description": "RF-27: import the ``kinds`` of planes of a file (``sets``, ``planes``, ``user_planes``) in one step\n«Import joints»: the sets by their mean (with the Terzaghi weights when ``weighted``), replacing the\njoints there are (the combination goes back to 1-2-3) or after them, and leaving out a plane equal to\nanother unless ``duplicates``. The joints take the first property. Spec 012, RF-4: with ``fisher``, each set takes its\nK of Fisher as its dispersion (the table goes to Fisher with K).\n\nValues in internal units: kN, kPa, m, kN/m3, degrees.\n\nExample: {\"project_id\": \"{other}\", \"path\": \"{folder}/joints.csv\", \"replace\": true}",
+   "inputSchema": {
+    "properties": {
+     "compute": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Compute what is out of date after the change (true), or leave it for «compute» (false); left out: as the server or the window does.",
+      "title": "Compute"
+     },
+     "duplicates": {
+      "default": false,
+      "description": "«duplicates»: see the description of the tool.",
+      "title": "Duplicates",
+      "type": "boolean"
+     },
+     "fisher": {
+      "default": false,
+      "description": "«fisher»: see the description of the tool.",
+      "title": "Fisher",
+      "type": "boolean"
+     },
+     "kinds": {
+      "default": [
+       "sets"
+      ],
+      "description": "«kinds»: see the description of the tool.",
+      "items": {
+       "type": "string"
+      },
+      "title": "Kinds",
+      "type": "array"
+     },
+     "path": {
+      "description": "Path of the file (relative ones are taken from the working folder).",
+      "title": "Path",
+      "type": "string"
+     },
+     "project_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "The project, as project_new or project_open gave it («p1»); may be left out while only one project is open.",
+      "title": "Project Id"
+     },
+     "replace": {
+      "default": false,
+      "description": "Replace the joints there are (else add after them).",
+      "title": "Replace",
+      "type": "boolean"
+     },
+     "weighted": {
+      "default": false,
+      "description": "«weighted»: see the description of the tool.",
+      "title": "Weighted",
+      "type": "boolean"
+     }
+    },
+    "required": [
+     "path"
+    ],
+    "title": "joints_importArguments",
+    "type": "object"
+   },
+   "name": "joints_import"
+  },
+  {
+   "annotations": {
+    "idempotentHint": true,
+    "readOnlyHint": true
+   },
+   "description": "What a file of joints holds, without touching any project: where it comes from, each set with its\nname, its poles and its mean plane (with the Terzaghi weights when ``weighted``), how many planes and\nwhich user planes, and the rows left out, the notices and what is not imported, with their reasons.\n\nValues in internal units: kN, kPa, m, kN/m3, degrees.\n\nExample: {\"path\": \"{folder}/joints.csv\"}",
+   "inputSchema": {
+    "properties": {
+     "path": {
+      "description": "Path of the file (relative ones are taken from the working folder).",
+      "title": "Path",
+      "type": "string"
+     },
+     "weighted": {
+      "default": false,
+      "description": "«weighted»: see the description of the tool.",
+      "title": "Weighted",
+      "type": "boolean"
+     }
+    },
+    "required": [
+     "path"
+    ],
+    "title": "joints_import_readArguments",
+    "type": "object"
+   },
+   "name": "joints_import_read"
+  },
+  {
+   "annotations": {
+    "destructiveHint": false,
+    "readOnlyHint": false
+   },
+   "description": "RF-31: change the joints, the combination or the properties, any of them, in one step «Joints».\nTaking away a property a joint uses is refused, naming the joints (RF-8). Spec 012, RF-4, RF-5: a joint may carry\nits ``dispersion``, ``dip_stats`` and ``dip_direction_stats`` and a property its ``distributions``, ``correlate``\nand ``correlation``; ``statistics`` is the method of the table (``{\"method\", \"fisher_option\"}``).\n\nValues in internal units: kN, kPa, m, kN/m3, degrees.\n\nExample: {\"joints\": [{\"dip\": 60.0, \"dip_direction\": 30.0, \"property\": \"rough\"}, {\"dip\": 60.0, \"dip_direction\": 150.0, \"property\": \"smooth\"}, {\"dip\": 60.0, \"dip_direction\": 270.0, \"property\": \"smooth\"}, {\"dip\": 35.0, \"dip_direction\": 200.0, \"property\": \"smooth\"}]}",
+   "inputSchema": {
+    "properties": {
+     "combination": {
+      "anyOf": [
+       {
+        "items": {
+         "type": "integer"
+        },
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Three joint numbers from 1, e.g. [1, 2, 4].",
+      "title": "Combination"
+     },
+     "compute": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Compute what is out of date after the change (true), or leave it for «compute» (false); left out: as the server or the window does.",
+      "title": "Compute"
+     },
+     "joints": {
+      "anyOf": [
+       {
+        "items": {
+         "additionalProperties": true,
+         "type": "object"
+        },
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "The joints, each {dip, dip_direction, property}, as joints_get writes them (the whole list).",
+      "title": "Joints"
+     },
+     "project_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "The project, as project_new or project_open gave it («p1»); may be left out while only one project is open.",
+      "title": "Project Id"
+     },
+     "properties": {
+      "anyOf": [
+       {
+        "items": {
+         "additionalProperties": true,
+         "type": "object"
+        },
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "The joint properties, each as joints_get writes them (key, name, model, parameters, waviness, water, continuity); the whole list.",
+      "title": "Properties"
+     },
+     "statistics": {
+      "anyOf": [
+       {
+        "additionalProperties": true,
+        "type": "object"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "«statistics»: see the description of the tool.",
+      "title": "Statistics"
+     }
+    },
+    "title": "joints_setArguments",
+    "type": "object"
+   },
+   "name": "joints_set"
+  },
+  {
+   "annotations": {
+    "idempotentHint": false,
+    "readOnlyHint": false
+   },
+   "description": "RF-7: the language of the messages from now on, and of the files batch_run, automation_run and the exports\nwrite; the keys and the values do not change.",
+   "inputSchema": {
+    "properties": {
+     "language": {
+      "description": "«en» English, «es» Spanish.",
+      "enum": [
+       "en",
+       "es"
+      ],
+      "title": "Language",
+      "type": "string"
+     }
+    },
+    "required": [
+     "language"
+    ],
+    "title": "language_setArguments",
+    "type": "object"
+   },
+   "name": "language_set"
+  },
+  {
+   "annotations": {
+    "destructiveHint": false,
+    "readOnlyHint": false
+   },
+   "description": "RF-19: the sweep computed and kept with the project (a cancelled one raises and keeps the previous result).\n\nValues in internal units: kN, kPa, m, kN/m3, degrees.\n\nExample: {\"workers\": 1}",
+   "inputSchema": {
+    "properties": {
+     "project_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "The project, as project_new or project_open gave it («p1»); may be left out while only one project is open.",
+      "title": "Project Id"
+     },
+     "workers": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Processes of the calculation (1: in this one; left out: as it decides).",
+      "title": "Workers"
+     }
+    },
+    "title": "orientation_computeArguments",
+    "type": "object"
+   },
+   "name": "orientation_compute"
+  },
+  {
+   "annotations": {
+    "idempotentHint": true,
+    "readOnlyHint": true
+   },
+   "description": "RF-6, RF-7, RF-20 (decisions 12, 13): every combination and orientation with the critical value of the datum,\nthen the ``following`` ones by value; and the note of a search the reference advises against.\n\nValues in internal units: kN, kPa, m, kN/m3, degrees.\n\nExample: {\"following\": 3}",
+   "inputSchema": {
+    "properties": {
+     "critical": {
+      "default": "minimum",
+      "description": "minimum or maximum.",
+      "title": "Critical",
+      "type": "string"
+     },
+     "datum": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "The datum (the docstring lists the choices).",
+      "title": "Datum"
+     },
+     "following": {
+      "default": 10,
+      "description": "How many orientations after the critical ones.",
+      "title": "Following",
+      "type": "integer"
+     },
+     "project_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "The project, as project_new or project_open gave it («p1»); may be left out while only one project is open.",
+      "title": "Project Id"
+     },
+     "wedges": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Which wedges: «all», «perimeter», «end» or a number.",
+      "title": "Wedges"
+     }
+    },
+    "title": "orientation_criticalArguments",
+    "type": "object"
+   },
+   "name": "orientation_critical"
+  },
+  {
+   "annotations": {
+    "destructiveHint": false,
+    "readOnlyHint": false
+   },
+   "description": "RF-7 (decision 27): the critical list (``what`` «list») or the grid of the plot («grid») to a CSV file in the\nunits of the project; spec 014, RF-16: a spreadsheet with the same rows when ``path`` ends in .xlsx.\n\nValues in internal units: kN, kPa, m, kN/m3, degrees.\n\nExample: {\"path\": \"{folder}/orientations.csv\"}",
+   "inputSchema": {
+    "properties": {
+     "combine": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "How the combinations of joints are combined: worst, best or mean.",
+      "title": "Combine"
+     },
+     "critical": {
+      "default": "minimum",
+      "description": "minimum or maximum.",
+      "title": "Critical",
+      "type": "string"
+     },
+     "datum": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "The datum (the docstring lists the choices).",
+      "title": "Datum"
+     },
+     "following": {
+      "default": 10,
+      "description": "How many orientations after the critical ones.",
+      "title": "Following",
+      "type": "integer"
+     },
+     "path": {
+      "description": "Path of the file (relative ones are taken from the working folder).",
+      "title": "Path",
+      "type": "string"
+     },
+     "project_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "The project, as project_new or project_open gave it («p1»); may be left out while only one project is open.",
+      "title": "Project Id"
+     },
+     "wedges": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Which wedges: «all», «perimeter», «end» or a number.",
+      "title": "Wedges"
+     },
+     "what": {
+      "default": "list",
+      "description": "«what»: see the description of the tool.",
+      "title": "What",
+      "type": "string"
+     }
+    },
+    "required": [
+     "path"
+    ],
+    "title": "orientation_exportArguments",
+    "type": "object"
+   },
+   "name": "orientation_export"
+  },
+  {
+   "annotations": {
+    "idempotentHint": true,
+    "readOnlyHint": true
+   },
+   "description": "The settings, the data, the size of the sweep (and its estimate with ``estimate``: ``one``, the seconds of one\ncalculation already timed, saves timing it again) and the state of the result. With ``settings`` (as\n``orientation_set`` takes them), what those would give, without changing the project (a dialog that estimates as\nthe user writes).\n\nValues in internal units: kN, kPa, m, kN/m3, degrees.\n\nExample: {}",
+   "inputSchema": {
+    "properties": {
+     "estimate": {
+      "default": false,
+      "description": "«estimate»: see the description of the tool.",
+      "title": "Estimate",
+      "type": "boolean"
+     },
+     "one": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "«one»: see the description of the tool.",
+      "title": "One"
+     },
+     "project_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "The project, as project_new or project_open gave it («p1»); may be left out while only one project is open.",
+      "title": "Project Id"
+     },
+     "settings": {
+      "anyOf": [
+       {
+        "additionalProperties": true,
+        "type": "object"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "«settings»: see the description of the tool.",
+      "title": "Settings"
+     }
+    },
+    "title": "orientation_getArguments",
+    "type": "object"
+   },
+   "name": "orientation_get"
+  },
+  {
+   "annotations": {
+    "idempotentHint": true,
+    "readOnlyHint": true
+   },
+   "description": "RF-11 to RF-16, RF-4: the datum (RF-16: the largest pressure by default) in every orientation (T × P) taken among\nthe combinations as ``combine`` says (the settings' by default; decision 11), the combination of each value, the\naxis of the model, the least and the largest values with their orientation, and what to say.\n\nValues in internal units: kN, kPa, m, kN/m3, degrees.\n\nExample: {}",
+   "inputSchema": {
+    "properties": {
+     "combine": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "How the combinations of joints are combined: worst, best or mean.",
+      "title": "Combine"
+     },
+     "datum": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "The datum (the docstring lists the choices).",
+      "title": "Datum"
+     },
+     "project_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "The project, as project_new or project_open gave it («p1»); may be left out while only one project is open.",
+      "title": "Project Id"
+     },
+     "wedges": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Which wedges: «all», «perimeter», «end» or a number.",
+      "title": "Wedges"
+     }
+    },
+    "title": "orientation_plotArguments",
+    "type": "object"
+   },
+   "name": "orientation_plot"
+  },
+  {
+   "annotations": {
+    "destructiveHint": false,
+    "readOnlyHint": false
+   },
+   "description": "RF-3, RF-4, RF-17, RF-18: what is given changed, in one step «Tunnel orientation settings» (``trend`` and\n``plunge`` are partial: ``{\"intervals\": 18}``; ``user_data`` and ``trace`` replace the lists).\n\nValues in internal units: kN, kPa, m, kN/m3, degrees.\n\nExample: {\"trend\": {\"intervals\": 4}, \"plunge\": {\"intervals\": 2}}",
+   "inputSchema": {
+    "properties": {
+     "all_combinations": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Use every combination of three joints, not only the one in use.",
+      "title": "All Combinations"
+     },
+     "axis": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "What the sweep varies: trend_plunge, trend or plunge.",
+      "title": "Axis"
+     },
+     "combine": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "How the combinations of joints are combined: worst, best or mean.",
+      "title": "Combine"
+     },
+     "plunge": {
+      "anyOf": [
+       {
+        "additionalProperties": true,
+        "type": "object"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Plunge in degrees below the horizontal (−90 to 90).",
+      "title": "Plunge"
+     },
+     "project_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "The project, as project_new or project_open gave it («p1»); may be left out while only one project is open.",
+      "title": "Project Id"
+     },
+     "trace": {
+      "anyOf": [
+       {
+        "items": {
+         "additionalProperties": true,
+         "type": "object"
+        },
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "«trace»: see the description of the tool.",
+      "title": "Trace"
+     },
+     "trend": {
+      "anyOf": [
+       {
+        "additionalProperties": true,
+        "type": "object"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Trend in degrees from North (0 to 360).",
+      "title": "Trend"
+     },
+     "user_data": {
+      "anyOf": [
+       {
+        "items": {
+         "additionalProperties": true,
+         "type": "object"
+        },
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "«user_data»: see the description of the tool.",
+      "title": "User Data"
+     },
+     "wedges": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Which wedges: «all», «perimeter», «end» or a number.",
+      "title": "Wedges"
+     }
+    },
+    "title": "orientation_setArguments",
+    "type": "object"
+   },
+   "name": "orientation_set"
+  },
+  {
+   "annotations": {
+    "destructiveHint": false,
+    "readOnlyHint": false
+   },
+   "description": "RF-8: the orientation (and the combination, when given) in the model in one step «Use orientation» (in a shaft\nthe plunge stays: its calculation takes 90°).\n\nValues in internal units: kN, kPa, m, kN/m3, degrees.\n\nExample: {\"trend\": 50.0}",
+   "inputSchema": {
+    "properties": {
+     "combination": {
+      "anyOf": [
+       {
+        "items": {
+         "type": "integer"
+        },
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Three joint numbers from 1, e.g. [1, 2, 4].",
+      "title": "Combination"
+     },
+     "compute": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Compute what is out of date after the change (true), or leave it for «compute» (false); left out: as the server or the window does.",
+      "title": "Compute"
+     },
+     "plunge": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Plunge in degrees below the horizontal (−90 to 90).",
+      "title": "Plunge"
+     },
+     "project_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "The project, as project_new or project_open gave it («p1»); may be left out while only one project is open.",
+      "title": "Project Id"
+     },
+     "trend": {
+      "description": "Trend in degrees from North (0 to 360).",
+      "title": "Trend",
+      "type": "number"
+     }
+    },
+    "required": [
+     "trend"
+    ],
+    "title": "orientation_useArguments",
+    "type": "object"
+   },
+   "name": "orientation_use"
+  },
+  {
+   "annotations": {
+    "destructiveHint": false,
+    "readOnlyHint": false
+   },
+   "description": "RF-24: write the CSV of ``what`` («samples» or «view») to ``path``; spec 014, RF-16: a spreadsheet with the same\nrows when ``path`` ends in .xlsx.\n\nValues in internal units: kN, kPa, m, kN/m3, degrees.\n\nExample: {\"path\": \"{folder}/samples.csv\"}",
+   "inputSchema": {
+    "properties": {
+     "datum": {
+      "default": "pressure",
+      "description": "The datum (the docstring lists the choices).",
+      "title": "Datum",
+      "type": "string"
+     },
+     "path": {
+      "description": "Path of the file (relative ones are taken from the working folder).",
+      "title": "Path",
+      "type": "string"
+     },
+     "percentile": {
+      "default": 100.0,
+      "description": "Percentile of the value (0 to 100).",
+      "title": "Percentile",
+      "type": "number"
+     },
+     "project_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "The project, as project_new or project_open gave it («p1»); may be left out while only one project is open.",
+      "title": "Project Id"
+     },
+     "what": {
+      "default": "samples",
+      "description": "«what»: see the description of the tool.",
+      "title": "What",
+      "type": "string"
+     }
+    },
+    "required": [
+     "path"
+    ],
+    "title": "probabilistic_exportArguments",
+    "type": "object"
+   },
+   "name": "probabilistic_export"
+  },
+  {
+   "annotations": {
+    "idempotentHint": true,
+    "readOnlyHint": true
+   },
+   "description": "The probabilistic analysis: its type, sampling, seed and the random variables of bolts, shotcrete and stress.\n\nValues in internal units: kN, kPa, m, kN/m3, degrees.\n\nExample: {}",
+   "inputSchema": {
+    "properties": {
+     "project_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "The project, as project_new or project_open gave it («p1»); may be left out while only one project is open.",
+      "title": "Project Id"
+     }
+    },
+    "title": "probabilistic_getArguments",
+    "type": "object"
+   },
+   "name": "probabilistic_get"
+  },
+  {
+   "annotations": {
+    "destructiveHint": false,
+    "readOnlyHint": false
+   },
+   "description": "RF-19 (decision 26): a new project, deterministic and without distributions, with the values of ``sample``.\n\nValues in internal units: kN, kPa, m, kN/m3, degrees.\n\nExample: {\"sample\": 0}",
+   "inputSchema": {
+    "properties": {
+     "compute": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Compute what is out of date after the change (true), or leave it for «compute» (false); left out: as the server or the window does.",
+      "title": "Compute"
+     },
+     "project_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "The project, as project_new or project_open gave it («p1»); may be left out while only one project is open.",
+      "title": "Project Id"
+     },
+     "sample": {
+      "description": "«sample»: see the description of the tool.",
+      "title": "Sample",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "sample"
+    ],
+    "title": "probabilistic_modelArguments",
+    "type": "object"
+   },
+   "name": "probabilistic_model"
+  },
+  {
+   "annotations": {
+    "idempotentHint": true,
+    "readOnlyHint": true
+   },
+   "description": "RF-18: the sample nearest a point of a chart of ``datum`` (or ``column``) in a place; with ``y``, of a scatter.\n\nValues in internal units: kN, kPa, m, kN/m3, degrees.\n\nExample: {\"value\": 0.0, \"datum\": \"pressure\", \"segments\": [9]}",
+   "inputSchema": {
+    "properties": {
+     "column": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "«column»: see the description of the tool.",
+      "title": "Column"
+     },
+     "datum": {
+      "default": "pressure",
+      "description": "The datum (the docstring lists the choices).",
+      "title": "Datum",
+      "type": "string"
+     },
+     "end": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "An end wedge: «near» or «far».",
+      "title": "End"
+     },
+     "project_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "The project, as project_new or project_open gave it («p1»); may be left out while only one project is open.",
+      "title": "Project Id"
+     },
+     "segments": {
+      "anyOf": [
+       {},
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Numbers of segments of the section (from 1).",
+      "title": "Segments"
+     },
+     "value": {
+      "description": "The value of the chart picked (the datum's units).",
+      "title": "Value",
+      "type": "number"
+     },
+     "x_scale": {
+      "default": 1.0,
+      "description": "Width of the chart in the units of x (to measure the distance on the screen).",
+      "title": "X Scale",
+      "type": "number"
+     },
+     "y": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "y in metres in the plane of the section (probabilistic_scatter, probabilistic_nearest: the datum or input column of the y axis).",
+      "title": "Y"
+     },
+     "y_scale": {
+      "default": 1.0,
+      "description": "Height of the chart in the units of y.",
+      "title": "Y Scale",
+      "type": "number"
+     },
+     "y_value": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "The y of the point picked of a scatter.",
+      "title": "Y Value"
+     }
+    },
+    "required": [
+     "value"
+    ],
+    "title": "probabilistic_nearestArguments",
+    "type": "object"
+   },
+   "name": "probabilistic_nearest"
+  },
+  {
+   "annotations": {
+    "idempotentHint": true,
+    "readOnlyHint": true
+   },
+   "description": "RF-16, RF-18 (decision 25): the wedges of ``sample`` (from 0), computed again from its project as in the\ncalculation, with its input values and its combination.\n\nValues in internal units: kN, kPa, m, kN/m3, degrees.\n\nExample: {\"sample\": 0}",
+   "inputSchema": {
+    "properties": {
+     "project_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "The project, as project_new or project_open gave it («p1»); may be left out while only one project is open.",
+      "title": "Project Id"
+     },
+     "sample": {
+      "description": "«sample»: see the description of the tool.",
+      "title": "Sample",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "sample"
+    ],
+    "title": "probabilistic_sampleArguments",
+    "type": "object"
+   },
+   "name": "probabilistic_sample"
+  },
+  {
+   "annotations": {
+    "idempotentHint": true,
+    "readOnlyHint": true
+   },
+   "description": "RF-22: two data (each a datum of the place or an input column, by name) of the samples valid in the place, with\nthe failed ones, the correlation and the regression line.\n\nValues in internal units: kN, kPa, m, kN/m3, degrees.\n\nExample: {\"x\": \"property:rough:friction_angle\", \"y\": \"fs\", \"segments\": [2]}",
+   "inputSchema": {
+    "properties": {
+     "end": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "An end wedge: «near» or «far».",
+      "title": "End"
+     },
+     "project_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "The project, as project_new or project_open gave it («p1»); may be left out while only one project is open.",
+      "title": "Project Id"
+     },
+     "segments": {
+      "anyOf": [
+       {},
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Numbers of segments of the section (from 1).",
+      "title": "Segments"
+     },
+     "x": {
+      "description": "x in metres in the plane of the section (probabilistic_scatter: the datum or input column of the x axis).",
+      "title": "X",
+      "type": "string"
+     },
+     "y": {
+      "description": "y in metres in the plane of the section (probabilistic_scatter, probabilistic_nearest: the datum or input column of the y axis).",
+      "title": "Y",
+      "type": "string"
+     }
+    },
+    "required": [
+     "x",
+     "y"
+    ],
+    "title": "probabilistic_scatterArguments",
+    "type": "object"
+   },
+   "name": "probabilistic_scatter"
+  },
+  {
+   "annotations": {
+    "destructiveHint": false,
+    "readOnlyHint": false
+   },
+   "description": "RF-1 to RF-3, RF-6, RF-7, RF-11, RF-12: what is given changed, in one step «Probabilistic settings».\n\nValues in internal units: kN, kPa, m, kN/m3, degrees.\n\nExample: {\"type\": \"probabilistic\", \"samples\": 40, \"seed\": 7}",
+   "inputSchema": {
+    "properties": {
+     "all_combinations": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Use every combination of three joints, not only the one in use.",
+      "title": "All Combinations"
+     },
+     "bolts": {
+      "anyOf": [
+       {
+        "additionalProperties": true,
+        "type": "object"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "probabilistic_set: the random variables of the bolt properties, as probabilistic_get writes them; dxf3d_export: the bolts written («crossing», «all», «none»).",
+      "title": "Bolts"
+     },
+     "compute": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Compute what is out of date after the change (true), or leave it for «compute» (false); left out: as the server or the window does.",
+      "title": "Compute"
+     },
+     "location_scaling": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Scale each sample's wedges by where they lie along the tunnel.",
+      "title": "Location Scaling"
+     },
+     "method": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "water_grid_set: the interpolation (thin_plate_spline, local_thin_plate_spline, chugh, modified_chugh, delaunay, inverse_distance, linear_by_elevation); probabilistic_set: latin_hypercube or monte_carlo.",
+      "title": "Method"
+     },
+     "project_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "The project, as project_new or project_open gave it («p1»); may be left out while only one project is open.",
+      "title": "Project Id"
+     },
+     "random_bolt_offset": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Offset the bolt pattern at random in each sample.",
+      "title": "Random Bolt Offset"
+     },
+     "random_seed": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "A seed from the clock each time (the results do not repeat).",
+      "title": "Random Seed"
+     },
+     "samples": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Number of samples of the probabilistic analysis.",
+      "title": "Samples"
+     },
+     "seed": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Seed of the random numbers (with random_seed false the results repeat).",
+      "title": "Seed"
+     },
+     "shotcrete": {
+      "anyOf": [
+       {
+        "additionalProperties": true,
+        "type": "object"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "end_support_set: the keys of the shotcrete properties of the end layers, in order; probabilistic_set: the random variables of the shotcrete properties, as probabilistic_get writes them.",
+      "title": "Shotcrete"
+     },
+     "stress": {
+      "anyOf": [
+       {
+        "additionalProperties": true,
+        "type": "object"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "The random variables of the field stress, as probabilistic_get writes them.",
+      "title": "Stress"
+     },
+     "type": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "stress_set: «constant» or «gravitational»; probabilistic_set: «deterministic» or «probabilistic».",
+      "title": "Type"
+     }
+    },
+    "title": "probabilistic_setArguments",
+    "type": "object"
+   },
+   "name": "probabilistic_set"
+  },
+  {
+   "annotations": {
+    "idempotentHint": true,
+    "readOnlyHint": true
+   },
+   "description": "RF-20 to RF-23: the values of ``datum`` in a place (``segments`` or ``end``), or of the input ``column``, per\nsample (NaN without a value), which samples are valid there and which fail, the statistics with the ones left out,\nthe histogram (``bins``) with the failed counts, the best fit (``fit``, a result) or the density of the input\n(``input_distribution``, a scalar input), the cumulative, and ``notes``: why there are no bars (a range that cannot\nbe divided into intervals) or no fit (a constant variable; spec 012, decisions 41 and 42).\n\nValues in internal units: kN, kPa, m, kN/m3, degrees.\n\nExample: {\"datum\": \"pressure\", \"segments\": [9], \"bins\": 10}",
+   "inputSchema": {
+    "properties": {
+     "bins": {
+      "default": 30,
+      "description": "«bins»: see the description of the tool.",
+      "title": "Bins",
+      "type": "integer"
+     },
+     "column": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "«column»: see the description of the tool.",
+      "title": "Column"
+     },
+     "datum": {
+      "default": "pressure",
+      "description": "The datum (the docstring lists the choices).",
+      "title": "Datum",
+      "type": "string"
+     },
+     "end": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "An end wedge: «near» or «far».",
+      "title": "End"
+     },
+     "fit": {
+      "default": false,
+      "description": "«fit»: see the description of the tool.",
+      "title": "Fit",
+      "type": "boolean"
+     },
+     "input_distribution": {
+      "default": false,
+      "description": "«input_distribution»: see the description of the tool.",
+      "title": "Input Distribution",
+      "type": "boolean"
+     },
+     "project_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "The project, as project_new or project_open gave it («p1»); may be left out while only one project is open.",
+      "title": "Project Id"
+     },
+     "segments": {
+      "anyOf": [
+       {},
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Numbers of segments of the section (from 1).",
+      "title": "Segments"
+     }
+    },
+    "title": "probabilistic_valuesArguments",
+    "type": "object"
+   },
+   "name": "probabilistic_values"
+  },
+  {
+   "annotations": {
+    "destructiveHint": false,
+    "readOnlyHint": false
+   },
+   "description": "Spec 012, RF-15: the options of the probability view named (``values``, ``size_mode``, ``size``, ``outward``,\n``fill``, ``hatch``, ``colour``) in one step «Probability display options»; they change no result.\n\nValues in internal units: kN, kPa, m, kN/m3, degrees.\n\nExample: {\"fill\": true}",
+   "inputSchema": {
+    "properties": {
+     "options": {
+      "anyOf": [
+       {
+        "additionalProperties": true,
+        "type": "object"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "The options named and their values, as views_get writes them.",
+      "title": "Options"
+     },
+     "project_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "The project, as project_new or project_open gave it («p1»); may be left out while only one project is open.",
+      "title": "Project Id"
+     }
+    },
+    "title": "probability_display_setArguments",
+    "type": "object"
+   },
+   "name": "probability_display_set"
+  },
+  {
+   "annotations": {
+    "idempotentHint": true,
+    "readOnlyHint": true
+   },
+   "description": "RF-10, RF-14, RF-16: each segment and each end wedge at ``percentile``: its samples, valid ones, failed ones,\nprobabilities and the value of ``datum`` with its sample.\n\nValues in internal units: kN, kPa, m, kN/m3, degrees.\n\nExample: {}",
+   "inputSchema": {
+    "properties": {
+     "datum": {
+      "default": "pressure",
+      "description": "The datum (the docstring lists the choices).",
+      "title": "Datum",
+      "type": "string"
+     },
+     "percentile": {
+      "default": 100.0,
+      "description": "Percentile of the value (0 to 100).",
+      "title": "Percentile",
+      "type": "number"
+     },
+     "project_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "The project, as project_new or project_open gave it («p1»); may be left out while only one project is open.",
+      "title": "Project Id"
+     }
+    },
+    "title": "probability_viewArguments",
+    "type": "object"
+   },
+   "name": "probability_view"
+  },
+  {
+   "annotations": {
+    "destructiveHint": true,
+    "readOnlyHint": false
+   },
+   "description": "RF-15: a project with unsaved changes is closed only when they are discarded.\n\nValues in internal units: kN, kPa, m, kN/m3, degrees.\n\nExample: {\"project_id\": \"{other}\", \"discard\": true}",
+   "inputSchema": {
+    "properties": {
+     "discard": {
+      "default": false,
+      "description": "Close even with unsaved changes (they are lost).",
+      "title": "Discard",
+      "type": "boolean"
+     },
+     "project_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "The project, as project_new or project_open gave it («p1»); may be left out while only one project is open.",
+      "title": "Project Id"
+     }
+    },
+    "title": "project_closeArguments",
+    "type": "object"
+   },
+   "name": "project_close"
+  },
+  {
+   "annotations": {
+    "idempotentHint": true,
+    "readOnlyHint": true
+   },
+   "description": "Spec 015, RF-1: the open projects: their id, file, whether they changed since saved and their units.\n\nValues in internal units: kN, kPa, m, kN/m3, degrees.\n\nExample: {}",
+   "inputSchema": {
+    "properties": {},
+    "title": "project_listArguments",
+    "type": "object"
+   },
+   "name": "project_list"
+  },
+  {
+   "annotations": {
+    "destructiveHint": false,
+    "readOnlyHint": false
+   },
+   "description": "RF-5: the default project (with the settings the user made the default, RF-26).\n\nValues in internal units: kN, kPa, m, kN/m3, degrees.\n\nExample: {}",
+   "inputSchema": {
+    "properties": {
+     "compute": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Compute what is out of date after the change (true), or leave it for «compute» (false); left out: as the server or the window does.",
+      "title": "Compute"
+     },
+     "defaults": {
+      "anyOf": [
+       {
+        "additionalProperties": true,
+        "type": "object"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "The user's default settings (as the window keeps them); left out: those of the program.",
+      "title": "Defaults"
+     }
+    },
+    "title": "project_newArguments",
+    "type": "object"
+   },
+   "name": "project_new"
+  },
+  {
+   "annotations": {
+    "destructiveHint": false,
+    "readOnlyHint": false
+   },
+   "description": "RF-8, RF-9, RF-12, RF-13: open a file; one already open is not opened twice.\n\nValues in internal units: kN, kPa, m, kN/m3, degrees.\n\nExample: {\"path\": \"{folder}/project.ogrib\"}",
+   "inputSchema": {
+    "properties": {
+     "compute": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Compute what is out of date after the change (true), or leave it for «compute» (false); left out: as the server or the window does.",
+      "title": "Compute"
+     },
+     "path": {
+      "description": "Path of the file (relative ones are taken from the working folder).",
+      "title": "Path",
+      "type": "string"
+     }
+    },
+    "required": [
+     "path"
+    ],
+    "title": "project_openArguments",
+    "type": "object"
+   },
+   "name": "project_open"
+  },
+  {
+   "annotations": {
+    "destructiveHint": false,
+    "readOnlyHint": false
+   },
+   "description": "RF-6, RF-10, RF-11: save atomically; a file changed on disk since it was read or written is\nnot overwritten unless asked.\n\nValues in internal units: kN, kPa, m, kN/m3, degrees.\n\nExample: {\"path\": \"{folder}/project.ogrib\"}",
+   "inputSchema": {
+    "properties": {
+     "overwrite": {
+      "default": false,
+      "description": "Overwrite a file changed on disk since it was read or written.",
+      "title": "Overwrite",
+      "type": "boolean"
+     },
+     "path": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Path of the file (relative ones are taken from the working folder).",
+      "title": "Path"
+     },
+     "project_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "The project, as project_new or project_open gave it («p1»); may be left out while only one project is open.",
+      "title": "Project Id"
+     }
+    },
+    "title": "project_saveArguments",
+    "type": "object"
+   },
+   "name": "project_save"
+  },
+  {
+   "annotations": {
+    "idempotentHint": true,
+    "readOnlyHint": true
+   },
+   "description": "What a project is now: its file, whether it changed, its units, its analyses and the state of\neach result, and what undo and redo would do.\n\nValues in internal units: kN, kPa, m, kN/m3, degrees.\n\nExample: {}",
+   "inputSchema": {
+    "properties": {
+     "project_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "The project, as project_new or project_open gave it («p1»); may be left out while only one project is open.",
+      "title": "Project Id"
+     }
+    },
+    "title": "project_summaryArguments",
+    "type": "object"
+   },
+   "name": "project_summary"
+  },
+  {
+   "annotations": {
+    "idempotentHint": true,
+    "readOnlyHint": true
+   },
+   "description": "Whether a file would open, and why not, without opening it.\n\nValues in internal units: kN, kPa, m, kN/m3, degrees.\n\nExample: {\"path\": \"{folder}/project.ogrib\"}",
+   "inputSchema": {
+    "properties": {
+     "path": {
+      "description": "Path of the file (relative ones are taken from the working folder).",
+      "title": "Path",
+      "type": "string"
+     }
+    },
+    "required": [
+     "path"
+    ],
+    "title": "project_validateArguments",
+    "type": "object"
+   },
+   "name": "project_validate"
+  },
+  {
+   "annotations": {
+    "destructiveHint": false,
+    "readOnlyHint": false
+   },
+   "description": "Redo the step undone last (the window's Ctrl+Y).\n\nValues in internal units: kN, kPa, m, kN/m3, degrees.\n\nExample: {}",
+   "inputSchema": {
+    "properties": {
+     "compute": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Compute what is out of date after the change (true), or leave it for «compute» (false); left out: as the server or the window does.",
+      "title": "Compute"
+     },
+     "project_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "The project, as project_new or project_open gave it («p1»); may be left out while only one project is open.",
+      "title": "Project Id"
+     }
+    },
+    "title": "redoArguments",
+    "type": "object"
+   },
+   "name": "redo"
+  },
+  {
+   "annotations": {
+    "destructiveHint": false,
+    "readOnlyHint": false
+   },
+   "description": "RF-1 to RF-9: the report of the project in ``format`` («html» or «text»), in English unless the window gives\nits translator ``tr``; written to ``path`` when one is given (atomically: decision 24). ``compute``: a result out\nof date is computed first, as ``wedges_get`` does (decision 25). ``options`` go to the builder (the window gives\nthe colours of the wedges, the sample picked and the images); ``dark``: the HTML in the colours of a dark theme,\nfor the view of the report on the screen (decision 13: what is saved is always light).\n\nValues in internal units: kN, kPa, m, kN/m3, degrees.\n\nExample: {\"format\": \"text\", \"path\": \"{folder}/report.txt\"}",
+   "inputSchema": {
+    "properties": {
+     "compute": {
+      "default": true,
+      "description": "Compute what is out of date after the change (true), or leave it for «compute» (false); left out: as the server or the window does.",
+      "title": "Compute",
+      "type": "boolean"
+     },
+     "dark": {
+      "default": false,
+      "description": "«dark»: see the description of the tool.",
+      "title": "Dark",
+      "type": "boolean"
+     },
+     "format": {
+      "default": "html",
+      "description": "«format»: see the description of the tool.",
+      "title": "Format",
+      "type": "string"
+     },
+     "path": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Path of the file (relative ones are taken from the working folder).",
+      "title": "Path"
+     },
+     "project_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "The project, as project_new or project_open gave it («p1»); may be left out while only one project is open.",
+      "title": "Project Id"
+     }
+    },
+    "title": "report_generateArguments",
+    "type": "object"
+   },
+   "name": "report_generate"
+  },
+  {
+   "annotations": {
+    "idempotentHint": true,
+    "readOnlyHint": true
+   },
+   "description": "RF-4, RF-7: what the report shows, what it can show, and the headings the project does not use (RF-3).\n\nValues in internal units: kN, kPa, m, kN/m3, degrees.\n\nExample: {}",
+   "inputSchema": {
+    "properties": {
+     "project_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "The project, as project_new or project_open gave it («p1»); may be left out while only one project is open.",
+      "title": "Project Id"
+     }
+    },
+    "title": "report_getArguments",
+    "type": "object"
+   },
+   "name": "report_get"
+  },
+  {
+   "annotations": {
+    "destructiveHint": false,
+    "readOnlyHint": false
+   },
+   "description": "RF-4, RF-7: the headings shown, the data of the table of the wedges and the views drawn that are given, in one\nstep «Report settings»; a key that does not exist is refused by its path and nothing changes.\n\nValues in internal units: kN, kPa, m, kN/m3, degrees.\n\nExample: {\"fields\": [\"fs\", \"weight\", \"required_pressure\"]}",
+   "inputSchema": {
+    "properties": {
+     "fields": {
+      "anyOf": [
+       {
+        "items": {
+         "type": "string"
+        },
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "The data of the wedges, by key (fs, weight, required_pressure, mode, apex_height…).",
+      "title": "Fields"
+     },
+     "headings": {
+      "anyOf": [
+       {
+        "items": {
+         "type": "string"
+        },
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "The headings of the report shown, by key (report_get lists them).",
+      "title": "Headings"
+     },
+     "images": {
+      "anyOf": [
+       {
+        "items": {
+         "type": "string"
+        },
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "The views drawn in the report, by key (report_get lists them).",
+      "title": "Images"
+     },
+     "project_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "The project, as project_new or project_open gave it («p1»); may be left out while only one project is open.",
+      "title": "Project Id"
+     }
+    },
+    "title": "report_setArguments",
+    "type": "object"
+   },
+   "name": "report_set"
+  },
+  {
+   "annotations": {
+    "idempotentHint": true,
+    "readOnlyHint": true
+   },
+   "description": "RF-3 to RF-5, RF-8: the limits, the current values and, per wedge, its factor and what scaled it.\n\nValues in internal units: kN, kPa, m, kN/m3, degrees.\n\nExample: {}",
+   "inputSchema": {
+    "properties": {
+     "compute": {
+      "default": true,
+      "description": "Compute what is out of date after the change (true), or leave it for «compute» (false); left out: as the server or the window does.",
+      "title": "Compute",
+      "type": "boolean"
+     },
+     "project_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "The project, as project_new or project_open gave it («p1»); may be left out while only one project is open.",
+      "title": "Project Id"
+     }
+    },
+    "title": "scaling_getArguments",
+    "type": "object"
+   },
+   "name": "scaling_get"
+  },
+  {
+   "annotations": {
+    "destructiveHint": false,
+    "readOnlyHint": false
+   },
+   "description": "RF-9: every limit of «Scale Wedges» unticked (of all the wedges and of each; the values kept), in one step\n«Maximize wedges». The continuity of the joints and the length of the tunnel stay.\n\nValues in internal units: kN, kPa, m, kN/m3, degrees.\n\nExample: {}",
+   "inputSchema": {
+    "properties": {
+     "compute": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Compute what is out of date after the change (true), or leave it for «compute» (false); left out: as the server or the window does.",
+      "title": "Compute"
+     },
+     "project_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "The project, as project_new or project_open gave it («p1»); may be left out while only one project is open.",
+      "title": "Project Id"
+     }
+    },
+    "title": "scaling_maximizeArguments",
+    "type": "object"
+   },
+   "name": "scaling_maximize"
+  },
+  {
+   "annotations": {
+    "destructiveHint": false,
+    "readOnlyHint": false
+   },
+   "description": "RF-4, RF-6: the limits of all the wedges (``target`` «all») or of wedge ``target`` (1 to 10), in one step\n«Scale wedges». ``limits``: ``{\"volume\": {\"on\": true, \"value\": 3.0}, \"trace\": [null, {\"on\": true, \"value\": 2.0},\nnull], …}``. ``targets`` gives the limits of several targets at once (``{\"all\": {…}, \"8\": {…}}``), in the same\nstep: what «Apply» of the dialog sends.\n\nValues in internal units: kN, kPa, m, kN/m3, degrees.\n\nExample: {\"limits\": {\"volume\": {\"on\": true, \"value\": 30.0}}}",
+   "inputSchema": {
+    "properties": {
+     "compute": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Compute what is out of date after the change (true), or leave it for «compute» (false); left out: as the server or the window does.",
+      "title": "Compute"
+     },
+     "limits": {
+      "anyOf": [
+       {
+        "additionalProperties": true,
+        "type": "object"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "«limits»: see the description of the tool.",
+      "title": "Limits"
+     },
+     "project_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "The project, as project_new or project_open gave it («p1»); may be left out while only one project is open.",
+      "title": "Project Id"
+     },
+     "target": {
+      "default": "all",
+      "description": "«target»: see the description of the tool.",
+      "title": "Target"
+     },
+     "targets": {
+      "anyOf": [
+       {
+        "additionalProperties": {
+         "additionalProperties": true,
+         "type": "object"
+        },
+        "type": "object"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "«targets»: see the description of the tool.",
+      "title": "Targets"
+     }
+    },
+    "title": "scaling_setArguments",
+    "type": "object"
+   },
+   "name": "scaling_set"
+  },
+  {
+   "annotations": {
+    "destructiveHint": false,
+    "readOnlyHint": false
+   },
+   "description": "RF-12: the point (x, y) projected on the nearest segment and put there as a vertex, in one step\n«Add vertex». ``vertex`` is its number in the new section.\n\nValues in internal units: kN, kPa, m, kN/m3, degrees.\n\nExample: {\"project_id\": \"{other}\", \"x\": 0.0, \"y\": 0.0}",
+   "inputSchema": {
+    "properties": {
+     "compute": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Compute what is out of date after the change (true), or leave it for «compute» (false); left out: as the server or the window does.",
+      "title": "Compute"
+     },
+     "project_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "The project, as project_new or project_open gave it («p1»); may be left out while only one project is open.",
+      "title": "Project Id"
+     },
+     "x": {
+      "description": "x in metres in the plane of the section (probabilistic_scatter: the datum or input column of the x axis).",
+      "title": "X",
+      "type": "number"
+     },
+     "y": {
+      "description": "y in metres in the plane of the section (probabilistic_scatter, probabilistic_nearest: the datum or input column of the y axis).",
+      "title": "Y",
+      "type": "number"
+     }
+    },
+    "required": [
+     "x",
+     "y"
+    ],
+    "title": "section_add_vertexArguments",
+    "type": "object"
+   },
+   "name": "section_add_vertex"
+  },
+  {
+   "annotations": {
+    "idempotentHint": true,
+    "readOnlyHint": true
+   },
+   "description": "Whether ``vertices`` make a section, without touching any project: the canonical vertices and\nthe notes, or the reason and the points where it crosses itself (RF-18–RF-22, RF-34).\n\nValues in internal units: kN, kPa, m, kN/m3, degrees.\n\nExample: {\"vertices\": [[0.0, 0.0], [4.0, 0.0], [4.0, 3.0], [0.0, 3.0]]}",
+   "inputSchema": {
+    "properties": {
+     "vertices": {
+      "description": "Points [[x, y], …] in metres in the plane of the section, or the numbers of vertices from 1.",
+      "title": "Vertices"
+     }
+    },
+    "required": [
+     "vertices"
+    ],
+    "title": "section_checkArguments",
+    "type": "object"
+   },
+   "name": "section_check"
+  },
+  {
+   "annotations": {
+    "destructiveHint": false,
+    "readOnlyHint": false
+   },
+   "description": "RF-17: «Geometry Cleanup» with ``tolerance`` (metres; by default 1e-4 of the diagonal), in one\nstep when it changes anything. ``joined`` and ``removed``: how many vertices.\n\nValues in internal units: kN, kPa, m, kN/m3, degrees.\n\nExample: {\"project_id\": \"{other}\", \"tolerance\": 0.01}",
+   "inputSchema": {
+    "properties": {
+     "compute": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Compute what is out of date after the change (true), or leave it for «compute» (false); left out: as the server or the window does.",
+      "title": "Compute"
+     },
+     "project_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "The project, as project_new or project_open gave it («p1»); may be left out while only one project is open.",
+      "title": "Project Id"
+     },
+     "tolerance": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Tolerance in metres (by default 1e-4 of the diagonal of the section).",
+      "title": "Tolerance"
+     }
+    },
+    "title": "section_cleanupArguments",
+    "type": "object"
+   },
+   "name": "section_cleanup"
+  },
+  {
+   "annotations": {
+    "destructiveHint": true,
+    "readOnlyHint": false
+   },
+   "description": "RF-15: the project without a section, in one step «Delete section», and without the support installed on it\n(spec 009, RF-28, decision 22: its properties stay).\n\nValues in internal units: kN, kPa, m, kN/m3, degrees.\n\nExample: {\"project_id\": \"{other}\"}",
+   "inputSchema": {
+    "properties": {
+     "compute": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Compute what is out of date after the change (true), or leave it for «compute» (false); left out: as the server or the window does.",
+      "title": "Compute"
+     },
+     "project_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "The project, as project_new or project_open gave it («p1»); may be left out while only one project is open.",
+      "title": "Project Id"
+     }
+    },
+    "title": "section_deleteArguments",
+    "type": "object"
+   },
+   "name": "section_delete"
+  },
+  {
+   "annotations": {
+    "destructiveHint": true,
+    "readOnlyHint": false
+   },
+   "description": "RF-14: the section without the vertices numbered ``vertices``, in one step «Delete vertices».\n\nValues in internal units: kN, kPa, m, kN/m3, degrees.\n\nExample: {\"project_id\": \"{other}\", \"vertices\": [2]}",
+   "inputSchema": {
+    "properties": {
+     "compute": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Compute what is out of date after the change (true), or leave it for «compute» (false); left out: as the server or the window does.",
+      "title": "Compute"
+     },
+     "project_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "The project, as project_new or project_open gave it («p1»); may be left out while only one project is open.",
+      "title": "Project Id"
+     },
+     "vertices": {
+      "description": "Points [[x, y], …] in metres in the plane of the section, or the numbers of vertices from 1.",
+      "items": {
+       "type": "integer"
+      },
+      "title": "Vertices",
+      "type": "array"
+     }
+    },
+    "required": [
+     "vertices"
+    ],
+    "title": "section_delete_verticesArguments",
+    "type": "object"
+   },
+   "name": "section_delete_vertices"
+  },
+  {
+   "annotations": {
+    "idempotentHint": true,
+    "readOnlyHint": true
+   },
+   "description": "The section of the excavation: its vertices (x, y in metres, local axes), area and checks.\n\nValues in internal units: kN, kPa, m, kN/m3, degrees.\n\nExample: {}",
+   "inputSchema": {
+    "properties": {
+     "project_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "The project, as project_new or project_open gave it («p1»); may be left out while only one project is open.",
+      "title": "Project Id"
+     }
+    },
+    "title": "section_getArguments",
+    "type": "object"
+   },
+   "name": "section_get"
+  },
+  {
+   "annotations": {
+    "destructiveHint": false,
+    "readOnlyHint": false
+   },
+   "description": "RF-13: the vertices numbered ``vertices`` (from 1) moved by (dx, dy), in one step «Move vertices».\n\nValues in internal units: kN, kPa, m, kN/m3, degrees.\n\nExample: {\"project_id\": \"{other}\", \"vertices\": [2], \"dx\": 0.0, \"dy\": -0.5}",
+   "inputSchema": {
+    "properties": {
+     "compute": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Compute what is out of date after the change (true), or leave it for «compute» (false); left out: as the server or the window does.",
+      "title": "Compute"
+     },
+     "dx": {
+      "description": "Displacement along x, in metres.",
+      "title": "Dx",
+      "type": "number"
+     },
+     "dy": {
+      "description": "Displacement along y, in metres.",
+      "title": "Dy",
+      "type": "number"
+     },
+     "project_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "The project, as project_new or project_open gave it («p1»); may be left out while only one project is open.",
+      "title": "Project Id"
+     },
+     "vertices": {
+      "description": "Points [[x, y], …] in metres in the plane of the section, or the numbers of vertices from 1.",
+      "items": {
+       "type": "integer"
+      },
+      "title": "Vertices",
+      "type": "array"
+     }
+    },
+    "required": [
+     "vertices",
+     "dx",
+     "dy"
+    ],
+    "title": "section_move_verticesArguments",
+    "type": "object"
+   },
+   "name": "section_move_vertices"
+  },
+  {
+   "annotations": {
+    "destructiveHint": false,
+    "readOnlyHint": false
+   },
+   "description": "RF-3–RF-7, RF-11: put the section ``vertices`` give, replacing the one there was, in one step\n«Add section».\n\nValues in internal units: kN, kPa, m, kN/m3, degrees.\n\nExample: {\"project_id\": \"{other}\", \"vertices\": [[-3.0, 0.0], [3.0, 0.0], [3.0, 4.0], [0.0, 6.0], [-3.0, 4.0]]}",
+   "inputSchema": {
+    "properties": {
+     "compute": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Compute what is out of date after the change (true), or leave it for «compute» (false); left out: as the server or the window does.",
+      "title": "Compute"
+     },
+     "project_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "The project, as project_new or project_open gave it («p1»); may be left out while only one project is open.",
+      "title": "Project Id"
+     },
+     "vertices": {
+      "description": "Points [[x, y], …] in metres in the plane of the section, or the numbers of vertices from 1.",
+      "title": "Vertices"
+     }
+    },
+    "required": [
+     "vertices"
+    ],
+    "title": "section_setArguments",
+    "type": "object"
+   },
+   "name": "section_set"
+  },
+  {
+   "annotations": {
+    "destructiveHint": false,
+    "readOnlyHint": false
+   },
+   "description": "RF-16: «Simplify Boundary» with ``tolerance`` (metres; by default 1e-4 of the diagonal), in one\nstep when it removes any vertex. ``removed``: how many.\n\nValues in internal units: kN, kPa, m, kN/m3, degrees.\n\nExample: {\"project_id\": \"{other}\", \"tolerance\": 0.01}",
+   "inputSchema": {
+    "properties": {
+     "compute": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Compute what is out of date after the change (true), or leave it for «compute» (false); left out: as the server or the window does.",
+      "title": "Compute"
+     },
+     "project_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "The project, as project_new or project_open gave it («p1»); may be left out while only one project is open.",
+      "title": "Project Id"
+     },
+     "tolerance": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Tolerance in metres (by default 1e-4 of the diagonal of the section).",
+      "title": "Tolerance"
+     }
+    },
+    "title": "section_simplifyArguments",
+    "type": "object"
+   },
+   "name": "section_simplify"
+  },
+  {
+   "annotations": {
+    "destructiveHint": false,
+    "readOnlyHint": false
+   },
+   "description": "RF-31: the template ``kind`` (circular, horseshoe, d_shaped) with its dimensions, in one step\n«Section template».\n\nValues in internal units: kN, kPa, m, kN/m3, degrees.\n\nExample: {\"project_id\": \"{other}\", \"kind\": \"circular\", \"radius\": 4.0, \"segments\": 24}",
+   "inputSchema": {
+    "properties": {
+     "centre": {
+      "anyOf": [
+       {
+        "items": {
+         "type": "number"
+        },
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Centre [x, y] in metres.",
+      "title": "Centre"
+     },
+     "compute": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Compute what is out of date after the change (true), or leave it for «compute» (false); left out: as the server or the window does.",
+      "title": "Compute"
+     },
+     "depth": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Horseshoe: depth h of the floor below the centre of the arc, metres (0 < h < radius).",
+      "title": "Depth"
+     },
+     "kind": {
+      "description": "Which kind of item (the docstring lists the choices).",
+      "title": "Kind",
+      "type": "string"
+     },
+     "project_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "The project, as project_new or project_open gave it («p1»); may be left out while only one project is open.",
+      "title": "Project Id"
+     },
+     "radius": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Radius in metres.",
+      "title": "Radius"
+     },
+     "segments": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Numbers of segments of the section (from 1).",
+      "title": "Segments"
+     },
+     "wall": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "D-shaped: height H of the vertical walls in metres.",
+      "title": "Wall"
+     },
+     "width": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "D-shaped: width B in metres (the half circle has radius B/2).",
+      "title": "Width"
+     }
+    },
+    "required": [
+     "kind"
+    ],
+    "title": "section_templateArguments",
+    "type": "object"
+   },
+   "name": "section_template"
+  },
+  {
+   "annotations": {
+    "idempotentHint": true,
+    "readOnlyHint": true
+   },
+   "description": "RF-10: what this server is, where the calls go (the window of the program, with its process and version,\nor the server's own projects), its working folder and language, the units and the open projects. Call it\nfirst.",
+   "inputSchema": {
+    "properties": {},
+    "title": "server_infoArguments",
+    "type": "object"
+   },
+   "name": "server_info"
+  },
+  {
+   "annotations": {
+    "idempotentHint": true,
+    "readOnlyHint": true
+   },
+   "description": "The project settings: units, analyses, mode, end wedges, design FS and standard, sampling and summary.\n\nValues in internal units: kN, kPa, m, kN/m3, degrees.\n\nExample: {}",
+   "inputSchema": {
+    "properties": {
+     "project_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "The project, as project_new or project_open gave it («p1»); may be left out while only one project is open.",
+      "title": "Project Id"
+     }
+    },
+    "title": "settings_getArguments",
+    "type": "object"
+   },
+   "name": "settings_get"
+  },
+  {
+   "annotations": {
+    "destructiveHint": false,
+    "readOnlyHint": false
+   },
+   "description": "One step of the history for everything changed at once (RF-23, RF-26: «Project settings»).\nThe unit system changes no internal value (RF-25) and leaves the results current (decision 5);\nall analyses unticked is refused (RF-24). Spec 003: ``mode`` (tunnel, shaft), ``end_wedges``,\n``design_fs`` (> 0), ``design_standard`` (a key of a predefined standard or the name of one of\n``standards``) and ``standards``, the user's ({\"name\", \"factors\": fifteen numbers}). Spec 012: ``probabilistic``,\nthe settings of the sampling named (``method``, ``samples``, ``seed`` {\"random\", \"value\"}, ``location_scaling``,\n``all_combinations``); the type of analysis is the box ``probabilistic`` of ``analyses``. Spec 014, RF-15:\n``summary``, the fields of the summary of the project named (``title``, ``author``, ``company``, ``date``,\n``comments``), free text.\n\nValues in internal units: kN, kPa, m, kN/m3, degrees.\n\nExample: {\"design_fs\": 1.5}",
+   "inputSchema": {
+    "properties": {
+     "analyses": {
+      "anyOf": [
+       {
+        "additionalProperties": {
+         "type": "boolean"
+        },
+        "type": "object"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "«analyses»: see the description of the tool.",
+      "title": "Analyses"
+     },
+     "compute": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Compute what is out of date after the change (true), or leave it for «compute» (false); left out: as the server or the window does.",
+      "title": "Compute"
+     },
+     "design_fs": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "«design_fs»: see the description of the tool.",
+      "title": "Design Fs"
+     },
+     "design_standard": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "«design_standard»: see the description of the tool.",
+      "title": "Design Standard"
+     },
+     "end_wedges": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "«end_wedges»: see the description of the tool.",
+      "title": "End Wedges"
+     },
+     "mode": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "«mode»: see the description of the tool.",
+      "title": "Mode"
+     },
+     "probabilistic": {
+      "anyOf": [
+       {
+        "additionalProperties": true,
+        "type": "object"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "«probabilistic»: see the description of the tool.",
+      "title": "Probabilistic"
+     },
+     "project_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "The project, as project_new or project_open gave it («p1»); may be left out while only one project is open.",
+      "title": "Project Id"
+     },
+     "standards": {
+      "anyOf": [
+       {
+        "items": {
+         "additionalProperties": true,
+         "type": "object"
+        },
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "«standards»: see the description of the tool.",
+      "title": "Standards"
+     },
+     "summary": {
+      "anyOf": [
+       {
+        "additionalProperties": {
+         "type": "string"
+        },
+        "type": "object"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "«summary»: see the description of the tool.",
+      "title": "Summary"
+     },
+     "units": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Unit system of the project: metric_mpa, metric_kpa, metric_tonnes, imperial_tons, imperial_ksf, imperial_psf (values in the API stay internal).",
+      "title": "Units"
+     }
+    },
+    "title": "settings_setArguments",
+    "type": "object"
+   },
+   "name": "settings_set"
+  },
+  {
+   "annotations": {
+    "idempotentHint": true,
+    "readOnlyHint": true
+   },
+   "description": "RF-24: the stresses at points ``[x, y]`` of the section (m): the tensor in the local axes (x, y in the\nsection, z along the axis) and in the global ones (East, North, up), and the principal stresses with the trend\nand plunge of their lines; None for a point inside the excavation.\n\nValues in internal units: kN, kPa, m, kN/m3, degrees.\n\nExample: {\"points\": [[271.0, 300.0]]}",
+   "inputSchema": {
+    "properties": {
+     "points": {
+      "description": "Points [[x, y], …] (or [[x, y, value], …]) in metres.",
+      "items": {
+       "items": {
+        "type": "number"
+       },
+       "type": "array"
+      },
+      "title": "Points",
+      "type": "array"
+     },
+     "project_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "The project, as project_new or project_open gave it («p1»); may be left out while only one project is open.",
+      "title": "Project Id"
+     }
+    },
+    "required": [
+     "points"
+    ],
+    "title": "stress_atArguments",
+    "type": "object"
+   },
+   "name": "stress_at"
+  },
+  {
+   "annotations": {
+    "idempotentHint": true,
+    "readOnlyHint": true
+   },
+   "description": "The field stress: whether it is used, constant or gravitational, its values (kPa, degrees) and settings.\n\nValues in internal units: kN, kPa, m, kN/m3, degrees.\n\nExample: {}",
+   "inputSchema": {
+    "properties": {
+     "project_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "The project, as project_new or project_open gave it («p1»); may be left out while only one project is open.",
+      "title": "Project Id"
+     }
+    },
+    "title": "stress_getArguments",
+    "type": "object"
+   },
+   "name": "stress_get"
+  },
+  {
+   "annotations": {
+    "destructiveHint": false,
+    "readOnlyHint": false
+   },
+   "description": "RF-2 to RF-6, RF-9, RF-16: change any datum of the field stress in one step «Field stress»; ``constant`` and\n``gravitational`` change the fields they name and keep the others.\n\nValues in internal units: kN, kPa, m, kN/m3, degrees.\n\nExample: {\"use\": true, \"elements\": 100, \"sample_points\": 50}",
+   "inputSchema": {
+    "properties": {
+     "compute": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Compute what is out of date after the change (true), or leave it for «compute» (false); left out: as the server or the window does.",
+      "title": "Compute"
+     },
+     "constant": {
+      "anyOf": [
+       {
+        "additionalProperties": true,
+        "type": "object"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "«constant»: see the description of the tool.",
+      "title": "Constant"
+     },
+     "elements": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Number of boundary elements of the section.",
+      "title": "Elements"
+     },
+     "gravitational": {
+      "anyOf": [
+       {
+        "additionalProperties": true,
+        "type": "object"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "«gravitational»: see the description of the tool.",
+      "title": "Gravitational"
+     },
+     "poisson": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Poisson's ratio of the rock mass.",
+      "title": "Poisson"
+     },
+     "pressures_as_boundary": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Apply the support pressures as a boundary load of the stress calculation.",
+      "title": "Pressures As Boundary"
+     },
+     "project_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "The project, as project_new or project_open gave it («p1»); may be left out while only one project is open.",
+      "title": "Project Id"
+     },
+     "sample_points": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Number of points sampled on each joint face.",
+      "title": "Sample Points"
+     },
+     "stressed_only": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Compute the stresses only for the wedges of the support (faster).",
+      "title": "Stressed Only"
+     },
+     "type": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "stress_set: «constant» or «gravitational»; probabilistic_set: «deterministic» or «probabilistic».",
+      "title": "Type"
+     },
+     "use": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Whether the field stress is used.",
+      "title": "Use"
+     }
+    },
+    "title": "stress_setArguments",
+    "type": "object"
+   },
+   "name": "stress_set"
+  },
+  {
+   "annotations": {
+    "destructiveHint": false,
+    "readOnlyHint": false
+   },
+   "description": "RF-5, RF-10, RF-12, RF-13, RF-15, RF-17, RF-18: one item of ``kind`` from its defaults and the fields\n``item`` gives, in one step; ``number``, its number within its kind.\n\nValues in internal units: kN, kPa, m, kN/m3, degrees.\n\nExample: {\"kind\": \"patterns\", \"item\": {\"start\": [277.5, 306.0], \"end\": [264.5, 303.0]}}",
+   "inputSchema": {
+    "properties": {
+     "compute": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Compute what is out of date after the change (true), or leave it for «compute» (false); left out: as the server or the window does.",
+      "title": "Compute"
+     },
+     "item": {
+      "anyOf": [
+       {
+        "additionalProperties": true,
+        "type": "object"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "The fields of the item (as support_get writes them); those not given keep their value.",
+      "title": "Item"
+     },
+     "kind": {
+      "description": "Which kind of item (the docstring lists the choices).",
+      "title": "Kind",
+      "type": "string"
+     },
+     "project_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "The project, as project_new or project_open gave it («p1»); may be left out while only one project is open.",
+      "title": "Project Id"
+     }
+    },
+    "required": [
+     "kind"
+    ],
+    "title": "support_addArguments",
+    "type": "object"
+   },
+   "name": "support_add"
+  },
+  {
+   "annotations": {
+    "idempotentHint": true,
+    "readOnlyHint": true
+   },
+   "description": "RF-25: the bolts that act on the wedges (or on wedge ``number``): wedge, source and its item, position and\nrow, property, length, Lw, La, failure mode, efficiency and force; their head and end in the local axes.\n\nValues in internal units: kN, kPa, m, kN/m3, degrees.\n\nExample: {}",
+   "inputSchema": {
+    "properties": {
+     "compute": {
+      "default": true,
+      "description": "Compute what is out of date after the change (true), or leave it for «compute» (false); left out: as the server or the window does.",
+      "title": "Compute",
+      "type": "boolean"
+     },
+     "number": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "The number of the item or the wedge, from 1 (the wedges 1 to 10, as the window names them).",
+      "title": "Number"
+     },
+     "project_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "The project, as project_new or project_open gave it («p1»); may be left out while only one project is open.",
+      "title": "Project Id"
+     }
+    },
+    "title": "support_boltsArguments",
+    "type": "object"
+   },
+   "name": "support_bolts"
+  },
+  {
+   "annotations": {
+    "destructiveHint": true,
+    "readOnlyHint": false
+   },
+   "description": "RF-28: the items ``[[kind, number], …]`` deleted in one step «Delete support» (Undo brings them back).\n\nValues in internal units: kN, kPa, m, kN/m3, degrees.\n\nExample: {\"items\": [[\"patterns\", 1]]}",
+   "inputSchema": {
+    "properties": {
+     "compute": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Compute what is out of date after the change (true), or leave it for «compute» (false); left out: as the server or the window does.",
+      "title": "Compute"
+     },
+     "items": {
+      "description": "The items to delete, [[kind, number], …], e.g. [[\"patterns\", 1]].",
+      "items": {
+       "items": {},
+       "type": "array"
+      },
+      "title": "Items",
+      "type": "array"
+     },
+     "project_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "The project, as project_new or project_open gave it («p1»); may be left out while only one project is open.",
+      "title": "Project Id"
+     }
+    },
+    "required": [
+     "items"
+    ],
+    "title": "support_deleteArguments",
+    "type": "object"
+   },
+   "name": "support_delete"
+  },
+  {
+   "annotations": {
+    "destructiveHint": false,
+    "readOnlyHint": false
+   },
+   "description": "RF-28: change the fields ``item`` gives of item ``number`` of ``kind``, in one step.\n\nValues in internal units: kN, kPa, m, kN/m3, degrees.\n\nExample: {\"kind\": \"patterns\", \"number\": 1, \"item\": {\"length\": 3.0}}",
+   "inputSchema": {
+    "properties": {
+     "compute": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Compute what is out of date after the change (true), or leave it for «compute» (false); left out: as the server or the window does.",
+      "title": "Compute"
+     },
+     "item": {
+      "additionalProperties": true,
+      "description": "The fields of the item (as support_get writes them); those not given keep their value.",
+      "title": "Item",
+      "type": "object"
+     },
+     "kind": {
+      "description": "Which kind of item (the docstring lists the choices).",
+      "title": "Kind",
+      "type": "string"
+     },
+     "number": {
+      "description": "The number of the item or the wedge, from 1 (the wedges 1 to 10, as the window names them).",
+      "title": "Number",
+      "type": "integer"
+     },
+     "project_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "The project, as project_new or project_open gave it («p1»); may be left out while only one project is open.",
+      "title": "Project Id"
+     }
+    },
+    "required": [
+     "kind",
+     "number",
+     "item"
+    ],
+    "title": "support_editArguments",
+    "type": "object"
+   },
+   "name": "support_edit"
+  },
+  {
+   "annotations": {
+    "idempotentHint": true,
+    "readOnlyHint": true
+   },
+   "description": "The support: bolt and shotcrete properties, patterns, spot bolts, layers and pressures of perimeter and ends.\n\nValues in internal units: kN, kPa, m, kN/m3, degrees.\n\nExample: {}",
+   "inputSchema": {
+    "properties": {
+     "project_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "The project, as project_new or project_open gave it («p1»); may be left out while only one project is open.",
+      "title": "Project Id"
+     }
+    },
+    "title": "support_getArguments",
+    "type": "object"
+   },
+   "name": "support_get"
+  },
+  {
+   "annotations": {
+    "destructiveHint": false,
+    "readOnlyHint": false
+   },
+   "description": "RF-31: the bolt and the shotcrete properties, each list whole, in one step «Support properties»; a property\nthat the support installed uses cannot go (its name is said).\n\nValues in internal units: kN, kPa, m, kN/m3, degrees.\n\nExample: {\"shotcrete_properties\": [{\"key\": \"shotcrete1\", \"name\": \"Shotcrete 5 cm\", \"colour\": \"#c9a227\", \"thickness\": 0.05, \"strength\": 1000.0, \"unit_weight\": 26.0}]}",
+   "inputSchema": {
+    "properties": {
+     "bolt_properties": {
+      "anyOf": [
+       {
+        "items": {
+         "additionalProperties": true,
+         "type": "object"
+        },
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "The bolt properties, each as support_get writes them; the whole list.",
+      "title": "Bolt Properties"
+     },
+     "compute": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Compute what is out of date after the change (true), or leave it for «compute» (false); left out: as the server or the window does.",
+      "title": "Compute"
+     },
+     "project_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "The project, as project_new or project_open gave it («p1»); may be left out while only one project is open.",
+      "title": "Project Id"
+     },
+     "shotcrete_properties": {
+      "anyOf": [
+       {
+        "items": {
+         "additionalProperties": true,
+         "type": "object"
+        },
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "The shotcrete properties, each as support_get writes them; the whole list.",
+      "title": "Shotcrete Properties"
+     }
+    },
+    "title": "support_properties_setArguments",
+    "type": "object"
+   },
+   "name": "support_properties_set"
+  },
+  {
+   "annotations": {
+    "idempotentHint": true,
+    "readOnlyHint": true
+   },
+   "description": "RF-4, RF-5, RF-31: whether ``vertices`` make a surface of ``kind`` with the section of the project,\nwithout changing it: the vertices and the notes, or the reason and the points to mark.\n\nValues in internal units: kN, kPa, m, kN/m3, degrees.\n\nExample: {\"kind\": \"ground\", \"vertices\": [[250.0, 330.0], [290.0, 330.0]]}",
+   "inputSchema": {
+    "properties": {
+     "closed": {
+      "default": false,
+      "description": "A closed truncation surface (a polygon) instead of an open line.",
+      "title": "Closed",
+      "type": "boolean"
+     },
+     "kind": {
+      "description": "Which kind of item (the docstring lists the choices).",
+      "title": "Kind",
+      "type": "string"
+     },
+     "project_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "The project, as project_new or project_open gave it («p1»); may be left out while only one project is open.",
+      "title": "Project Id"
+     },
+     "vertices": {
+      "description": "Points [[x, y], …] in metres in the plane of the section, or the numbers of vertices from 1.",
+      "title": "Vertices"
+     }
+    },
+    "required": [
+     "kind",
+     "vertices"
+    ],
+    "title": "surface_checkArguments",
+    "type": "object"
+   },
+   "name": "surface_check"
+  },
+  {
+   "annotations": {
+    "destructiveHint": true,
+    "readOnlyHint": false
+   },
+   "description": "RF-24: the project without the surface of ``kind``, in one step «Delete …».\n\nValues in internal units: kN, kPa, m, kN/m3, degrees.\n\nExample: {\"kind\": \"ground\"}",
+   "inputSchema": {
+    "properties": {
+     "compute": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Compute what is out of date after the change (true), or leave it for «compute» (false); left out: as the server or the window does.",
+      "title": "Compute"
+     },
+     "kind": {
+      "description": "Which kind of item (the docstring lists the choices).",
+      "title": "Kind",
+      "type": "string"
+     },
+     "project_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "The project, as project_new or project_open gave it («p1»); may be left out while only one project is open.",
+      "title": "Project Id"
+     }
+    },
+    "required": [
+     "kind"
+    ],
+    "title": "surface_deleteArguments",
+    "type": "object"
+   },
+   "name": "surface_delete"
+  },
+  {
+   "annotations": {
+    "destructiveHint": false,
+    "readOnlyHint": false
+   },
+   "description": "RF-24: the surface of ``kind`` moved by (dx, dy) metres, in one step «Move …»; refused, with its reason,\nif it no longer fits the section.\n\nValues in internal units: kN, kPa, m, kN/m3, degrees.\n\nExample: {\"kind\": \"ground\", \"dx\": 0.0, \"dy\": 1.0}",
+   "inputSchema": {
+    "properties": {
+     "compute": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Compute what is out of date after the change (true), or leave it for «compute» (false); left out: as the server or the window does.",
+      "title": "Compute"
+     },
+     "dx": {
+      "description": "Displacement along x, in metres.",
+      "title": "Dx",
+      "type": "number"
+     },
+     "dy": {
+      "description": "Displacement along y, in metres.",
+      "title": "Dy",
+      "type": "number"
+     },
+     "kind": {
+      "description": "Which kind of item (the docstring lists the choices).",
+      "title": "Kind",
+      "type": "string"
+     },
+     "project_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "The project, as project_new or project_open gave it («p1»); may be left out while only one project is open.",
+      "title": "Project Id"
+     }
+    },
+    "required": [
+     "kind",
+     "dx",
+     "dy"
+    ],
+    "title": "surface_moveArguments",
+    "type": "object"
+   },
+   "name": "surface_move"
+  },
+  {
+   "annotations": {
+    "destructiveHint": false,
+    "readOnlyHint": false
+   },
+   "description": "RF-1, RF-8, RF-9: put the surface of ``kind`` the vertices give (open, or ``closed`` for a truncation\nsurface), replacing the one there was, in one step «Add …» or «Change …» when there was one.\n\nValues in internal units: kN, kPa, m, kN/m3, degrees.\n\nExample: {\"kind\": \"ground\", \"vertices\": [[250.0, 330.0], [290.0, 330.0]]}",
+   "inputSchema": {
+    "properties": {
+     "closed": {
+      "default": false,
+      "description": "A closed truncation surface (a polygon) instead of an open line.",
+      "title": "Closed",
+      "type": "boolean"
+     },
+     "compute": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Compute what is out of date after the change (true), or leave it for «compute» (false); left out: as the server or the window does.",
+      "title": "Compute"
+     },
+     "kind": {
+      "description": "Which kind of item (the docstring lists the choices).",
+      "title": "Kind",
+      "type": "string"
+     },
+     "project_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "The project, as project_new or project_open gave it («p1»); may be left out while only one project is open.",
+      "title": "Project Id"
+     },
+     "vertices": {
+      "description": "Points [[x, y], …] in metres in the plane of the section, or the numbers of vertices from 1.",
+      "title": "Vertices"
+     }
+    },
+    "required": [
+     "kind",
+     "vertices"
+    ],
+    "title": "surface_setArguments",
+    "type": "object"
+   },
+   "name": "surface_set"
+  },
+  {
+   "annotations": {
+    "destructiveHint": false,
+    "readOnlyHint": false
+   },
+   "description": "Undo the last step of the history (the window's Ctrl+Z).\n\nValues in internal units: kN, kPa, m, kN/m3, degrees.\n\nExample: {}",
+   "inputSchema": {
+    "properties": {
+     "compute": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Compute what is out of date after the change (true), or leave it for «compute» (false); left out: as the server or the window does.",
+      "title": "Compute"
+     },
+     "project_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "The project, as project_new or project_open gave it («p1»); may be left out while only one project is open.",
+      "title": "Project Id"
+     }
+    },
+    "title": "undoArguments",
+    "type": "object"
+   },
+   "name": "undo"
+  },
+  {
+   "annotations": {
+    "idempotentHint": true,
+    "readOnlyHint": true
+   },
+   "description": "Decision 15: whether ``expression`` (and the name ``datum``, when given: not a datum of the program nor another\ndatum of the user than ``previous``) would be accepted; ``error`` says why not, by its field.\n\nValues in internal units: kN, kPa, m, kN/m3, degrees.\n\nExample: {\"expression\": \"max_pressure * exposed_area ^ 2\", \"datum\": \"load\"}",
+   "inputSchema": {
+    "properties": {
+     "datum": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "The datum (the docstring lists the choices).",
+      "title": "Datum"
+     },
+     "expression": {
+      "description": "«expression»: see the description of the tool.",
+      "title": "Expression",
+      "type": "string"
+     },
+     "previous": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "«previous»: see the description of the tool.",
+      "title": "Previous"
+     },
+     "project_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "The project, as project_new or project_open gave it («p1»); may be left out while only one project is open.",
+      "title": "Project Id"
+     }
+    },
+    "required": [
+     "expression"
+    ],
+    "title": "user_data_checkArguments",
+    "type": "object"
+   },
+   "name": "user_data_check"
+  },
+  {
+   "annotations": {
+    "idempotentHint": true,
+    "readOnlyHint": true
+   },
+   "description": "RF-12: a picture (PNG) of a view of a project as the window draws it: the section, the stereonet, the 3D\nwedges, the multi-perspective, the ends, front and perspective, the perimeter support, the end support, the\ntunnel axis plot or the probability view. Needs the window of the program open (the API does not draw).",
+   "inputSchema": {
+    "properties": {
+     "project_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "The project, as project_new or project_open gave it («p1»); may be left out while only one project is open.",
+      "title": "Project Id"
+     },
+     "view": {
+      "default": "wedges3d",
+      "description": "The view (spec 011).",
+      "enum": [
+       "section",
+       "stereonet",
+       "wedges3d",
+       "multi",
+       "ends",
+       "front_perspective",
+       "perimeter",
+       "end",
+       "axis_plot",
+       "probability"
+      ],
+      "title": "View",
+      "type": "string"
+     }
+    },
+    "title": "view_imageArguments",
+    "type": "object"
+   },
+   "name": "view_image"
+  },
+  {
+   "annotations": {
+    "idempotentHint": true,
+    "readOnlyHint": true
+   },
+   "description": "RF-24: the display options and the annotations, as the file writes them.\n\nValues in internal units: kN, kPa, m, kN/m3, degrees.\n\nExample: {}",
+   "inputSchema": {
+    "properties": {
+     "project_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "The project, as project_new or project_open gave it («p1»); may be left out while only one project is open.",
+      "title": "Project Id"
+     }
+    },
+    "title": "views_getArguments",
+    "type": "object"
+   },
+   "name": "views_get"
+  },
+  {
+   "annotations": {
+    "destructiveHint": false,
+    "readOnlyHint": false
+   },
+   "description": "RF-11: the grid in a text file: a header with the units, then «x,y,value» in internal units.\n\nValues in internal units: kN, kPa, m, kN/m3, degrees.\n\nExample: {\"path\": \"{folder}/water out.txt\"}",
+   "inputSchema": {
+    "properties": {
+     "path": {
+      "description": "Path of the file (relative ones are taken from the working folder).",
+      "title": "Path",
+      "type": "string"
+     },
+     "project_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "The project, as project_new or project_open gave it («p1»); may be left out while only one project is open.",
+      "title": "Project Id"
+     }
+    },
+    "required": [
+     "path"
+    ],
+    "title": "water_grid_exportArguments",
+    "type": "object"
+   },
+   "name": "water_grid_export"
+  },
+  {
+   "annotations": {
+    "idempotentHint": true,
+    "readOnlyHint": true
+   },
+   "description": "The grid of water pressures: its kind, method of interpolation and points (x, y, value).\n\nValues in internal units: kN, kPa, m, kN/m3, degrees.\n\nExample: {}",
+   "inputSchema": {
+    "properties": {
+     "project_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "The project, as project_new or project_open gave it («p1»); may be left out while only one project is open.",
+      "title": "Project Id"
+     }
+    },
+    "title": "water_grid_getArguments",
+    "type": "object"
+   },
+   "name": "water_grid_get"
+  },
+  {
+   "annotations": {
+    "idempotentHint": true,
+    "readOnlyHint": true
+   },
+   "description": "RF-11: the rows «x y value» of a text file separated by commas, semicolons, tabs or spaces (a first line of\nwords is a header), as they are written, without touching any project; a line that cannot be read is named.\n\nValues in internal units: kN, kPa, m, kN/m3, degrees.\n\nExample: {\"path\": \"{folder}/water.txt\"}",
+   "inputSchema": {
+    "properties": {
+     "path": {
+      "description": "Path of the file (relative ones are taken from the working folder).",
+      "title": "Path",
+      "type": "string"
+     }
+    },
+    "required": [
+     "path"
+    ],
+    "title": "water_grid_readArguments",
+    "type": "object"
+   },
+   "name": "water_grid_read"
+  },
+  {
+   "annotations": {
+    "destructiveHint": false,
+    "readOnlyHint": false
+   },
+   "description": "RF-10, RF-21: change the points, the kind of value or the method of the grid, any of them, in one step\n«Water pressure grid». A point that repeats another with its value is left out; two at the same place with\ndifferent values are refused.\n\nValues in internal units: kN, kPa, m, kN/m3, degrees.\n\nExample: {\"points\": [[265.0, 300.0, 10.0], [278.0, 300.0, 20.0], [271.0, 322.0, 5.0]]}",
+   "inputSchema": {
+    "properties": {
+     "compute": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Compute what is out of date after the change (true), or leave it for «compute» (false); left out: as the server or the window does.",
+      "title": "Compute"
+     },
+     "kind": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Which kind of item (the docstring lists the choices).",
+      "title": "Kind"
+     },
+     "method": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "water_grid_set: the interpolation (thin_plate_spline, local_thin_plate_spline, chugh, modified_chugh, delaunay, inverse_distance, linear_by_elevation); probabilistic_set: latin_hypercube or monte_carlo.",
+      "title": "Method"
+     },
+     "points": {
+      "anyOf": [
+       {
+        "items": {
+         "items": {
+          "type": "number"
+         },
+         "type": "array"
+        },
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Points [[x, y], …] (or [[x, y, value], …]) in metres.",
+      "title": "Points"
+     },
+     "project_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "The project, as project_new or project_open gave it («p1»); may be left out while only one project is open.",
+      "title": "Project Id"
+     }
+    },
+    "title": "water_grid_setArguments",
+    "type": "object"
+   },
+   "name": "water_grid_set"
+  },
+  {
+   "annotations": {
+    "idempotentHint": true,
+    "readOnlyHint": true
+   },
+   "description": "RF-25: the data of wedge ``number`` (1 to 10).\n\nValues in internal units: kN, kPa, m, kN/m3, degrees.\n\nExample: {\"number\": 8}",
+   "inputSchema": {
+    "properties": {
+     "compute": {
+      "default": true,
+      "description": "Compute what is out of date after the change (true), or leave it for «compute» (false); left out: as the server or the window does.",
+      "title": "Compute",
+      "type": "boolean"
+     },
+     "number": {
+      "description": "The number of the item or the wedge, from 1 (the wedges 1 to 10, as the window names them).",
+      "title": "Number",
+      "type": "integer"
+     },
+     "project_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "The project, as project_new or project_open gave it («p1»); may be left out while only one project is open.",
+      "title": "Project Id"
+     }
+    },
+    "required": [
+     "number"
+    ],
+    "title": "wedge_getArguments",
+    "type": "object"
+   },
+   "name": "wedge_get"
+  },
+  {
+   "annotations": {
+    "idempotentHint": true,
+    "readOnlyHint": true
+   },
+   "description": "RF-24: the triangles of the face of each joint of the perimeter wedge ``number`` (their vertices, centroids\nand areas, global, m and m²) with the normal and shear stress on its joint, σ1, σ3 and σx, σy, τxy in the plane\nof the section (kPa, compression positive): what the views of spec 011 draw.\n\nValues in internal units: kN, kPa, m, kN/m3, degrees.\n\nExample: {\"number\": 8}",
+   "inputSchema": {
+    "properties": {
+     "number": {
+      "description": "The number of the item or the wedge, from 1 (the wedges 1 to 10, as the window names them).",
+      "title": "Number",
+      "type": "integer"
+     },
+     "project_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "The project, as project_new or project_open gave it («p1»); may be left out while only one project is open.",
+      "title": "Project Id"
+     }
+    },
+    "required": [
+     "number"
+    ],
+    "title": "wedge_stress_getArguments",
+    "type": "object"
+   },
+   "name": "wedge_stress_get"
+  },
+  {
+   "annotations": {
+    "idempotentHint": true,
+    "readOnlyHint": true
+   },
+   "description": "Spec 011, RF-17, RF-24: the triangles of the face of each joint of wedge ``number`` (their vertices, centroids\nand areas, global, m and m², where the calculation puts the wedge) with the water pressure at their centroids\n(kPa) and whether its joint has water: what the views draw as contours.\n\nValues in internal units: kN, kPa, m, kN/m3, degrees.\n\nExample: {\"number\": 8}",
+   "inputSchema": {
+    "properties": {
+     "number": {
+      "description": "The number of the item or the wedge, from 1 (the wedges 1 to 10, as the window names them).",
+      "title": "Number",
+      "type": "integer"
+     },
+     "project_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "The project, as project_new or project_open gave it («p1»); may be left out while only one project is open.",
+      "title": "Project Id"
+     }
+    },
+    "required": [
+     "number"
+    ],
+    "title": "wedge_water_getArguments",
+    "type": "object"
+   },
+   "name": "wedge_water_get"
+  },
+  {
+   "annotations": {
+    "destructiveHint": false,
+    "readOnlyHint": false
+   },
+   "description": "RF-10: the table of the wedges (the data of the report, «all» or those named) to ``path``: CSV (commas, a\ndecimal point, UTF-8: decision 16) or a spreadsheet (.xlsx: decision 17), by its suffix.\n\nValues in internal units: kN, kPa, m, kN/m3, degrees.\n\nExample: {\"path\": \"{folder}/wedges.csv\"}",
+   "inputSchema": {
+    "properties": {
+     "compute": {
+      "default": true,
+      "description": "Compute what is out of date after the change (true), or leave it for «compute» (false); left out: as the server or the window does.",
+      "title": "Compute",
+      "type": "boolean"
+     },
+     "fields": {
+      "default": "report",
+      "description": "The data of the wedges, by key (fs, weight, required_pressure, mode, apex_height…).",
+      "title": "Fields"
+     },
+     "path": {
+      "description": "Path of the file (relative ones are taken from the working folder).",
+      "title": "Path",
+      "type": "string"
+     },
+     "project_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "The project, as project_new or project_open gave it («p1»); may be left out while only one project is open.",
+      "title": "Project Id"
+     }
+    },
+    "required": [
+     "path"
+    ],
+    "title": "wedges_exportArguments",
+    "type": "object"
+   },
+   "name": "wedges_export"
+  },
+  {
+   "annotations": {
+    "idempotentHint": true,
+    "readOnlyHint": true
+   },
+   "description": "RF-25: every wedge of the combination, the codes that form none and why, the support of each segment\nof the section and the critical wedges.\n\nValues in internal units: kN, kPa, m, kN/m3, degrees.\n\nExample: {}",
+   "inputSchema": {
+    "properties": {
+     "compute": {
+      "default": true,
+      "description": "Compute what is out of date after the change (true), or leave it for «compute» (false); left out: as the server or the window does.",
+      "title": "Compute",
+      "type": "boolean"
+     },
+     "project_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "The project, as project_new or project_open gave it («p1»); may be left out while only one project is open.",
+      "title": "Project Id"
+     }
+    },
+    "title": "wedges_getArguments",
+    "type": "object"
+   },
+   "name": "wedges_get"
+  },
+  {
+   "annotations": {
+    "destructiveHint": false,
+    "readOnlyHint": false
+   },
+   "description": "RF-11 (decision 18): the workbook of the project in a spreadsheet: «Summary» (the summary, the general data, the\nseismic force, the section), «Joints» (joints, properties, water), «Field Stress», «Support», «Scaling and\nFilters» and «Probabilistic Analysis» when the project uses them, «Wedges» (every datum of every wedge) and one\nsheet per wedge. The same function the batch calculation of spec 015 will call.\n\nValues in internal units: kN, kPa, m, kN/m3, degrees.\n\nExample: {\"path\": \"{folder}/workbook.xlsx\"}",
+   "inputSchema": {
+    "properties": {
+     "compute": {
+      "default": true,
+      "description": "Compute what is out of date after the change (true), or leave it for «compute» (false); left out: as the server or the window does.",
+      "title": "Compute",
+      "type": "boolean"
+     },
+     "path": {
+      "description": "Path of the file (relative ones are taken from the working folder).",
+      "title": "Path",
+      "type": "string"
+     },
+     "project_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "The project, as project_new or project_open gave it («p1»); may be left out while only one project is open.",
+      "title": "Project Id"
+     }
+    },
+    "required": [
+     "path"
+    ],
+    "title": "workbook_exportArguments",
+    "type": "object"
+   },
+   "name": "workbook_export"
+  }
+ ]
+}

@@ -18,7 +18,7 @@ from ogr_infrablock.api import units as unit_systems
 from ogr_infrablock.api.report import fields as written
 from ogr_infrablock.api.report.document import Grid, Heading, Image, Note, Pairs, Report, Text
 from ogr_infrablock.api.workspace import Workspace
-from ogr_infrablock.core.messages import Said, Term, say
+from ogr_infrablock.core.messages import CATALOGUE, Said, Term, say
 from ogr_infrablock.core.report.model import HEADINGS
 from ogr_infrablock.core.wedges.fields import DEFAULT_FIELDS, chosen
 
@@ -94,9 +94,10 @@ def said_text(message: dict | Said, tr: Words = _same) -> str:
     for key in message.get("terms", ()):
         if isinstance(fields.get(key), str):
             fields[key] = Term(fields[key])
+    # spec 015, decision 43: a message of OGR-CoreBlock's automation is written with its catalogue
     for key, value in message.get("said", {}).items():
-        fields[key] = Said(value["code"], dict(value.get("fields", {})))
-    return Said(message["code"], fields).render(tr)
+        fields[key] = Said(value["code"], dict(value.get("fields", {})), CATALOGUE)
+    return Said(message["code"], fields, CATALOGUE).render(tr)
 
 
 def text_of(text, tr: Words = _same) -> str:

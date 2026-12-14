@@ -43,6 +43,34 @@ verde. Una tarea cada vez (la propietaria pidió el 2026-12-12 seguir hasta comp
 - [x] **T17** Capturas offscreen (EN claro, ES oscuro) de los dos diálogos y revisión UX; roadmap
   - Hecho cuando: las capturas se leen enteras a 1366×768 y lo corregido está hecho.
 
+Cambio del 2026-12-14 (spec, decisiones 41 a 52; plan, «Cambio del 2026-12-14»), con la `v0.1.7` fijada:
+
+- [x] **T18** Guardar el contrato de las herramientas de hoy (`tests/data/mcp_contract.json`) — RNF (contrato)
+  - Hecho cuando: el JSON está escrito con el servidor de antes del cambio (106 herramientas y la guía).
+- [x] **T19** Mensajes sobre el núcleo (`core/messages.py`), `mcp.outside_workdir` con su español, el informe sin
+  `Said` a mano — RF-3, RF-7, RF-24
+  - Hecho cuando: `test_automation_adoption.py::test_decision43…` (`check_messages`) en verde y la suite entera pasa.
+- [x] **T20** El programa (`api/program.py`), el catálogo con rutas, campos abiertos y proyectos (`CATALOG`), `call`
+  del núcleo; `client.py` con `translate` y `error_info` del núcleo — RF-1 a RF-3, RF-7, RF-24
+  - Hecho cuando: `test_automation_adoption.py::test_decision44_46…` (`program_problems` y el reparto de rutas) en
+    verde y la suite entera pasa.
+- [x] **T21** Servidor MCP y orden sobre el núcleo; fuera `api/jobs.py` — RF-7 a RF-12, RF-24, RF-25
+  - Hecho cuando: `test_mcp_server.py` adaptado y `test_automation_adoption.py::test_rf24…` en verde.
+- [x] **T22** El contrato comparado — RF-25, RNF
+  - Hecho cuando: `test_automation_adoption.py::test_decision47…` en verde: solo difieren `openWorldHint` y el texto
+    de las cuatro herramientas del servidor.
+- [x] **T23** Lado de la ventana sobre el núcleo (`gui/agent_bridge.py`, `__main__`); fuera `api/bridge.py` —
+  RF-9, RF-12, RF-26, RF-27
+  - Hecho cuando: `test_bridge.py` adaptado y `test_automation_adoption.py::test_rf26_rf27…` en verde.
+- [x] **T24** Borrar `api/language.py` y los tests de la maquinaria; capas — RNF
+  - Hecho cuando: ningún módulo importa las copias borradas y `test_layers.py` está en verde.
+- [x] **T25** Anuncio: guía del servidor, README en los dos idiomas, `AGENTS.md` (estructura) — RF-24
+  - Hecho cuando: los textos dicen que los ficheros solo se escriben dentro de la carpeta de trabajo y la suite pasa.
+- [x] **T26** `test_mcp_server.py` y `test_bridge.py` repetidos en un mismo proceso — RNF (riesgo del plan)
+  - Hecho cuando: 20 vueltas seguidas sin fallo ni cuelgue.
+- [x] **T27** Validación del cambio, roadmap y respuesta en el aviso de OGR-CoreBlock — todos
+  - Hecho cuando: la suite entera pasa, «Validación» dice el cambio y la demostración manual (R14) queda apuntada.
+
 ## Validación (2026-12-12)
 
 Dependencias duras comprobadas: I-001, I-005 e I-014 en `spec/completed/` y «Hecho» en el roadmap; nada de
@@ -108,3 +136,35 @@ Hallado al implementar (regla 6): nada del programa de referencia que corregir. 
 ajustaron al implementar y quedan escritas en la spec: los resultados de la automatización con todas sus cifras
 (decisión 28) y la capa `client` para el idioma, porque la capa `api` no importa los diccionarios (decisiones 8, 9,
 40).
+
+## Validación del cambio del 2026-12-14
+
+Con la `v0.1.7` fijada (`bac9e8c`) y el `.venv` instalado desde la etiqueta, sin `--dev-core`.
+
+| RF / decisión | Test | Resultado |
+|---|---|---|
+| RF-24 | `test_automation_adoption.py::test_rf24…` por el cliente MCP en memoria: escribir fuera, con `..`, un lote de una carpeta de fuera y una exportación fuera se rechazan con `mcp.outside_workdir`; un proyecto de fuera se abre; guardarlo sin ruta se rechaza; fuera solo queda el fichero que puso el test | ✓ |
+| RF-25, decisión 47 | `test_automation_adoption.py::test_decision47…`: las 108 herramientas y la guía, comparadas con el contrato guardado antes del cambio (T18): esquemas iguales, anotaciones iguales más `openWorldHint` falso, textos iguales salvo `server_info`, `job_get`, `job_cancel` y `job_list` | ✓ |
+| RF-26, RF-27 | `test_automation_adoption.py::test_rf26_rf27…` con la ventana del programa y un cálculo del usuario simulado (su `task_worker`): la petición del agente espera sin tocar el modelo; su cancelar no para el cálculo del usuario y la petición responde `compute.cancelled`; al acabar el cálculo del usuario, la siguiente se ejecuta. Con nuestra copia de antes fallaba (el cancelar paraba el cálculo del usuario) | ✓ |
+| RF-10 | `test_mcp_server.py` (`workdir` resuelta en `server_info` y en la ruta guardada) | ✓ |
+| Decisión 43 | `test_automation_adoption.py::test_decision43…` (`check_messages` vacío, una sola fuente de plantillas, nuestros errores son los del núcleo) | ✓ |
+| Decisiones 44, 46 | `test_automation_adoption.py::test_decision44_46…` (`program_problems` vacío; cada parámetro de ruta, leído o escrito, nunca los dos) | ✓ |
+| RF-1 a RF-12 de antes | `test_api_catalog.py`, `test_api_client.py`, `test_api_equality.py`, `test_mcp_server.py`, `test_bridge.py`, adaptados a las importaciones nuevas sin cambiar lo que comprueban | ✓ |
+
+- Riesgo del plan (T26): `test_mcp_server.py`, `test_bridge.py` y el de RF-26/RF-27, 20 vueltas seguidas en un mismo
+  proceso: 140 pasados, ningún fallo ni cuelgue (con nuestro canal, OGR-CoreBlock vio fallar el de la ventana de 2 a 3
+  veces de cada 4).
+- Suite entera (en paralelo, con los de tiempos): **Passed: 1059  Failed: 4**. Los cuatro son de tiempos y no vienen
+  del cambio, que no toca el cálculo: el tutorial escalado por una traza (1220 ms de 600), la cuña homotética (15 ms
+  de 10), la vista 3D tras un cambio (510–550 ms de 400) y las cuñas de 40 vértices. Sueltos, en `bac9e8c` (el pin,
+  sin el cambio) en un árbol aparte, fallan igual dos veces seguidas (1254 y 1343 ms; 15,4 y 11,7 ms; 554–620 ms;
+  126–131 ms): la carga de la máquina, como en el aviso de la `v0.1.6`. Sin los de tiempos: 1043 pasados, 0 fallos.
+- Capas: `test_layers.py` en verde; `core/messages.py` importa `ogr_coreblock.automation.messages` (sin Qt ni `mcp`).
+- Borrados: `api/language.py`, `api/jobs.py`, `api/bridge.py`, `tests/test_api_jobs.py` y los dos tests de
+  `test_bridge.py` sin ventana (los prueba el núcleo); `test_messages.py` se queda (spec 007, RF-22).
+- **Pendiente: la demostración manual** del diálogo de progreso pedido por un agente, con su Cancelar (C-017, R14;
+  decisión 51). Con `offscreen` el diálogo no se ve; la hace la propietaria con la ventana abierta y se apunta aquí y en
+  el aviso de OGR-CoreBlock.
+
+**Veredicto: el cambio cumple RF-24 a RF-27 y conserva RF-1 a RF-23**, a falta de la demostración manual y de que la
+propietaria lo revise y decida sobre los cuatro tests de tiempos.

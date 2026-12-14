@@ -14,11 +14,15 @@ of the catalogue runs it, so every example works; the MCP server writes the firs
 description. ``FILES`` are the files the walk reads that no step writes.
 
 ``PARAMETERS`` describes the parameters many operations share; the docstring of an operation names the others.
-``PATHS`` are the parameters that are paths of files or folders (relative ones are taken from the working folder
-of the MCP server). ``HIDDEN`` are the parameters a call from outside cannot give (functions).
+``READ_PATHS`` and ``WRITE_PATHS`` are the parameters that are paths of files or folders, read or written (relative
+ones are taken from the working folder of the MCP server, which writes only inside it: RF-24). ``HIDDEN`` are the
+parameters a call from outside cannot give (functions). ``CATALOG`` is all of it as OGR-CoreBlock's automation takes
+it (spec 015, decision 46).
 """
 
 from __future__ import annotations
+
+from ogr_coreblock.automation.program import Catalog
 
 KINDS: dict[str, str] = {
     "project_new": "project", "project_open": "project", "project_save": "project", "project_close": "project",
@@ -314,14 +318,52 @@ PARAMETERS: dict[str, str] = {
                     "project.",
 }
 
-#: the parameters that are paths (relative ones from the working folder of the MCP server)
-PATHS = ("path", "paths", "sheet", "summary_path", "results_folder")
+#: spec 015, RF-24 (decision 44): the paths an operation only reads, taken from the working folder of the MCP
+#: server and accepted in any folder
+READ_PATHS: dict[str, tuple[str, ...]] = {
+    "project_open": ("path",), "project_validate": ("path",), "dxf_read": ("path",), "dxf_import": ("path",),
+    "joints_import_read": ("path",), "joints_import": ("path",), "water_grid_read": ("path",),
+}
+
+#: spec 015, RF-24 (decision 44): the paths an operation writes, or next to which it writes (a batch writes the
+#: workbook of each project in a folder next to it; the automation its results next to the sheet by default): only
+#: inside the working folder of the MCP server
+WRITE_PATHS: dict[str, tuple[str, ...]] = {
+    "project_save": ("path",), "dxf_export": ("path",), "water_grid_export": ("path",),
+    "orientation_export": ("path",), "probabilistic_export": ("path",), "report_generate": ("path",),
+    "wedges_export": ("path",), "workbook_export": ("path",), "dxf3d_export": ("path",), "exchange_export": ("path",),
+    "automation_template": ("path",), "automation_run": ("sheet", "results_folder"),
+    "batch_run": ("paths", "summary_path"),
+}
+
+#: spec 015, RF-24: given no path, these write the file the project came from
+WRITES_ORIGIN = ("project_save",)
+
+#: decision 13: the open-ended operations (``**options``) and their one parameter of the MCP tools, with its
+#: description; report_generate's are the window's
+OPEN_ENDED: dict[str, tuple[str, str]] = {
+    "display_set": ("options", "The options named and their values, as views_get writes them."),
+    "probability_display_set": ("options", "The options named and their values, as views_get writes them."),
+    "annotation_add": ("fields", "The fields of the annotation (view, text, style, decimals, image, hidden), as "
+                                 "views_get writes them."),
+    "annotation_edit": ("fields", "The fields of the annotation (view, text, style, decimals, image, hidden), as "
+                                  "views_get writes them."),
+}
+
+#: decision 15: after these the window shows the project in its window, or closes it
+OPENS_PROJECT = ("project_new", "project_open", "probabilistic_model")
+CLOSES_PROJECT = ("project_close",)
 
 #: what a call from outside cannot give: functions of the window (cancel, progress, translator)
 HIDDEN = ("cancelled", "progress", "tr")
+
+#: spec 015, decision 46: all of the above as the catalogue of OGR-CoreBlock's automation (C-017)
+CATALOG = Catalog(kinds=KINDS, destructive=DESTRUCTIVE, long=LONG, parameters=PARAMETERS, hidden=HIDDEN,
+                  examples=EXAMPLES, read_paths=READ_PATHS, write_paths=WRITE_PATHS, writes_origin=WRITES_ORIGIN,
+                  open_ended=OPEN_ENDED, opens_project=OPENS_PROJECT, closes_project=CLOSES_PROJECT)
 
 
 def first_example(name: str) -> dict | None:
     """The arguments of the first example of ``name`` in the walk, or None."""
 
-    return next((dict(arguments) for operation, arguments in EXAMPLES if operation == name), None)
+    return CATALOG.first_example(name)

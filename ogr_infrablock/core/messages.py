@@ -7,17 +7,22 @@ The core knows no language (principle 5 of Block). A message is a code, its Engl
 its fields. The API returns it in English; the window translates the template with ``tr()`` (the
 template is the key) and the fields of type :class:`Term`. The test of texts reads this catalogue,
 so every template has its Spanish (rule 2).
+
+Spec 015, decision 43: the machinery (``Term``, ``Said``, the errors) is that of OGR-CoreBlock's automation (C-017);
+the catalogue and the thin ``say``, ``said_of``, ``ProjectError`` and ``FieldError`` stay here, so the rest of the
+program does not change.
 """
 
 from __future__ import annotations
 
-from dataclasses import dataclass, field
-from typing import Callable, Mapping
+from typing import Mapping
 
+from ogr_coreblock.automation.messages import FieldError as _FieldError
+from ogr_coreblock.automation.messages import Messages, Said, Term
+from ogr_coreblock.automation.messages import ProjectError as _ProjectError
+from ogr_coreblock.automation.messages import said_of as _said_of
 
-class Term(str):
-    """A field that is itself a text of the interface (an analysis name, a step name): the window
-    translates it too; the API writes it as it is."""
+__all__ = ["CATALOGUE", "MESSAGES", "TYPE_NAMES", "FieldError", "ProjectError", "Said", "Term", "said_of", "say"]
 
 
 #: code → English template. Fields are written ``{name}``.
@@ -368,6 +373,8 @@ MESSAGES: dict[str, str] = {
     "bridge.no_window": "The pictures of the views are drawn by the window of OGR InfraBlock: open the program and "
                         "call again",
     "bridge.view_not_shown": "The view «{view}» cannot be shown now: {reason}",
+    # spec 015, RF-24 (decision 44): what the MCP server does not write (OGR-CoreBlock C-017, E5)
+    "mcp.outside_workdir": "{path} is outside the working folder {workdir}: files are written only inside it",
 }
 
 #: the English types a field.type message names
@@ -375,79 +382,35 @@ TYPE_NAMES = {dict: "an object", list: "a list", str: "a text", bool: "true or f
               float: "a number"}
 
 
-@dataclass(frozen=True)
-class Said:
-    """A message: its code and its fields. ``english`` writes it. A field that is itself a message
-    (the reason a section in a file is refused, spec 002) is written in the same language."""
-
-    code: str
-    fields: Mapping[str, object] = field(default_factory=dict)
-
-    @property
-    def template(self) -> str:
-        return MESSAGES[self.code]
-
-    @property
-    def english(self) -> str:
-        return self.render(lambda text: text)
-
-    def render(self, translate: Callable[[str], str]) -> str:
-        """The message with ``translate`` applied to its template and to its :class:`Term` fields."""
-
-        values = {k: translate(v) if isinstance(v, Term) else v.render(translate) if isinstance(v, Said) else v
-                  for k, v in self.fields.items()}
-        return translate(self.template).format(**values)
-
-    def as_dict(self) -> dict:
-        """The message as the API gives it: its code, its English and its fields as texts; a field that is
-        itself a message is also under ``said`` as a dict, so the window can say it in its language (spec
-        004: the reason of a row of a file of joints); the names of the fields that are terms, under ``terms``
-        when there are some (spec 007, RF-22)."""
-
-        written = {"code": self.code, "message": self.english,
-                   "fields": {k: v.english if isinstance(v, Said) else str(v) for k, v in self.fields.items()}}
-        nested = {k: v.as_dict() for k, v in self.fields.items() if isinstance(v, Said)}
-        if nested:
-            written["said"] = nested
-        # spec 007, RF-22 (decision 23): which fields are terms, so that the window translates them too
-        terms = [k for k, v in self.fields.items() if isinstance(v, Term)]
-        if terms:
-            written["terms"] = terms
-        return written
+#: spec 015, decision 43: the catalogue of the automation of OGR-CoreBlock (C-017), with these templates. It
+#: keeps ``MESSAGES`` itself, not a copy, so the dictionary stays the one source of the templates.
+CATALOGUE = Messages({})
+CATALOGUE.templates = MESSAGES
 
 
 def said_of(message: Mapping) -> Said:
-    """A message the API gave as a dict (``Said.as_dict``) as a message again, to translate it, with the
-    fields that are messages themselves (``said``) as messages too and those that are terms (``terms``) as terms
-    (spec 007, RF-22: the window translates them; a message written before has none and keeps its words). Spec 015
-    (decision 8): the API translates with it too, so it is here, without Qt."""
+    """A message the API gave as a dict (``Said.as_dict``) as a message again, to translate it, with the fields that
+    are messages themselves (``said``) as messages too and those that are terms (``terms``) as terms (spec 007, RF-22:
+    the window translates them; a message written before has none and keeps its words). Spec 015, decision 43: the
+    machinery is OGR-CoreBlock's, with this program's catalogue."""
 
-    fields = dict(message.get("fields", {}))
-    for key in message.get("terms", ()):
-        if isinstance(fields.get(key), str):
-            fields[key] = Term(fields[key])
-    fields.update({key: said_of(value) for key, value in message.get("said", {}).items()})
-    return Said(message["code"], fields)
+    return _said_of(message, CATALOGUE)
 
 
 def say(code: str, **fields) -> Said:
-    if code not in MESSAGES:
-        raise KeyError(f"no message «{code}» in the catalogue")
-    return Said(code, dict(fields))
+    """The message ``code`` of this program with its fields; a code outside the catalogue raises ``KeyError``."""
+
+    return CATALOGUE.say(code, **fields)
 
 
-class ProjectError(Exception):
-    """An error the user must read: carries its :class:`Said`."""
-
-    def __init__(self, said: Said) -> None:
-        super().__init__(said.english)
-        self.said = said
+class ProjectError(_ProjectError):
+    """An error the user must read: carries its :class:`Said` (spec 015, decision 43: OGR-CoreBlock's, so the
+    automation of the core lets it go up as it is)."""
 
 
-class FieldError(ProjectError):
+class FieldError(ProjectError, _FieldError):
     """A field of a project (in a file or from the API) that is not valid; ``path`` names it
     (``model.settings.analyses.perimeter``)."""
 
     def __init__(self, code: str, path: str, **fields) -> None:
-        super().__init__(say(code, path=path, **fields))
-        self.path = path
+        _FieldError.__init__(self, say(code, path=path, **fields), path)

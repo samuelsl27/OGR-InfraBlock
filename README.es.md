@@ -223,7 +223,12 @@ print(api.help("automation_run"))                # cada operación se documenta 
 
 El **servidor MCP** (extra `[mcp]`) da a un agente de IA una herramienta por
 operación, por stdio. Si la ventana del programa está abierta, el agente
-trabaja en *sus* proyectos: el usuario ve cada cambio y puede deshacerlo.
+trabaja en *sus* proyectos: el usuario ve cada cambio y puede deshacerlo. El
+agente lee ficheros de cualquier carpeta, pero solo los escribe dentro de la
+carpeta de trabajo (`--workdir`); un lote y una automatización escriben junto a
+sus proyectos y su hoja, así que estos también van dentro. Un «cancelar» del
+agente nunca para un cálculo que lanzó el usuario, y sus llamadas esperan
+mientras el usuario calcula.
 
 ```bash
 ogr-infrablock-mcp --workdir C:\ruta\a\proyectos --language es
@@ -384,9 +389,9 @@ y 24 000 de tests; la batería entera tarda unos 2 minutos y 20 segundos con
 | `ogr_infrablock/core/report/` | Resumen del proyecto, ajustes del informe, escritor `.xlsx` (spec 014) |
 | `ogr_infrablock/core/automation/` | Variables de la automatización desde hoja de cálculo (spec 015) |
 | `ogr_infrablock/core/project/` | Modelo de proyecto, fichero `.ogrib`, deshacer, anfitrión de los análisis (spec 001) |
-| `ogr_infrablock/api/` | Operaciones con nombre sin ventana, su catálogo, trabajos, lotes, el canal con la ventana (spec 015) |
+| `ogr_infrablock/api/` | Operaciones con nombre sin ventana, su catálogo, lotes y automatización, y el programa tal como lo ve la automatización de OGR-CoreBlock (spec 015) |
 | `ogr_infrablock/client.py` | La API desde Python con los mensajes traducidos |
-| `ogr_infrablock/mcp_server/` | Servidor MCP: una herramienta por operación |
+| `ogr_infrablock/mcp_server/` | Servidor MCP (el de OGR-CoreBlock): una herramienta por operación, su guía y sus herramientas propias |
 | `ogr_infrablock/gui/` | Ventana PySide6, diálogos y vistas; `actions.py` es la tabla de toda acción y menú |
 | `ogr_infrablock/i18n/` | Diccionarios en español y el traductor, sin Qt |
 | `tests/` | Un fichero por área, ayudas, una muestra de cada versión del formato de proyecto |

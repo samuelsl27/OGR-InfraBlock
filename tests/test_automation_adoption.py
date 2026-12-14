@@ -1,0 +1,190 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+"""Spec 015, change of 2026-12-14 (decisions 41 to 52; RF-24 to RF-27): the automation of OGR-CoreBlock (C-017) with
+this program's messages, catalogue, tools and window."""
+
+from __future__ import annotations
+
+from ogr_coreblock.automation.messages import check_messages
+
+from ogr_infrablock.core.messages import CATALOGUE, MESSAGES, FieldError, ProjectError, say
+
+
+def test_decision43_the_catalogue_has_every_code_the_core_says_with_the_fields_it_gives():
+    assert check_messages(CATALOGUE) == []
+    assert CATALOGUE.templates is MESSAGES  # one source of the templates
+    # our errors are the core's, so its automation lets them go up as they are
+    from ogr_coreblock.automation import messages as core
+
+    error = FieldError("field.between", "excavation.trend", minimum=0, maximum=360)
+    assert isinstance(error, ProjectError) and isinstance(error, core.FieldError)
+    assert isinstance(error, core.ProjectError)
+    assert error.path == "excavation.trend" and error.said.english == "excavation.trend: must be from 0 to 360"
+    assert say("mcp.outside_workdir", path="a", workdir="b").english == \
+        "a is outside the working folder b: files are written only inside it"
+
+
+def test_decision44_46_the_program_lacks_nothing_and_every_path_is_read_or_written():
+    import inspect
+
+    from ogr_coreblock.automation.program import program_problems
+
+    from ogr_infrablock.api import catalog
+    from ogr_infrablock.api.ops import OPERATIONS
+    from ogr_infrablock.api.program import PROGRAM
+
+    assert program_problems(PROGRAM) == []
+    assert PROGRAM.operations is OPERATIONS and PROGRAM.catalog is catalog.CATALOG
+    # every parameter that names a file or a folder is declared, read or written, and none is both
+    path_like = ("path", "paths", "sheet", "summary_path", "results_folder")
+    for name, operation in OPERATIONS.items():
+        named = [p for p in inspect.signature(operation).parameters if p in path_like]
+        read, written = catalog.READ_PATHS.get(name, ()), catalog.WRITE_PATHS.get(name, ())
+        assert sorted(named) == sorted((*read, *written)), (name, named, read, written)
+        assert not set(read) & set(written), name
+    # decision 44: an operation of kind «file» declares what it writes, and reads no path that it might write
+    for name, kind in catalog.KINDS.items():
+        if kind == "file":
+            assert name in catalog.WRITE_PATHS and name not in catalog.READ_PATHS, name
+    assert catalog.WRITE_PATHS["batch_run"] == ("paths", "summary_path")  # it writes next to each project
+    assert catalog.WRITE_PATHS["automation_run"] == ("sheet", "results_folder")  # next to the sheet by default
+    assert catalog.READ_PATHS["project_open"] == ("path",) and catalog.WRITES_ORIGIN == ("project_save",)
+
+
+# ------------------------------------------------------------ the MCP server (RF-24, RF-25, decision 47)
+
+
+def test_rf24_the_mcp_server_reads_anywhere_and_writes_only_inside_its_working_folder():
+    import shutil
+    import tempfile
+    from pathlib import Path
+
+    from test_mcp_server import _call, _server, _session
+
+    top = Path(tempfile.mkdtemp(prefix="ogr-infrablock-rf24-")).resolve()
+    work, outside = top / "work", top / "outside"
+    work.mkdir()
+    outside.mkdir()
+    try:
+        server = _server(workdir=work)
+
+        async def script(client):
+            pid = (await _call(client, "project_new"))["project_id"]
+            refused = await _call(client, "project_save", {"path": str(outside / "x.ogrib")})
+            assert refused["error"].startswith(f"[mcp.outside_workdir] {outside / 'x.ogrib'} is outside the working "
+                                               f"folder {work}"), refused
+            escaped = await _call(client, "project_save", {"path": "../escape.ogrib"})
+            assert escaped["error"].startswith("[mcp.outside_workdir] ../escape.ogrib"), escaped
+            exported = await _call(client, "wedges_export", {"path": str(outside / "wedges.csv")})
+            assert exported["error"].startswith("[mcp.outside_workdir]"), exported
+            batch = await _call(client, "batch_run", {"paths": [str(outside)]})
+            assert batch["error"].startswith("[mcp.outside_workdir]"), batch
+            saved = await _call(client, "project_save", {"path": "in.ogrib"})
+            assert Path(saved["path"]) == work / "in.ogrib"
+            # read anywhere: a project outside opens; saved without a path, it would be written outside
+            shutil.copy(work / "in.ogrib", outside / "other.ogrib")
+            opened = (await _call(client, "project_open", {"path": str(outside / "other.ogrib")}))["project_id"]
+            again = await _call(client, "project_save", {"project_id": opened})
+            assert again["error"].startswith("[mcp.outside_workdir]"), again
+            inside = await _call(client, "project_save", {"project_id": pid})
+            assert "error" not in inside, inside
+            return True
+
+        assert _session(server, script)
+        assert sorted(p.name for p in outside.iterdir()) == ["other.ogrib"]  # nothing written outside
+        assert not (top / "escape.ogrib").exists()
+    finally:
+        shutil.rmtree(top, ignore_errors=True)
+
+
+def test_decision47_rf25_the_tools_are_those_of_before_but_closed_world_and_four_texts():
+    import json
+
+    from _shared import ROOT
+    from ogr_coreblock.automation.mcp.contract import contract
+    from test_mcp_server import _server
+
+    saved = json.loads((ROOT / "tests" / "data" / "mcp_contract.json").read_text(encoding="utf-8"))
+    now = contract(_server())
+    assert now["resources"] == saved["resources"]
+    before = {tool["name"]: tool for tool in saved["tools"]}
+    after = {tool["name"]: tool for tool in now["tools"]}
+    assert set(after) == set(before) and len(after) == 108
+    retold = {"server_info", "job_get", "job_cancel", "job_list"}
+    for name, tool in after.items():
+        assert tool["inputSchema"] == before[name]["inputSchema"], name
+        # RF-25 (decision 45): every tool says it is of a closed world; nothing else of its hints changes
+        assert tool["annotations"] == {**before[name]["annotations"], "openWorldHint": False}, name
+        if name in retold:
+            assert tool["description"] != before[name]["description"] and "RF-" not in tool["description"], name
+        else:
+            assert tool["description"] == before[name]["description"], name
+    assert "files are written only inside it" in after["server_info"]["description"]
+
+
+# ------------------------------------------------------------ the window (RF-26, RF-27, decision 48)
+
+
+def _events(seconds: float) -> None:
+    """The window runs its events for ``seconds`` (the channel's answers come through them)."""
+
+    import time
+
+    from _gui import qapp
+
+    application, end = qapp(), time.monotonic() + seconds
+    while time.monotonic() < end:
+        application.processEvents()
+        time.sleep(0.002)
+
+
+def test_rf26_rf27_while_the_user_computes_the_agent_waits_and_its_cancel_never_stops_the_user():
+    import threading
+    from types import SimpleNamespace
+
+    from _gui import program
+    from ogr_coreblock.automation.bridge import Router, find_window
+    from test_bridge import _through
+
+    from ogr_infrablock.api.program import PROGRAM
+    from ogr_infrablock.api.workspace import Workspace
+    from ogr_infrablock.gui.agent_bridge import agent_bridge
+
+    with program() as app:
+        channel = agent_bridge(app)
+        channel.start()
+        try:
+            router = Router(PROGRAM, Workspace())
+            pid = _through(lambda: router.call("project_new"))["project_id"]
+            window = app.windows()[0]
+            trend = lambda: window.document.project.section("excavation").trend  # noqa: E731
+            user = SimpleNamespace(stop=threading.Event())
+            window.task_worker = user  # the user computes (OGR-GUI puts it while a task of the window runs)
+            try:
+                box: dict = {}
+
+                def agent(value):
+                    try:
+                        box[value] = router.call("excavation_set", project_id=pid, trend=value)
+                    except BaseException as error:  # noqa: BLE001
+                        box[value] = error
+
+                first = threading.Thread(target=agent, args=(45.0,))
+                first.start()
+                _events(0.5)
+                assert first.is_alive() and trend() == 0.0  # RF-27: it waits, it does not run inside the calculation
+                find_window(PROGRAM).cancel(pid)  # the agent's cancel
+                first.join(10)
+                assert getattr(box[45.0], "said", None) is not None and box[45.0].said.code == "compute.cancelled"
+                assert not user.stop.is_set() and trend() == 0.0  # RF-26: the user's calculation goes on
+                second = threading.Thread(target=agent, args=(30.0,))
+                second.start()
+                _events(0.3)
+                assert second.is_alive()
+                window.task_worker = None  # the user's calculation ends: the agent's call runs
+                _through(lambda: second.join(10))
+                assert box[30.0]["project_id"] == pid and trend() == 30.0
+            finally:
+                window.task_worker = None
+        finally:
+            channel.close()

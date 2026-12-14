@@ -7,6 +7,15 @@
 >
 > **Hecha (2026-12-12).** Validada (`tasks.md`, «Validación»): T1–T17 hechas; la propietaria dio el OK para cerrarla y
 > pasarla a `spec/completed/`.
+>
+> **Cambio del 2026-12-14** (tras cerrarla, a petición de la propietaria, por el aviso de OGR-CoreBlock
+> `../../Promps/2026_12_14_coreblock_avisa_infrablock_y_suprablock_v0.1.7_automatizacion.md`): la maquinaria de la
+> automatización (mensajes, llamada por nombre, trabajos, canal con la ventana, servidor MCP y su lado en la ventana)
+> pasa a ser la de OGR-CoreBlock `v0.1.7` (C-017), y con ella cambia lo que ve un agente: el servidor MCP solo escribe
+> dentro de su carpeta de trabajo (RF-24), sus herramientas son de mundo cerrado (RF-25), un «cancelar» del agente no
+> para lo que lanzó el usuario (RF-26) y sus peticiones esperan a que acabe (RF-27). RF-10 da la carpeta resuelta.
+> Decisiones 41 a 52; tareas T18 a T27. Validado el 2026-12-14 (`tasks.md`), salvo la demostración manual del
+> diálogo con un agente (decisión 51), que queda para la propietaria.
 
 ## Dependencias
 
@@ -28,6 +37,7 @@ repositorio; no se versiona).
 | I-005 Cuñas de perímetro y de frente | este repositorio | **dura** | `005-cunas-de-perimetro-y-de-frente` está en `spec/completed/` y marcada en el roadmap («Hecho») |
 | I-014 Informe y exportación | este repositorio | **dura** | `014-informe-y-exportacion` está en `spec/completed/` y marcada en el roadmap («Hecho») |
 | I-002 a I-013 (los datos y los cálculos que la API expone) | este repositorio | blandas | RF-1 y RF-2 exponen lo que cada una dejó en la API; las doce están hechas |
+| C-017 Automatización común (solo para el cambio del 2026-12-14) | OGR-CoreBlock | **dura** | el roadmap de OGR-CoreBlock la marca «Hecho» y `pyproject.toml` fija la `v0.1.7` o una posterior |
 
 Comprobada el 2026-12-12: I-001, I-005 e I-014 (y las blandas I-002 a I-013) están en `spec/completed/` y el roadmap
 las marca «Hecho». Esta spec no pide nada a OGR-CoreBlock: usa la `v0.1.4` fijada. El mapa del roadmap de Block (fila
@@ -35,7 +45,19 @@ I-015: «—; I-001, I-005, I-014») coincide con esta tabla.
 
 La necesitan (dependencia dura): ninguna.
 
-Última reevaluación: 2026-12-12 (`/sdd-clarify`), contra las specs 001 a 014 terminadas y su código (la API de la 001
+Comprobada el 2026-12-14 para el cambio: la propietaria decidió empezarlo ese día aunque el roadmap de OGR-CoreBlock
+aún decía de C-017 «Implementada y validada» (regla 10); al comprobarlo antes de la reevaluación, el mismo día, ya la
+marca **«Hecho» (2026-12-14), versión 0.1.7**, y `pyproject.toml` fija la `v0.1.7` (commit `bac9e8c`, suite en
+verde: 1062 pasados).
+
+Reevaluación del cambio: 2026-12-14 (`/sdd-clarify`), contra la spec C-017 (`spec/completed/017-automatizacion-comun/`
+de OGR-CoreBlock: E1–E5, R1–R20, RF-1 a RF-58), su `CHANGELOG.md` (`v0.1.7`: lo estable, los ocho códigos y la guía
+de adopción), el código de la `v0.1.7` instalado en el `.venv` (`ogr_coreblock.automation`, `.automation.mcp`,
+`ogr_coreblock.ui.agent_bridge`) y nuestras copias de hoy (`core/messages.py`, `api/catalog.py`, `api/ops/__init__.py`,
+`api/language.py`, `api/jobs.py`, `api/bridge.py`, `mcp_server/server.py`, `mcp_server/cli.py`,
+`gui/agent_bridge.py`, `client.py`) con sus tests. Decisiones 41 a 52.
+
+Última reevaluación antes del cambio: 2026-12-12 (`/sdd-clarify`), contra las specs 001 a 014 terminadas y su código (la API de la 001
 con sus 97 operaciones de las specs 001 a 014 en `api/ops/`, la tabla `OPERATIONS` y `call`, el espacio de trabajo,
 los mensajes del núcleo como plantillas inglesas con su traducción en `i18n/`, el historial por instantáneas, el
 anfitrión del cálculo con sus análisis largos y a demanda, la instancia única por canal local de la 001 —su decisión
@@ -104,12 +126,27 @@ varían por filas en lugar de una plantilla fija.
 - **RF-9** (estado): MIENTRAS la ventana del programa esté abierta, EL SISTEMA hará que las llamadas
   MCP actúen sobre sus proyectos abiertos, de modo que el usuario vea cada cambio y lo pueda deshacer (decisión 14).
 - **RF-10** (ubicuo): EL SISTEMA dará una herramienta que diga dónde actúan las llamadas (ventana o
-  proyectos propios del servidor) y su directorio de trabajo.
+  proyectos propios del servidor) y su directorio de trabajo, resuelto como ruta absoluta (cambio del 2026-12-14,
+  decisión 47).
 - **RF-11** (ubicuo): EL SISTEMA devolverá en el MCP los cálculos largos como trabajos con estado,
   progreso y cancelación (decisión 16).
 - **RF-12** (estado): MIENTRAS la ventana del programa esté abierta, EL SISTEMA dará por MCP una imagen de cualquier
   vista (spec 011) para que el agente la vea; sin ventana, la herramienta dirá que la imagen la dibuja la ventana
   (decisión 17).
+
+Añadidos del cambio del 2026-12-14 (C-017 de OGR-CoreBlock):
+
+- **RF-24** (no deseado): SI una llamada MCP da una ruta en la que la operación escribe, o junto a la que escribe sus
+  resultados, y esa ruta, resuelta desde la carpeta de trabajo, cae fuera de ella, o pide guardar sin ruta un proyecto
+  cuyo fichero está fuera, ENTONCES EL SISTEMA rechazará la llamada sin escribir nada y dirá la ruta y la carpeta;
+  las rutas que la operación solo lee las aceptará en cualquier carpeta (decisión 44).
+- **RF-25** (ubicuo): EL SISTEMA declarará todas las herramientas MCP de mundo cerrado: ninguna llega a entidades
+  externas (decisión 45).
+- **RF-26** (evento): CUANDO un agente cancele un trabajo que se calcula en la ventana, EL SISTEMA parará solo el
+  cálculo que lanzó el canal y quitará de la cola las peticiones del agente para ese proyecto que aún no empezaron;
+  nunca parará un cálculo que lanzó el usuario (decisión 48).
+- **RF-27** (estado): MIENTRAS la ventana calcule algo que lanzó el usuario, EL SISTEMA hará esperar en la cola las
+  peticiones del agente hasta que acabe, en vez de ejecutarlas durante ese cálculo (decisión 48).
 
 **Cálculo por lotes**
 
@@ -151,7 +188,11 @@ varían por filas en lugar de una plantilla fija.
   cada uno.
 - Rendimiento: 100 filas deterministas sin tensiones en menos de 30 s.
 - Capas: la API no importa Qt, la ventana ni `mcp` (spec 001, RF-37); el servidor MCP solo llama a la
-  API.
+  API. Desde el cambio del 2026-12-14, la maquinaria es la de OGR-CoreBlock (`ogr_coreblock.automation` sin Qt ni
+  `mcp`, `ogr_coreblock.automation.mcp` con `mcp`, `ogr_coreblock.ui.agent_bridge` con Qt): aquí quedan las
+  operaciones, el catálogo, los mensajes, la guía, las herramientas propias y los adaptadores (decisión 42).
+- Contrato con los agentes (cambio del 2026-12-14): las herramientas MCP de antes del cambio quedan guardadas en los
+  tests; después solo difieren en lo que dicen las decisiones 45 y 47 (decisión 47).
 - Documentación: cada operación con su descripción en inglés y su ejemplo; la guía del servidor MCP
   explica las unidades y lo que cambia el número, como la de OGR Slip2D.
 - Hojas de cálculo en .xlsx y CSV; sin macros. Idiomas EN/ES en la interfaz de lotes y automatización.
@@ -175,6 +216,13 @@ de la plantilla: RF-18), lo que no se hace (ventanas que no se cierran mientras 
 - Columna de un dato que el proyecto no usa (agua con «Sin agua»): se avisa en el registro.
 - Dos clientes MCP a la vez sobre la misma ventana: las llamadas se ordenan; ninguna se pierde.
 - Lote con un proyecto de versión de formato posterior: se anota y se salta (spec 001, RF-18).
+- Ruta de escritura con `..` o un enlace que sale de la carpeta de trabajo: se compara la ruta resuelta y se rechaza
+  (RF-24).
+- Guardar sin ruta un proyecto abierto desde fuera de la carpeta de trabajo: se rechaza; abrirlo, no (RF-24).
+- El agente cancela mientras el usuario calcula en la ventana: el cálculo del usuario sigue; las peticiones del
+  agente para ese proyecto se quitan de la cola y responden «cancelado» (RF-26).
+- Un error que llega por el canal con un código que el otro lado no conoce (ventana y servidor de versiones
+  distintas): `api.internal` con el código recibido (decisión 52).
 
 ## Fuera de alcance
 
@@ -189,6 +237,9 @@ de la plantilla: RF-18), lo que no se hace (ventanas que no se cierran mientras 
 - Igualdad entre API, MCP, lotes y ventana comprobada; Tutorial 17 rehecho con una hoja de
   automatización (freático de 0 a 90 m).
 - Demostración manual de lotes y automatización en los dos idiomas.
+- Cambio del 2026-12-14: RF-24 a RF-27 con su test; el contrato de las herramientas igual al guardado salvo lo de las
+  decisiones 45 y 47; `check_messages` y `program_problems` sin nada; la demostración manual del diálogo de progreso
+  con un agente (C-017, R14), apuntada en el aviso de OGR-CoreBlock.
 
 ## Decisiones de la reevaluación
 
@@ -380,7 +431,96 @@ de la plantilla: RF-18), lo que no se hace (ventanas que no se cierran mientras 
     biblioteca estándar), `api/jobs.py`, `api/ops/batch.py`, `api/ops/automation.py` (sin Qt, `mcp` ni `i18n`);
     `client.py` (frente de Python: `api` e `i18n`); `mcp_server/` (solo la API, `i18n` y el SDK);
     `gui/agent_bridge.py`, `gui/batch_dialog.py`, `gui/automation_dialog.py`, `gui/automation_window.py`. El test de
-    capas lo comprueba, con la capa `client` nueva.
+    capas lo comprueba, con la capa `client` nueva. Desde el cambio del 2026-12-14, `api/language.py`, `api/bridge.py`
+    y `api/jobs.py` ya no existen y `api/program.py` es nuevo (decisión 42).
+
+## Decisiones del cambio del 2026-12-14 (C-017 de OGR-CoreBlock)
+
+41. **Evidencia.** La spec C-017 de OGR-CoreBlock (E3: lo que ve un agente se mantiene y solo se añade; E5: leer en
+    cualquier carpeta, escribir solo en la de trabajo; R1–R20), su `CHANGELOG.md` (`v0.1.7`, «Guía de adopción»), el
+    código de la `v0.1.7` instalado y la comprobación en seco que hizo OGR-CoreBlock sobre `3583e74`: con el núcleo,
+    nuestros 106 esquemas de herramienta salen iguales; las anotaciones solo añaden `openWorldHint` falso, y solo
+    cambia el texto de las cuatro herramientas del servidor.
+42. **Qué sustituye a qué.** La maquinaria de mensajes de `core/messages.py` → `ogr_coreblock.automation.messages`
+    (el catálogo se queda aquí); `call` de `api/ops/__init__.py` → `automation.calls.call`; `api/language.py` →
+    `automation.calls` (`translate`, `error_info`); `api/jobs.py` → `automation.jobs`; `api/bridge.py` →
+    `automation.bridge`; `mcp_server/server.py` y `mcp_server/cli.py` → `automation.mcp.server` y `.cli` (aquí quedan
+    la descripción del servidor y las dos herramientas propias); `gui/agent_bridge.py` → `ogr_coreblock.ui.agent_bridge`
+    (aquí quedan el adaptador de la aplicación y la imagen de una vista). Se borran las tres copias de `api/`. Se
+    conserva `client.py` (C-017, R19). `api.ops.call(workspace, name, **arguments)` sigue como envoltorio de una línea:
+    la ventana y los tests la usan. Descartado: copiar las mejoras del núcleo en nuestras copias (dos copias que se
+    separan, lo que C-017 vino a quitar).
+43. **Mensajes.** `MESSAGES` sigue siendo el diccionario código → plantilla inglesa (lo leen el test de textos y la
+    traducción, como diccionario) y `CATALOGUE = Messages(MESSAGES)` es el catálogo del núcleo. `Term` y `Said` son
+    los del núcleo; `say`, `said_of(message)`, `ProjectError` y `FieldError(code, path, **fields)` siguen siendo
+    nuestros, como envoltorios finos que derivan de los del núcleo, para que el resto del código no cambie. Un `Said`
+    solo se forma con `say` o `said_of` (el informe formaba uno a mano: pasa por `said_of`). Nuevo mensaje
+    `mcp.outside_workdir` («{path} is outside the working folder {workdir}: files are written only inside it», la
+    plantilla que recomienda el núcleo) con su español. Un test exige `check_messages(CATALOGUE) == []`. Descartado:
+    `MESSAGES = Messages({...})`, como propone el aviso: obligaría a cambiar los lectores que lo usan como diccionario
+    (`MESSAGES[code]`, `{**MESSAGES}`) sin ganar nada.
+44. **Rutas (RF-24).** Cada operación declara qué parámetros de ruta lee y cuáles escribe (C-017, E5, RF-57):
+    - leídos (en cualquier carpeta): `project_open.path`, `project_validate.path`, `dxf_read.path`, `dxf_import.path`,
+      `joints_import_read.path`, `joints_import.path`, `water_grid_read.path`;
+    - escritos (solo dentro de la carpeta de trabajo): `path` de `dxf_export`, `water_grid_export`,
+      `orientation_export`, `probabilistic_export`, `report_generate`, `wedges_export`, `workbook_export`,
+      `dxf3d_export`, `exchange_export`, `automation_template` y `project_save`; `automation_run.sheet` y
+      `.results_folder`; `batch_run.paths` y `.summary_path`;
+    - `project_save` sin ruta escribe el fichero de origen del proyecto: se comprueba ese fichero.
+
+    `batch_run.paths` y `automation_run.sheet` se leen, pero se declaran escritos: el lote escribe el libro de cada
+    proyecto en una carpeta junto a él (decisión 18) y la automatización sus resultados junto a la hoja si no se da
+    otra carpeta (decisión 28), así que aceptarlos fuera dejaría escribir fuera. Es la suposición de la comprobación en
+    seco del núcleo («file» → escritos), revisada una por una. Descartado: declararlos leídos, que deja escribir fuera
+    de la carpeta por la puerta de atrás (C-017, H3). La imagen de una anotación (`{"path", "relative"}`, dentro de
+    los campos abiertos) no es un parámetro de ruta: no se declara ni se resuelve, como hoy. Para los agentes es un
+    cambio de contrato (antes se escribía en cualquier ruta absoluta): lo dicen `server_info`, la guía del servidor y
+    los dos README; el repositorio no tiene `CHANGELOG.md` (versión 0.0.0, sin publicaciones) y no se crea uno para
+    esto.
+45. **Mundo cerrado (RF-25).** Sin `openWorldHint`, el protocolo MCP toma una herramienta por de mundo abierto: hasta
+    ahora decíamos algo falso de las nuestras (ninguna sale de la máquina, AGENTS.md). Todas lo declaran falso, también
+    las propias (C-017, R3).
+46. **El programa.** `api/program.py` da `PROGRAM = Program("ogr-infrablock", "OGR InfraBlock", __version__,
+    OPERATIONS, CATALOGUE, CATALOG, cancelled=(CalculationCancelled,), translator_argument="tr", error=ApiError)`.
+    `api/catalog.py` conserva sus tablas y añade `READ_PATHS`, `WRITE_PATHS`, `WRITES_ORIGIN` (`project_save`),
+    `OPEN_ENDED` (`display_set` y `probability_display_set` → `options`; `annotation_add` y `annotation_edit` →
+    `fields`, con sus textos de hoy), `OPENS_PROJECT` (`project_new`, `project_open`, `probabilistic_model`),
+    `CLOSES_PROJECT` (`project_close`) y `CATALOG`, el `Catalog` del núcleo; `PATHS` desaparece (lo sustituyen los dos
+    primeros). Un test exige `program_problems(PROGRAM) == []`.
+47. **Servidor MCP y su contrato.** `build_server(PROGRAM, DESCRIPTION, …)` del núcleo; `DESCRIPTION`
+    (`ServerDescription`: texto, instrucciones, guía, código fuente, línea de unidades, unidades y el espacio de
+    trabajo propio que calcula tras cada cambio) en `mcp_server/guide.py`. El idioma: el traductor del servidor es
+    `i18n.words(idioma)` (ninguno en inglés) y `language_set` lo cambia en marcha (`server.state.words`); `server_info`
+    añade `language` con el argumento `info`. `language_set` y `view_image` se registran con `server.state.own` y
+    conservan su texto. La orden queda en `cli.main(PROGRAM, DESCRIPTION, argv, extra=--language, build=…)`, con las
+    mismas salidas (2 y 3). Antes de cambiar nada se guarda el contrato de hoy (`contract`) en
+    `tests/data/mcp_contract.json`; después, un test lo compara: solo pueden diferir `openWorldHint` (decisión 45) y
+    el texto de `server_info`, `job_get`, `job_cancel` y `job_list` (pierden el «RF-n:», y el de `server_info` dice
+    que los ficheros solo se escriben dentro de la carpeta). `server_info` da la carpeta resuelta (RF-10). El tamaño
+    máximo de un mensaje del canal pasa de 64 MiB al del núcleo, 256 MiB (C-017, R8). Descartado conservar los
+    64 MiB: no protegen nada más (el otro extremo conoce la clave) y un resultado probabilístico grande cabe mejor.
+48. **La ventana (RF-26, RF-27).** `AgentBridge(host, PROGRAM, handlers={"view_image": …}, runners={"batch_run": …,
+    "automation_run": …})` del núcleo; `host` es un adaptador de `InfraBlockApp` (`workspace`, `windows()`,
+    `show_project` —la ventana del proyecto, abierta o activada—, `close_quietly`, `changed`, `refresh`) y los
+    `runners` son `run_cancellable` (se cancelan con el `task_worker` que pone OGR-GUI). Cambia lo que hacía nuestra
+    copia: un «cancelar» del agente llamaba al Cancelar de todas las ventanas del proyecto y paraba también el cálculo
+    del usuario, sin aviso (C-017, R4: contra el control de la persona y B2); y una petición que llegaba mientras el
+    usuario calculaba podía ejecutarse dentro de ese cálculo, cambiando el modelo mientras se lee (C-017, anomalía A1).
+49. **Cliente Python.** Sigue aquí (C-017, R19), con `translate` y `error_info` del núcleo y nuestro catálogo.
+50. **Tests.** Se borran los que solo prueban la maquinaria, que ya prueba el núcleo: `test_api_jobs.py`, los dos de
+    `test_bridge.py` sin ventana (canal, clave, descubrimiento huérfano). `test_messages.py` se conserva: prueba los
+    términos de nuestros mensajes por la ventana (`gui.said`), y es la evidencia de la spec 007, RF-22. Se conservan, adaptados, los que prueban nuestras operaciones, nuestro catálogo, nuestras herramientas y nuestra
+    ventana. Nuevos: el contrato (decisión 47), `check_messages` y `program_problems`, RF-24 por el MCP (escritura
+    fuera rechazada, lectura fuera aceptada, guardar sin ruta fuera rechazado, `..` que sale) y RF-26 y RF-27 con
+    nuestra ventana (un cálculo del usuario simulado con su `task_worker`: la petición del agente espera y su
+    cancelar no lo para).
+51. **La demostración manual** del diálogo de progreso pedido por un agente, con su Cancelar (C-017, R14): con la
+    plataforma `offscreen` el diálogo no se ve, así que la hace la propietaria con la ventana abierta; su resultado se
+    apunta en el aviso de OGR-CoreBlock y en «Validación».
+52. **Versiones distintas.** Un error que llega por el canal con un código que el otro lado no conoce es
+    `api.internal` con el código recibido y su inglés, no un `KeyError` (C-017, R1; aviso
+    `2026_12_13_coreblock_avisa_infrablock_y_suprablock_codigo_desconocido_por_el_canal.md`): llega con el canal del
+    núcleo, sin código propio.
 
 ## Dudas abiertas
 

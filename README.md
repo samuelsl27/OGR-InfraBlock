@@ -227,7 +227,11 @@ print(api.help("automation_run"))                # every operation documents its
 
 The **MCP server** (the `[mcp]` extra) gives an AI agent one tool per
 operation over stdio. If the program's window is open, the agent works on
-*its* projects: the user sees every edit and can undo it.
+*its* projects: the user sees every edit and can undo it. The agent reads files
+from any folder but writes them only inside the working folder (`--workdir`);
+a batch and an automation write next to their projects and sheet, so those go
+inside it too. A cancel from the agent never stops a calculation the user
+started, and the agent's calls wait while the user computes.
 
 ```bash
 ogr-infrablock-mcp --workdir C:\path\to\projects --language en
@@ -385,9 +389,9 @@ processes on the development PC.
 | `ogr_infrablock/core/report/` | Project summary, report settings, `.xlsx` writer (spec 014) |
 | `ogr_infrablock/core/automation/` | Variables of the spreadsheet automation (spec 015) |
 | `ogr_infrablock/core/project/` | Project model, `.ogrib` file, undo, the host of the analyses (spec 001) |
-| `ogr_infrablock/api/` | Named operations without a window, their catalogue, jobs, batch, the bridge to the window (spec 015) |
+| `ogr_infrablock/api/` | Named operations without a window, their catalogue, batch and automation, and the program as OGR-CoreBlock's automation sees it (spec 015) |
 | `ogr_infrablock/client.py` | The API from Python with translated messages |
-| `ogr_infrablock/mcp_server/` | MCP server: one tool per operation |
+| `ogr_infrablock/mcp_server/` | MCP server (OGR-CoreBlock's): one tool per operation, its guide and its own tools |
 | `ogr_infrablock/gui/` | PySide6 window, dialogs and views; `actions.py` is the table of every action and menu |
 | `ogr_infrablock/i18n/` | Spanish dictionaries and the translator, without Qt |
 | `tests/` | One file per area, helpers, a sample of each project format version |

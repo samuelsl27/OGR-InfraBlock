@@ -43,10 +43,10 @@ def main(argv: list[str] | None = None) -> int:
     bridge = None
     if not quit_after_show:
         server.listen()
-        # spec 015, RF-9: the channel of the MCP server, while the window is open
-        from ogr_infrablock.gui.agent_bridge import AgentBridge
+        # spec 015, RF-9: the channel of the MCP server, while the window is open (OGR-CoreBlock's, decision 48)
+        from ogr_infrablock.gui.agent_bridge import agent_bridge
 
-        bridge = AgentBridge(app)
+        bridge = agent_bridge(app)
         try:
             bridge.start()
         except OSError:

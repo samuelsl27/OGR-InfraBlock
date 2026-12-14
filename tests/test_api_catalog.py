@@ -11,9 +11,9 @@ from contextlib import contextmanager
 from pathlib import Path
 
 from _wedge_projects import quick_start
+from ogr_coreblock.automation.calls import error_info
 
 from ogr_infrablock.api.catalog import DESTRUCTIVE, EXAMPLES, FILES, KINDS, LONG
-from ogr_infrablock.api.language import error_info
 from ogr_infrablock.api.ops import OPERATIONS, call
 from ogr_infrablock.api.workspace import ApiError, Workspace
 from ogr_infrablock.core.messages import ProjectError

@@ -16,6 +16,9 @@ own and gives their results and their errors in the language chosen (English or 
 Each method is an operation of the API with the same name and arguments; the first argument, when given without its
 name, is the project (``project_id``). ``help(name)`` gives what an operation does and an example. An error is raised
 as :class:`ClientError` with its message in the language chosen and ``info`` (field, value and reason, RF-3).
+
+The translation of a result and the error as field, value and reason are those of OGR-CoreBlock's automation (C-017),
+with this program's catalogue (spec 015, decision 49).
 """
 
 from __future__ import annotations
@@ -23,11 +26,12 @@ from __future__ import annotations
 import inspect
 from typing import Any
 
-from ogr_infrablock.api.catalog import KINDS, first_example
-from ogr_infrablock.api.language import error_info, translate
+from ogr_coreblock.automation.calls import error_info, translate
+
+from ogr_infrablock.api.catalog import CATALOG, KINDS
 from ogr_infrablock.api.ops import OPERATIONS, call
 from ogr_infrablock.api.workspace import ApiError, Workspace
-from ogr_infrablock.core.messages import ProjectError, say
+from ogr_infrablock.core.messages import CATALOGUE, ProjectError, say
 from ogr_infrablock.i18n import words
 
 
@@ -62,7 +66,7 @@ class Api:
                 raise TypeError(f"{name} takes its arguments by name (only the project may go first)")
             arguments["project_id"] = args[0]
         try:
-            return translate(call(self.workspace, name, **arguments), self._words)
+            return translate(call(self.workspace, name, **arguments), CATALOGUE, self._words)
         except ProjectError as error:
             raise ClientError(error, self._words) from None
 
@@ -77,7 +81,7 @@ class Api:
         operation = OPERATIONS[name]
         signature = str(inspect.signature(operation)).replace("(workspace: 'Workspace', ", "(").replace(
             "(workspace: 'Workspace')", "()")
-        example = first_example(name)
+        example = CATALOG.first_example(name)
         return (f"{name}{signature}\n\n{inspect.cleandoc(operation.__doc__ or '')}\n\nKind: {KINDS.get(name, '?')}"
                 + (f"\nExample: {name}({', '.join(f'{k}={v!r}' for k, v in example.items())})" if example else ""))
 

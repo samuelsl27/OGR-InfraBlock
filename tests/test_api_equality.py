@@ -14,8 +14,10 @@ from _gui import folder, program
 from _wedge_projects import quick_start
 from _xlsx_reader import read as read_xlsx
 
-from ogr_infrablock.api.bridge import Router
+from ogr_coreblock.automation.bridge import Router
+
 from ogr_infrablock.api.ops import call
+from ogr_infrablock.api.program import PROGRAM
 from ogr_infrablock.api.workspace import Workspace
 from ogr_infrablock.core.project import fileformat
 from ogr_infrablock.core.project.compute import versions
@@ -28,7 +30,7 @@ def _mcp_wedges(path: Path) -> dict:
 
     root = logging.getLogger()
     handlers, level = list(root.handlers), root.level
-    server = build_server(Router(Workspace(auto_compute=False), window=False))
+    server = build_server(Router(PROGRAM, Workspace(auto_compute=False), window=False))
     root.handlers[:], root.level = handlers, level
 
     async def main():
@@ -41,7 +43,7 @@ def _mcp_wedges(path: Path) -> dict:
 
 
 def test_rf4_rnf_the_tutorial_01_gives_the_same_wedges_by_the_api_the_window_the_mcp_server_and_the_batch():
-    from ogr_infrablock.mcp_server.server import _json_safe
+    from ogr_coreblock.automation.mcp.server import json_safe
 
     with folder() as where:
         path = where / "quick start.ogrib"
@@ -56,7 +58,7 @@ def test_rf4_rnf_the_tutorial_01_gives_the_same_wedges_by_the_api_the_window_the
             by_window = window.document.results["wedges"].data
         assert by_window == by_api
         by_mcp = _mcp_wedges(path)["wedges"]
-        assert by_mcp == json.loads(json.dumps(_json_safe(by_api)))
+        assert by_mcp == json.loads(json.dumps(json_safe(by_api)))
         done = call(Workspace(), "batch_run", paths=[str(path)])
         by_batch = read_xlsx(Path(done["projects"][0]["workbook"]))
         call(workspace, "workbook_export", project_id=pid, path=str(where / "by api.xlsx"))

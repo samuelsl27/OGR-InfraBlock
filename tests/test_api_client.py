@@ -5,14 +5,15 @@
 from __future__ import annotations
 
 from _reference import QUICK_START_SECTION
+from ogr_coreblock.automation.calls import is_message, translate
 
-from ogr_infrablock.api.language import is_message, translate
 from ogr_infrablock.client import Api, ClientError
+from ogr_infrablock.core.messages import CATALOGUE
 from ogr_infrablock.i18n import spanish, words
 
 
 def _messages(value) -> list[dict]:
-    if is_message(value):
+    if is_message(value, CATALOGUE):
         return [value]
     if isinstance(value, dict):
         return [m for v in value.values() for m in _messages(v)]
@@ -79,7 +80,7 @@ def test_rf7_rf3_the_errors_and_the_messages_in_spanish():
     assert all(r["message"] == table[_template(r["code"])].format(**r["fields"]) for r in reasons), reasons
     # English is the API's own: nothing changes
     english_result = Api().call("project_new")
-    assert translate(english_result, words("en")) == english_result
+    assert translate(english_result, CATALOGUE, words("en")) == english_result
 
 
 def _template(code: str) -> str:

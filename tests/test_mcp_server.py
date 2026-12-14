@@ -20,9 +20,11 @@ from pathlib import Path
 from _reference import QUICK_START_SECTION
 from _shared import ROOT
 
+from ogr_coreblock.automation.bridge import Router
+
 from ogr_infrablock.api import catalog
-from ogr_infrablock.api.bridge import Router
 from ogr_infrablock.api.ops import OPERATIONS
+from ogr_infrablock.api.program import PROGRAM
 from ogr_infrablock.api.workspace import Workspace
 
 OWN_TOOLS = {"server_info", "language_set", "job_get", "job_cancel", "job_list", "view_image"}
@@ -33,7 +35,8 @@ def _server(workdir=None, language="en"):
 
     root = logging.getLogger()
     handlers, level = list(root.handlers), root.level
-    server = build_server(Router(Workspace(auto_compute=False), window=False), workdir=workdir, language=language)
+    server = build_server(Router(PROGRAM, Workspace(auto_compute=False), window=False), workdir=workdir,
+                          language=language)
     root.handlers[:], root.level = handlers, level  # building a server may configure the log (rule 5)
     return server
 
@@ -99,7 +102,8 @@ def test_rf8_rf10_rf3_the_tools_work_and_say_where_they_act_and_their_errors_wit
 
         async def script(client):
             info = await _call(client, "server_info")
-            assert info["calls_go_to"] == "server" and info["window"] is None and info["workdir"] == str(folder)
+            assert info["calls_go_to"] == "server" and info["window"] is None
+            assert info["workdir"] == str(folder.resolve())  # RF-10: resolved
             assert info["tools"] == len(OPERATIONS) + len(OWN_TOOLS) and info["open_projects"] == []
             new = await _call(client, "project_new")
             await _call(client, "section_set", {"vertices": [list(v) for v in QUICK_START_SECTION]})
@@ -111,7 +115,8 @@ def test_rf8_rf10_rf3_the_tools_work_and_say_where_they_act_and_their_errors_wit
             assert refused["error"].startswith("[field.between] joints.joints[0].dip: must be from 0 to 90")
             assert refused["error"].endswith("; field: joints.joints[0].dip")
             saved = await _call(client, "project_save", {"path": "tunnel.ogrib"})
-            assert Path(saved["path"]) == folder / "tunnel.ogrib" and (folder / "tunnel.ogrib").is_file()
+            assert Path(saved["path"]) == folder.resolve() / "tunnel.ogrib"  # RF-10: the working folder resolved
+            assert (folder / "tunnel.ogrib").is_file()
             await _call(client, "project_new")
             both = await _call(client, "wedges_get")
             assert both["error"].startswith("[api.project_needed]")
@@ -181,7 +186,10 @@ def test_decision12_the_command_says_its_version_and_without_the_sdk_how_to_inst
 
 
 def test_rf9_rf12_with_a_window_the_tools_act_on_it_and_a_view_comes_as_a_picture():
-    from ogr_infrablock.api.bridge import BridgeServer
+    import dataclasses
+
+    from ogr_coreblock.automation.bridge import BridgeServer
+
     from ogr_infrablock.api.ops import call
     from ogr_infrablock.mcp_server.server import build_server
 
@@ -192,7 +200,7 @@ def test_rf9_rf12_with_a_window_the_tools_act_on_it_and_a_view_comes_as_a_pictur
             return {"png": b"\x89PNG\r\n\x1a\nfake", "width": 3, "height": 2, "project_id": "p1", "view": "section"}
         return call(window_projects, request["op"], **request["kwargs"])
 
-    channel = BridgeServer(handler, version="9.9")
+    channel = BridgeServer(dataclasses.replace(PROGRAM, version="9.9"), handler)
     channel.start()
     try:
         root = logging.getLogger()
