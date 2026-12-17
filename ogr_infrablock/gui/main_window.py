@@ -14,12 +14,13 @@ from pathlib import Path
 
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QAction, QKeySequence
-from PySide6.QtWidgets import QLabel, QMainWindow, QMenu, QMessageBox, QToolButton
+from PySide6.QtWidgets import QMainWindow, QMenu, QMessageBox, QToolButton
 
 from ogr_ui import command_search, disabled_reasons
 from ogr_ui.background import TaskCancelled, run_task
 from ogr_ui.i18n import tr
 from ogr_ui.resources.icons import icon
+from ogr_ui.widgets import StatusLabel
 from ogr_ui.widgets.status_bar import OgrStatusBar
 from ogr_infrablock.api.ops import call
 from ogr_infrablock.core.messages import ProjectError, Said, Term, say
@@ -163,23 +164,26 @@ class MainWindow(ViewsWindow, AnnotationsWindow, SupportWindow, SectionWindow, B
         # coordinates and the X,Y entry (spec 002, RF-24, RF-35; plan, «La ventana usa OgrStatusBar»)
         bar = OgrStatusBar(self)
         self.setStatusBar(bar)
+        # Change of 2026-12-17 (OGR-GUI 0.2.2, with OGR-CoreBlock v0.1.9): the labels whose text grows are
+        # StatusLabel, whose size does not depend on its text, so a long one never widens the window; a cut one
+        # gives its whole text in its tooltip
         #: the state of the calculation (RF-32)
-        self.calc_label = QLabel()
+        self.calc_label = StatusLabel()
         self.calc_label.setObjectName("calc_state")
         #: what each analysis says when it is disabled or failed (RF-21, RF-27)
-        self.notes_label = QLabel()
+        self.notes_label = StatusLabel()
         self.notes_label.setObjectName("analysis_notes")
         bar.addPermanentWidget(self.notes_label)
         bar.addPermanentWidget(self.calc_label)
         #: the places other specs fill (the three joints: 004; minimum FS: 005; coordinates: 002, 011)
-        self.status_slots: dict[str, QLabel] = {}
+        self.status_slots: dict[str, StatusLabel] = {}
         self.actions_by_key["show_status_bar"].setChecked(True)
 
-    def status_slot(self, key: str) -> QLabel:
+    def status_slot(self, key: str) -> StatusLabel:
         """A permanent place of the status bar, made the first time a spec asks for it (RF-32)."""
 
         if key not in self.status_slots:
-            label = QLabel()
+            label = StatusLabel()
             label.setObjectName(f"slot_{key}")
             self.statusBar().insertPermanentWidget(0, label)
             self.status_slots[key] = label

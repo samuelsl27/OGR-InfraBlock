@@ -30,6 +30,7 @@ from PySide6.QtWidgets import (
     QVBoxLayout,
 )
 
+from ogr_ui.columns import fit_columns
 from ogr_ui.dialog_size import open_at_content_size
 from ogr_ui.i18n import tr
 
@@ -37,6 +38,7 @@ from ogr_infrablock.gui.wedge_colours import wedge_colour
 from ogr_infrablock.gui.wedge_fields import (
     DEFAULT_FIELDS,
     FIELDS,
+    angle_limited_text,
     rows_of,
     stress_text,
     support_text,
@@ -62,6 +64,7 @@ class WedgeInfoWindow(QDialog):
         self.table = QTableWidget()
         self.table.setObjectName("wedge_info_table")
         self.table.setEditTriggers(QTableWidget.EditTrigger.NoEditTriggers)
+        fit_columns(self.table)  # change of 2026-12-17: each column whole (ogr_ui.columns)
         layout.addWidget(self.table, 1)
         self.seismic = QLabel()
         layout.addWidget(self.seismic)
@@ -97,8 +100,12 @@ class WedgeInfoWindow(QDialog):
         stressed = any(stress_text(wedge, data) for wedge in wedges)
         # spec 009, RF-26 (B11): a row with the factors of safety with and without the support
         supported = any(support_text(wedge) for wedge in wedges)
+        # spec 005, change of 2026-12-17 (decision 12, B11): a row with the joints whose angle of Barton-Bandis was
+        # limited, when it was on any
+        limited = any(angle_limited_text(wedge) for wedge in wedges)
         extra = ([tr("Truncated By")] if cut else []) + ([tr("Water and FS")] if raised else []) + \
-            ([tr("Field Stress")] if stressed else []) + ([tr("Support")] if supported else [])
+            ([tr("Field Stress")] if stressed else []) + ([tr("Support")] if supported else []) + \
+            ([tr("Barton-Bandis Angle")] if limited else [])
         self.table.clear()
         self.table.setColumnCount(len(wedges))
         self.table.setRowCount(len(rows) + len(extra))
@@ -119,9 +126,11 @@ class WedgeInfoWindow(QDialog):
                 self.table.setItem(len(rows) + (1 if cut else 0) + (1 if raised else 0), column,
                                    QTableWidgetItem(stress_text(wedge, data, cell=True) or "—"))
             if supported:
-                self.table.setItem(len(rows) + len(extra) - 1, column, QTableWidgetItem(support_text(wedge, cell=True)
-                                                                                         or "—"))
-        self.table.resizeColumnsToContents()
+                self.table.setItem(len(rows) + len(extra) - 1 - (1 if limited else 0), column,
+                                   QTableWidgetItem(support_text(wedge, cell=True) or "—"))
+            if limited:
+                self.table.setItem(len(rows) + len(extra) - 1, column,
+                                   QTableWidgetItem(angle_limited_text(wedge, cell=True) or "—"))
         if data is None:
             self.state.setText(tr("The wedges are not computed: use Compute (F9) or Auto Compute"))
         elif not current:

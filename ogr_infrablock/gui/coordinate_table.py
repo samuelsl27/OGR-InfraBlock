@@ -22,10 +22,11 @@ from pathlib import Path
 from PySide6.QtCore import QSize, Qt
 from PySide6.QtGui import QAction, QKeySequence
 from PySide6.QtWidgets import QAbstractItemView, QApplication, QDialog, QDialogButtonBox, QHBoxLayout, \
-    QHeaderView, QLabel, QTableWidget, QTableWidgetItem, QToolButton, QVBoxLayout
+    QLabel, QTableWidget, QTableWidgetItem, QToolButton, QVBoxLayout
 
 from ogr_coreblock.ui.editors import Units
 from ogr_coreblock.units import Quantity
+from ogr_ui.columns import fit_columns
 from ogr_ui.dialog_size import open_at_content_size
 from ogr_ui.i18n import tr
 from ogr_ui.numbers import read_number
@@ -59,7 +60,9 @@ class CoordinateTableDialog(QDialog):
         self.table = QTableWidget(0, len(self.quantities))
         self._extra_header = extra[0] if extra else ""
         self._headers()
-        self.table.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeMode.Stretch)
+        # change of 2026-12-17 (ogr-gui 0.2.3): every column whole, the long headers on two lines; what is left
+        # over, for all
+        fit_columns(self.table)
         self.table.setSelectionBehavior(QAbstractItemView.SelectionBehavior.SelectRows)
         self.table.itemChanged.connect(self.gate)
         self.message = QLabel()

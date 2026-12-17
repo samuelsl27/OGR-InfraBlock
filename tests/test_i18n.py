@@ -58,7 +58,7 @@ from ogr_infrablock.gui.water_grid_dialog import METHOD_TEXTS
 from ogr_infrablock.gui.bolt_info import COLUMNS as BOLT_COLUMNS
 from ogr_infrablock.gui.bolt_info import FAILURE_TEXTS, SOURCE_TEXTS
 from ogr_infrablock.gui.support_dialogs import END_ORIENTATION_TEXTS, END_TEXTS, ORIENTATION_TEXTS, SHAFT_END_TEXTS
-from ogr_infrablock.gui.wedge_fields import CUT_TEXTS, FIELDS, STRESS_TEXTS, SUPPORT_TEXTS
+from ogr_infrablock.gui.wedge_fields import CUT_TEXTS, FIELDS, LIMITED_TEXTS, STRESS_TEXTS, SUPPORT_TEXTS
 from ogr_infrablock.gui.import_joints import KIND_TEXTS
 from ogr_infrablock.gui.input_data import DIRECTION_TEXTS
 from ogr_infrablock.gui.section_commands import LETTER_WORDS
@@ -102,6 +102,8 @@ EXCEPTIONS: dict[tuple[str, str], str] = {
     ("api/report/fields.py", "J{} {}"): "a joint by its number and its orientation (J1 45/180), the same in every "
                                        "language (spec 004, RF-5)",
     ("api/report/fields.py", "{} — J{}"): "a datum already translated and the number of a joint (spec 004, RF-5)",
+    ("api/report/fields.py", "J{}"): "the name of a joint by its number (J1) in the joints where the angle of "
+                                     "Barton-Bandis was limited, the same in every language (spec 005, decision 12)",
     ("gui/joints_tab.py", "j{}"): "the key of a joint in the stereonet, never shown",
     ("gui/joints_window.py", '<span style="color:{}">&#9632;</span> J{}: {}'):
         "a square of the colour of a joint, its name by its number (J1) and its orientation: the same in every "
@@ -218,7 +220,7 @@ def declared_keys(messages=MESSAGES) -> set[str]:
     keys |= set(SUPPORT_STEPS.values()) | set(SUPPORT_ITEMS.values())
     keys |= set(ORIENTATION_TEXTS.values()) | set(END_ORIENTATION_TEXTS.values()) | set(END_TEXTS.values())
     keys |= set(SHAFT_END_TEXTS.values()) | {text for _, text, _ in BOLT_COLUMNS} | set(FAILURE_TEXTS.values())
-    keys |= set(SOURCE_TEXTS.values()) | set(SUPPORT_TEXTS.values())
+    keys |= set(SOURCE_TEXTS.values()) | set(SUPPORT_TEXTS.values()) | set(LIMITED_TEXTS.values())
     # spec 010: the continuities of a joint and the modes of the filter
     keys |= set(CONTINUITY_TEXTS.values()) | set(FILTER_MODES.values()) | set(SCALING_STEPS.values())
     keys |= set(CONTINUITY_NOTES.values()) | {text for _, text, _ in BLOCK_ROWS} | set(GROUP_TITLES.values())

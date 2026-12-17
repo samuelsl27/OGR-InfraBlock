@@ -130,4 +130,8 @@ ES: dict[str, str] = {
     "Combinations": "Combinaciones",
     "The list cannot be written: {reason}": "No se puede escribir la lista: {reason}",
     "Exported to {name}": "Exportado a {name}",
+    # change of 2026-12-17 (decision 12): the limit of the angle of Barton-Bandis
+    "Barton-Bandis angle limited to {angle}° on {joints}": "Ángulo de Barton-Bandis limitado a {angle}° en {joints}",
+    "Limited to {angle}° on {joints}": "Limitado a {angle}° en {joints}",
+    "Barton-Bandis Angle": "Ángulo de Barton-Bandis",
 }

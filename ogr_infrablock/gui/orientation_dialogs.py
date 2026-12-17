@@ -47,6 +47,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+from ogr_ui.columns import fit_columns
 from ogr_ui.dialog_size import open_at_content_size
 from ogr_ui.i18n import tr
 from ogr_ui.themes import theme_color
@@ -265,6 +266,7 @@ class AxisPlotSettingsDialog(QDialog):
         self.trace.setObjectName("plot_trace")
         self.trace.setHorizontalHeaderLabels([tr("Trend (°)"), tr("Plunge (°)"), tr("Label")])
         self.trace.setMinimumHeight(110)
+        fit_columns(self.trace)  # change of 2026-12-17: each column whole (ogr_ui.columns)
         self.trace.itemChanged.connect(lambda _item: self._check())
         inside.addWidget(self.trace)
         row = QHBoxLayout()
@@ -446,6 +448,7 @@ class OrientationAnalyzer(QDialog):
         self.table.setSelectionBehavior(QTableWidget.SelectionBehavior.SelectRows)
         self.table.setSelectionMode(QTableWidget.SelectionMode.SingleSelection)
         self.table.itemSelectionChanged.connect(self._gate)
+        fit_columns(self.table)  # change of 2026-12-17: each column whole (ogr_ui.columns)
         inside.addWidget(self.table, 1)
         self.critical_label = QLabel()
         self.critical_label.setObjectName("analyzer_critical")
@@ -569,7 +572,6 @@ class OrientationAnalyzer(QDialog):
                     item.setToolTip(tr("Critical value"))
                 self.table.setItem(r, c, item)
         self.table.setSortingEnabled(True)
-        self.table.resizeColumnsToContents()
         if found["critical_value"] is None:
             self.critical_label.setText(tr("No orientation has a value of this datum"))
         else:

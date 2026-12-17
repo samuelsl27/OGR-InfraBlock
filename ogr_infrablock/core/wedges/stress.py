@@ -33,7 +33,9 @@ from dataclasses import dataclass
 
 import numpy as np
 from ogr_coreblock.mechanics import FailureMode, FsDefinition, sliding_direction
-from ogr_coreblock.strength import shear_force, shear_strength
+from ogr_coreblock.strength import StrengthModel, shear_force, shear_strength
+
+from ogr_infrablock.core.joints.calculation import BARTON_BANDIS_MAX_ANGLE
 
 
 @dataclass(frozen=True)
@@ -41,7 +43,9 @@ class Stressed:
     """The equilibrium of N wedges with the field stress: ``fs`` (N,), ``mode``, ``faces`` (N, 2), ``direction``
     (N, 3), ``trend``, ``plunge``, ``force`` A (N, 3), ``resultant`` Nσ (N, 3), per joint (N, 3) the ``normal_force``
     Σ σn·a, the ``shear_resistance`` J and the ``tensile_resistance`` T of the factor of safety that governs,
-    ``driving_force`` and ``resisting_force`` (N,), ``governing`` (:class:`FsDefinition`) and ``valid``."""
+    ``driving_force`` and ``resisting_force`` (N,), ``governing`` (:class:`FsDefinition`) and ``valid``; spec 005,
+    change of 2026-12-17 (decision 12): ``angle_limited`` (N, 3), a triangle of the joint had its angle of
+    Barton-Bandis limited."""
 
     fs: np.ndarray
     mode: np.ndarray
@@ -58,6 +62,7 @@ class Stressed:
     resisting_force: np.ndarray
     governing: np.ndarray
     valid: np.ndarray
+    angle_limited: np.ndarray
 
 
 def tensile_capacity(model, params, waviness, strength_factor) -> np.ndarray:
@@ -99,6 +104,7 @@ def stressed_equilibrium(normals, areas, samples, tensors, model, params, wavine
     capacity = tensile_capacity(model, params, waviness, factor)
     normal_force = np.zeros((n, 3))
     strength = np.zeros((n, 3))
+    limited = np.zeros((n, 3), dtype=bool)
     resultant = np.zeros((n, 3))
     for i in range(n):
         sample = samples[i]
@@ -106,8 +112,13 @@ def stressed_equilibrium(normals, areas, samples, tensors, model, params, wavine
             continue
         sigma = joint_stresses(sample, np.asarray(tensors[i], dtype=float), inward[i], capacity)
         joint = sample.joint
-        tau = shear_strength(np.asarray(model)[joint], np.asarray(params)[joint], np.asarray(waviness)[joint],
-                             sigma).tau / factor[joint]
+        # spec 005, change of 2026-12-17 (decision 12): the angle of Barton-Bandis limited to 70°
+        found = shear_strength(np.asarray(model)[joint], np.asarray(params)[joint], np.asarray(waviness)[joint],
+                               sigma, max_angle=BARTON_BANDIS_MAX_ANGLE)
+        tau = found.tau / factor[joint]
+        cut = np.asarray(found.beyond_angle_limit, dtype=bool) & (sigma > 0.0) & (
+            np.asarray(model)[joint] == int(StrengthModel.BARTON_BANDIS))
+        limited[i] = np.bincount(joint, cut, minlength=3) > 0
         normal_force[i] = np.bincount(joint, sigma * sample.areas, minlength=3)
         strength[i] = np.bincount(joint, tau * sample.areas, minlength=3)
         resultant[i] = normal_force[i] @ inward[i]
@@ -158,7 +169,7 @@ def stressed_equilibrium(normals, areas, samples, tensors, model, params, wavine
     resisting = np.where(still, 0.0, resisting)
     return Stressed(fs, mode, np.asarray(move.faces), np.asarray(move.direction), np.asarray(move.trend),
                     np.asarray(move.plunge), force, resultant, normal_force, shear, tensile, driving, resisting,
-                    governing, np.asarray(move.valid, dtype=bool))
+                    governing, np.asarray(move.valid, dtype=bool), limited)
 
 
 # ------------------------------------------------------------ the stresses on the faces (RF-24; decision 16)

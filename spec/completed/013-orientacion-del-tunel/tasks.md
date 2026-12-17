@@ -52,6 +52,9 @@ verde. Una tarea cada vez (la propietaria pidió el 2026-12-11 seguir hasta comp
   - Hecho cuando: cada RF tiene su test en verde, la lista UX de la spec está marcada (capturas offscreen en los dos
     idiomas y temas) y la suite entera pasa.
 
+- [x] **T20** `watch_parent` lo primero en `_start_worker` — decisión 37
+  - Hecho cuando: `test_parent_watch.py` en verde (en rojo sin el cambio) y la suite entera pasa.
+
 ## Validación (2026-12-11)
 
 Dependencias duras comprobadas: I-005 e I-011 en `spec/completed/` y «Hecho» en el roadmap; nada de OGR-CoreBlock más

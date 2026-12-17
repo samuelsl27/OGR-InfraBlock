@@ -24,7 +24,8 @@ from ogr_ui.themes import theme_color
 from ogr_infrablock.gui.said import said_of as message_of
 from ogr_infrablock.gui.said import text_of
 from ogr_infrablock.gui.wedge_colours import wedge_colour
-from ogr_infrablock.gui.wedge_fields import stress_text, support_text, truncated_text, value_text, wedge_title
+from ogr_infrablock.gui.wedge_fields import (angle_limited_text, stress_text, support_text, truncated_text, value_text,
+                                             wedge_title)
 
 #: the side of the square of colour of each wedge, in pixels
 SWATCH = 12
@@ -145,6 +146,9 @@ class WedgesPanel(QDockWidget):
             supported = support_text(wedge)
             if supported:  # spec 009, RF-26: always in view (B11)
                 text += "\n" + supported
+            limited = angle_limited_text(wedge)
+            if limited:  # spec 005, change of 2026-12-17 (decision 12): always in view (B11)
+                text += "\n" + limited
             if not wedge["valid"]:
                 text += "\n" + tr("Not valid: {reason}").format(reason=said_of(wedge["reason"]))
             item = QListWidgetItem(swatch(wedge_colour(wedge["number"])), text)

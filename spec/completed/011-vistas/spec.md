@@ -23,6 +23,9 @@
 > los ejes del programa), fijada aquí en el commit `4449d97`. La propietaria pidió seguir con el aviso: las reglas de
 > los paneles ortogonales entran (RF-6 cambiado; decisiones 49 a 53; tareas T28 a T30). La decisión 53 corrige una
 > anomalía de esta spec hallada con las reglas: el alzado no seguía el trend del eje.
+>
+> **Cambio del 2026-12-17** (por el aviso de OGR-CoreBlock de la `v0.1.14`, con lo de la `v0.1.12`): la vista 3D
+> encuadra el túnel con sus cuñas y tiene «Encuadrar todo» en su menú contextual (decisión 54; tareas T31 y T32).
 
 ## Dependencias
 
@@ -750,6 +753,17 @@ No cambia el formato.
     la planta, el alzado, el perfil y la perspectiva vuelven a su vista con el trend nuevo (`standard` de OGR-CoreBlock,
     sin guardarlas en «Previous View»); lo demás que cambia sigue sin mover las cámaras (decisión 41). Una perspectiva
     girada por el usuario vuelve a la de inicio al cambiar el trend: el modelo entero ha girado.
+
+## Cambio del 2026-12-17: el encuadre de todo (OGR-CoreBlock `v0.1.12`)
+
+54. **La vista 3D encuadra el túnel con sus cuñas.** OGR-CoreBlock `v0.1.12` añade `View3DOptions.frame`
+    (`"blocks"`, por defecto, o `"all"`: los bloques, el entorno mostrado y los segmentos dibujados) y la orden
+    `zoom_fit_all` («Encuadrar todo»), y vuelve a encuadrar al cambiar de tamaño (RF-39, RF-40 de su spec 015). Las
+    vistas de este programa se crean con `frame="all"`, así que la primera imagen, las vistas tipo y el cambio de tamaño
+    muestran la excavación entera con sus cuñas, y las cámaras que pone el programa al cambiar el rumbo (decisión 53)
+    también. En el menú contextual, «Encuadrar todo» va junto a «Encuadrar» (que encuadra las cuñas) y «Vista
+    anterior». Como «Encuadrar», no está en la barra de menús: es una orden de la vista, igual que hasta ahora.
+    Descartado: dejar `"blocks"` (con un túnel largo la primera imagen no mostraba dónde están las cuñas).
 
 ## Dudas abiertas
 

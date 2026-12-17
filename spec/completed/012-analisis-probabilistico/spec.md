@@ -12,6 +12,9 @@
 > histograma que no se puede partir en intervalos lo dice en lugar de dar bordes NaN (y no tiene ajuste), y una
 > variable constante no tiene ajuste (RF-20, RF-21; decisiones 41 y 42; T25–T27). La propietaria pidió el cambio el mismo día.
 > Al validarla salieron tres casillas de la ventana de la gráfica sin español (decisión 43, T28).
+>
+> **Cambio del 2026-12-17** (por el aviso de OGR-CoreBlock de la `v0.1.14`, con lo de la `v0.1.9`): los procesos del
+> grupo de cálculo terminan con el programa, termine como termine (decisión 44; tarea T29).
 
 ## Dependencias
 
@@ -567,6 +570,17 @@ revisión.]
     que el test declara, como las demás de la ventana, y tienen su español: «Distribución de entrada», «Marcadores» y
     «Lector» (el nombre del lector en la decisión 30). Hallado al validar la corrección; la propietaria pidió
     corregirlo el 2026-12-12.
+
+## Decisiones del cambio del 2026-12-17 (OGR-CoreBlock `v0.1.9`, spec 018)
+
+44. **Los procesos del grupo terminan con el programa.** Con el arranque «spawn», los procesos de un
+    `ProcessPoolExecutor` sobrevivían a un programa que terminaba de golpe (matado por el sistema, abortado por Qt) y se
+    quedaban esperando trabajo para siempre (R01-36 de OGR SupraBlock). OGR-CoreBlock `v0.1.9` trae
+    `ogr_coreblock.processes.watch_parent`: el inicializador del grupo (`_start_worker`) la llama **lo primero**, antes
+    de leer el proyecto, porque un proceso que aún no la ha instalado no está vigilado. Mientras el programa vive no
+    cambia nada; el cierre ordenado y la cancelación siguen como estaban. Lo prueba `test_parent_watch.py` (el vigilante
+    lo prueba el núcleo). Descartado: pasarla como `initializer` del grupo, porque el nuestro ya lo es y lee el
+    proyecto.
 
 ## Dudas abiertas
 

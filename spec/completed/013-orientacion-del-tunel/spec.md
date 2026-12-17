@@ -6,6 +6,9 @@
 >
 > **Hecha (2026-12-11).** Validada con 950 tests en verde (`tasks.md`, «Validación»); la propietaria dio el OK para
 > cerrarla y pasarla a `spec/completed/`.
+>
+> **Cambio del 2026-12-17** (por el aviso de OGR-CoreBlock de la `v0.1.14`, con lo de la `v0.1.9`): los procesos del
+> grupo de cálculo terminan con el programa, termine como termine (decisión 37; tarea T20).
 
 ## Dependencias
 
@@ -394,6 +397,17 @@ contornos y barras deshabilitadas si solo varía un ángulo, la burbuja si varí
     procesos.
 36. **Lo que sobra del borrador.** «Probabilístico en cada orientación» sigue fuera; el punto «el modo pozo: solo trend»
     queda (decisión 10); el plunge 90 se corrige (decisión 3).
+
+## Decisiones del cambio del 2026-12-17 (OGR-CoreBlock `v0.1.9`, spec 018)
+
+37. **Los procesos del grupo terminan con el programa.** Con el arranque «spawn», los procesos de un
+    `ProcessPoolExecutor` sobrevivían a un programa que terminaba de golpe (matado por el sistema, abortado por Qt) y se
+    quedaban esperando trabajo para siempre (R01-36 de OGR SupraBlock). OGR-CoreBlock `v0.1.9` trae
+    `ogr_coreblock.processes.watch_parent`: el inicializador del grupo (`_start_worker`) la llama **lo primero**, antes
+    de leer el proyecto, porque un proceso que aún no la ha instalado no está vigilado. Mientras el programa vive no
+    cambia nada; el cierre ordenado y la cancelación siguen como estaban. Lo prueba `test_parent_watch.py` (el vigilante
+    lo prueba el núcleo). Descartado: pasarla como `initializer` del grupo, porque el nuestro ya lo es y lee el
+    proyecto.
 
 ## Dudas abiertas
 

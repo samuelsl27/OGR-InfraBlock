@@ -447,3 +447,23 @@ def test_other_specs_have_their_place_on_the_status_bar():
         slot.setText("J1: 45/180")
         assert window.status_slot("joints") is slot and slot.objectName() == "slot_joints"
         assert slot in window.statusBar().findChildren(type(slot))
+
+
+def test_a_long_text_on_the_status_bar_does_not_widen_the_window():
+    # Change of 2026-12-17 (OGR-GUI 0.2.2, StatusLabel): the state, the notes of the analyses and the places of the
+    # other specs keep their size whatever their text; a cut text is whole in the tooltip
+    from ogr_ui.widgets import StatusLabel
+
+    with program() as app:
+        window = app.new_project()
+        labels = [window.calc_label, window.notes_label, window.status_slot("probabilistic")]
+        assert all(isinstance(label, StatusLabel) for label in labels)
+        before = window.minimumSizeHint().width()
+        long = " · ".join(f"Wedge {n} overturns in sample {n * 7}" for n in range(2000))
+        for label in labels:
+            label.setText(long)
+            label.setVisible(True)
+        assert window.minimumSizeHint().width() <= before + 3 * 60 * window.fontMetrics().averageCharWidth()
+        assert window.minimumSizeHint().width() < 5000
+        window.resize(900, 600)
+        assert labels[1].is_cut() and long.split(" · ")[0] in labels[1].shown_tool_tip()

@@ -90,6 +90,9 @@ verde. Una tarea cada vez (la propietaria pidió el 2026-12-11 seguir hasta comp
   - Hecho cuando: `test_i18n.py::test_every_key_has_its_spanish_and_none_is_left_over` en verde con `OPTION_TEXTS`
     declarada (en rojo sin las tres claves).
 
+- [x] **T29** `watch_parent` lo primero en `_start_worker` — decisión 44
+  - Hecho cuando: `test_parent_watch.py` en verde (en rojo sin el cambio) y la suite entera pasa.
+
 ## Validación (2026-12-11)
 
 Dependencias duras comprobadas contra la etiqueta fijada (`v0.1.3`): C-010 y C-016c «Hecho» en OGR-CoreBlock, con su

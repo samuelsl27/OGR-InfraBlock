@@ -197,6 +197,13 @@ aviso.
 - [x] **T30** Validación del cambio y respuesta a OGR-CoreBlock — RF-6
   - Hecho cuando: la suite entera en verde, capturas en los dos idiomas y temas, y la respuesta escrita en el aviso.
 
+Cambio del 2026-12-17 (decisión 54):
+
+- [x] **T31** Las vistas con `frame="all"` y «Encuadrar todo» en el menú contextual — RF-7 (decisión 54)
+  - Hecho cuando: `test_view3d_pages.py` y `test_views_window.py` en verde con el encuadre nuevo.
+- [x] **T32** Validación del cambio — RF-7
+  - Hecho cuando: la suite entera en verde.
+
 ## Validación del cambio del 2026-12-11 (2)
 
 Con OGR-CoreBlock `v0.1.4` (fijada en `4449d97`). Suite entera: **Passed: 899  Failed: 0** (3 tests nuevos).

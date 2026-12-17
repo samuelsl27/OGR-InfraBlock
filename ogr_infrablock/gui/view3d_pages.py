@@ -397,7 +397,9 @@ def new_view(host, layout: str = "quad", view: str = "perspective", controls: bo
 
     from ogr_coreblock.ui.view3d import View3DOptions, View3DWidget
 
-    widget = View3DWidget(options=View3DOptions(layout=layout, view=view,
+    # change of 2026-12-17 (OGR-CoreBlock v0.1.12, RF-39): the first image and the views frame the tunnel with its
+    # wedges («frame all»); «Zoom to fit» frames the wedges, «Zoom to fit all» everything again
+    widget = View3DWidget(options=View3DOptions(layout=layout, view=view, frame="all",
                                                 opacity=host.display().excavation_opacity))
     widget.set_controls_visible(controls)
     widget.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Expanding)

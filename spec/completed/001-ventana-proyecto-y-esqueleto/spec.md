@@ -4,6 +4,11 @@
 > código, la bibliografía y la documentación, y seguir con plan, tareas e implementación. Eligió
 > el mismo criterio que aprobó para S-001 (OGR SupraBlock). Las respuestas de la clarificación
 > están en «Decisiones de la reevaluación», con su evidencia.
+>
+> **Cambio del 2026-12-17** (tras cerrarla, a petición de la propietaria, por el aviso de OGR-CoreBlock de la `v0.1.14`,
+> que sustituye a los de la `v0.1.9` a la `v0.1.13`): los rótulos de la barra de estado que crecen no ensanchan la
+> ventana (`StatusLabel`, decisión 47) y las tablas del programa se leen enteras (`ogr_ui.columns`, decisión 48).
+> Tareas T34 a T36.
 
 ## Dependencias
 
@@ -442,6 +447,24 @@ Pendientes para la reevaluación de cada spec (no se tocan ahora: están en borr
   su filtro y el resaltado.
 - 012: recibe el tipo de análisis en los ajustes y el nombre «Ajustes del proyecto».
 - 014: recibe el resumen del proyecto.
+
+## Decisiones del cambio del 2026-12-17 (OGR-CoreBlock `v0.1.14`, OGR-GUI `0.2.3`)
+
+47. **Los rótulos de la barra de estado no ensanchan la ventana.** Un `QLabel` pide su texto entero como ancho mínimo,
+    y los permanentes de la barra se suman al de la ventana: con un texto largo (las notas de un probabilístico de
+    muchas muestras) OGR SupraBlock vio una ventana de 2 247 240 px que Windows no pudo crear (su R01-36). OGR-GUI
+    0.2.2 trae `ogr_ui.widgets.StatusLabel`, de tamaño independiente de su texto, que lo corta con «…» y lo da entero
+    en su ayuda. Son `StatusLabel` el estado del cálculo (RF-32), las notas de los análisis (RF-21, RF-27) y los huecos
+    de la barra que llenan las demás specs (`status_slot`). Descartado: limitar a mano el ancho de cada rótulo
+    (OGR-GUI ya lo resuelve igual para la suite).
+48. **Las tablas se leen enteras.** `fit_columns` de `ogr_ui.columns` en las siete tablas propias (información de
+    cuñas y de bulones, analizador de combinaciones, analizador de orientaciones y la alineación del gráfico del eje,
+    variables aleatorias y tabla de coordenadas): cada columna tan ancha como su cabecera y sus celdas, lo que sobra
+    para todas, una cabecera larga en dos líneas y, si falta sitio, la tabla se desplaza. Se quitan sus políticas
+    propias (`resizeColumnsToContents`, `Stretch`, `ResizeToContents`), que pisan el ajuste. La tabla de juntas hereda
+    de `JointOrientationTable` y lo recibe del núcleo; el árbol de la automatización no es una tabla y se queda como
+    está. Lo comprueba `cuts` de `ogr_ui.testing.columns` con la letra de la interfaz, en inglés y en español: antes
+    del cambio cortaba «Máx. relativo» en la tabla de variables y la etiqueta de la alineación.
 
 ## Dudas abiertas
 

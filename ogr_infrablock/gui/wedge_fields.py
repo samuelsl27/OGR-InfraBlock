@@ -21,6 +21,7 @@ from ogr_infrablock.api.report.fields import (  # noqa: F401 (the names the wind
     DEFAULT_FIELDS,
     FIELD_KEYS,
     FIELDS,
+    LIMITED_TEXTS,
     SCALED_BY_TEXTS,
     STRESS_TEXTS,
     SUPPORT_TEXTS,
@@ -74,6 +75,13 @@ def support_text(wedge: dict, words: Callable[[str], str] = tr, cell: bool = Fal
     """Spec 009, RF-26 (B11): the factors of safety of ``wedge`` with and without its support."""
 
     return _written.support_text(wedge, words, cell)
+
+
+def angle_limited_text(wedge: dict, words: Callable[[str], str] = tr, cell: bool = False) -> str:
+    """Spec 005, change of 2026-12-17 (decision 12, B11): the joints of ``wedge`` whose angle of Barton-Bandis was
+    limited."""
+
+    return _written.angle_limited_text(wedge, words, cell)
 
 
 def rows_of(fields: tuple[Field, ...], numbers=(1, 2, 3),

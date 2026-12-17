@@ -21,7 +21,6 @@ from PySide6.QtWidgets import (
     QDialog,
     QDialogButtonBox,
     QHBoxLayout,
-    QHeaderView,
     QLabel,
     QListWidget,
     QListWidgetItem,
@@ -35,6 +34,7 @@ from ogr_coreblock.statistics import Distribution
 from ogr_coreblock.ui.editors import DistributionEditor, DistributionValue
 from ogr_coreblock.ui.editors.distribution import distribution_name
 from ogr_coreblock.units import Quantity
+from ogr_ui.columns import fit_columns
 from ogr_ui.i18n import tr
 from ogr_ui.themes import theme_color
 
@@ -91,8 +91,7 @@ class StatisticsDialog(QDialog):
         self.table.setSelectionBehavior(QAbstractItemView.SelectionBehavior.SelectRows)
         self.table.setSelectionMode(QAbstractItemView.SelectionMode.SingleSelection)
         self.table.setEditTriggers(QAbstractItemView.EditTrigger.NoEditTriggers)
-        self.table.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeMode.ResizeToContents)
-        self.table.horizontalHeader().setStretchLastSection(True)
+        fit_columns(self.table)  # change of 2026-12-17: each column whole (ogr_ui.columns)
         self.table.setMinimumHeight(130)  # the editor and its chart under it would leave the rows no room
         self.add = QPushButton(tr("Add"))
         self.add.setObjectName("add_variable")

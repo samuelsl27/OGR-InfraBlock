@@ -24,6 +24,7 @@ from dataclasses import replace
 from typing import Callable
 
 import numpy as np
+from ogr_coreblock.processes import watch_parent
 
 from ogr_infrablock.core.excavation.model import normalized_trend
 from ogr_infrablock.core.joints.combinations import all_combinations
@@ -121,6 +122,9 @@ _WORKER: dict = {}
 
 
 def _start_worker(written: dict, units: str) -> None:
+    # Spec 013, change of 2026-12-17 (OGR-CoreBlock 018): first of all, the process ends with the program, however
+    # that ends; one that has not installed the watch yet is not watched
+    watch_parent()
     os.environ.setdefault("OMP_NUM_THREADS", "1")
     from ogr_infrablock.core.project import compute as _host  # noqa: F401  (registers the analyses)
     from ogr_infrablock.core.project.model import Project

@@ -28,7 +28,7 @@ LARGE_STEP, SMALL_STEP = 0.10, 0.01
 #: the groups of commands of OGR-CoreBlock in the menu of a 3D view (its «Hide block» and «Show all blocks» are the
 #: window's own here, which keep the visibility of the panel)
 CORE_GROUPS = (("view_perspective", "view_plan", "view_front", "view_side", "four_views"),
-               ("zoom_fit", "previous_view"),
+               ("zoom_fit", "zoom_fit_all", "previous_view"),
                ("show_context", "show_edges", "show_labels", "show_segments", "show_fields"),
                ("copy",))
 

@@ -262,6 +262,15 @@ tareas se hacen una tras otra, cada una con la suite en verde antes de la siguie
     Suite final: **105 pasados, 0 fallos y 0 saltados**, en serie y en paralelo, con OGR-CoreBlock
     `v0.1.1` instalada. Veredicto: **completa**.
 
+## Cambio del 2026-12-17 (decisiones 47 y 48)
+
+- [x] **T34** Fijar OGR-CoreBlock `v0.1.14` (en un commit propio) y pasar la suite sin `--dev-core` — todos
+  - Hecho cuando: `test_runner.py` comprueba la fijación nueva y la suite pasa con el núcleo instalado desde la etiqueta.
+- [x] **T35** `StatusLabel` en los rótulos de la barra de estado — RF-21, RF-27, RF-32 (decisión 47)
+  - Hecho cuando: `test_window.py::test_a_long_text_on_the_status_bar_does_not_widen_the_window` en verde.
+- [x] **T36** `fit_columns` en las siete tablas — B11 (decisión 48)
+  - Hecho cuando: `test_columns.py` en verde en los dos idiomas (en rojo antes en dos tablas).
+
 ## Cobertura
 
 | RF | Tareas |

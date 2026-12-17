@@ -18,6 +18,12 @@ from ogr_coreblock.orientation import plane_normal
 
 from ogr_infrablock.core.excavation.calculation import design_joints
 
+#: The largest angle of Barton-Bandis, JRC·log₁₀(JCS/σn) + φr (the waviness is added apart), in degrees: at low normal
+#: stresses the angle grows without bound, and Barton and Choubey (1977) and Hoek (2007, «Practical rock engineering»,
+#: ch. 4) recommend not to go beyond 70° (spec 005, change of 2026-12-17, decision 12). OGR-CoreBlock 005 takes it as
+#: ``max_angle``.
+BARTON_BANDIS_MAX_ANGLE = 70.0
+
 
 @dataclass(frozen=True)
 class WedgeJoints:

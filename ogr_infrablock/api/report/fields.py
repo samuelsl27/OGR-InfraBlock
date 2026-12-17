@@ -16,6 +16,7 @@ from typing import Callable
 
 from ogr_infrablock.api import units as unit_systems
 from ogr_infrablock.api.ops.wedges import mode_words
+from ogr_infrablock.core.joints.calculation import BARTON_BANDIS_MAX_ANGLE
 from ogr_infrablock.core.wedges.fields import DEFAULT_FIELDS, FIELD_KEYS, FIELDS, Field, chosen, field  # noqa: F401
 
 Words = Callable[[str], str]
@@ -201,6 +202,22 @@ def support_text(wedge: dict, tr: Words = _same, cell: bool = False) -> str:
         return ""
     return tr(SUPPORT_TEXTS["cell" if cell else "line"]).format(
         with_support=fs_text(wedge["fs"], tr), without=fs_text(wedge["fs_unsupported"], tr))
+
+
+#: spec 005, change of 2026-12-17 (decision 12): the joints whose angle of Barton-Bandis was limited
+LIMITED_TEXTS = {"line": "Barton-Bandis angle limited to {angle}° on {joints}",
+                 "cell": "Limited to {angle}° on {joints}"}
+
+
+def angle_limited_text(wedge: dict, tr: Words = _same, cell: bool = False) -> str:
+    """Spec 005, change of 2026-12-17 (decision 12, B11): the joints of ``wedge`` whose angle of Barton-Bandis the
+    limit cut («J1, J3»); "" when it cut none (and in a result written before the change, which has no such datum)."""
+
+    joints = wedge.get("angle_limited") or ()
+    if not joints or not wedge.get("valid"):
+        return ""
+    return tr(LIMITED_TEXTS["cell" if cell else "line"]).format(
+        angle=f"{BARTON_BANDIS_MAX_ANGLE:g}", joints=", ".join(f"J{number}" for number in joints))
 
 
 def rows_of(fields: tuple[Field, ...], numbers=(1, 2, 3), tr: Words = _same) -> list[tuple[str, Field, int | None]]:

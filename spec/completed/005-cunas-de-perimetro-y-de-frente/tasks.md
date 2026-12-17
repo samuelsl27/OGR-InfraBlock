@@ -80,6 +80,20 @@ completar la spec).
 - [x] **T16** Validación de la corrección — RF-22
   - Hecho cuando: la suite entera pasa y «Validación» dice la corrección.
 
+Cambio del 2026-12-17 (decisiones 12 y 13):
+
+- [x] **T17** El ángulo de Barton-Bandis limitado a 70° en el equilibrio, en el de las tensiones in situ y en el
+  editor, y las juntas en las que actúa en los datos de la cuña — decisión 12
+  - Hecho cuando: `test_barton_bandis_limit.py` da `V02` y `W32` a 1e-4 del programa de referencia (en rojo antes:
+    13,76 frente a 4,80) y τ(σn) continua y no decreciente de 0 a JCS.
+- [x] **T18** El panel y la tabla de información de cuñas dicen el tope, en inglés y en español — decisión 12, B11
+  - Hecho cuando: `test_barton_bandis_limit.py::test_decision12_the_panel_…` en verde y el test de textos pasa.
+- [x] **T19** El coeficiente de la presión de agua de la norma multiplica el agua antes del equilibrio — decisión 13
+  - Hecho cuando: `test_design_water.py` da `N14` y `N16` a 1e-3 del programa de referencia (en rojo antes: 12,24
+    frente a 10,24), nada cambia sin norma o con 1, y cada coeficiente que el programa usa mueve un resultado.
+- [x] **T20** Validación del cambio — decisiones 12 y 13
+  - Hecho cuando: la suite entera pasa y «Validación» dice el cambio.
+
 Todos los RF de la spec aparecen en alguna tarea salvo RF-6, que pasa a la spec 010 (decisión 1).
 Desviación del plan: el bloque de OGR-CoreBlock y sus medidas quedaron en `core/wedges/solid.py` (las
 comparten las cuñas de perímetro y de frente), anotado en el plan.
@@ -152,3 +166,12 @@ intercalando el núcleo instalado y los árboles de las etiquetas `v0.1.2`, `v0.
 desde la validación de la 010 (~410 ms). Los 820 ms eran la carga de la máquina (unos 130 procesos de Python de otras
 sesiones). Repetida la suite con la máquina más libre (CPU 15 % ocupada): **Passed: 1062  Failed: 0**, en paralelo, sin
 `--dev-core`. T16 cerrada.
+
+Cambio del 2026-12-17 (T17 a T20; spec, decisiones 12 y 13), con la `v0.1.14` fijada y sin `--dev-core`:
+`test_barton_bandis_limit.py` da las cuñas válidas de `V02` y `W32` a 1e-4 del programa de referencia (medido: 1e-13 y
+5e-6) (en rojo antes:
+13,76 y 12,81 frente a 4,796 en `V02`; 1,658 frente a 1,586 en `W32`), τ(σn) continua y no decreciente de 1e-3 kPa a
+JCS, y el tope dicho en el panel, en la tabla y en el editor, en inglés y en español. `test_design_water.py` da `N14` y
+`N16` a 1e-3 (medido: 1e-6 y 3e-10; en rojo antes: 12,24 frente a 10,24), nada cambia sin norma o con el coeficiente 1, y los doce
+coeficientes que el programa usa mueven un resultado. Suite entera: **Passed: 1082  Failed: 0**, en paralelo, con los
+20 tests de tiempos. Fuera de este cambio: la presión necesaria de las cuñas de frente de `N16` (decisión 13).

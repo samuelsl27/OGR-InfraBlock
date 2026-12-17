@@ -52,12 +52,14 @@ from typing import Any
 import numpy as np
 from ogr_coreblock.mechanics import FailureMode, block_equilibrium, sliding_direction
 from ogr_coreblock.orientation import Code
+from ogr_coreblock.strength import StrengthModel, shear_strength
 
-from ogr_infrablock.core.excavation.calculation import equilibrium_arguments, rock_weight, size_problem
+from ogr_infrablock.core.excavation.calculation import (design_water_force, equilibrium_arguments, rock_weight,
+                                                       size_problem)
 from ogr_infrablock.core.excavation.frame import axes
 from ogr_infrablock.core.excavation.model import axis_of
 from ogr_infrablock.core.excavation.naming import end_name, perimeter_name
-from ogr_infrablock.core.joints.calculation import design_wedge_joints, wedge_joints
+from ogr_infrablock.core.joints.calculation import BARTON_BANDIS_MAX_ANGLE, design_wedge_joints, wedge_joints
 from ogr_infrablock.core.joints.combinations import parallel_pairs
 from ogr_infrablock.core.messages import Said, say
 from ogr_infrablock.core.section import geometry
@@ -126,7 +128,10 @@ class Wedge:
     Spec 011, RF-24: ``faces``, its faces as the views draw them (``solid.face_data``).
 
     Spec 012, RF-12 (decision 20): ``extent_segments``, the segments of the wedge before it was scaled (those of a wedge
-    that is not scaled are its ``segments``)."""
+    that is not scaled are its ``segments``).
+
+    Spec 005, change of 2026-12-17 (decision 12): ``angle_limited``, the numbers of its joints of Barton-Bandis whose
+    angle the limit of :data:`BARTON_BANDIS_MAX_ANGLE` cut in the calculation that gives its data."""
 
     number: int
     kind: str
@@ -168,6 +173,7 @@ class Wedge:
     scaled_by: dict | None = None
     faces: tuple = ()
     extent_segments: tuple[int, ...] = ()
+    angle_limited: tuple[int, ...] = ()
 
     @property
     def code_text(self) -> str:
@@ -198,7 +204,7 @@ class Wedge:
                 "stress_governs": self.stress_governs, "fs_unsupported": self.fs_unsupported,
                 "supported": self.supported, "scale_factor": self.scale_factor,
                 "scaled_by": None if self.scaled_by is None else dict(self.scaled_by),
-                "faces": [dict(face) for face in self.faces]}
+                "faces": [dict(face) for face in self.faces], "angle_limited": list(self.angle_limited)}
 
 
 @dataclass(frozen=True)
@@ -542,6 +548,25 @@ def _waters(project, shapes: list[_Shape], frame, measurable) -> tuple[list, lis
     return waters, notes
 
 
+def angle_limited(model, design, normal_stress) -> np.ndarray:
+    """Change of 2026-12-17 (decision 12): (N, 3), the joints of Barton-Bandis of each wedge whose angle
+    JRC·log₁₀(JCS/σn) + φr, with the design strength and the normal stress ``normal_stress`` (N, 3) of the
+    equilibrium (kPa), is above :data:`BARTON_BANDIS_MAX_ANGLE` (``beyond_angle_limit`` of OGR-CoreBlock 005): those
+    the limit cut. A joint out of contact (σn ≤ 0) resists nothing and is never marked."""
+
+    sigma = np.nan_to_num(np.asarray(normal_stress, dtype=float))
+    n = len(sigma)
+    if n == 0:
+        return np.zeros((0, 3), dtype=bool)
+    model = np.broadcast_to(np.asarray(model), (n, 3))
+    params = np.broadcast_to(np.asarray(design.params, dtype=float), (n, 3, 4))
+    waviness = np.broadcast_to(np.asarray(design.waviness, dtype=float), (n, 3))
+    result = shear_strength(model.reshape(-1), params.reshape(-1, 4), waviness.reshape(-1),
+                            np.clip(sigma, 0.0, None).reshape(-1), max_angle=BARTON_BANDIS_MAX_ANGLE)
+    beyond = np.asarray(result.beyond_angle_limit, dtype=bool).reshape(n, 3)
+    return beyond & (model == int(StrengthModel.BARTON_BANDIS)) & (sigma > 0.0)
+
+
 def _rows(result, rows: slice):
     """The cases ``rows`` of a result of OGR-CoreBlock (a named tuple of arrays, the case first)."""
 
@@ -567,7 +592,10 @@ def _equilibrium(project, shapes: list[_Shape], joints, frame, trend, plunge, ce
     weights = np.array([equilibrium_arguments(options, excavation, frame, v)["weight"] for v in volume])
     load = equilibrium_arguments(options, excavation, frame, 1.0)
     waters, said = _waters(project, shapes, frame, measurable)
-    water = np.array([w.total for w in waters])
+    # change of 2026-12-17 (decision 13; R01-31): the water of each wedge times the factor of the water pressure of the
+    # standard, before the equilibrium, the field stress and the required pressure (1 without a standard); the forces
+    # of each joint shown stay the characteristic ones
+    water = design_water_force(options, np.array([w.total for w in waters]).reshape(n, 3))
     wet = bool(np.any(water != 0.0))
     copies = 2 if wet else 1  # spec 007, RF-18: the same wedges dry, after them
     normals = np.array([s.pyramid.normals for s in shapes])
@@ -593,7 +621,8 @@ def _equilibrium(project, shapes: list[_Shape], joints, frame, trend, plunge, ce
         joints.model, design.params, design.waviness, tiled_weights,
         active, passive, seismic=load["seismic"],
         seismic_direction=load["seismic_direction"], exposed=np.tile(exposed, (copies, 1)),
-        design_fs=load["design_fs"], strength_factor=design.strength_factor)
+        design_fs=load["design_fs"], strength_factor=design.strength_factor,
+        max_angle=BARTON_BANDIS_MAX_ANGLE)  # change of 2026-12-17, decision 12
     result = _rows(both, slice(0, n)) if wet else both
     dry = _rows(both, slice(n, 2 * n)) if wet else None
     reasons = []
@@ -605,7 +634,7 @@ def _equilibrium(project, shapes: list[_Shape], joints, frame, trend, plunge, ce
         else:
             reasons.append(size_problem(excavation, rock_weight(excavation, shape.size.volume),
                                         perimeter.apex_angle(shape.pyramid)))
-    eq = _Governing(result, dry)
+    eq = _Governing(result, dry, angle_limited(joints.model, design, result.normal_stress))
     if stress is not None and stress.acts:
         eq.add_stress(stress, shapes, reasons, normals, areas, joints, design, weights, water, wet, load, loads)
     wedges, bolts = [], []
@@ -647,7 +676,9 @@ def _equilibrium(project, shapes: list[_Shape], joints, frame, trend, plunge, ce
             stress_governs=bool(eq.governs[i]), scale_factor=float(shape.scale_factor),
             scaled_by=None if shape.scaled_by is None else dict(shape.scaled_by),
             faces=face_data(shape.solid, shape.size, joints.numbers) if shape.solid is not None else (),
-            extent_segments=shape.extent_segments))
+            extent_segments=shape.extent_segments,
+            angle_limited=tuple(joints.numbers[k] for k in range(3) if eq.angle_limited[i, k]) if reason is None
+            else ()))
         if reason is None and loads[i] is not None and loads[i].bolts is not None:
             moving = eq.direction[i] if moves else np.full(3, np.nan)
             bolts += bolt_data(shape.number, loads[i].bolts, moving)
@@ -661,9 +692,11 @@ class _Governing:
     FIELDS = ("mode", "faces", "direction", "trend", "plunge", "normal_force", "shear_resistance", "resisting_force",
               "driving_force", "fs")
 
-    def __init__(self, result, dry) -> None:
+    def __init__(self, result, dry, limited) -> None:
         for name in self.FIELDS:
             setattr(self, name, np.array(getattr(result, name), dtype=float if name != "faces" else int))
+        #: (N, 3): the joints whose angle of Barton-Bandis was limited (decision 12)
+        self.angle_limited = np.array(limited, dtype=bool)
         n = len(self.fs)
         self.unstressed = self.fs.copy()
         self.stressed = np.full(n, np.nan)
@@ -707,6 +740,7 @@ class _Governing:
                 self.governs[i] = True
                 for name in self.FIELDS:
                     getattr(self, name)[i] = getattr(runs[0], name)[k]
+                self.angle_limited[i] = runs[0].angle_limited[k]
             if wet:  # spec 007, RF-18 with the field stress: the factors of safety given, wet and dry (decision 25)
                 dry_stressed = float(runs[1].fs[k])
                 if only or _higher(dry_stressed, self.dry_fs[i]):

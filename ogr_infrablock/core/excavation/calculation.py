@@ -97,9 +97,13 @@ def design_joints(options: AnalysisOptions, model, params, waviness):
 
 
 def design_water_force(options: AnalysisOptions, force) -> np.ndarray:
-    """The design force of the water on a face (OGR-CoreBlock 009, ``design_water``), kN (RF-24)."""
+    """The design force of the water (OGR-CoreBlock 009, ``design_water``: the force times the factor of the water
+    pressure), kN (RF-24), of one force (3,) or of N (N, 3), in the shape given. Spec 005 applies it to the water of
+    every wedge before its equilibrium (change of 2026-12-17, decision 13)."""
 
-    return design_water(np.asarray(force, dtype=float), design_factors(options)).value[0]
+    force = np.asarray(force, dtype=float)
+    value = np.asarray(design_water(force.reshape(-1, 3), design_factors(options)).value, dtype=float)
+    return value.reshape(force.shape)
 
 
 # ------------------------------------------------------------ the length, the water and the minimum size (RF-12, RF-13, RF-17, RF-18)

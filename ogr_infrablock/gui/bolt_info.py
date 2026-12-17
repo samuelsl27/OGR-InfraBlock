@@ -24,6 +24,7 @@ from PySide6.QtWidgets import (
     QVBoxLayout,
 )
 
+from ogr_ui.columns import fit_columns
 from ogr_ui.i18n import tr
 
 from ogr_infrablock.api import units as unit_systems
@@ -85,6 +86,7 @@ class BoltInfoWindow(QDialog):
         self.state.setWordWrap(True)
         self.table = QTableWidget()
         self.table.setEditTriggers(QAbstractItemView.EditTrigger.NoEditTriggers)
+        fit_columns(self.table)  # change of 2026-12-17: each column whole (ogr_ui.columns)
         layout = QVBoxLayout(self)
         layout.addWidget(self.state)
         layout.addWidget(self.table)
@@ -107,7 +109,6 @@ class BoltInfoWindow(QDialog):
                 if key == "wedge":
                     item.setIcon(swatch(wedge_colour(bolt["wedge"])))
                 self.table.setItem(row, column, item)
-        self.table.resizeColumnsToContents()
         if data is None:
             self.state.setText(tr("The wedges are not computed: use Compute (F9) or Auto Compute"))
         elif not current:

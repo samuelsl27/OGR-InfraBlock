@@ -33,6 +33,7 @@ from PySide6.QtWidgets import (
 
 from ogr_coreblock.ui.stereonet import StereonetData, StereonetWidget, StereoPlane
 from ogr_ui.background import TaskCancelled, run_task
+from ogr_ui.columns import fit_columns
 from ogr_ui.dialog_size import open_at_content_size
 from ogr_ui.i18n import tr
 from ogr_ui.themes import theme_color
@@ -100,6 +101,7 @@ class CombinationAnalyzer(QDialog):
         self.table.setSelectionBehavior(QTableWidget.SelectionBehavior.SelectRows)
         self.table.setSelectionMode(QTableWidget.SelectionMode.SingleSelection)
         self.table.itemSelectionChanged.connect(self._selected)
+        fit_columns(self.table)  # change of 2026-12-17: each column whole (ogr_ui.columns)
         splitter.addWidget(self.table)
         self.stereonet = StereonetWidget()
         self.stereonet.setMinimumSize(QSize(260, 260))
@@ -224,7 +226,6 @@ class CombinationAnalyzer(QDialog):
                     item.setForeground(grey)
                     item.setToolTip(tr("Not valid"))
                 self.table.setItem(r, c, item)
-        self.table.resizeColumnsToContents()
         self._show_worst(units)
         self._gate_use()
 

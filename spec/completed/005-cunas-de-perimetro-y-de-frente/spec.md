@@ -11,6 +11,11 @@
 >
 > **Corrección del 2026-12-13** (tras cerrarla, a petición de la propietaria, sin spec aparte): con el panel bajo
 > en altura, los avisos de debajo de la lista se cortaban arriba y abajo (RF-22; decisión 11; tareas T15 y T16).
+>
+> **Cambio del 2026-12-17** (tras cerrarla, a petición de la propietaria, por los avisos de OGR-CoreBlock de
+> resistencia y de normas): dos defectos de la Revisión 01, del lado inseguro. El ángulo de Barton-Bandis se limita a
+> 70° siempre que lo pase (R01-17; decisión 12) y el coeficiente de la presión de agua de la norma multiplica el agua
+> antes del equilibrio (R01-31; decisión 13). Tareas T17 a T20.
 
 ## Dependencias
 
@@ -387,6 +392,50 @@ propietaria del 2026-12-08):
     que necesitan si hay sitio y se desplaza si no; sin avisos, la zona no ocupa sitio. Alternativa descartada:
     meter los avisos como filas de la lista, porque la lista es de cuñas (su número en cada fila, que leen el
     escalado y el menú contextual).
+
+## Decisiones del cambio del 2026-12-17 (R01-17 y R01-31 de la Revisión 01)
+
+12. **El ángulo de Barton-Bandis, limitado a 70° (R01-17).** Con tensiones normales bajas, lo habitual en cuñas, el
+    ángulo JRC·log₁₀(JCS/σn) + φr crece sin límite. Barton y Choubey (1977) y Hoek (2007, cap. 4) recomiendan no pasar
+    de 70°. OGR-CoreBlock 005 (RF-9) no limita por defecto: solo a partir de 90°, pasado el polo de la tangente, y
+    acepta `max_angle`. Este programa le pasa 70° (`core/joints/calculation.py`, `BARTON_BANDIS_MAX_ANGLE`) en el
+    equilibrio de toda cuña (`block_equilibrium`), en el de las tensiones in situ (`shear_strength` por triángulo) y
+    en el editor de propiedades (`JointPropertiesEditor(..., max_angle=)`: la curva y la tangente que dibuja). La
+    ondulación se suma aparte, como en el núcleo.
+    - **Evidencia.** El programa de referencia de túneles da ΣN·tan 70° con siete cifras. Variante `V02` de la
+      Revisión 01 (JRC 16, JCS 150 MPa, φr 32°): cuñas [3] y [10] con FS 4,796 donde este programa daba 13,76 y
+      12,81; variante `W32` (JRC 10, JCS 200 MPa): [9] 1,586 frente a 1,658. Con el tope, las cuñas válidas de las
+      dos coinciden: `V02` a 1e-13 y `W32` a 5e-6.
+    - **Qué se dice.** Cada cuña guarda en sus datos (`angle_limited`) las juntas de Barton-Bandis en contacto en las
+      que el tope actuó en el cálculo que da sus datos (con las tensiones in situ, si gobiernan, las de algún
+      triángulo de la junta). El panel lo dice siempre a la vista («Barton-Bandis angle limited to 70° on J1, J3»,
+      B11) y la tabla de información de cuñas en una fila propia («Barton-Bandis Angle»), solo cuando actúa en alguna.
+      Un resultado guardado antes del cambio no tiene ese dato y no dice nada.
+    - **Descartado:** dejar el ángulo máximo al usuario (RF-3 del borrador de R01-17, opcional). Sería un dato nuevo
+      del proyecto y del formato para un valor que la bibliografía fija y que el programa de referencia de túneles
+      no deja cambiar. Si se pide, es un cambio aparte. También descartado pedir al núcleo que limite por defecto: el
+      programa de referencia de taludes no limita, y OGR-CoreBlock deja que cada programa pase su valor (aviso de
+      resistencia del 2026-12-07).
+13. **El coeficiente de la presión de agua de la norma, aplicado (R01-31).** `design_water_force` (spec 003, RF-24)
+    existía con su test y nadie la llamaba: el coeficiente se escribía, se guardaba y se enseñaba sin mover ningún
+    número (regla 7). Ahora el agua de cada cuña se multiplica por él antes de su equilibrio, de modo que entra en el
+    FS, en las tensiones in situ, en el seco y mojado de la spec 007 y en la presión necesaria, en las cuñas de
+    perímetro y de frente. El determinista, el probabilístico, la orientación y la automatización pasan por el mismo
+    cálculo. Las fuerzas de agua de cada junta que se enseñan siguen siendo las características (las de la spec 007).
+    - **Evidencia.** Con una norma de usuario cuyo coeficiente del agua es 1,3: variante `N14` (presión constante de
+      4 kPa), FS de [3] 10,240 donde este programa daba 12,24; variante `N16` (agua por cota), FS de [3] 0,1135 (antes
+      0,146) y presión necesaria de [1] 0,249 MPa (antes 0,182). Con el cambio, los FS de las cuñas válidas de las dos
+      y esa presión coinciden: `N14` a 1e-6 y `N16` a 3e-10. Con el Eurocódigo 7 el
+      coeficiente vale 1, y por eso sus 31 variantes ya
+      coincidían.
+    - **Regla 7 sobre toda la norma** (RF-3 del borrador de R01-31): un test mueve cada uno de los quince
+      coeficientes solo en un modelo con agua, sismo, Mohr-Coulomb con ondulación, curva potencial, bulones con
+      corte y gunita, y comprueba que cambian el FS o la presión necesaria. Tres no lo hacen, y es a propósito: las
+      acciones permanentes favorables (OGR-CoreBlock 009 toma el peso entero como desfavorable) y las variables,
+      favorables y desfavorables (el programa no tiene cargas variables).
+    - Hallado al validar y fuera de este cambio: en `N16` la presión necesaria de las cuñas de frente [9] y [10]
+      difiere del programa de referencia (146,6 frente a 168,1 kPa y 207,1 frente a 189,2), con el coeficiente y sin
+      él. No es de R01-31; queda para la Revisión 01 (agua por cota en las cuñas de frente).
 
 ## Dudas abiertas
 

@@ -33,6 +33,7 @@ from ogr_ui.dialog_size import open_at_content_size
 from ogr_ui.i18n import tr
 from ogr_ui.themes import theme_color
 
+from ogr_infrablock.core.joints.calculation import BARTON_BANDIS_MAX_ANGLE
 from ogr_infrablock.gui.axis_panel import TURNS
 from ogr_infrablock.gui.joint_values import properties_of, property_data
 from ogr_infrablock.gui.joints_tab import JointsTab
@@ -87,7 +88,10 @@ class InputDataDialog(QDialog):
         properties = properties_of(joints)
         axis = excavation["axis"]
         self.joints_tab = JointsTab(joints, properties, (axis["trend"], axis["plunge"]), self._units)
-        self.properties_editor = JointPropertiesEditor(properties, units=self._units, used=self._used())
+        # spec 005, change of 2026-12-17 (decision 12): the curve and the tangent of Barton-Bandis with the limit the
+        # calculation uses
+        self.properties_editor = JointPropertiesEditor(properties, units=self._units, used=self._used(),
+                                                       max_angle=BARTON_BANDIS_MAX_ANGLE)
         # spec 007, RF-1: the water of each property, a page of the common editor
         self.water_page = WaterPage(self._water, self._units)
         self.properties_editor.add_page(self.water_page)
