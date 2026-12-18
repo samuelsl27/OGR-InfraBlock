@@ -57,7 +57,7 @@ def test_rf1_rf2_rf3_the_type_and_the_pages_of_the_sampling_and_the_seed():
         # decision 46 (RF-5 of the change): what the box does, ticked and unticked, read in the dialog
         note = sampling.location_note
         assert note.wordWrap() and note.text() == sampling.location.toolTip()
-        assert note.text().startswith("Ticked, each segment takes the largest scaled wedge")
+        assert note.text().startswith("Ticked, each segment takes the least favourable of the scaled wedges")
         assert seed.fixed.isChecked() and seed.seed.value() == 10116
         analysis.types["probabilistic"].setCurrentIndex(1)
         assert sampling.fields.isEnabled() and seed.fields.isEnabled() and not sampling.reason.isVisible()

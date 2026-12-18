@@ -126,7 +126,7 @@ def test_decision47_rf25_the_tools_are_those_of_before_but_closed_world_and_four
 
 
 #: the tools a later change of a spec altered on purpose after the adoption: spec 012, decision 46 (2026-12-18), the
-#: segment of «probabilistic_sample» and the text of «location_scaling» of «probabilistic_set»
+#: segment and the datum of «probabilistic_sample» and the text of «location_scaling» of «probabilistic_set»
 LATER = {"probabilistic_sample"}
 
 
@@ -138,9 +138,11 @@ def _as_before(name: str, schema: dict, before: dict) -> dict:
     if name == "probabilistic_sample":
         added = properties.pop("segment")
         assert added["anyOf"] == [{"type": "integer"}, {"type": "null"}] and added["default"] is None, added
+        added = properties.pop("datum")
+        assert added["type"] == "string" and added["default"] == "pressure", added
     if name == "probabilistic_set":
         told = dict(properties["location_scaling"])
-        assert told.pop("description").startswith("Ticked, each segment takes the largest scaled wedge")
+        assert told.pop("description").startswith("Ticked, each segment takes the least favourable")
         properties["location_scaling"] = {**told, "description": before["properties"]["location_scaling"]["description"]}
     return {**schema, "properties": properties}
 

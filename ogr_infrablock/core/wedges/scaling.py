@@ -554,8 +554,8 @@ class _Exact:
         self.section = np.asarray(section, dtype=float)
         self.candidates, self.unit_weight, self.centre = candidates, unit_weight, np.asarray(centre, dtype=float)
         self.numbers = joint_numbers
-        #: the volume of the wedge given at each factor measured (spec 012, decision 46)
-        self.volumes: dict[float, float] = {}
+        #: the wedge given at each factor measured: its solid and measures (spec 012, decision 46)
+        self.built: dict[float, tuple] = {}
 
     def excess(self, s: float) -> tuple[float, list[float]]:
         """F of the wedge given with the factor ``s``, and the ratio of each measure to its limit."""
@@ -564,7 +564,8 @@ class _Exact:
         where = perimeter.region_from_apex(self.section, self.cone, apex)
         if where is None:
             return -math.inf, [0.0] * len(self.candidates)
-        size = measures(perimeter_solid(where, self.pyramid, self.frame, self.numbers), self.frame)
+        solid = perimeter_solid(where, self.pyramid, self.frame, self.numbers)
+        size = measures(solid, self.frame)
         if size.code in _GONE:
             return -math.inf, [0.0] * len(self.candidates)
         if size.code != int(Code.OK):  # a block that cannot be made (a side of the cone through a vertex): no
@@ -572,7 +573,7 @@ class _Exact:
         sizes = Sizes(np.nan_to_num(size.trace), np.nan_to_num(size.persistence), float(size.volume),
                       float(size.volume) * self.unit_weight, float(size.exposed_area),
                       perimeter.apex_height(self.section, apex), float(size.z_length))
-        self.volumes[s] = float(size.volume)
+        self.built[s] = (solid, size)
         ratios = [sizes.of(c) / c.limit for c in self.candidates]
         top = max(ratios)
         return (math.log(top) if top > 0.0 else -math.inf), ratios
@@ -633,8 +634,6 @@ PLACE_TOL = 1e-3
 #: two placed wedges whose volumes (measured on the wedges given) are within this fraction are the same size: the one
 #: whose footprint is centred nearest the middle of the segment is kept
 PLACE_TIE = 1e-4
-#: the candidates of a segment measured again on the wedge given, the largest first (decision 46)
-PLACE_CHECKED = 5
 #: a wedge given within this of its limit (in log of the measure) is on it
 PLACE_FIT = 1e-6
 #: how far past a vertex of the face the end of a wedge set there reaches (a fraction of the length of the face): into
@@ -644,12 +643,15 @@ OVERLAP = 1e-7
 
 @dataclass(frozen=True)
 class Placed:
-    """Decision 46: the largest scaled wedge, ``scaled``, that rests on each of ``segments``; ``volume`` (m³), that of
-    the wedge given (NaN on a flat face: that of the wedge of the deterministic analysis)."""
+    """Decision 46: a scaled wedge, ``scaled``, the largest that fits its limits where it is, and the ``segments`` it
+    rests on; ``volume`` (m³), that of the wedge given (NaN on a flat face: that of the wedge of the deterministic
+    analysis), and its ``solid`` and ``size`` (measures) when they were built (None: to build)."""
 
     segments: tuple[int, ...]
     scaled: Scaled
     volume: float
+    solid: Solid | None = None
+    size: object = None  # its ``solid.Measures``
 
 
 @dataclass
@@ -677,11 +679,6 @@ class _Spot:
     def middle(self) -> np.ndarray:
         return _middle(self.region)
 
-    @property
-    def bound(self) -> float:
-        """The largest volume it may reach: its own when final, that of the top of its bracket while it is not."""
-
-        return self.volume if self.final else max(self.volume, self.v_high)
 
 
 class _Placing:
@@ -741,14 +738,13 @@ class _Placing:
     def ordered(self) -> list[_Spot]:
         return [self.rays[x] for x in sorted(self.rays)]
 
-    def vertex_spots(self, lower: dict[int, float]) -> list[_Spot]:
+    def vertex_spots(self) -> list[_Spot]:
         """The largest wedges whose footprint ends at each vertex of the section inside the face, a little into the
         segment beyond (:data:`OVERLAP`), one with each end there: where the segments start and stop being touched,
         and where the volume along the face has its peaks (kinks). For an end at a point v of the face, its apex is on
         the line v − t d (d the side of the cone of that end), and the wedges of the line are nested: the largest
         that fits is the largest t, solved to :data:`FINAL_TOL`; t is at most where the line leaves the cone of the
-        largest wedge. A line whose largest wedge (t at most) is smaller than the ``lower`` volume of every segment it
-        rests on cannot give any segment a larger one: it is left."""
+        largest wedge. None is left for being small: a smaller one may be the least favourable (decision 46, 14)."""
 
         face = self.search.face
         length = float(face.reach[-1])
@@ -781,17 +777,6 @@ class _Placing:
 
         n = len(ends)
         values, volume = search.measures(*points(np.arange(n), np.zeros(n)))
-        useful = []
-        for k in range(n):
-            q = ends[k] - t_max[k] * sides[k]
-            region = perimeter.region_from_apex(self.section, self.cone, q)
-            if region is not None and any(volume[k] >= lower.get(j, 0.0) * (1.0 - PLACE_TIE) for j in region.segments):
-                useful.append(k)
-        if not useful:
-            return []
-        keep = np.array(useful)
-        ends, sides, t_max, values, volume = ends[keep], sides[keep], t_max[keep], values[keep], volume[keep]
-        n = len(ends)
         f_top = search.excess(values)
         fits = f_top <= 0.0
         x, volume, values, *_ = search.solve(np.zeros(n), np.where(fits, 0.0, -0.7), np.zeros(n), f_top, volume,
@@ -867,89 +852,55 @@ def _choose(spots, segment: int, middle: np.ndarray):
 
 
 def place(region: perimeter.Region, pyramid, cone, solid: Solid, frame, section, candidates: list[Candidate],
-          sizes: Sizes, unit_weight: float, joint_numbers, scaled: Scaled, continuous: bool = True) -> tuple[Placed, ...]:
-    """Spec 012, decision 46 (R01-02, RF-1, RF-2): for each segment the largest wedge ``region`` rests on, the largest
-    wedge scaled to its limits that rests on it, ``scaled`` being the one of the deterministic analysis (the largest
-    of all, :func:`scale_perimeter`). Every apex inside the largest wedge is on one ray from its apex p to a centre c of
-    its face, and the wedges of one ray are nested (the cone at q = c + s (p − c) is inside the one at a larger s), so
-    the largest that fits and rests on a segment is the largest of its ray for some centre (block theory: the wedge as
-    a translate of the joint pyramid, Goodman and Shi 1985, ch. 8). Sought: the 30 centres at equal distances along
-    the face (k/29), the wedges set at each vertex of the face (:meth:`_Placing.vertex_spots`), a refinement around the
-    best centre of each segment and ``scaled``. ``continuous`` False: the 30 alone (the rule of the reference program,
-    found by comparison). On a flat face every centre gives the same wedge (a homothety about a point of a straight
-    face): each segment takes the one centred on it; on a flat face of one segment, ``scaled`` is the one."""
+          sizes: Sizes, unit_weight: float, joint_numbers, scaled: Scaled, continuous: bool = True,
+          varies: bool = True) -> tuple[Placed, ...]:
+    """Spec 012, decision 46 (R01-02, RF-1, RF-2; point 14, the change of the owner of 2026-12-18): the wedges of the
+    positions sought along the face of the largest wedge ``region``, each the largest wedge scaled to its limits there,
+    with the segments it rests on (each segment takes the least favourable datum of those that rest on it);
+    ``scaled``, that of the deterministic analysis (the largest of all, :func:`scale_perimeter`), is among them. Every
+    apex inside the largest wedge is on one ray from its apex p to a centre c of its face, and the wedges of one ray are
+    nested (the cone at q = c + s (p − c) is inside the one at a larger s), so the largest that fits and rests on a
+    segment is the largest of its ray for some centre (block theory: the wedge as a translate of the joint pyramid,
+    Goodman and Shi 1985, ch. 8). Sought: the 30 centres at equal distances along the face (k/29), the wedges set at
+    each vertex of the face (:meth:`_Placing.vertex_spots`), a refinement around the largest of each segment and
+    ``scaled``; each measured again on the wedge given (``_Exact``). ``continuous`` False: the 30 alone (the rule of the
+    reference program, found by comparison). On a flat face every centre gives the same wedge (a homothety about a
+    point of a straight face): one centred on each segment and, when what acts on it ``varies`` with the place (support,
+    water, field stress), the 30 centres too."""
 
     section = np.asarray(section, dtype=float)
     middles = _segment_middles(section)
     if len(region.outline) == 3:
-        return _place_flat(region, cone, section, scaled, middles)
+        return _place_flat(region, cone, section, scaled, middles, varies)
     placing = _Placing(region, pyramid, cone, solid, frame, section, candidates, sizes, unit_weight)
     placing.ray_spots(np.linspace(0.0, 1.0, POSITIONS), np.full(POSITIONS, np.nan))
-    pool: list[_Spot] = []
+    others: list[_Spot] = []
     best = None
     if continuous:
-        lower = _lower(placing.ordered(), region.segments)
-        pool += placing.vertex_spots(lower)
+        others += placing.vertex_spots()
         for _ in range(PLACE_REFINEMENTS):
-            _refine(placing, pool, region.segments, middles)
+            _refine(placing, others, region.segments, middles)
         if scaled.position is not None and scaled.region is not None:
-            # the wedge of the deterministic analysis, measured as the search measures the others
             centre = placing.search.face.at(np.array([scaled.position]))
-            local, centres = placing.search.centres(np.array([scaled.position]))
-            values, volume = placing.search.measures(local, centres, np.array([scaled.factor]))
-            best = _Spot(float(scaled.position), centre[0], math.log(scaled.factor), float(volume[0]), scaled.region,
-                         final=True, values=values[0])
-            pool.append(best)
-    pool = placing.ordered() + pool
-    # the measures of the search (the wedge scaled by OGR-CoreBlock) jump where an end of the footprint crosses a
-    # vertex of the section, and may let a wedge pass its limit there: the candidates of each segment are measured
-    # again on the wedge given (``_Exact``), the largest first by what they may reach (``bound``), until none further
-    # may be larger than the largest kept (decision 46)
-    checked: dict[int, tuple[Scaled, float] | None] = {}
-
-    def exact(spot: _Spot) -> tuple[Scaled, float] | None:
-        if id(spot) not in checked:
-            checked[id(spot)] = _exact(spot, scaled if spot is best else None, placing, region, pyramid, cone, frame,
-                                       section, candidates, unit_weight, joint_numbers)
-        return checked[id(spot)]
-
-    chosen: dict[int, list[int]] = {}
-    for segment in region.segments:
-        ranked = sorted((s for s in pool if s.region is not None and s.volume > 0.0 and segment in s.segments),
-                        key=lambda s: -s.bound)
-        if not ranked:
+            best = _Spot(float(scaled.position), centre[0], math.log(scaled.factor), math.inf, scaled.region,
+                         final=True)
+            others.append(best)
+    pool = [s for s in placing.ordered() + others if s.region is not None and s.volume > 0.0]
+    placing.finish(pool)
+    largest = set(region.segments)
+    out, seen = [], set()
+    for spot in pool:
+        found = _exact(spot, scaled if spot is best else None, placing, region, pyramid, cone, frame, section,
+                       candidates, unit_weight, joint_numbers)
+        if found is None:
             continue
-        floor = max(s.volume for s in ranked) * (1.0 - PLACE_TIE)
-        placing.finish([s for s in ranked if s.bound >= floor])
-        ranked.sort(key=lambda s: -s.bound)
-        accepted, largest = [], 0.0
-        for spot in ranked:
-            if spot.bound < largest * (1.0 - PLACE_TIE) or len(accepted) == PLACE_CHECKED:
-                break
-            if not spot.final:
-                placing.finish([spot])
-            found = exact(spot)
-            if found is not None and segment in found[0].region.segments:
-                accepted.append(spot)
-                largest = max(largest, found[1])
-        if accepted:
-            near = [s for s in accepted if checked[id(s)][1] >= largest * (1.0 - PLACE_TIE)]
-            spot = min(near, key=lambda s: float(np.linalg.norm(_middle(checked[id(s)][0].region) - middles[segment])))
-            chosen.setdefault(id(spot), []).append(segment)
-    out = [Placed(tuple(segments), *checked[key]) for key, segments in chosen.items()]
-    return tuple(sorted(out, key=lambda p: p.segments))
-
-
-def _lower(spots, segments) -> dict[int, float]:
-    """The largest volume found so far on each segment (a wedge that fits: a lower bound of its largest)."""
-
-    out = {segment: 0.0 for segment in segments}
-    for spot in spots:
-        if spot.region is not None:
-            for segment in spot.segments:
-                if segment in out:
-                    out[segment] = max(out[segment], spot.volume)
-    return out
+        given, volume, built = found
+        key = tuple(np.round(np.asarray(given.region.apex, dtype=float), 9))
+        on = tuple(s for s in given.region.segments if s in largest)
+        if on and key not in seen:
+            seen.add(key)
+            out.append(Placed(on, given, volume, *built))
+    return tuple(sorted(out, key=lambda p: (p.segments, p.scaled.position or 0.0)))
 
 
 def _middle(region: perimeter.Region) -> np.ndarray:
@@ -959,9 +910,10 @@ def _middle(region: perimeter.Region) -> np.ndarray:
 
 
 def _exact(spot: _Spot, scaled: Scaled | None, placing: _Placing, region, pyramid, cone, frame, section, candidates,
-           unit_weight, joint_numbers) -> tuple[Scaled, float] | None:
-    """The wedge of ``spot`` as it is given (``_Exact``: its factor found again on the wedge of its apex, as
-    :func:`scale_perimeter` does) and its volume (m³); ``scaled``, that of the deterministic analysis, is already."""
+           unit_weight, joint_numbers) -> tuple[Scaled, float, tuple] | None:
+    """The wedge of ``spot`` as it is given (``_Exact``: its factor found again on the wedge of its apex when it is not
+    on its limit, as :func:`scale_perimeter` does), its volume (m³) and its (solid, measures); ``scaled``, that of the
+    deterministic analysis, is already."""
 
     if scaled is None:
         s = float(math.exp(spot.low)) if math.isfinite(spot.low) else 0.0
@@ -991,13 +943,15 @@ def _exact(spot: _Spot, scaled: Scaled | None, placing: _Placing, region, pyrami
         where = perimeter.region_from_apex(section, cone, spot.centre + s * (placing.p - spot.centre))
         if where is None:
             return None
-        if s in check.volumes:
-            return Scaled(s, parameter, joint, region=where, position=spot.u), check.volumes[s]
         scaled = Scaled(s, parameter, joint, region=where, position=spot.u)
-    size = measures(perimeter_solid(scaled.region, pyramid, frame, joint_numbers), frame)
+        if s in check.built:
+            solid, size = check.built[s]
+            return scaled, float(size.volume), (solid, size)
+    solid = perimeter_solid(scaled.region, pyramid, frame, joint_numbers)
+    size = measures(solid, frame)
     if size.code != int(Code.OK):
         return None
-    return scaled, float(size.volume)
+    return scaled, float(size.volume), (solid, size)
 
 
 def _refine(placing: _Placing, others: list[_Spot], segments, middles) -> None:
@@ -1021,33 +975,38 @@ def _refine(placing: _Placing, others: list[_Spot], segments, middles) -> None:
         placing.ray_spots(np.array(new_u), np.array(guess))
 
 
-def _place_flat(region: perimeter.Region, cone, section: np.ndarray, scaled: Scaled, middles) -> tuple[Placed, ...]:
+def _place_flat(region: perimeter.Region, cone, section: np.ndarray, scaled: Scaled, middles,
+                varies: bool = True) -> tuple[Placed, ...]:
     """Decision 46, a flat face: the wedge of ``scaled`` (its factor s) with its footprint centred on each segment of
-    the face, within the face. A centre c (a fraction of the face) gives the footprint [c (1 − s), c (1 − s) + s]."""
+    the face, within the face, and, when what acts on it ``varies`` with the place, at the 30 centres at equal distances
+    too (point 14). A centre c (a fraction of the face) gives the footprint [c (1 − s), c (1 − s) + s]."""
 
     group = region.edge_segments[1]
     if scaled.region is None:
         return ()
-    if len(group) < 2:
-        return (Placed(tuple(group), scaled, math.nan),)
     a, b = np.asarray(region.outline[1]), np.asarray(region.outline[2])
     apex = np.asarray(region.apex)
     step = b - a
     s = float(scaled.factor)
     n = len(section)
-    places: dict[float, list[int]] = {}
+    centres = {0.5}
     for segment in group:
         ends = [float((section[k] - a) @ step / (step @ step)) for k in (segment - 1, segment % n)]
         t0, t1 = np.clip(min(ends), 0.0, 1.0), np.clip(max(ends), 0.0, 1.0)
-        c = float(np.clip((0.5 * (t0 + t1) - 0.5 * s) / (1.0 - s), 0.0, 1.0))
-        places.setdefault(round(c, 12), []).append(segment)
+        centres.add(round(float(np.clip((0.5 * (t0 + t1) - 0.5 * s) / (1.0 - s), 0.0, 1.0)), 12))
+    if varies:
+        centres |= {round(float(c), 12) for c in np.linspace(0.0, 1.0, POSITIONS)}
     out = []
-    for c, segments in places.items():
+    for c in sorted(centres):
         if abs(c - 0.5) <= 1e-12:  # the wedge of the deterministic analysis
-            out.append(Placed(tuple(segments), scaled, math.nan))
-            continue
-        point = a + c * step
-        where = perimeter.region_from_apex(section, cone, point + s * (apex - point))
-        if where is not None:
-            out.append(Placed(tuple(segments), replace(scaled, region=where, position=c), math.nan))
-    return tuple(sorted(out, key=lambda p: p.segments))
+            given = scaled
+        else:
+            point = a + c * step
+            where = perimeter.region_from_apex(section, cone, point + s * (apex - point))
+            if where is None:
+                continue
+            given = replace(scaled, region=where, position=c)
+        on = tuple(k for k in given.region.segments if k in group)
+        if on:
+            out.append(Placed(on, given, math.nan))
+    return tuple(sorted(out, key=lambda p: (p.segments, p.scaled.position or 0.0)))

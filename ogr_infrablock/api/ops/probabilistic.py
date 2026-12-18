@@ -255,13 +255,15 @@ def _sample_inputs(result: dict, job: int):
     return columns, row, combination
 
 
-def probabilistic_sample(workspace: Workspace, project_id: str, sample: int, segment: int | None = None) -> dict:
+def probabilistic_sample(workspace: Workspace, project_id: str, sample: int, segment: int | None = None,
+                         datum: str = "pressure") -> dict:
     """RF-16, RF-18 (decision 25): the wedges of ``sample`` (from 0), computed again from its project as in the
     calculation, with its input values and its combination. ``segment`` (from 1; decision 46): with «location dependent
-    scaling», each scaled perimeter wedge is the largest of its code that rests on that segment, as the calculation
-    counted it there; left out, the wedges of the deterministic analysis."""
+    scaling», each scaled perimeter wedge is the one of its code placed on that segment that gives the least favourable
+    ``datum`` there (pressure, depth, weight: the largest; fs, probability: the least factor of safety), as the
+    calculation counted it; left out, the wedges of the deterministic analysis."""
 
-    from ogr_infrablock.core.wedges.compute import compute_wedges, wedges_on_segment
+    from ogr_infrablock.core.wedges.compute import LEAST_FAVOURABLE, compute_wedges, wedges_on_segment
 
     result = result_of(workspace, project_id)
     job = _sample_number(result, sample)
@@ -271,10 +273,12 @@ def probabilistic_sample(workspace: Workspace, project_id: str, sample: int, seg
     if segment is not None and (isinstance(segment, bool) or not isinstance(segment, (int, np.integer))
                                 or not 1 <= int(segment) <= count):
         raise FieldError("probabilistic.no_segment", "segment", number=segment, count=count)
+    if datum not in LEAST_FAVOURABLE:
+        raise FieldError("field.choice", "datum", found=datum, allowed=", ".join(LEAST_FAVOURABLE))
     placed = segment is not None and bool(result.get("location_scaling"))
     wedges = compute_wedges(sample_project(project, columns, row, combination), positions=placed)
     if placed:
-        wedges = wedges_on_segment(wedges, int(segment))
+        wedges = wedges_on_segment(wedges, int(segment), datum)
     return {"project_id": project_id, "sample": job, "inputs": dict(zip(columns, row)),
             "combination": list(combination), "segment": None if segment is None else int(segment),
             "wedges": wedges.data()}

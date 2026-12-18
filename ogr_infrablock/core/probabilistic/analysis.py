@@ -15,8 +15,9 @@ from ogr_infrablock.core.project.sections import SECTIONS
 
 KEY = "probabilistic"
 #: decision 46 (the change of 2026-12-18): the rule that places the scaled wedges on the segments with «location
-#: dependent scaling»; a result computed with another rule is out of date
-PLACEMENT = 1
+#: dependent scaling»; a result computed with another rule is out of date (2: the least favourable of the positions,
+#: point 14)
+PLACEMENT = 2
 
 
 def fingerprint(project) -> str:

@@ -236,3 +236,20 @@ otras sesiones; en una corrida anterior con menos carga pasaron, y medidos uno t
 cambio) y el de ahora dan lo mismo (1110–1166 frente a 1078–1133 ms; 8,1–9,9 frente a 10,3–10,5 ms por cuña
 homotética): el determinista no hace nada nuevo sin `positions`. La tabla RF → evidencia, los guiones y lo hallado
 están con el R01-02 en la carpeta de la revisión.
+
+## Cambio (3) del 2026-12-18 (decisión 46, punto 14: el dato más desfavorable)
+
+- [x] **T37** `place` con todas las posiciones; cara plana con los 30 centros si el sitio importa; `wedges_on_segment`
+  y `probabilistic_sample` con el dato; el texto de la casilla; `PLACEMENT` 2 — RF-12, RF-16, decisión 46 (14)
+  - Hecho cuando: `test_scaling_positions.py` (el tramo con el FS menor y el peso mayor de lo que se apoya en él),
+    `test_api_probabilistic.py`, `test_probabilistic_window.py`, `test_automation_adoption.py` y `test_i18n.py` en verde.
+- [x] **T38** Validación del cambio (3) — decisión 46 (14)
+  - Hecho cuando: la suite entera pasa y los guiones de la revisión dan sus números (abajo).
+
+Validación del cambio (3): suite entera (sin `--dev-core`, en paralelo): **Passed 1116, Failed 4**, los cuatro de tiempos
+(`test_scaling_timing.py` ×2: 1303 ms con límite de 600 y 13,9 ms con límite de 10; `test_views_timing.py`: 0,46 a 0,61
+s con límite de 0,4; `test_start.py`: 9,4 s con límite de 5), con ~95 procesos de Python de otras sesiones. No son del
+cambio: el determinista no hace nada nuevo sin `positions`, y medidos uno tras otro el árbol de `a6fd20e` y el de ahora
+dan lo mismo (1058 frente a 1029 ms; 8,7 frente a 8,6 ms por cuña homotética). Conviene repetirlos con la máquina libre. Los números de los guiones
+(tutorial de combinaciones avanzadas igual que la referencia; el de sostenimiento probabilístico, +21 % de presión media
+y 53,7 % de FS 0, del lado seguro) están en la decisión 46, punto 14, y con el R01-02 en la carpeta de la revisión.

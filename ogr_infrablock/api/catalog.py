@@ -288,8 +288,9 @@ PARAMETERS: dict[str, str] = {
     "samples": "Number of samples of the probabilistic analysis.",
     "seed": "Seed of the random numbers (with random_seed false the results repeat).",
     "random_seed": "A seed from the clock each time (the results do not repeat).",
-    "location_scaling": "Ticked, each segment takes the largest scaled wedge that can rest on it; unticked, every "
-                        "scaled wedge counts on all the segments of the wedge before it was scaled.",
+    "location_scaling": "Ticked, each segment takes the least favourable of the scaled wedges that can rest on it, "
+                        "wherever they lie; unticked, every scaled wedge counts on all the segments of the wedge before "
+                        "it was scaled.",
     "all_combinations": "Use every combination of three joints, not only the one in use.",
     "random_bolt_offset": "Offset the bolt pattern at random in each sample.",
     "axis": "What the sweep varies: trend_plunge, trend or plunge.",

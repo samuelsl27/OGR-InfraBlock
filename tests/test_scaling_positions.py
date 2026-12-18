@@ -1,8 +1,9 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 # Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
-"""Spec 012, decision 46 (the change of 2026-12-18; RF-12): the largest scaled wedge that rests on each segment
-(``scaling.place``) — against the weights per segment of three variants of the scaling tutorial of the reference
-program (rule 1), a dense grid of centres, the limits and a flat face of several segments."""
+"""Spec 012, decision 46 (the change of 2026-12-18; RF-12): the scaled wedges at the positions sought along the face
+(``scaling.place``), each segment with the least favourable datum of those that rest on it (point 14) — against the
+weights per segment of three variants of the scaling tutorial of the reference program (rule 1), a dense grid of
+centres, the limits, a flat face of several segments and the bolts of each position."""
 
 from __future__ import annotations
 
@@ -138,11 +139,13 @@ def test_rf2_no_dense_grid_finds_a_larger_wedge_on_a_segment():
             if len(w["where"].outline) == 3:
                 continue
             dense = _dense(w, 481, value)
-            placed = {s: p for p in _place(w) for s in p.segments}
+            placed: dict[int, float] = {}
+            for p in _place(w):
+                for s in p.segments:
+                    placed[s] = max(placed.get(s, 0.0), p.volume)
             assert set(dense) <= set(placed), (value, w["code"])
             for segment, volume in dense.items():
-                assert placed[segment].volume >= volume * (1.0 - 1e-4), (value, w["code"], segment,
-                                                                          placed[segment].volume, volume)
+                assert placed[segment] >= volume * (1.0 - 1e-4), (value, w["code"], segment, placed[segment], volume)
 
 
 def test_rf1_every_placed_wedge_fits_its_limits_and_rests_on_its_segments():
@@ -155,36 +158,44 @@ def test_rf1_every_placed_wedge_fits_its_limits_and_rests_on_its_segments():
                 assert 0.0 < placed.scaled.factor < 1.0
                 size = measures(perimeter_solid(region, w["shape"], w["frame"], w["numbers"]), w["frame"])
                 assert max(size.persistence) <= value * (1.0 + 1e-6), (value, w["code"], max(size.persistence))
-            # every segment of the largest wedge has its wedge, once
-            covered = [s for p in _place(w) for s in p.segments]
-            assert sorted(covered) == sorted(set(covered)) and set(covered) == largest
+            # every segment of the largest wedge has wedges on it; no place twice
+            places = _place(w)
+            assert set(s for p in places for s in p.segments) == largest
+            apexes = [tuple(np.round(p.scaled.region.apex, 9)) for p in places]
+            assert len(apexes) == len(set(apexes))
 
 
-def test_rf1_the_deterministic_wedge_is_the_one_where_it_rests_and_largest():
-    """The wedge of the deterministic analysis is the largest of all: on the segments where it rests, no placed wedge
-    is smaller; where it is chosen, it is the same object."""
+def test_rf1_the_deterministic_wedge_is_one_of_the_positions_and_the_largest_where_it_rests():
+    """The wedge of the deterministic analysis is among the positions, with its segments, and on each of them the
+    largest found is at least as large."""
 
     for w in _wedges(_persistence(scaling_tutorial(0), 3.0)):
         if len(w["where"].outline) == 3:
             continue
+        places = _place(w)
+        mine = [p for p in places if p.scaled is w["scaled"]]
+        assert len(mine) == 1 and set(mine[0].segments) == set(w["scaled"].region.segments)
         deterministic = _volume(w, w["scaled"].region)
-        for placed in _place(w):
-            volume = _volume(w, placed.scaled.region)
-            if set(placed.segments) & set(w["scaled"].region.segments):
-                assert volume >= deterministic * (1.0 - 1e-4), (w["code"], placed.segments, volume, deterministic)
-            if placed.scaled is w["scaled"]:
-                assert placed.scaled.position == w["scaled"].position
+        for segment in w["scaled"].region.segments:
+            assert max(p.volume for p in places if segment in p.segments) >= deterministic * (1.0 - 1e-9)
 
 
-def test_rf1_on_a_flat_face_of_several_segments_each_takes_the_wedge_centred_on_it():
+def test_rf1_on_a_flat_face_of_several_segments_each_has_the_wedge_centred_on_it():
     """A square tunnel whose roof is three aligned segments: the roof wedge scaled by its persistence is the same on any
-    of them (a homothety about a point of a straight face); each segment takes the one centred on it."""
+    of them (a homothety about a point of a straight face); with nothing that changes with the place, one centred on
+    each segment; with support, water or field stress, the 30 centres along the face too (point 14)."""
 
     section = [(0.0, 0.0), (6.0, 0.0), (6.0, 6.0), (4.0, 6.0), (2.0, 6.0), (0.0, 6.0)]
     project = project_with(section, [(45.0, 0.0, "p1"), (45.0, 120.0, "p1"), (45.0, 240.0, "p1")])
     wedges = _wedges(_persistence(project, 2.0))
     roof = next(w for w in wedges if set(w["where"].segments) == {3, 4, 5})
-    placed = _place(roof)
+    many = scaling.place(roof["where"], roof["shape"], roof["cone"], roof["solid"], roof["frame"], roof["section"],
+                         roof["candidates"], roof["sizes"], UNIT_WEIGHT, roof["numbers"], roof["scaled"], varies=True)
+    assert len(many) > 3 and set(s for p in many for s in p.segments) == {3, 4, 5}
+    assert np.allclose([_volume(roof, p.scaled.region) for p in many], _volume(roof, roof["scaled"].region), rtol=1e-9)
+    placed = [p for p in scaling.place(roof["where"], roof["shape"], roof["cone"], roof["solid"], roof["frame"],
+                                       roof["section"], roof["candidates"], roof["sizes"], UNIT_WEIGHT, roof["numbers"],
+                                       roof["scaled"], varies=False) if len(p.segments) == 1]
     assert [p.segments for p in placed] == [(3,), (4,), (5,)]
     volumes = [_volume(roof, p.scaled.region) for p in placed]
     assert np.allclose(volumes, _volume(roof, roof["scaled"].region), rtol=1e-9)
@@ -229,37 +240,53 @@ def test_the_deterministic_wedges_do_not_change_with_the_positions():
 
 def test_rf3_each_placed_wedge_is_held_by_the_bolts_that_cross_it_where_it_is():
     """RF-3 of the change: the bolts of a pattern on the roof cross the roof wedge of the deterministic analysis but not
-    the one placed on segment 14, which falls (FS 0); each placed wedge without bolts has its factor of safety without
-    support."""
+    some placed on segment 14, which fall (FS 0); each placed wedge without bolts has its factor of safety without
+    support; the segment takes the least favourable of its positions (point 14)."""
 
+    from ogr_infrablock.core.probabilistic.engine import _extract
     from ogr_infrablock.core.wedges.compute import compute_wedges
 
     bare = compute_wedges(_persistence(scaling_tutorial(0), 1.5), positions=True)
     held = compute_wedges(_roof_bolts(_persistence(scaling_tutorial(0), 1.5)), positions=True)
     assert held.wedge(8).supported and held.wedge(8).fs > 1.0
-    roof = {w.placed_on: w for w in held.positions if w.number == 8}
-    assert not roof[(14,)].supported and roof[(14,)].fs == 0.0
-    assert any(w.supported for w in roof.values())
-    unsupported = {(w.number, w.placed_on): w for w in bare.positions}
+    roof = [w for w in held.positions if w.number == 8]
+    assert any(14 in w.placed_on and not w.supported and w.fs == 0.0 for w in roof)
+    assert any(w.supported for w in roof)
+    unsupported = {w.apex: w for w in bare.positions}
+    # the same places, and on the flat faces the 30 centres more, since the support changes with the place
+    assert set(unsupported) < {w.apex for w in held.positions}
     for w in held.positions:
-        assert w.apex == unsupported[(w.number, w.placed_on)].apex  # the same places: the support does not move them
+        if w.apex not in unsupported:
+            continue
         if w.supported:
-            assert w.fs_unsupported == unsupported[(w.number, w.placed_on)].fs
+            assert w.fs_unsupported == unsupported[w.apex].fs
         else:
-            assert w.fs == unsupported[(w.number, w.placed_on)].fs
-    # every segment of the scaled wedges has one wedge of each of their codes
+            assert w.fs == unsupported[w.apex].fs
+    # every segment of the scaled wedges has wedges of each of their codes
     for number in (1, 4, 5, 8):
-        on = [s for w in held.positions if w.number == number for s in w.placed_on]
-        assert sorted(on) == sorted(set(on)) and set(on) == set(held.wedge(number).extent_segments)
+        assert {s for w in held.positions if w.number == number for s in w.placed_on} == \
+            set(held.wedge(number).extent_segments)
+    # each segment: the least factor of safety, the largest pressure, depth and weight of what rests on it
+    located, _ = _extract(held, 17, True)
+    for segment in range(1, 16):
+        on = [w for w in held.positions if segment in w.placed_on and w.valid]
+        on += [w for w in held.wedges if w.kind == "perimeter" and w.valid and segment in w.segments
+               and w.number not in {p.number for p in held.positions}]
+        if on:
+            assert located[segment - 1, 3] == min(w.fs for w in on)
+            assert located[segment - 1, 2] == max(w.weight for w in on)
+    assert located[13, 3] == 0.0
 
 
 def test_rf4_the_wedges_on_a_segment_are_those_placed_on_it():
     from ogr_infrablock.core.wedges.compute import compute_wedges, wedges_on_segment
 
     wedges = compute_wedges(_roof_bolts(_persistence(scaling_tutorial(0), 1.5)), positions=True)
-    shown = wedges_on_segment(wedges, 14)
+    shown = wedges_on_segment(wedges, 14, "fs")
     roof = shown.wedge(8)
     assert 14 in roof.placed_on and roof.fs == 0.0 and roof.apex != wedges.wedge(8).apex
+    heaviest = wedges_on_segment(wedges, 14, "weight").wedge(8)
+    assert heaviest.weight == max(w.weight for w in wedges.positions if w.number == 8 and 14 in w.placed_on)
     assert shown.wedge(1) == wedges.wedge(1)  # a wedge with none placed on that segment stays
     assert shown.critical["min_fs"] == 8 and 8 in shown.segments[13]["wedges"]
     assert wedges_on_segment(compute_wedges(_persistence(scaling_tutorial(0), 1.5)), 14).wedges == \

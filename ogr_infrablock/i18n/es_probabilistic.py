@@ -69,7 +69,7 @@ ES: dict[str, str] = {
     '% of Extents': '% de la extensión',
     'A histogram of a result or of an input of the samples, with its fit': 'Un histograma de un resultado o de una entrada de las muestras, con su ajuste',
     'A new deterministic project with the values of the sample picked': 'Un proyecto determinista nuevo con los valores de la muestra elegida',
-    'Ticked, each segment takes the largest scaled wedge that can rest on it; unticked, every scaled wedge counts on all the segments of the wedge before it was scaled.': 'Marcada, cada tramo toma la mayor cuña escalada que puede apoyarse en él; sin marcar, cada cuña escalada cuenta en todos los tramos de la cuña sin escalar.',
+    'Ticked, each segment takes the least favourable of the scaled wedges that can rest on it, wherever they lie; unticked, every scaled wedge counts on all the segments of the wedge before it was scaled.': 'Marcada, cada tramo toma la más desfavorable de las cuñas escaladas que pueden apoyarse en él, estén donde estén; sin marcar, cada cuña escalada cuenta en todos los tramos de la cuña sin escalar.',
     'An input variable is plotted in the samples with a wedge in the place': 'Una variable de entrada se dibuja en las muestras con una cuña en el lugar',
     'Analysis type': 'Tipo de análisis',
     'Anchor capacity': 'Capacidad del anclaje',

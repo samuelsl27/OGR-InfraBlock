@@ -185,11 +185,13 @@ rotura y el ajuste son de OGR-CoreBlock (spec 010), y las cuñas de cada muestra
   N ≥ C), calculará cada una con sus juntas y juntará los resultados; cada muestra lleva su combinación y su
   submuestra (decisión 19).
 - **RF-12** (opcional): DONDE el usuario marque «Location dependent scaling»/«Escalado según la posición» (marcado por
-  defecto), EL SISTEMA dará en cada tramo, de cada cuña escalada, los datos de la mayor cuña escalada a sus límites que
-  se apoya en ese tramo, buscada en continuo y nunca menor que la mayor de 30 posiciones a distancias iguales a lo largo
-  de la cara, con los bulones que la cruzan en esa posición; sin marcar, contará la cuña escalada en todos los tramos de
-  la cuña sin escalar. Al elegir un tramo, las vistas enseñarán las cuñas colocadas sobre él, y el diálogo explicará en
-  una frase qué hace la casilla marcada y sin marcar (decisión 46, cambio del 2026-12-18, que sustituye a la 20).
+  defecto), EL SISTEMA dará en cada tramo, de cada cuña escalada, el dato más desfavorable de las cuñas escaladas que se
+  apoyan en ese tramo en las posiciones buscadas (presión, profundidad y peso mayores, FS menor), cada una la mayor que
+  cumple los límites en su posición, con los bulones que la cruzan allí; la búsqueda será en continuo y nunca dará menos
+  que la mayor de 30 posiciones a distancias iguales a lo largo de la cara. Sin marcar, contará la cuña escalada en todos
+  los tramos de la cuña sin escalar. Al elegir un tramo, las vistas enseñarán las cuñas colocadas sobre él que dan el
+  dato de la vista, y el diálogo explicará en una frase qué hace la casilla marcada y sin marcar (decisión 46, cambio
+  del 2026-12-18, que sustituye a la 20).
 
 **Resultados por tramo de perímetro**
 
@@ -689,9 +691,9 @@ revisión.]
     8. **Elegir un tramo** (RF-16): `probabilistic_sample` admite `segment`; con la casilla, cada cuña escalada que tiene
        una colocada en ese tramo se enseña allí (`wedges_on_segment`). La ventana le pasa el tramo elegido en la vista de
        probabilidad; un doble clic en una gráfica no tiene tramo y enseña las del determinista.
-    9. **El diálogo** («Sampling»): bajo la casilla, una línea (y su *tooltip*): «Marcada, cada tramo toma la mayor cuña
-       escalada que puede apoyarse en él; sin marcar, cada cuña escalada cuenta en todos los tramos de la cuña sin
-       escalar.» Se quita «más conservador»: sin marcar es lo prudente solo sin bulones. El catálogo de la API, igual.
+    9. **El diálogo** («Sampling»): bajo la casilla, una línea (y su *tooltip*): «Marcada, cada tramo toma la más
+       desfavorable de las cuñas escaladas que pueden apoyarse en él, estén donde estén; sin marcar, cada cuña escalada
+       cuenta en todos los tramos de la cuña sin escalar.» (texto del punto 14) Se quita «más conservador»: sin marcar es lo prudente solo sin bulones. El catálogo de la API, igual.
     10. **Los resultados guardados antes** con la casilla quedan desfasados: la huella del probabilístico lleva la regla de
         colocación (`analysis.PLACEMENT`) con la casilla marcada; sin ella no cambia.
     11. **Tiempo** (R01-13, blanda): la búsqueda añade filas de `block` de OGR-CoreBlock; cada etapa va en una llamada. En
@@ -705,6 +707,23 @@ revisión.]
         0, del lado seguro: halla cuñas mayores que los 30 centros no ven. El dato de un tramo es el de la mayor cuña por
         volumen (RF-12): en un 14 % de las muestras de ese tutorial la presión máxima sale menor en continuo, porque la
         cuña mayor del tramo está cruzada por bulones (anotado para la revisión de la propietaria).
+    14. **El dato más desfavorable de las posiciones** (decisión de la propietaria, el mismo día: «lo que tenga más rigor
+        geotécnico en pro de la seguridad»; sustituye a los puntos 4 a 6 y 8 en lo que da el tramo). Al validar salió
+        que, con el dato de la mayor cuña por volumen, en un 14 % de las muestras del tutorial de sostenimiento
+        probabilístico la presión máxima de un tramo salía menor que con los 30 centros (la mayor cuña, cruzada por
+        bulones; una menor en otra posición, no). Ahora cada posición buscada (los 30 centros, las rectas de los
+        vértices, sin podar ninguna, el afinado y la del determinista) da la mayor cuña que cumple los límites ahí,
+        medida sobre la cuña dada, y cuenta con su equilibrio completo en todos los tramos en que se apoya; el tramo
+        toma, como la decisión 21, la presión, profundidad y peso máximos y el FS mínimo. No se toman cuñas menores que
+        la mayor de su posición (una diminuta cabe siempre entre bulones). En una cara plana, si actúan sostenimiento,
+        agua o tensiones (que cambian con el sitio), también los 30 centros a lo largo de la cara. Elegir un tramo
+        enseña, de cada cuña escalada, la colocada que da el dato de la vista (`wedges_on_segment(datum)`,
+        `probabilistic_sample(datum)`). `PLACEMENT` pasa a 2. Validado: en el tutorial de combinaciones avanzadas sale
+        igual que con la regla anterior y que la referencia (17,32 frente a 17,33 kPa de media, 75 % de FS 0,
+        probabilidad 1 en el techo y el hastial izquierdo); en el de sostenimiento probabilístico (3000 muestras), 7,57
+        kPa de presión máxima media por muestra (+21 % sobre la referencia) y un 53,7 % de muestras con FS 0 (35,4 % en
+        la referencia): del lado seguro, por elección de la propietaria. El tiempo por muestra sube (en un proceso, de
+        1,0 a 3,9 s en el primero y de 1,4 a 3,7 s en el segundo): lo baja R01-13.
 
 ## Dudas abiertas
 

@@ -197,8 +197,8 @@ class SamplingPage(_ProbabilisticPage):
         self.location = QCheckBox(tr("Location dependent scaling"))
         self.location.setObjectName("location_scaling")
         # R01-02 (spec 012, decision 46): what the box does, ticked and unticked, in a sentence read in the dialog
-        said = tr("Ticked, each segment takes the largest scaled wedge that can rest on it; unticked, every scaled wedge "
-                  "counts on all the segments of the wedge before it was scaled.")
+        said = tr("Ticked, each segment takes the least favourable of the scaled wedges that can rest on it, wherever "
+                  "they lie; unticked, every scaled wedge counts on all the segments of the wedge before it was scaled.")
         self.location.setToolTip(said)
         form.addRow(self.location)
         self.location_note = QLabel(said)

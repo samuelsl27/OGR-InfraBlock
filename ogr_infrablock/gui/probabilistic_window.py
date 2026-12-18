@@ -134,7 +134,8 @@ class ProbabilisticWindow:
         if sample is None or result is None:
             self.picked = None
         else:
-            data = self.run("probabilistic_sample", sample=int(sample), segment=segment)
+            data = self.run("probabilistic_sample", sample=int(sample), segment=segment,
+                            datum=self.probability_state.datum)
             if data is None:
                 return
             self.picked = {"sample": int(sample), "segment": segment, "data": data["wedges"], "inputs": data["inputs"],

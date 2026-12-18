@@ -317,12 +317,13 @@ def _sizes(size, apex_height: float, unit_weight: float, z_length: float) -> sca
                          float(size.volume) * unit_weight, float(size.exposed_area), float(apex_height), float(z_length))
 
 
-def _perimeter_shapes(section, frame, normals, numbers, cuts=(), context=None,
-                      placed=None) -> tuple[list[_Shape], list[tuple[str, Said]], list[Said]]:
+def _perimeter_shapes(section, frame, normals, numbers, cuts=(), context=None, placed=None,
+                      varies: bool = True) -> tuple[list[_Shape], list[tuple[str, Said]], list[Said]]:
     """The perimeter wedges, scaled to the limits of ``context`` (spec 010, a ``scaling.ScaleContext``) and then cut
-    by ``cuts`` (spec 006). Spec 012, decision 46: with a list ``placed``, the largest scaled wedge of each code on each
-    segment (``scaling.place``) is added to it, cut as the wedge of the deterministic analysis, with the segments it is
-    the largest on that it still rests on (``placed_on``); that one, where it is the largest, has them too."""
+    by ``cuts`` (spec 006). Spec 012, decision 46: with a list ``placed``, the scaled wedges of each code at the positions
+    sought along its face (``scaling.place``; on a flat face, the 30 centres too when what acts on it ``varies`` with
+    the place) are added to it, cut as the wedge of the deterministic analysis, with the segments they still rest on
+    (``placed_on``); that one has them too."""
 
     shapes, not_formed, notes = [], [], []
     for code in range(8):
@@ -354,7 +355,7 @@ def _perimeter_shapes(section, frame, normals, numbers, cuts=(), context=None,
                 if scaled_size.code == int(Code.OK):
                     if placed is not None:  # spec 012, decision 46
                         places = scaling.place(where, shape, cone, solid, frame, section, candidates, sizes,
-                                               context.unit_weight, numbers, scaled)
+                                               context.unit_weight, numbers, scaled, varies=varies)
                     where, factor, by = scaled.region, scaled.factor, scaled.scaled_by(numbers)
                     solid, size = scaled_solid, scaled_size
                 else:  # the block of the scaled wedge cannot be made: the largest one, and it is said
@@ -365,8 +366,10 @@ def _perimeter_shapes(section, frame, normals, numbers, cuts=(), context=None,
             if place.scaled is scaled:
                 main = replace(main, placed_on=tuple(s for s in place.segments if s in main.segments))
                 continue
-            other_solid = perimeter_solid(place.scaled.region, shape, frame, numbers)
-            other_size = measures(other_solid, frame)
+            other_solid, other_size = place.solid, place.size
+            if other_solid is None:
+                other_solid = perimeter_solid(place.scaled.region, shape, frame, numbers)
+                other_size = measures(other_solid, frame)
             if other_size.code != int(Code.OK):
                 continue
             other = _placed_shape(section, frame, numbers, code, shape, place.scaled.region, other_solid, other_size,
@@ -466,7 +469,7 @@ def compute_wedges(project, positions: bool = False) -> WedgeSet:
     context = scale_context(project)
     placed: list[_Shape] | None = [] if positions else None
     shapes, not_formed, cut_notes = _perimeter_shapes(section, frame, joints.normals, joints.numbers, cuts, context,
-                                                      placed)
+                                                      placed, positions and _varies(project))
     notes += cut_notes
     if options.end_wedges:
         end_shapes, end_notes = _end_shapes(section, frame, joints.normals, joints.numbers,
@@ -502,11 +505,37 @@ def compute_wedges(project, positions: bool = False) -> WedgeSet:
                     tuple(sorted(placed_wedges, key=lambda w: (w.number, w.placed_on))))
 
 
-def wedges_on_segment(wedge_set: WedgeSet, segment: int) -> WedgeSet:
-    """Spec 012, decision 46 (RF-4 of the change): the wedges of ``wedge_set`` with each perimeter wedge that has one
-    placed on ``segment`` (its ``positions``) shown there; its data per segment and its critical wedges again."""
+#: spec 012, decision 46 (14): how the wedge placed on a segment that gives a datum of the probability view is chosen:
+#: the largest of the datum, or the least factor of safety (the probability of failure too)
+LEAST_FAVOURABLE = {"pressure": ("required_pressure", 1.0), "depth": ("apex_height", 1.0), "weight": ("weight", 1.0),
+                    "fs": ("fs", -1.0), "probability": ("fs", -1.0)}
 
-    on = {w.number: w for w in wedge_set.positions if segment in w.placed_on}
+
+def _varies(project) -> bool:
+    """Spec 012, decision 46 (14): something acts on a perimeter wedge that changes with where it is along a flat face:
+    support, water or the field stress."""
+
+    if support_context(project) is not None or project.section("stress").use:
+        return True
+    fields, _, _ = _water_fields(project)
+    return any(f is not None for f in fields)
+
+
+def wedges_on_segment(wedge_set: WedgeSet, segment: int, datum: str = "pressure") -> WedgeSet:
+    """Spec 012, decision 46 (RF-4 of the change): the wedges of ``wedge_set`` with each perimeter wedge that has some
+    placed on ``segment`` (its ``positions``) shown by the one that gives the least favourable ``datum`` there (a key of
+    :data:`LEAST_FAVOURABLE`); its data per segment and its critical wedges again."""
+
+    key, sign = LEAST_FAVOURABLE[datum]
+
+    def worse(wedge) -> float:
+        value = float(getattr(wedge, key))
+        return sign * value if math.isfinite(value) else (-math.inf if sign > 0 or value > 0 else math.inf)
+
+    on: dict[int, Wedge] = {}
+    for w in wedge_set.positions:
+        if segment in w.placed_on and w.valid and (w.number not in on or worse(w) > worse(on[w.number])):
+            on[w.number] = w
     if not on:
         return wedge_set
     wedges = [on.get(w.number, w) if w.kind == "perimeter" else w for w in wedge_set.wedges]

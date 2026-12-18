@@ -171,7 +171,7 @@ def test_rf18_rf19_the_nearest_sample_its_wedges_and_its_deterministic_model():
 
 def test_decision46_the_wedges_of_a_sample_on_a_segment_are_those_placed_on_it():
     """RF-4 of the change of 2026-12-18: with «location dependent scaling», the wedges of a sample picked on a segment
-    have each scaled wedge where the calculation counted it on that segment; the data of the segment are theirs."""
+    have each scaled wedge at the position that gives the datum there; the data of the segment are theirs."""
 
     workspace, pid = _tutorial(samples=2)
     props = call(workspace, "joints_get", project_id=pid)["joints"]["properties"]
@@ -184,8 +184,14 @@ def test_decision46_the_wedges_of_a_sample_on_a_segment_are_those_placed_on_it()
     roof = {w["number"]: w for w in plain["wedges"]["wedges"]}[8]
     shown = {w["number"]: w for w in placed["wedges"]["wedges"]}[8]
     assert roof["scale_factor"] < 1.0 and 14 not in roof["segments"] and 14 in shown["segments"]
+    # decision 46 (14): the wedges shown give the datum of the segment, the least favourable of its positions
+    pressure = call(workspace, "probabilistic_values", project_id=pid, datum="pressure", segments=[14])["values"][0]
+    assert math.isclose(placed["wedges"]["segments"][13]["required_pressure"], pressure)
     weight = call(workspace, "probabilistic_values", project_id=pid, datum="weight", segments=[14])["values"][0]
-    assert math.isclose(placed["wedges"]["segments"][13]["weight"], weight)
+    heaviest = call(workspace, "probabilistic_sample", project_id=pid, sample=0, segment=14, datum="weight")
+    assert math.isclose(heaviest["wedges"]["segments"][13]["weight"], weight)
+    _refused(lambda: call(workspace, "probabilistic_sample", project_id=pid, sample=0, segment=14, datum="volume"),
+             "field.choice", "datum")
     _refused(lambda: call(workspace, "probabilistic_sample", project_id=pid, sample=0, segment=18),
              "probabilistic.no_segment", "segment")
     # unticked, the segment shows the wedges of the deterministic analysis, as the calculation counted them
