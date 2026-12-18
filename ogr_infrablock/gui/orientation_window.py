@@ -122,12 +122,15 @@ class OrientationWindow:
 
         from ogr_infrablock.api.ops import call
         from ogr_infrablock.core.messages import ProjectError
+        from ogr_infrablock.gui.calculation_notice import noticed
 
         workspace, project_id = self.app.workspace, self.project_id
         done = False
         try:
-            run_task(self, lambda progress: call(workspace, "orientation_compute", project_id=project_id,
-                                                 progress=progress), tr("Computing the orientations"))
+            # spec 013, decision 38: what the sweep says while it runs, in the progress dialog
+            run_task(self, lambda progress: noticed(self, lambda: call(workspace, "orientation_compute",
+                                                                       project_id=project_id, progress=progress)),
+                     tr("Computing the orientations"))
             done = True
         except TaskCancelled:
             self.statusBar().showMessage(tr("The orientations were not computed: cancelled"), 10000)

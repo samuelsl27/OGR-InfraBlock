@@ -295,6 +295,12 @@ MESSAGES: dict[str, str] = {
     "probabilistic.no_property": "{path}: there is no {area} property «{key}»",
     "probabilistic.location": "Give one place: segments, or an end wedge",
     "probabilistic.serial": "The calculation could not use several processes ({reason}): it ran in one",
+    # spec 012, decision 45 (and spec 013, decision 38): the group of processes
+    "processes.memory": "The free memory ({free} GB) allowed {count} of the {asked} processes asked for",
+    "processes.lost": "{count} processes of the group were lost ({reason}): their work was done again",
+    "processes.alone": "The group of processes could not go on ({reason}): the rest was computed in this process",
+    "processes.left_seconds": "Computing in this process only ({reason}): about {seconds} s left",
+    "processes.left_minutes": "Computing in this process only ({reason}): about {minutes} min left",
     # spec 012, correction of 2026-12-12 (decisions 41, 42): the notes of a histogram
     "probabilistic.histogram_range": "The range of the values cannot be divided into intervals: no histogram is drawn",
     "probabilistic.constant_values": "All the values are equal: no distribution is fitted",

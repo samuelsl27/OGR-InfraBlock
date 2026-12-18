@@ -15,7 +15,9 @@ all of them with its three joints; a sample carries its combination and its subs
 
 The samples are computed in blocks, in this process or in a group of processes (decision 16): the samples are drawn
 here and every block comes back to its place, so the result does not depend on how many processes compute it. Cancel
-and progress are read between blocks (RF-9).
+and progress are read between blocks (RF-9). The group is that of ``core.processes`` (decision 45, the change of
+2026-12-18): it cannot stop for ever, uses one thread of BLAS per process, opens only the processes the memory allows,
+and a process lost gives its work back to the others; this process alone says so while it computes.
 
 Units of the result: kPa (pressure), m (apex height), kN (weight); factors of safety without unit (∞: stable).
 """
@@ -33,6 +35,7 @@ import numpy as np
 from ogr_coreblock.processes import watch_parent
 
 from ogr_infrablock.core.messages import FieldError, say
+from ogr_infrablock.core.processes import Alone, notes_of
 from ogr_infrablock.core.probabilistic.model import WARN_SAMPLES
 from ogr_infrablock.core.probabilistic.variables import (
     columns_of,
@@ -103,18 +106,19 @@ def compute_sample(project, columns, values, combination, count: int, location_s
     return segments, ends, False
 
 
-# ------------------------------------------------------------ a group of processes (decision 16)
+# ------------------------------------------------------------ a group of processes (decisions 16 and 45)
 
 _WORKER: dict = {}
 
 
 def _start_worker(written: dict, units: str, columns, count: int, location_scaling: bool) -> None:
-    """The project of the group's process, read once from its written form (decision 16)."""
+    """The project of the group's process, read once from its written form (decision 16). Decision 45: it comes
+    through the process's own pipe once it has started (``core.processes``), and its threads of BLAS are limited
+    before it starts."""
 
     # Change of 2026-12-17 (OGR-CoreBlock 018): first of all, the process ends with the program, however that ends;
-    # one that has not installed the watch yet is not watched
+    # one that has not installed the watch yet is not watched (the group installs it before this, too)
     watch_parent()
-    os.environ.setdefault("OMP_NUM_THREADS", "1")
     from ogr_infrablock.core.project import compute as _host  # noqa: F401  (registers the analyses)
     from ogr_infrablock.core.project.model import Project
     from ogr_infrablock.core.project.sections import SECTIONS
@@ -135,43 +139,29 @@ def default_workers() -> int:
     return max(1, min((os.cpu_count() or 2) - 1, MAX_WORKERS))
 
 
-def _in_processes(project, columns, jobs, count, location_scaling, workers, cancelled, progress, store):
-    import multiprocessing
-    from concurrent.futures import FIRST_COMPLETED, ProcessPoolExecutor, wait
+def _in_processes(project, columns, jobs, count, location_scaling, workers, cancelled, progress, store, each):
+    """Decision 45: the jobs in the group of ``core.processes``; the group's report (its blocks left for this
+    process among them)."""
 
+    from ogr_infrablock.core.processes import block_seconds, run_group
     from ogr_infrablock.core.project.sections import SECTIONS
 
     written = {key: SECTIONS[key].write(value) for key, value in project.sections.items()}
     blocks = [jobs[i:i + BLOCK] for i in range(0, len(jobs), BLOCK)]
-    pool = ProcessPoolExecutor(max_workers=min(workers, len(blocks)), mp_context=multiprocessing.get_context("spawn"),
-                               initializer=_start_worker,
-                               initargs=(written, project.units, list(columns), count, location_scaling))
     done = 0
-    finished_well = False
-    try:
-        pending = {pool.submit(_work, block) for block in blocks}
-        while pending:
-            if cancelled():
-                raise CalculationCancelled()
-            finished, pending = wait(pending, timeout=0.2, return_when=FIRST_COMPLETED)
-            for future in finished:
-                for job, segments, ends, failed in future.result():
-                    store(job, segments, ends, failed)
-                    done += 1
-                if progress is not None:
-                    progress(done, len(jobs))
-        finished_well = True
-    finally:
-        if finished_well:  # every block is back: the processes end at once
-            pool.shutdown(wait=True)
-        else:  # Cancel or an error: the samples still running are not wanted, and no process outlives this one
-            processes = list(getattr(pool, "_processes", {}).values())
-            pool.shutdown(wait=False, cancel_futures=True)
-            for process in processes:
-                if process.is_alive():
-                    process.terminate()
-            for process in processes:
-                process.join(timeout=2.0)
+
+    def receive(_index, answers) -> None:
+        nonlocal done
+        for job, segments, ends, failed in answers:
+            store(job, segments, ends, failed)
+            done += 1
+        if progress is not None:
+            progress(done, len(jobs))
+
+    group = run_group(_start_worker, (written, project.units, list(columns), count, location_scaling), _work, blocks,
+                      workers, receive, cancelled, block_seconds(each, BLOCK))
+    group.left = [job for index in group.left for job in blocks[index]]
+    return group
 
 
 # ------------------------------------------------------------ the analysis
@@ -221,22 +211,36 @@ def run(project, cancelled: Callable[[], bool] = lambda: False, progress=None, w
         workers = _WORKERS.get()
     if workers is None:
         workers = 1 if one * len(rest) < INLINE_SECONDS else default_workers()
+    alone = None
     if rest and workers > 1:
         try:
-            _in_processes(project, columns, rest, count, location, workers, cancelled,
-                          None if progress is None else (lambda done, _all: progress(done + 1, total)), store)
-            rest = []
+            group = _in_processes(project, columns, rest, count, location, workers, cancelled,
+                                  None if progress is None else (lambda done, _all: progress(done + 1, total)), store,
+                                  one)
         except CalculationCancelled:
             raise
         except Exception as error:  # noqa: BLE001  (no group of processes: in this one, and said; plan, «Riesgos»)
             notes.append(say("probabilistic.serial", reason=type(error).__name__))
+            alone = "create"
             rest = [job for job in rest if not stored[job[0]]]
-    for k, (job, row, combination) in enumerate(rest):
-        if cancelled():
-            raise CalculationCancelled()
-        store(job, *compute_sample(project, columns, row, combination, count, location))
-        if progress is not None:
-            progress(total - len(rest) + k + 1, total)
+        else:
+            notes.extend(notes_of(group))
+            alone = group.alone
+            rest = group.left
+    # decision 45: this process alone says so, with the time left, in the window's progress dialog
+    told = Alone(alone, len(rest), one) if alone is not None and rest else None
+    try:
+        for job, row, combination in rest:
+            if cancelled():
+                raise CalculationCancelled()
+            store(job, *compute_sample(project, columns, row, combination, count, location))
+            if progress is not None:
+                progress(int(stored.sum()), total)
+            if told is not None:
+                told.step()
+    finally:
+        if told is not None:
+            told.end()
     if failed.any():
         notes.append(say("probabilistic.failed_samples", count=int(failed.sum())))
     if total > WARN_SAMPLES:

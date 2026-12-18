@@ -11,14 +11,14 @@ safety, required pressure, volume, weight, exposed area and apex height (decisio
 are the same axis: computed once (decision 3); at a plunge of 90° each trend orients the section and is computed.
 
 The points are computed in blocks, here or in a group of processes, as the samples of spec 012 (its decision 16): the
-result does not depend on how many processes compute it. Cancel and progress between blocks.
+result does not depend on how many processes compute it. Cancel and progress between blocks. The group is that of
+``core.processes`` (decision 38, spec 012's decision 45: the change of 2026-12-18).
 
 Units of the result: kPa, kN, m, m², m³, degrees.
 """
 
 from __future__ import annotations
 
-import os
 import time
 from dataclasses import replace
 from typing import Callable
@@ -30,6 +30,7 @@ from ogr_infrablock.core.excavation.model import normalized_trend
 from ogr_infrablock.core.joints.combinations import all_combinations
 from ogr_infrablock.core.messages import say
 from ogr_infrablock.core.orientation.data import NO_WEDGE, VALUES, mode_code
+from ogr_infrablock.core.processes import Alone, notes_of
 from ogr_infrablock.core.project.compute import CalculationCancelled
 
 #: points per block, and the time below which the points are computed in this process (s) (as spec 012)
@@ -116,16 +117,15 @@ def compute_point(project, trend: float, plunge: float, combination):
     return modes, values, False
 
 
-# ------------------------------------------------------------ a group of processes (as spec 012, decision 16)
+# ------------------------------------------------------------ a group of processes (as spec 012, decisions 16 and 45)
 
 _WORKER: dict = {}
 
 
 def _start_worker(written: dict, units: str) -> None:
     # Spec 013, change of 2026-12-17 (OGR-CoreBlock 018): first of all, the process ends with the program, however
-    # that ends; one that has not installed the watch yet is not watched
+    # that ends; one that has not installed the watch yet is not watched (the group installs it before this, too)
     watch_parent()
-    os.environ.setdefault("OMP_NUM_THREADS", "1")
     from ogr_infrablock.core.project import compute as _host  # noqa: F401  (registers the analyses)
     from ogr_infrablock.core.project.model import Project
     from ogr_infrablock.core.project.sections import SECTIONS
@@ -138,42 +138,29 @@ def _work(block):
             for job, trend, plunge, combination in block]
 
 
-def _in_processes(project, jobs, workers, cancelled, progress, store) -> None:
-    import multiprocessing
-    from concurrent.futures import FIRST_COMPLETED, ProcessPoolExecutor, wait
+def _in_processes(project, jobs, workers, cancelled, progress, store, each):
+    """Decision 38 (spec 012, decision 45): the points in the group of ``core.processes``; the group's report (its
+    blocks left for this process among them)."""
 
+    from ogr_infrablock.core.processes import block_seconds, run_group
     from ogr_infrablock.core.project.sections import SECTIONS
 
     written = {key: SECTIONS[key].write(value) for key, value in project.sections.items()}
     blocks = [jobs[i:i + BLOCK] for i in range(0, len(jobs), BLOCK)]
-    pool = ProcessPoolExecutor(max_workers=min(workers, len(blocks)), mp_context=multiprocessing.get_context("spawn"),
-                               initializer=_start_worker, initargs=(written, project.units))
     done = 0
-    finished_well = False
-    try:
-        pending = {pool.submit(_work, block) for block in blocks}
-        while pending:
-            if cancelled():
-                raise CalculationCancelled()
-            finished, pending = wait(pending, timeout=0.2, return_when=FIRST_COMPLETED)
-            for future in finished:
-                for job, modes, values, failed in future.result():
-                    store(job, modes, values, failed)
-                    done += 1
-                if progress is not None:
-                    progress(done, len(jobs))
-        finished_well = True
-    finally:
-        if finished_well:
-            pool.shutdown(wait=True)
-        else:  # Cancel or an error: no process outlives this one (spec 012, «hallado al implementar (T10)»)
-            processes = list(getattr(pool, "_processes", {}).values())
-            pool.shutdown(wait=False, cancel_futures=True)
-            for process in processes:
-                if process.is_alive():
-                    process.terminate()
-            for process in processes:
-                process.join(timeout=2.0)
+
+    def receive(_index, answers) -> None:
+        nonlocal done
+        for job, modes, values, failed in answers:
+            store(job, modes, values, failed)
+            done += 1
+        if progress is not None:
+            progress(done, len(jobs))
+
+    group = run_group(_start_worker, (written, project.units), _work, blocks, workers, receive, cancelled,
+                      block_seconds(each, BLOCK))
+    group.left = [job for index in group.left for job in blocks[index]]
+    return group
 
 
 def _workers(workers: int | None) -> int | None:
@@ -245,22 +232,36 @@ def run(project, cancelled: Callable[[], bool] = lambda: False, progress=None, w
     workers = _workers(workers)
     if workers is None:
         workers = 1 if one * len(rest) < INLINE_SECONDS else default_workers(len(rest))
+    alone = None
     if rest and workers > 1:
         try:
-            _in_processes(project, rest, workers, cancelled,
-                          None if progress is None else (lambda done, _all: progress(done + 1, total)), store)
-            rest = []
+            group = _in_processes(project, rest, workers, cancelled,
+                                  None if progress is None else (lambda done, _all: progress(done + 1, total)), store,
+                                  one)
         except CalculationCancelled:
             raise
         except Exception as error:  # noqa: BLE001  (no group of processes: in this one, and said)
             notes.append(say("orientation.serial", reason=type(error).__name__))
+            alone = "create"
             rest = [job for job in rest if not stored[job[0]]]
-    for k, (job, trend, plunge, combination) in enumerate(rest):
-        if cancelled():
-            raise CalculationCancelled()
-        store(job, *compute_point(project, trend, plunge, combination))
-        if progress is not None:
-            progress(total - len(rest) + k + 1, total)
+        else:
+            notes.extend(notes_of(group))
+            alone = group.alone
+            rest = group.left
+    # decision 38 (spec 012, decision 45): this process alone says so, with the time left
+    told = Alone(alone, len(rest), one) if alone is not None and rest else None
+    try:
+        for job, trend, plunge, combination in rest:
+            if cancelled():
+                raise CalculationCancelled()
+            store(job, *compute_point(project, trend, plunge, combination))
+            if progress is not None:
+                progress(int(stored.sum()), total)
+            if told is not None:
+                told.step()
+    finally:
+        if told is not None:
+            told.end()
     for (i, j, c), job in copies:
         a, b, d = points[job]
         modes[i, j, c], values[:, i, j, c], failed[i, j, c] = modes[a, b, d], values[:, a, b, d], failed[a, b, d]

@@ -55,6 +55,12 @@ verde. Una tarea cada vez (la propietaria pidió el 2026-12-11 seguir hasta comp
 - [x] **T20** `watch_parent` lo primero en `_start_worker` — decisión 37
   - Hecho cuando: `test_parent_watch.py` en verde (en rojo sin el cambio) y la suite entera pasa.
 
+- [x] **T21** El barrido con el grupo común de `core/processes.py` (spec 012, decisión 45) — decisión 38
+  - Hecho cuando: `test_orientation_engine.py` sin cambios en verde y
+    `test_processes.py::test_rf3_a_process_of_the_sweep_that_dies_does_not_change_the_result` en verde (un proceso que
+    muere a mitad del barrido no cambia ni un valor). Validado con la spec 012 (su T31): suite 1099 / 1, el fallo
+    es un test de tiempos del escalado, igual sin el cambio.
+
 ## Validación (2026-12-11)
 
 Dependencias duras comprobadas: I-005 e I-011 en `spec/completed/` y «Hecho» en el roadmap; nada de OGR-CoreBlock más

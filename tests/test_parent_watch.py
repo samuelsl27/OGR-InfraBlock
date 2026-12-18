@@ -58,3 +58,41 @@ def test_the_watch_is_the_one_of_ogr_coreblock():
 
     assert probabilistic_engine.watch_parent is watch_parent
     assert orientation_engine.watch_parent is watch_parent
+
+
+def test_the_processes_of_the_group_install_the_watch_first_before_their_threads_and_their_pipe():
+    """Spec 012, decision 45: the process of the group (``core.processes._serve``) calls the watch before it limits its
+    threads of BLAS, says anything through its pipe or imports the engine."""
+
+    from ogr_infrablock.core import processes
+
+    class Pipe:
+        used = False
+
+        def send(self, _message):
+            Pipe.used = True
+
+        def recv(self):
+            Pipe.used = True
+
+    seen = {}
+
+    def watch() -> None:
+        seen["threads"] = {key: os.environ.get(key) for key in processes.BLAS_THREADS}
+        raise _Installed()
+
+    before = {key: os.environ.get(key) for key in processes.BLAS_THREADS}
+    original = processes.watch_parent
+    processes.watch_parent = watch
+    try:
+        processes._serve(Pipe(), "not.imported:start", "not.imported:work")
+    except _Installed:
+        pass
+    else:
+        raise AssertionError("the process of the group did not call watch_parent")
+    finally:
+        processes.watch_parent = original
+    assert seen["threads"] == before and not Pipe.used
+    from ogr_coreblock.processes import watch_parent
+
+    assert processes.watch_parent is watch_parent

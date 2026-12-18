@@ -47,6 +47,22 @@ ES: dict[str, str] = {
         "Todos los valores son iguales: no se ajusta ninguna distribución",
     "The calculation could not use several processes ({reason}): it ran in one":
         "El cálculo no pudo usar varios procesos ({reason}): se hizo en uno",
+    # spec 012, decision 45 (and spec 013, decision 38): the group of processes
+    "The free memory ({free} GB) allowed {count} of the {asked} processes asked for":
+        "La memoria libre ({free} GB) dio para {count} de los {asked} procesos pedidos",
+    "{count} processes of the group were lost ({reason}): their work was done again":
+        "Se perdieron {count} procesos del grupo ({reason}): su trabajo se hizo de nuevo",
+    "The group of processes could not go on ({reason}): the rest was computed in this process":
+        "El grupo de procesos no pudo seguir ({reason}): el resto se calculó en este proceso",
+    "Computing in this process only ({reason}): about {seconds} s left":
+        "Calculando solo en este proceso ({reason}): quedan unos {seconds} s",
+    "Computing in this process only ({reason}): about {minutes} min left":
+        "Calculando solo en este proceso ({reason}): quedan unos {minutes} min",
+    "not enough free memory": "falta memoria libre",
+    "a process did not start": "un proceso no arrancó",
+    "a process stopped": "un proceso se detuvo",
+    "a process did not answer in time": "un proceso no respondió a tiempo",
+    "the processes could not be created": "no se pudieron crear los procesos",
     # the analysis (its name)
     "Probabilistic": "Probabilístico",
     # the window (spec 012)

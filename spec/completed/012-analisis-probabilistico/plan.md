@@ -120,6 +120,23 @@ sin barras, con su nota, estadísticas dadas) y uno de valores exactamente igual
 proyecto de juntas sin dispersión y solo φ aleatorio, donde la profundidad del tramo es la misma en todas las muestras:
 el pie dice que no hay ajuste y no escribe «FIT»; `test_i18n.py` (español de las dos notas).
 
+## Cambio del 2026-12-18 (decisión 45 de la spec; R01-30 de la Revisión 01)
+
+Sin cambio de formato ni de API. El plan completo, con sus alternativas descartadas, está con el R01-30 en la carpeta
+de la revisión (fuera del repositorio, porque nombra el programa de referencia); aquí, lo que queda en el código.
+
+| Decisión | Alternativa descartada y por qué | RF del R01-30 |
+|---|---|---|
+| **`core/processes.py`**, común al probabilístico y al barrido de la 013: procesos de `multiprocessing` con «spawn», cada uno con su `Pipe`; el bucle de espera en el hilo del cálculo con `connection.wait` sobre tuberías y centinelas cada 0,2 s; cada proceso con su estado (arrancando, libre, ocupado con su bloque y su hora, perdido) | `ProcessPoolExecutor`: un fallo de un proceso rompe el grupo; una creación parada deja cogido su cerrojo | RF-3, RF-4 |
+| **El objeto del proceso**: su tubería y «módulo:función» del inicializador y del trabajo; el hijo dice «hola», recibe los `initargs` por su tubería, los lee y dice «listo» | Un fichero temporal con el proyecto: queda en disco si el programa muere | RF-7 |
+| **Un hilo creador** con `one_blas_thread` (con cuenta de usuarios) y la memoria mirada antes de cada proceso; abandonado a los 30 s de una creación, con `CancelSynchronousIo` | Crear en el hilo del cálculo: no se puede interrumpir | RF-1 a RF-4 |
+| **`notice` / `notices_to`** en `core/project/compute.py`; `Alone` en el motor; `NoticeRelay` en la ventana | Ampliar `progress` a tres argumentos: cambia una firma que usan la API, los lotes, la automatización y OGR-GUI | RF-5 |
+
+Tests: `test_processes.py` (memoria, hilos, tamaño de lo escrito al crear, los cuatro fallos provocados con
+`_process_faults.py`, la creación parada, «Cancelar» durante ella, procesos que no se cierran, el aviso del tiempo),
+`test_calculation_notice.py` (la línea del diálogo, en español, y la ventana principal que la oye),
+`test_parent_watch.py` (el hijo instala el vigilante lo primero), `test_i18n.py` (los mensajes y los motivos).
+
 ## Riesgos
 
 - **Tiempo de cálculo**: ~150 ms por muestra del Tutorial 07; con varios procesos, 1000 muestras en ~20 s aquí, más en
@@ -127,7 +144,8 @@ el pie dice que no hay ajuste y no escribe «FIT»; `test_i18n.py` (español de 
   (`block_equilibrium` admite parámetros por caso) y un `block` más rápido en OGR-CoreBlock (se pediría).
 - **Procesos en Windows** (spawn): el arranque importa numpy, scipy y OGR-CoreBlock (~3 s); el proyecto viaja escrito
   (los `MappingProxyType` no se serializan). Si el grupo no arranca (entorno sin `multiprocessing`), se calcula en el
-  mismo proceso y se dice.
+  mismo proceso y se dice. Desde el cambio del 2026-12-18, el proyecto viaja por la tubería propia de cada proceso, no
+  en su objeto (decisión 45).
 - **Tamaño del fichero**: el resultado con 10 000 muestras y 17 tramos son ~700 000 números (~15 MB de JSON con
   sangría); con 1000, ~1,5 MB.
 - **matplotlib en la ventana**: el tema oscuro se aplica a la figura; los textos pasan por `tr()`.

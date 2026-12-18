@@ -15,6 +15,11 @@
 >
 > **Cambio del 2026-12-17** (por el aviso de OGR-CoreBlock de la `v0.1.14`, con lo de la `v0.1.9`): los procesos del
 > grupo de cálculo terminan con el programa, termine como termine (decisión 44; tarea T29).
+>
+> **Cambio del 2026-12-18** (R01-30 de la Revisión 01, a petición de la propietaria): el grupo de procesos ya no se
+> puede quedar parado para siempre cuando falta memoria; un hilo de BLAS por proceso, solo los procesos que caben en la
+> memoria, un proceso que falla devuelve su trabajo a los demás, y este proceso solo lo dice mientras calcula
+> (decisión 45; tareas T30 y T31). Lo mismo en el barrido de la spec 013 (su decisión 38).
 
 ## Dependencias
 
@@ -581,6 +586,50 @@ revisión.]
     cambia nada; el cierre ordenado y la cancelación siguen como estaban. Lo prueba `test_parent_watch.py` (el vigilante
     lo prueba el núcleo). Descartado: pasarla como `initializer` del grupo, porque el nuestro ya lo es y lee el
     proyecto.
+
+## Decisiones del cambio del 2026-12-18 (R01-30 de la Revisión 01)
+
+45. **Un grupo de procesos que no se bloquea** (`core/processes.py`, común con el barrido de la spec 013). Un cálculo
+    del Tutorial 14 de la referencia se quedó parado para siempre, sin error ni CPU, y «Cancelar» no lo despertaba.
+    Causa, leída en CPython 3.12 y medida: con «spawn», en Windows el padre escribe el arranque de cada proceso por una
+    tubería anónima de 4096 bytes; el hijo lee la primera parte, importa el módulo principal y solo después lee el
+    objeto del proceso; y el padre conserva abierto el extremo de lectura (bpo-33929). Ese objeto llevaba en los
+    `initargs` el proyecto escrito (5068 bytes en el tutorial pequeño de los tests, decenas de kB con cientos de
+    vértices): un hijo que moría al importar (`MemoryError`) dejaba al padre escribiendo a nadie dentro de `submit`, con
+    el cerrojo del grupo cogido. Y la memoria se la comía el propio programa: `OMP_NUM_THREADS` se ponía en el hijo
+    después de importar NumPy, sin efecto, y cada proceso reservaba sitio para 32 hilos de BLAS (1,56 GB cada uno,
+    48 GB con 31). Lo que se exige (RF-1 a RF-7 del R01-30):
+    1. **Un hilo de BLAS** (`OMP_NUM_THREADS`, `OPENBLAS_NUM_THREADS`, `MKL_NUM_THREADS` a 1) en el entorno mientras se
+       crean los procesos, que lo heredan, y como estaba después: el BLAS de este proceso ya está cargado y no lo vuelve
+       a leer. Como `one_blas_thread` de OGR FEM2D. El hijo lo pone otra vez lo primero.
+    2. **Solo los procesos que caben en la memoria libre** (la menor entre la física y la virtual libres de Windows, o
+       `MemAvailable` en Linux; sin dato, sin límite), dejando 1 GiB o el 20 % de la libre, lo que sea más, a
+       300 MiB por proceso (medido con un hilo: ~0,1 GB reservados y 0,15 GB en uso); otra vez antes de cada proceso.
+       Si no caben dos, no hay grupo. Es la regla de `ogr_core.processes.workers_for_memory`, sin depender de `ogr-core`.
+    3. **Un proceso que falla devuelve su trabajo**: el que no arranca, muere, o no devuelve su bloque a tiempo (20
+       veces lo esperado, 4 veces la primera muestra, y no menos de 30 s; arrancar, 90 s; una creación, 30 s) se termina
+       y su bloque vuelve a la cola; el grupo sigue con los demás. Un bloque perdido dos veces, o que da error en el
+       hijo, se calcula en este proceso. Sin procesos vivos, el resto se calcula aquí. Descartado: abandonar el grupo
+       entero al primer fallo, que con poca memoria hacía el cálculo hasta treinta veces más lento.
+    4. **«Cancelar» en < 5 s**, también mientras se crean los procesos: los crea un hilo aparte, el bucle de espera mira
+       «Cancelar» cada 0,2 s, y una creación parada se abandona y su hilo se despierta (`CancelSynchronousIo`).
+    5. **Este proceso solo lo dice mientras calcula**, en la ventana de progreso: «Calculando solo en este proceso
+       (motivo): quedan unos N s / min», con el tiempo de las muestras que faltan por lo que tardó cada una aquí, cada
+       segundo como mucho. El motor lo dice por `notice` del anfitrión del cálculo (`notices_to`, como `cancelled` y
+       `progress`); la ventana lo escribe en una línea propia bajo la barra del diálogo de OGR-GUI
+       (`gui/calculation_notice.py`), porque su «fase» solo admite textos fijos. Si OGR-GUI llega a tener un texto libre
+       en su diálogo, esa línea pasa a ser suya (blanda). El resultado lo dice además en sus notas: procesos perdidos y
+       por qué, el grupo que no pudo seguir y por qué, y menos procesos de los pedidos por la memoria. Las notas viejas
+       (`probabilistic.serial`) siguen en el catálogo: los proyectos guardados las llevan.
+    6. **Al acabar**, cada proceso recibe la orden de terminar y el que siga vivo a los 2 s se termina; el resultado ya
+       está guardado.
+    7. **El proyecto no viaja en el objeto del proceso**: lleva solo su tubería y los nombres de dos funciones (lo
+       escrito al crear un proceso son 1339 + 553 bytes y nunca espera); el proyecto va por la tubería propia del proceso
+       cuando dice que puede leerlo, y el hijo importa el motor después de `watch_parent`.
+
+    Descartado: seguir con `ProcessPoolExecutor` y un vigilante, porque un fallo de un proceso rompe el grupo entero y
+    una creación parada deja cogido el cerrojo que también piden `shutdown` y el hilo de gestión del grupo (colgaría
+    además la salida del programa). La API, el MCP y el formato `.ogrib` no cambian.
 
 ## Dudas abiertas
 

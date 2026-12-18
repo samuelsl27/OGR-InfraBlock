@@ -9,6 +9,9 @@
 >
 > **Cambio del 2026-12-17** (por el aviso de OGR-CoreBlock de la `v0.1.14`, con lo de la `v0.1.9`): los procesos del
 > grupo de cálculo terminan con el programa, termine como termine (decisión 37; tarea T20).
+>
+> **Cambio del 2026-12-18** (R01-30 de la Revisión 01): el grupo de procesos del barrido es el de la spec 012, que no se
+> puede quedar parado para siempre cuando falta memoria (decisión 38; tarea T21).
 
 ## Dependencias
 
@@ -408,6 +411,16 @@ contornos y barras deshabilitadas si solo varía un ángulo, la burbuja si varí
     cambia nada; el cierre ordenado y la cancelación siguen como estaban. Lo prueba `test_parent_watch.py` (el vigilante
     lo prueba el núcleo). Descartado: pasarla como `initializer` del grupo, porque el nuestro ya lo es y lee el
     proyecto.
+
+## Decisiones del cambio del 2026-12-18 (R01-30 de la Revisión 01)
+
+38. **El grupo de la spec 012, decisión 45.** El barrido tenía una copia del grupo del probabilístico, con los mismos
+    dos defectos: el proyecto en el objeto del proceso (un proceso que muere al arrancar deja al padre parado para
+    siempre) y el límite de hilos de BLAS puesto cuando ya no hace efecto. Usa ahora el grupo común
+    (`core/processes.py`), con todo lo de esa decisión: un hilo de BLAS, los procesos que caben en la memoria (además
+    de los 16 como mucho y uno por cada 24 puntos de este barrido), un proceso que falla devuelve su trabajo, «Cancelar»
+    también mientras se crean, el aviso en la ventana de progreso de «Computing the orientations» cuando sigue solo
+    este proceso, y las mismas notas en el resultado. La estimación de RF-21 no cambia.
 
 ## Dudas abiertas
 

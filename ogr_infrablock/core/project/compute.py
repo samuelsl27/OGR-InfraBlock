@@ -14,6 +14,8 @@ and spec 013 «orientation», on demand (imported at the end of this module, so 
 
 from __future__ import annotations
 
+import contextvars
+from contextlib import contextmanager
 from dataclasses import dataclass
 from typing import Any, Callable, Mapping
 
@@ -30,6 +32,31 @@ Progress = Callable[[int, int], None]
 
 class CalculationCancelled(Exception):
     """Raised by an analysis that sees ``cancelled()`` become true (RF-22)."""
+
+
+#: spec 012, decision 45: who hears what a calculation says while it runs (a message, or None: nothing to say now)
+Notice = Callable[[Said | None], None]
+_NOTICE: contextvars.ContextVar = contextvars.ContextVar("calculation_notice", default=None)
+
+
+@contextmanager
+def notices_to(listener: Notice | None):
+    """The calculations run inside tell ``listener`` what they say while they run (spec 012, decision 45: the window
+    writes it in its progress dialog). The listener is called on the thread of the calculation."""
+
+    token = _NOTICE.set(listener)
+    try:
+        yield
+    finally:
+        _NOTICE.reset(token)
+
+
+def notice(said: Said | None) -> None:
+    """Tell the listener of :func:`notices_to`, if there is one, ``said`` (None: nothing to say any more)."""
+
+    listener = _NOTICE.get()
+    if listener is not None:
+        listener(said)
 
 
 @dataclass(frozen=True)

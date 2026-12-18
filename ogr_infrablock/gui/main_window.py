@@ -30,6 +30,7 @@ from ogr_infrablock.gui import questions
 from ogr_infrablock.gui.actions import ACTIONS, gate, menus_in_use
 from ogr_infrablock.gui.annotations_window import AnnotationsWindow
 from ogr_infrablock.gui.automation_window import AutomationWindow
+from ogr_infrablock.gui.calculation_notice import noticed
 from ogr_infrablock.gui.boundaries_window import BoundariesWindow
 from ogr_infrablock.gui.excavation_window import ExcavationWindow
 from ogr_infrablock.gui.history_dialog import HistoryDialog, step_names
@@ -288,8 +289,10 @@ class MainWindow(ViewsWindow, AnnotationsWindow, SupportWindow, SectionWindow, B
             self.run("compute", analyses=quick)
         if long:
             try:
-                run_task(self, lambda progress: call(self.app.workspace, "compute", project_id=self.project_id,
-                                                     analyses=long, progress=progress), tr("Computing"))
+                # spec 012, decision 45: what the calculation says while it runs, in the progress dialog
+                run_task(self, lambda progress: noticed(self, lambda: call(
+                    self.app.workspace, "compute", project_id=self.project_id, analyses=long, progress=progress)),
+                    tr("Computing"))
             except TaskCancelled:
                 self.statusBar().showMessage(text_of(say("compute.cancelled")), 10000)
         if self.close_when_done:  # closed while it computed: now that it has stopped (RF-16)

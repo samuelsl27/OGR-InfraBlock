@@ -93,6 +93,36 @@ verde. Una tarea cada vez (la propietaria pidió el 2026-12-11 seguir hasta comp
 - [x] **T29** `watch_parent` lo primero en `_start_worker` — decisión 44
   - Hecho cuando: `test_parent_watch.py` en verde (en rojo sin el cambio) y la suite entera pasa.
 
+## Cambio del 2026-12-18 (decisión 45; R01-30 de la Revisión 01)
+
+- [x] **T30** El grupo de `core/processes.py` en el motor del probabilístico (y en el barrido, spec 013, T21): un hilo
+  de BLAS, la memoria, un proceso que falla devuelve su trabajo, «Cancelar» durante la creación, el aviso de este
+  proceso solo en el diálogo de progreso, las notas del resultado — decisión 45
+  - Hecho cuando: `test_processes.py`, `test_calculation_notice.py`, `test_parent_watch.py` y `test_i18n.py` en verde y
+    los tests del motor sin cambios en verde.
+- [x] **T31** Validación del cambio — decisión 45
+  - Hecho cuando: la suite entera pasa y los guiones de la revisión dan < 0,2 GB por proceso y 80 pasadas sin parar.
+
+Validación del cambio (2026-12-18), con la `v0.1.14` fijada, sin `--dev-core`: suite entera **Passed: 1099
+Failed: 1**, dos veces. El fallo es `test_scaling_timing.py` (731 y 744 ms con un límite de 600), con la CPU al 50 %
+por otras sesiones (~100 procesos de Python); falla igual en `5d9aa71`, sin este cambio (748 ms), y el cambio no toca el
+escalado. Es el mismo test que la propietaria dio por bueno por la carga el 2026-12-13.
+
+| Lo exigido (decisión 45) | Test o medida | Resultado |
+|---|---|---|
+| 1. Un hilo de BLAS, no en este proceso | `test_processes.py::test_rf1_the_threads_of_blas_are_limited_while_the_processes_are_created_and_given_back`, `::test_rf1_rf7_the_processes_see_one_thread_and_creating_one_never_waits_for_it`; guion de memoria de la revisión, 2000 muestras del Tutorial 07, 31 procesos: **3,6 GB, 0,12 GB por proceso** (antes 48,3 y 1,56), 12,2 y 12,4 s (antes 18,4 y 15,2) | ✓ |
+| 2. Los procesos que caben en la memoria | `::test_rf2_the_processes_that_fit_in_the_free_memory`, `::test_rf2_with_no_room_for_a_group_this_process_computes_and_says_why`, `::test_rf2_the_memory_opens_fewer_processes_than_asked_and_says_so` | ✓ |
+| 3. Un proceso que falla devuelve su trabajo | `::test_rf3_a_process_that_does_not_start_gives_its_work_to_the_others`, `::…_dies_halfway_…`, `::…_hangs_is_given_up_…`, `::test_rf3_rf7_processes_that_die_before_reading_their_start_do_not_stop_the_calculation`, `::test_rf3_a_creation_that_does_not_end_is_given_up_and_its_thread_woken`, `::test_rf3_a_process_of_the_sweep_that_dies_does_not_change_the_result`: todos **bit a bit** iguales al cálculo en un proceso. Guiones de la revisión con el Tutorial 14: no arranca, 28,5 s; muere, 5,6 s; se cuelga, 63,6 s (dos bloques de 30 s, y el bloque se calcula aquí) | ✓ |
+| 4. «Cancelar» < 5 s, también creando | `::test_rf4_cancel_stops_within_5_s_while_a_creation_does_not_end`; `test_probabilistic_engine.py::test_rf9_the_progress_is_told_and_cancel_stops_at_once` | ✓ |
+| 5. Este proceso solo lo dice, con el tiempo | `::test_rf3_rf5_when_no_process_starts_this_one_computes_and_says_so_with_the_time_left`, `::test_rf5_the_time_left_is_told_at_most_every_second_in_seconds_or_minutes`, `test_calculation_notice.py` (la línea en español bajo la barra; la ventana principal la oye); capturas offscreen en los dos idiomas y temas | ✓ |
+| 6. Los procesos que no terminan se terminan | `::test_rf6_processes_that_do_not_end_are_ended_and_the_result_is_kept` | ✓ |
+| 7. El proyecto no viaja en el objeto del proceso | `::test_rf1_rf7_…` (lo escrito al crear un proceso, medido: < 4096 bytes; el proyecto, > 4096); `test_parent_watch.py::test_the_processes_of_the_group_install_the_watch_first_before_their_threads_and_their_pipe` | ✓ |
+
+En rojo sin el cambio: con el motor de `5d9aa71`, una sección de 300 vértices y cada proceso muerto al importar, el
+cálculo seguía parado a los 45 s; con el cambio acaba en 18,8 s en este proceso, con sus notas. Las 80 pasadas
+seguidas del guion de la revisión (Tutorial 14, 400 muestras) acabaron todas, de 5,5 a 6,3 s cada una (antes, de 9,6
+a 11,6 s, y la 24.ª se quedó parada).
+
 ## Validación (2026-12-11)
 
 Dependencias duras comprobadas contra la etiqueta fijada (`v0.1.3`): C-010 y C-016c «Hecho» en OGR-CoreBlock, con su

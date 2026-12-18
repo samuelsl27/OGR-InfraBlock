@@ -277,6 +277,10 @@ def declared_keys(messages=MESSAGES) -> set[str]:
 
     keys |= set(automation_api.SHEET_TEXTS.values()) | {"internal units"}
     keys |= set(batch.STATES.values()) | set(batch.COLUMNS) | {"Batch Compute", "Stable"}
+    # spec 012, decision 45: why the group of processes lost a process or could not go on
+    from ogr_infrablock.core.processes import REASON_TERMS
+
+    keys |= set(REASON_TERMS.values())
     return keys
 
 
