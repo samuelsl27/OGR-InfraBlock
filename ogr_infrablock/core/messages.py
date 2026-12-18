@@ -212,6 +212,12 @@ MESSAGES: dict[str, str] = {
                        "wedge, which is not computed",
     "wedge.no_room": "The pyramid of its joints touches the section at a single point: no wedge forms",
     "wedge.no_end": "No end wedge [{number}] forms: no code has the three edges of its pyramid towards the face",
+    # R01-01 (spec 005, decision 14): the search of the face of an end wedge stopped at its limit
+    "wedge.end_search_stopped": "End wedge [{number}]: the search of its largest face stopped after {programmes} "
+                                "linear programmes without proving it; a wedge up to {percent} % larger in volume "
+                                "may fit",
+    "wedge.end_search_none": "No end wedge [{number}] was found: the search of its face stopped after {programmes} "
+                             "linear programmes",
     "wedge.too_small": "Smaller than 1e-9 m³: too small to be a wedge",
     "wedge.unknown": "There is no wedge {number}: the wedges are {numbers}",
     "wedge.not_computed": "The wedges are not computed for the model in use: compute first",

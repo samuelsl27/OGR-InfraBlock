@@ -430,3 +430,65 @@ ORIENTATION_TUTORIAL_TINY_ROWS = ((5, 10.0, 20.0), (5, 20.0, 0.0), (5, 20.0, 20.
 #: the six peaks of the contours of the largest pressure with every combination (capture 104), (trend, plunge) read to
 #: the node of the grid (decision 2 (d))
 ORIENTATION_TUTORIAL_PEAKS = ((330.0, 50.0), (310.0, 40.0), (300.0, 30.0), (290.0, 20.0), (220.0, 40.0), (240.0, 30.0))
+
+# ------------------------------------------------------------ R01-01 (spec 005, decision 14): end wedges with recesses
+
+#: the section of its example of two intersecting tunnels drawn from a plan: 16 vertices in metres, as its example file
+#: stores them — a box 10 m wide from y 30 to 70 and a branch 10 m wide to (78, 48)–(78, 58), joined by two arcs, so
+#: two deep recesses; axis 0/90, J1 69.67/036.41, J2 84.53/143.55, J3 48.13/262.10, φ 30°, γ 2.7 t/m³
+INTERSECTING_SECTION: tuple[tuple[float, float], ...] = (
+    (58.0, 70.0), (48.0, 70.0), (48.0, 30.0), (58.0, 30.0), (58.0, 32.0), (58.623, 33.723), (59.513, 35.325),
+    (60.649, 36.763), (62.0, 38.0), (78.0, 48.0), (78.0, 58.0), (62.0, 48.0), (60.776, 47.846), (59.586, 48.172),
+    (58.611, 48.928), (58.0, 50.0),
+)
+INTERSECTING_JOINTS = ((69.67, 36.41, "p1"), (84.53, 143.55, "p1"), (48.13, 262.1, "p1"))
+#: its end wedges computed in batch (m², m³, m; INF when stable): the near [9] and far [10] ones
+INTERSECTING_END_WEDGES: dict[int, dict] = {
+    9: {"exposed_area": 232.8237552864903, "volume": 1037.929776630315, "apex_height": 13.37401901304882, "fs": 0.0, "mode": 'Falling'},
+    10: {"exposed_area": 85.92363049717346, "volume": 232.6997758061273, "apex_height": 8.124648869921163, "fs": INF, "mode": 'Stable'},
+}
+#: its tutorial of the orientations of the tunnel (above) computed in batch for each combination of three of its five
+#: joints (axis 45/0): the end wedges of each, in the section of the quick-start tutorial, whose stepped floor is a
+#: recess that counts for three of them (1-2-4, 2-3-4 and 2-4-5, the near one)
+ORIENTATION_TUTORIAL_END_WEDGES: dict[tuple[int, int, int], dict[int, dict]] = {
+    (1, 2, 3): {
+        9: {"exposed_area": 48.02790889723838, "volume": 43.98002852657623, "apex_height": 2.747154490152776, "fs": 0.751533727998471, "mode": 'Sliding on J1'},
+        10: {"exposed_area": 48.02801923298102, "volume": 43.98018008133401, "apex_height": 2.747157645705191, "fs": 0.6353985330421232, "mode": 'Sliding on J2&J3'},
+    },
+    (1, 2, 4): {
+        9: {"exposed_area": 35.80802842193953, "volume": 58.62771661526222, "apex_height": 4.91183563008104, "fs": 1.149759025275373, "mode": 'Sliding on J1&J2'},
+        10: {"exposed_area": 42.6955103452492, "volume": 76.33183085770997, "apex_height": 5.363456033700978, "fs": 1.465694590655745, "mode": 'Sliding on J2&J3'},
+    },
+    (1, 2, 5): {
+        9: {"exposed_area": 32.49244102204102, "volume": 63.06035371615633, "apex_height": 5.822309903404005, "fs": 0.9175630688225787, "mode": 'Sliding on J1'},
+        10: {"exposed_area": 32.49147701734182, "volume": 63.05754736992355, "apex_height": 5.822223532919935, "fs": INF, "mode": 'Stable'},
+    },
+    (1, 3, 4): {
+        9: {"exposed_area": 40.96057192729495, "volume": 31.24173257769144, "apex_height": 2.288180885253154, "fs": 0.811416666381093, "mode": 'Sliding on J1'},
+        10: {"exposed_area": 40.96359242284962, "volume": 31.24518836149457, "apex_height": 2.288265250686025, "fs": 0.8543574647125803, "mode": 'Sliding on J2&J3'},
+    },
+    (1, 3, 5): {
+        9: {"exposed_area": 15.67833549570787, "volume": 10.73828080702998, "apex_height": 2.054736131264033, "fs": 2.333911392812616, "mode": 'Sliding on J1&J3'},
+        10: {"exposed_area": 15.67714089457877, "volume": 10.73705353536451, "apex_height": 2.054657850095253, "fs": INF, "mode": 'Stable'},
+    },
+    (1, 4, 5): {
+        9: {"exposed_area": 29.10001569237647, "volume": 39.63549076673621, "apex_height": 4.086130865260321, "fs": 0.9774073085829974, "mode": 'Sliding on J1'},
+        10: {"exposed_area": 29.10058217899496, "volume": 39.63664814156567, "apex_height": 4.086170637182978, "fs": INF, "mode": 'Stable'},
+    },
+    (2, 3, 4): {
+        9: {"exposed_area": 34.26736025399441, "volume": 423.3458598225843, "apex_height": 37.06260330688302, "fs": INF, "mode": 'Stable'},
+        10: {"exposed_area": 39.57079503095883, "volume": 525.3352043782361, "apex_height": 39.82749428972589, "fs": 1.451369846642298, "mode": 'Sliding on J1&J3'},
+    },
+    (2, 3, 5): {
+        9: {"exposed_area": 23.17479917005403, "volume": 12.31484967074357, "apex_height": 1.594169111936322, "fs": 1.153550144055568, "mode": 'Sliding on J3'},
+        10: {"exposed_area": 22.77604622308718, "volume": 11.99838101454228, "apex_height": 1.58039471342271, "fs": 0.635398533042145, "mode": 'Sliding on J1&J2'},
+    },
+    (2, 4, 5): {
+        9: {"exposed_area": 34.87032891467243, "volume": 82.04857710376322, "apex_height": 7.058887569246814, "fs": 2.15618020793388, "mode": 'Sliding on J1&J3'},
+        10: {"exposed_area": 41.543588317596, "volume": 106.6947369187058, "apex_height": 7.704780056771516, "fs": 1.451380599199761, "mode": 'Sliding on J1&J2'},
+    },
+    (3, 4, 5): {
+        9: {"exposed_area": 22.06930393537186, "volume": 11.04293616832246, "apex_height": 1.501126116256363, "fs": 1.186717612530804, "mode": 'Sliding on J3'},
+        10: {"exposed_area": 22.07314369309461, "volume": 11.04581827397732, "apex_height": 1.501256698306899, "fs": 0.8151296108503517, "mode": 'Sliding on J1&J2'},
+    },
+}

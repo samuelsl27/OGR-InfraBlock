@@ -258,8 +258,10 @@ proyecto); sus números están transcritos en los tests con su fuente.
 
 | Qué | Referencia | Resultado |
 |---|---|---|
-| Cuñas de perímetro y de frente: geometría, fuerzas, FS, modo, presión | tutorial de inicio rápido del programa de referencia, todos los campos de todas las cuñas | cuñas 1, 3, 6, 8 a 1e-9; 9 y 10 a 1e-4 |
+| Cuñas de perímetro y de frente: geometría, fuerzas, FS, modo, presión | tutorial de inicio rápido del programa de referencia, todos los campos de todas las cuñas | cuñas 1, 3, 6, 8 a 1e-9; 9 y 10 a 1e-4 (en esa sección y con esas juntas) |
 | Diez ternas de juntas con cuñas de frente | un segundo tutorial del programa de referencia | todas dentro de tolerancia |
+| Cuñas de frente en secciones con entrantes | dos túneles que se cruzan y las veinte cuñas de frente del tutorial de orientaciones del túnel (solera escalonada) | área, volumen y altura de vértice iguales o mayores que los de la referencia y a 1e-3 (la referencia se queda hasta 3e-4 por debajo del triángulo exacto); FS a 1e-3 |
+| Mayor triángulo de la cuña de frente | enumeración exhaustiva de todos los contactos, secciones con entrantes al azar | 1e-6 |
 | Sólidos de las cuñas | ejemplos del manual de teoría (§7, §9), techo plano, simetrías | analíticos |
 | Truncamiento por superficies y planos | dos tutoriales (pesos 4,082, 3,341, 2,157, 0,719, 0,538 MN) | a media unidad de la última cifra publicada |
 | Cono truncado por un plano | 1 − (1 − d/h)³ | 1e-12 |

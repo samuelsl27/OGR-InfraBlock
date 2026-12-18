@@ -93,6 +93,19 @@ Cambio del 2026-12-17 (decisiones 12 y 13):
     frente a 10,24), nada cambia sin norma o con 1, y cada coeficiente que el programa usa mueve un resultado.
 - [x] **T20** Validación del cambio — decisiones 12 y 13
   - Hecho cuando: la suite entera pasa y «Validación» dice el cambio.
+- [x] **T21** Los números de la referencia del ejemplo de dos túneles que se cruzan y de las veinte cuñas de frente del
+  tutorial de orientaciones, y sus tests en rojo — decisión 14, RF-8
+  - Hecho cuando: `test_wedges_recesses.py` falla con el código anterior (117,49 frente a 232,82 m²).
+- [x] **T22** La búsqueda exacta del triángulo de frente (`ends.search_face`) — decisión 14, RF-8
+  - Hecho cuando: `test_wedges_recesses.py` en verde; `test_wedges_ends.py` (el oráculo de contactos a 1e-6 en
+    secciones al azar, en rojo con el código anterior en 12 de 24) y `test_wedges_reference04.py` en verde.
+- [x] **T23** El tope y su nota (`wedge.end_search_stopped`), en inglés y español — decisión 14
+  - Hecho cuando: con un tope de 3 programas la cuña [9] lleva la nota con el %, y la cota no es menor que el óptimo.
+- [x] **T24** La huella de una sección no convexa (`end_face_search`) — decisión 14, RF-21; spec 001, RF-12
+  - Hecho cuando: un resultado con la huella de antes sale desfasado; una sección convexa no cambia de huella.
+- [x] **T25** Tiempo y validación del cambio — decisión 14
+  - Hecho cuando: las cuñas del ejemplo de los túneles en menos de 400 ms; la suite entera pasa y «Validación» dice
+    el cambio.
 
 Todos los RF de la spec aparecen en alguna tarea salvo RF-6, que pasa a la spec 010 (decisión 1).
 Desviación del plan: el bloque de OGR-CoreBlock y sus medidas quedaron en `core/wedges/solid.py` (las
@@ -175,3 +188,18 @@ JCS, y el tope dicho en el panel, en la tabla y en el editor, en inglés y en es
 `N16` a 1e-3 (medido: 1e-6 y 3e-10; en rojo antes: 12,24 frente a 10,24), nada cambia sin norma o con el coeficiente 1, y los doce
 coeficientes que el programa usa mueven un resultado. Suite entera: **Passed: 1082  Failed: 0**, en paralelo, con los
 20 tests de tiempos. Fuera de este cambio: la presión necesaria de las cuñas de frente de `N16` (decisión 13).
+
+Cambio del 2026-12-18 (T21 a T25; spec, decisión 14), con la `v0.1.14` fijada y sin `--dev-core`:
+`test_wedges_recesses.py` da las cuñas de frente del ejemplo de dos túneles que se cruzan ([9] 232,8614 m² y 1038,18 m³
+frente a 232,8238 y 1037,93; en rojo antes: 117,49 m²) y las veinte del tutorial de orientaciones del túnel iguales o
+mayores y a 1e-3, con FS a 1e-3 y el mismo modo. `test_wedges_ends.py`: el oráculo de contactos da la misma altura de
+vértice a 1e-6 (medido: 1e-14) en 24 secciones al azar (el código anterior fallaba 12); el signo de las condiciones; el
+triángulo dentro de una entrante; el tope de 3 programas con su nota. Huella: un resultado guardado antes en una sección
+no convexa sale desfasado; una convexa no cambia de huella. Las cuñas del ejemplo de los túneles, en unos 105 ms
+(límite 400). Los Tutoriales 01 y 04, como estaban. Suite entera, tres veces en paralelo con la máquina cargada (85
+procesos de Python de otras sesiones): **Passed: 1106  Failed: 3** en la última; los tres son tests de tiempos: los dos
+de `test_scaling_timing.py`, que fallan igual sin este cambio (`f13766c` en un árbol aparte: 971 y 1002 ms), y
+`test_views_timing.py::test_the_3d_view_is_redrawn_…`, que pasa solo. En la segunda vuelta un proceso de
+`test_mcp_server.py` se quedó parado 22 min en `test_rf8_rf10_rf3_…` (sin procesos hijos) y se terminó a mano; pasó en
+la primera y la tercera vuelta y en ocho corridas sueltas: anomalía avisada a la propietaria (regla 6), sin relación
+vista con este cambio.

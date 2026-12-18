@@ -19,7 +19,8 @@ import sys
 from pathlib import Path
 
 TIMED = ("test_the_wedges_of_a_section_of_200_vertices_take_less_than_600_ms",
-         "test_the_wedges_of_a_section_of_40_vertices_take_less_than_100_ms")
+         "test_the_wedges_of_a_section_of_40_vertices_take_less_than_100_ms",
+         "test_decision14_the_wedges_of_two_intersecting_tunnels_take_less_than_400_ms")
 TESTS = Path(__file__).resolve().parent
 
 #: what the Python of its own runs: the default joints on a circle of 5 m, and the best of three in seconds
@@ -42,8 +43,28 @@ print(min(times))
 """
 
 
-def _seconds(vertices: int) -> float:
-    done = subprocess.run([sys.executable, "-c", SCRIPT.format(tests=str(TESTS), vertices=vertices)],
+#: R01-01 (spec 005, decision 14): the example of two intersecting tunnels, whose end wedges need the branch and
+#: bound past the convex hull (21 and 41 linear programmes); before the change its search stopped at 64 programmes
+#: of HiGHS each, and 1024 took 0.7 s
+RECESSES = """
+import sys, time
+sys.path.insert(0, {tests!r})
+from _wedge_projects import intersecting_tunnels
+from ogr_infrablock.core.wedges.compute import compute_wedges
+project = intersecting_tunnels()
+compute_wedges(project)
+times = []
+for _ in range(3):
+    began = time.perf_counter()
+    wedges = compute_wedges(project)
+    times.append(time.perf_counter() - began)
+assert {{9, 10}} <= {{w.number for w in wedges.wedges}}
+print(min(times))
+"""
+
+
+def _seconds(vertices: int, script: str = SCRIPT) -> float:
+    done = subprocess.run([sys.executable, "-c", script.format(tests=str(TESTS), vertices=vertices)],
                           capture_output=True, text=True, env=dict(os.environ), timeout=120)
     assert done.returncode == 0, done.stderr
     return float(done.stdout.strip().splitlines()[-1])
@@ -57,3 +78,8 @@ def test_the_wedges_of_a_section_of_200_vertices_take_less_than_600_ms():
 def test_the_wedges_of_a_section_of_40_vertices_take_less_than_100_ms():
     seconds = _seconds(40)
     assert seconds < 0.1, f"the wedges took {seconds * 1000:.0f} ms"
+
+
+def test_decision14_the_wedges_of_two_intersecting_tunnels_take_less_than_400_ms():
+    seconds = _seconds(0, RECESSES)
+    assert seconds < 0.4, f"the wedges took {seconds * 1000:.0f} ms"

@@ -260,8 +260,10 @@ transcribed into the tests with their source.
 
 | What | Reference | Result |
 |---|---|---|
-| Perimeter and end wedges: geometry, forces, FS, mode, pressure | quick-start tutorial of the reference program, every field of every wedge | wedges 1, 3, 6, 8 to 1e-9; 9 and 10 to 1e-4 |
+| Perimeter and end wedges: geometry, forces, FS, mode, pressure | quick-start tutorial of the reference program, every field of every wedge | wedges 1, 3, 6, 8 to 1e-9; 9 and 10 to 1e-4 (in that section and with those joints) |
 | Ten joint triplets with end wedges | a second tutorial of the reference program | all within tolerance |
+| End wedges in sections with recesses | two intersecting tunnels and the twenty end wedges of the tutorial of tunnel orientations (stepped floor) | area, volume and apex height at least the reference's and within 1e-3 (the reference stays up to 3e-4 below the exact triangle); FS to 1e-3 |
+| Largest end-wedge triangle | brute-force enumeration of every contact, random sections with recesses | 1e-6 |
 | Wedge solids | worked examples of the theory manual (§7, §9), flat roof, symmetries | analytic |
 | Truncation by surfaces and planes | two tutorials (weights 4.082, 3.341, 2.157, 0.719, 0.538 MN) | within half a unit of the last published digit |
 | Truncated cone of a plane | 1 − (1 − d/h)³ | 1e-12 |

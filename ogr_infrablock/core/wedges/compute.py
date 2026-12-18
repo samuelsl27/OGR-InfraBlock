@@ -364,12 +364,21 @@ def _end_shapes(section, frame, normals, numbers, planes=None, context=None) -> 
     planes = planes or {}
     shapes, notes = [], []
     for end in ("near", "far"):
-        shape = ends.end_pyramid(normals, frame, end)
-        face = None if shape is None else ends.largest_triangle(section, ends.unit_triangle(shape, frame, end))
-        if face is None:
-            notes.append(say("wedge.no_end", number=9 if end == "near" else 10))
-            continue
         number = 9 if end == "near" else 10
+        shape = ends.end_pyramid(normals, frame, end)
+        if shape is None:
+            notes.append(say("wedge.no_end", number=number))
+            continue
+        search = ends.search_face(section, ends.unit_triangle(shape, frame, end), ends.MAX_PROGRAMMES)
+        face = search.triangle
+        if face is None:
+            notes.append(say("wedge.no_end", number=number) if search.proved else
+                         say("wedge.end_search_none", number=number, programmes=search.programmes))
+            continue
+        if not search.proved:  # R01-01, RF-2: how much larger it might be; the volume goes with h³
+            percent = 100.0 * ((search.bound / face.h) ** 3 - 1.0)
+            notes.append(say("wedge.end_search_stopped", number=number, programmes=search.programmes,
+                             percent=f"{percent:.3g}"))
         factor, scaled_by = 1.0, None
         candidates = context.candidates(number, "end") if context is not None else []
         if candidates:

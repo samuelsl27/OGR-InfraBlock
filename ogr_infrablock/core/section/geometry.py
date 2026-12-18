@@ -69,6 +69,25 @@ def area(points: Sequence) -> float:
     return abs(signed_area(points))
 
 
+#: a vertex that turns the other way by less than this sine is on a straight line (R01-01)
+STRAIGHT_TOL = 1e-9
+
+
+def is_convex(points: Sequence) -> bool:
+    """Whether the closed polygon turns one way at every vertex, that of its area, within :data:`STRAIGHT_TOL`
+    (R01-01 of the first review: the search of the face of an end wedge changed for the sections that are not)."""
+
+    rel, _ = _relative(points)
+    n = len(rel)
+    sense = 1.0 if signed_area(points) >= 0.0 else -1.0
+    for i in range(n):
+        (ax, ay), (bx, by), (cx, cy) = rel[i - 1], rel[i], rel[(i + 1) % n]
+        ux, uy, vx, vy = bx - ax, by - ay, cx - bx, cy - by
+        if sense * (ux * vy - uy * vx) < -STRAIGHT_TOL * math.hypot(ux, uy) * math.hypot(vx, vy):
+            return False
+    return True
+
+
 def perimeter(points: Sequence) -> float:
     """The length of the closed polygon, the last vertex back to the first."""
 

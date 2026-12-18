@@ -31,6 +31,8 @@ REPEATED_TOL = 1e-9
 AREA_TOL = 1e-12
 #: RF-21: the larger coordinate of the centroid more than this many times the smaller (or the size)
 FAR_RATIO = 1e4
+#: R01-01: the revision of the search of the face of an end wedge, in the fingerprint of a section that is not convex
+END_FACE_SEARCH = 2
 
 
 @dataclass(frozen=True)
@@ -208,7 +210,13 @@ class SectionPart:
         return {"vertices": [[x, y] for x, y in value.vertices]}
 
     def fingerprint_data(self, value: Section | None) -> Any:
-        return self.write(value)
+        data = self.write(value)
+        if value is not None and not geometry.is_convex(value.vertices):
+            # R01-01 of the first review (spec 005, decision 14): the face of an end wedge in a section that is not
+            # convex is searched again; results kept before it no longer belong to the model (spec 001, RF-12). A
+            # convex section keeps its fingerprint
+            data["end_face_search"] = END_FACE_SEARCH
+        return data
 
 
 SECTION = SectionPart()

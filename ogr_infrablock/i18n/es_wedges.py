@@ -16,6 +16,13 @@ ES: dict[str, str] = {
     "No end wedge [{number}] forms: no code has the three edges of its pyramid towards the face":
         "No se forma la cuña de frente [{number}]: ningún código tiene las tres aristas de su pirámide hacia el "
         "frente",
+    "End wedge [{number}]: the search of its largest face stopped after {programmes} linear programmes without "
+    "proving it; a wedge up to {percent} % larger in volume may fit":
+        "Cuña de frente [{number}]: la búsqueda de su mayor cara se detuvo tras {programmes} programas lineales sin "
+        "demostrarla; podría caber una cuña hasta un {percent} % mayor en volumen",
+    "No end wedge [{number}] was found: the search of its face stopped after {programmes} linear programmes":
+        "No se halló la cuña de frente [{number}]: la búsqueda de su cara se detuvo tras {programmes} programas "
+        "lineales",
     "Smaller than 1e-9 m³: too small to be a wedge": "Menor que 1e-9 m³: demasiado pequeña para ser una cuña",
     "There is no wedge {number}: the wedges are {numbers}": "No hay cuña {number}: las cuñas son {numbers}",
     "The wedges are not computed for the model in use: compute first":

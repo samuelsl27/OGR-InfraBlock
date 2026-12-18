@@ -204,3 +204,23 @@ def orientation_tutorial(all_combinations: bool = True, **settings):
                            trend=45.0)
     settings["all_combinations"] = all_combinations
     return project.with_section("orientation", replace(project.section("orientation"), **settings))
+
+
+def intersecting_tunnels():
+    """R01-01 (spec 005, decision 14): the example of two intersecting tunnels drawn from a plan
+    (``_reference.INTERSECTING_SECTION``): axis 0/90, three joints of φ 30° and no cohesion, γ 2.7 t/m³."""
+
+    from _reference import INTERSECTING_JOINTS, INTERSECTING_SECTION
+
+    return project_with(INTERSECTING_SECTION, list(INTERSECTING_JOINTS), properties=(joint_property("p1", 0.0, 30.0),),
+                        plunge=90.0, unit_weight=2.7 * 9.80665)
+
+
+def orientation_combination(combination):
+    """R01-01: the tutorial of the orientations of the tunnel with this combination of its five joints, axis 45/0."""
+
+    from _reference import ORIENTATION_TUTORIAL_JOINTS
+
+    return project_with(QUICK_START_SECTION, list(ORIENTATION_TUTORIAL_JOINTS), combination=tuple(combination),
+                        properties=(joint_property("rough", 10.0, 35.0), joint_property("smooth", 0.0, 20.0)),
+                        trend=45.0)

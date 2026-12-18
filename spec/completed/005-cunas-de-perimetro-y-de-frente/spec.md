@@ -16,6 +16,10 @@
 > resistencia y de normas): dos defectos de la Revisión 01, del lado inseguro. El ángulo de Barton-Bandis se limita a
 > 70° siempre que lo pase (R01-17; decisión 12) y el coeficiente de la presión de agua de la norma multiplica el agua
 > antes del equilibrio (R01-31; decisión 13). Tareas T17 a T20.
+>
+> **Cambio del 2026-12-18** (tras cerrarla, a petición de la propietaria): defecto crítico de la Revisión 01, del lado
+> inseguro. En una sección no convexa la cuña de frente podía salir mucho menor que la mayor que cabe, sin aviso (R01-01;
+> decisión 14). Tareas T21 a T25.
 
 ## Dependencias
 
@@ -243,6 +247,14 @@ juntas cuando hay más de tres.
   de vértice a 1e-9 relativo y volumen a 1e-9, salvo nueve con la lámina de la decisión 6 (c), en que el
   de la referencia es mayor en menos de 5e-4, y dos de menos de 1e-4 m³ que la referencia no forma; de
   cada cuña de frente, modo y FS a 1e-9 y volumen igual o mayor y a menos de 2e-3 relativo. Es también el contraste del analizador: cada fila igual a calcular esa terna a mano.
+- **Secciones con entrantes que cuentan para las cuñas de frente** (decisión 14): el ejemplo de dos túneles que se cruzan
+  del programa de referencia (16 vértices, eje 0/90) y las veinte cuñas de frente de su tutorial de orientaciones del
+  túnel (las diez ternas de sus cinco juntas en la sección del Tutorial 01, eje 45/0), con sus resultados por lotes:
+  área expuesta, volumen y altura de vértice iguales o mayores que los de la referencia y a menos de 1e-3 relativo
+  (la referencia se queda hasta 3e-4 por debajo del triángulo exacto); FS a 1e-3; modo y juntas de deslizamiento
+  iguales. El «9 y 10 a 1e-4» del Tutorial 01 es de esa sección y esas juntas, no de toda sección. Además, **exacta**:
+  en secciones no convexas al azar, la misma altura de vértice, a 1e-6, que la enumeración de todos los contactos del
+  triángulo con la sección, y el triángulo dentro de ella.
 - **Manual de teoría del programa de referencia, ejemplo de cálculo** (§7): túnel cuadrado de 3 × 3 m,
   eje hacia el norte y horizontal, juntas 45/000, 45/060 y 45/300: cuña de techo de código 011 con volumen
   3,375 m³ y área de cada junta 5,5114 m² (1e-4 relativo).
@@ -436,6 +448,41 @@ propietaria del 2026-12-08):
     - Hallado al validar y fuera de este cambio: en `N16` la presión necesaria de las cuñas de frente [9] y [10]
       difiere del programa de referencia (146,6 frente a 168,1 kPa y 207,1 frente a 189,2), con el coeficiente y sin
       él. No es de R01-31; queda para la Revisión 01 (agua por cota en las cuñas de frente).
+
+## Decisión del cambio del 2026-12-18 (R01-01 de la Revisión 01)
+
+14. **La cuña de frente máxima en secciones no convexas (R01-01).** La cara de la cuña de frente es el mayor triángulo
+    de su forma dentro de la sección (RF-8). Con entrantes, la búsqueda (ramificación y acotación sobre el contorno
+    convexo) daba triángulos mucho menores sin decirlo, por tres causas: (a) dos de las cinco condiciones que apartan un
+    lado de la sección del triángulo («sus dos extremos fuera de un lado del triángulo») tenían el signo al revés y
+    nunca servían; (b) la búsqueda paraba a los 64 programas lineales y devolvía lo hallado sin avisar; (c) una rama
+    cuyo triángulo quedaba entero dentro de una entrante se abandonaba aunque pudiera tener otros que cupieran (no se
+    ha visto cambiar un resultado en 4586 secciones al azar, pero sin tratarla la búsqueda no es exacta).
+    - **Evidencia.** Ejemplo de dos túneles que se cruzan del programa de referencia: cuña [9] de 117,49 m² y 372 m³
+      donde caben 232,86 m² y 1038 m³ (la referencia, 232,82 m²); [10], 60,09 m² donde caben 85,93. Tutorial de
+      orientaciones del túnel, cuña [9] de las ternas 1-2-4, 2-3-4 y 2-4-5: 21,3, 208,9 y 36,7 m³ donde caben 58,7,
+      423,5 y 82,1 (FS 1,238 donde es 1,150 en la primera). En 500 muestras del probabilístico del Tutorial 07, 421 de
+      1000 FS de frente distintos de la referencia.
+    - **Arreglo.** La misma búsqueda, exacta: las condiciones con su signo, cada una como una sola desigualdad (el
+      vértice que más sale); el triángulo dentro de una entrante se aparta de un triángulo de la entrante (recorte de
+      orejas, Meisters 1975) con seis condiciones (el eje separador de dos triángulos); se ramifica sobre el lado que
+      entra más hondo; y cada rama, que añade una condición que su padre incumple, se resuelve en el plano de esa
+      condición enumerando los pares de las demás filas, sin HiGHS (0,05 a 0,4 ms frente a 2,7). La raíz (el contorno
+      convexo) es la misma llamada de antes: **una sección convexa, o una no convexa cuyo triángulo de la raíz ya cabe,
+      da exactamente los números de antes** (Tutoriales 01 y 04). Las ramas del ejemplo de los túneles: 21 y 41; sus
+      cuñas, en unos 105 ms.
+    - **Tope y aviso.** Como mucho 4000 programas lineales; si la búsqueda se detiene sin demostrar el óptimo, las notas
+      dicen cuánto mayor podría ser el volumen de esa cuña de frente, en % (la mayor altura de vértice de las ramas sin
+      explorar, al cubo). Nunca se ha visto en una sección real (la peor de 380 al azar, una estrella de 25 puntas,
+      1406).
+    - **Desfasado.** La huella de una sección no convexa lleva `end_face_search` (2): sus resultados guardados antes
+      del cambio se marcan desfasados (spec 001, RF-12), también los del probabilístico y de la orientación. Las
+      convexas no cambian de huella. Descartados: subir la versión del programa (desfasaría todo proyecto y es de la
+      propietaria) y un campo nuevo en el fichero (cambio de formato por lo que la huella ya hace).
+    - **Descartado:** subir el tope a 1024 (0,7 a 1 s en el ejemplo de los túneles y sigue sin avisar); una búsqueda
+      numérica o por rejilla (no exacta: es lo que hace la referencia); el diagrama de Voronoi con la distancia del
+      triángulo (Chew y Kedem 1993: exacto pero mucho más código); enumerar todas las ternas de contactos (exacto pero de
+      orden K³; se queda como oráculo de los tests).
 
 ## Dudas abiertas
 
