@@ -95,3 +95,14 @@ tiene: la ventana los lee como sin escalar.
 - Una medida con saltos (una junta que deja de cortar una cara al mover la cuña): Illinois cae a la bisección; el
   número de pasos está acotado.
 - El tiempo de las cuñas de cara curva (decisión 24): se mide en `test_scaling_timing.py`.
+
+## Cambio del 2026-12-18: la mayor cuña escalada (decisión 31, R01-36)
+
+| Decisión | Alternativa descartada y por qué | RF |
+|---|---|---|
+| `scale_perimeter` por etapas sobre los candidatos (`_Known`): 13 centros, las cuñas de los vértices (`_Corners`, sacada de la búsqueda de la decisión 46 de la 012, que la usa igual), tres rondas alrededor de los tres mejores picos (`_peaks`) y tres alrededor del mejor | Más centros de partida (25, 41): aún cortas y +6 a +43 % de tiempo | RF-7 |
+| `_Curved.solve(floor)`: la poda contra la mejor de las etapas anteriores; corchetes de partida cerca de la raíz; las cuñas de los vértices y los refinamientos a 1e-3 | Partir de s = 1 a 1e-5: el doble de filas de `block` | RF-7 |
+| `_final`: cada candidata elegida como cuña dada (`_Exact.refine`, a 1e-10, que empieza con un paso de homotecia); la mayor de hasta 4 | Elegir por la medida de la búsqueda: mide de más junto a un vértice y en entrantes | RF-6, RF-7 |
+| `SCALE_SEARCH` en la huella de lo que escala una cuña de perímetro | Cambiar la huella de todo proyecto | — |
+| Rendimiento: 1000 ms en `test_scaling_timing.py` | Dejar 600: no cabe la búsqueda nueva | — |
+

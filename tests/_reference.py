@@ -418,6 +418,11 @@ POSITION_PERSISTENCE_WEIGHTS = {
 QUICK_START_CURRENT = {"trace": (16.9536, 17.237, 19.3129), "persistence": (14.2462, 17.237, 18.6909),
                        "volume": 89.0237, "weight": 2.40364, "exposed_area": 70.3921, "apex_height": 4.99724,
                        "z_length": 15.7288}
+#: spec 010, decision 31 (R01-36 of the review): its quick-start tutorial with a limit of 5 m of the length out of the
+#: plane for all the wedges, as its batch calculation writes the floor wedge [1]: volume (m³), length (m) and factor;
+#: it stops a little below its limit (decision 6)
+QUICK_START_Z_LENGTH_FLOOR = {"limit": 5.0, "volume": 17.06194646158164, "z_length": 4.999278717627011,
+                              "factor": 0.6450917592859032}
 #: spec 013: its tutorial of the orientations of the tunnel, as its example file stores it: the section of the
 #: quick-start tutorial, trend 45, plunge 0, γ 0.027 MN/m³, design FS 1; J1 60/030, J4 50/180, J5 55/005 rough (c 0.01
 #: MPa, φ 35°), J2 60/150, J3 60/270 smooth (φ 20°); its block of orientations: trend 0–360 in 36, plunge 0–90 in 9,

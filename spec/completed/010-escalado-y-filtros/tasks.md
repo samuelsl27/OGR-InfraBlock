@@ -75,3 +75,27 @@ Structure» y «Wedge Information» con los dos campos nuevos. Se leen enteras.
 
 Cerrada el 2026-12-09 con el OK de la propietaria (C-013 con la `v0.1.2`, decisiones 1 a 30 y capturas). La «s» y el
 menú contextual en las vistas 3D pasan a la 011; los límites y filtros en el informe, a la 014.
+
+## Cambio del 2026-12-18 (decisión 31: la mayor cuña escalada, R01-36)
+
+- [x] **T11** `_Corners` común con la búsqueda de la decisión 46 de la 012; `_Curved.solve(floor)` — RF-7
+  - Hecho cuando: `test_scaling_positions.py` en verde, sin cambiar.
+- [x] **T12** La búsqueda por etapas: cuñas de los vértices, picos y refinamientos — RF-7
+  - Hecho cuando: el caso de 5 m de longitud z del tutorial de inicio da 17,27 m³ o más y en su límite; las cuñas de los
+    vértices dan el pico de la traza de 3 m de J2 y de la altura de vértice de 1 m (`test_scaling_largest.py`).
+- [x] **T13** La elección sobre la cuña dada (`_final`) y el primer paso de `_Exact.refine` — RF-6, RF-7
+  - Hecho cuando: cada caso a 0,5 % de una búsqueda densa sobre cuñas dadas y en sus límites; `test_wedges_scaling.py`
+    en verde sin cambios.
+- [x] **T14** La huella (`SCALE_SEARCH`) — RF-17
+- [x] **T15** El requisito de rendimiento (1000 ms), la spec, el plan, la 012 (punto 12 de la decisión 46) y el roadmap
+- [x] **T16** Validación del cambio — RF-6, RF-7, rendimiento
+
+Validación del cambio (2026-12-18), con la `v0.1.14` fijada, sin `--dev-core`: suite entera **Passed 1125, Failed 3**, los
+tres de tiempos con ~100 procesos de Python de otras sesiones (`test_scaling_timing.py` ×2: 2106 ms con el límite nuevo
+de 1000 y 11,7 ms con el de 10, que no cambia; `test_views_timing.py`, 0,42–0,47 s con 0,4). En ese momento la búsqueda
+de antes tardaba 974–1189 ms (su límite era 600) y la nueva 1771–2093, ×1,8: con la máquina libre (~410 ms la de antes)
+la nueva queda en ~750 ms. Conviene repetirlos con la máquina libre. Dos tests de la decisión 46 de la 012 cambian de
+tramo (del 14 al 15) porque la cuña de techo del determinista, ahora la mayor, se apoya en el 14: mismo propósito. Las
+cifras de la búsqueda en 800 casos al azar están en la decisión 31; la tabla RF → evidencia, con el R01-36 en la carpeta
+de la revisión.
+

@@ -35,7 +35,7 @@ from typing import Any, Mapping
 import numpy as np
 from ogr_coreblock.strength import MODELS, WAVINESS, StrengthModel
 
-from ogr_infrablock.core.excavation.model import between, normalized_trend
+from ogr_infrablock.core.excavation.model import SCALE_SEARCH, between, normalized_trend
 from ogr_infrablock.core.messages import TYPE_NAMES, FieldError, Term
 from ogr_infrablock.core.probabilistic.model import CORRELATION, NO_DIST, Dist, check_dist, read_dist, write_dist
 from ogr_infrablock.core.project.sections import (
@@ -453,11 +453,15 @@ class JointsPart:
         # combination uses and the parameters of the other models change no result; spec 007, RF-19: the water of
         # the type chosen; spec 010, RF-1: the continuity, when it is finite
         out = []
+        scales = False
         for joint in value.chosen():
             prop = value.property_of(joint)
             limit = prop.continuity.limit()
+            scales = scales or limit is not None
             out.append([joint.dip, joint.dip_direction, prop.model, list(prop.parameters[prop.model]), prop.waviness,
                         prop.water.acting()] + ([list(limit)] if limit is not None else []))
+        if scales:  # R01-36: the search of the scaled wedge (``SCALE_SEARCH``)
+            out.append({"scale_search": SCALE_SEARCH})
         return out
 
 

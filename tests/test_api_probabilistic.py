@@ -178,19 +178,21 @@ def test_decision46_the_wedges_of_a_sample_on_a_segment_are_those_placed_on_it()
     props[0]["continuity"] = {"type": "persistence", "value": 6.0}
     call(workspace, "joints_set", project_id=pid, properties=props)
     call(workspace, "compute", project_id=pid, workers=1)
+    # segment 15, one the roof wedge of the deterministic analysis does not rest on (14 until decision 31 of spec 010
+    # made that wedge the largest, which rests on 9 to 14)
     plain = call(workspace, "probabilistic_sample", project_id=pid, sample=0)
-    placed = call(workspace, "probabilistic_sample", project_id=pid, sample=0, segment=14)
-    assert plain["segment"] is None and placed["segment"] == 14
+    placed = call(workspace, "probabilistic_sample", project_id=pid, sample=0, segment=15)
+    assert plain["segment"] is None and placed["segment"] == 15
     roof = {w["number"]: w for w in plain["wedges"]["wedges"]}[8]
     shown = {w["number"]: w for w in placed["wedges"]["wedges"]}[8]
-    assert roof["scale_factor"] < 1.0 and 14 not in roof["segments"] and 14 in shown["segments"]
+    assert roof["scale_factor"] < 1.0 and 15 not in roof["segments"] and 15 in shown["segments"]
     # decision 46 (14): the wedges shown give the datum of the segment, the least favourable of its positions
-    pressure = call(workspace, "probabilistic_values", project_id=pid, datum="pressure", segments=[14])["values"][0]
-    assert math.isclose(placed["wedges"]["segments"][13]["required_pressure"], pressure)
-    weight = call(workspace, "probabilistic_values", project_id=pid, datum="weight", segments=[14])["values"][0]
-    heaviest = call(workspace, "probabilistic_sample", project_id=pid, sample=0, segment=14, datum="weight")
-    assert math.isclose(heaviest["wedges"]["segments"][13]["weight"], weight)
-    _refused(lambda: call(workspace, "probabilistic_sample", project_id=pid, sample=0, segment=14, datum="volume"),
+    pressure = call(workspace, "probabilistic_values", project_id=pid, datum="pressure", segments=[15])["values"][0]
+    assert math.isclose(placed["wedges"]["segments"][14]["required_pressure"], pressure)
+    weight = call(workspace, "probabilistic_values", project_id=pid, datum="weight", segments=[15])["values"][0]
+    heaviest = call(workspace, "probabilistic_sample", project_id=pid, sample=0, segment=15, datum="weight")
+    assert math.isclose(heaviest["wedges"]["segments"][14]["weight"], weight)
+    _refused(lambda: call(workspace, "probabilistic_sample", project_id=pid, sample=0, segment=15, datum="volume"),
              "field.choice", "datum")
     _refused(lambda: call(workspace, "probabilistic_sample", project_id=pid, sample=0, segment=18),
              "probabilistic.no_segment", "segment")

@@ -22,6 +22,7 @@ from dataclasses import dataclass, field, replace
 from types import MappingProxyType
 from typing import Any, Mapping
 
+from ogr_infrablock.core.excavation.model import SCALE_SEARCH
 from ogr_infrablock.core.messages import TYPE_NAMES, FieldError, Term
 from ogr_infrablock.core.project.sections import expect_bool, expect_number, expect_object
 
@@ -251,8 +252,11 @@ class ScalingPart:
                 "wedges": {str(n): write_limits(limits) for n, limits in value.wedges.items()}}
 
     def fingerprint_data(self, value: Scaling) -> dict:
-        return {"all": value.all.acting(),
-                "wedges": {str(n): limits.acting() for n, limits in value.wedges.items() if limits.any_on()}}
+        out = {"all": value.all.acting(),
+               "wedges": {str(n): limits.acting() for n, limits in value.wedges.items() if limits.any_on()}}
+        if value.any_on():  # R01-36: the search of the scaled wedge
+            out["scale_search"] = SCALE_SEARCH
+        return out
 
 
 class FilterPart:

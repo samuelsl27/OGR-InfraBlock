@@ -700,7 +700,10 @@ revisión.]
         un proceso, de 1,0 a 1,7 s por muestra en el tutorial de sostenimiento probabilístico y de 1,4 a 2,3 s en el de
         combinaciones avanzadas (equipo cargado por otras sesiones). Lo baja la vectorización de `block` que pide R01-13.
     12. **La cuña del determinista** sigue saliendo de sus 13 centros (R01-36, blanda): si en un tramo esta búsqueda halla
-        una mayor, se queda con ella (es la mayor que se apoya en ese tramo).
+        una mayor, se queda con ella (es la mayor que se apoya en ese tramo). Desde el cambio del 2026-12-18 de la 010
+        (decisión 31, R01-36) la del determinista es la mayor de verdad (sus cuñas de los vértices son las de este punto,
+        en una clase común), y sigue siendo una de las posiciones; las cuñas de cada muestra con escalado tardan más en
+        la misma proporción que el determinista.
     13. **Validación** (en la carpeta de la revisión): con solo los 30 centros, el tutorial de sostenimiento
         probabilístico de la referencia sale como ella (media de la presión máxima por muestra a 1,1 errores típicos y
         un 35,0 % de muestras con FS 0 frente a un 35,4 %); en continuo, un 4,5 % más de presión media y un 31,9 % de FS

@@ -22,7 +22,10 @@ Scaling about a centre c moves the joints so that the apex p goes to q = c + s (
 - a wedge on a curved face is not: the centres run along its face in the section, and for each the largest s
   that fits is found here, by the regula falsi of Illinois with bisection in log s; the scaled wedge is the one of
   largest volume (the reference's help: «the wedge with the maximum volume, for the given Scaling Value»), the
-  nearest to the middle of its face on a tie.
+  nearest to the middle of its face on a tie. Decision 31 (R01-36 of the review): the volume along the face has
+  several peaks, kinks where a side of the wedge passes a vertex or the measure that governs changes; the search
+  takes 13 centres, the wedges set at the vertices of the face, refines around the three best peaks and then the
+  best, and measures its largest candidates again as they are given (``_Exact``), taking the largest of those.
 
 Spec 012, decision 46 (the change of 2026-12-18): for the probabilistic analysis with «location dependent scaling»,
 :func:`place` gives, for each segment the largest wedge rests on, the largest wedge scaled to the limits that rests on
@@ -57,11 +60,29 @@ POWERS = {"trace_length": 1, "persistence": 1, "volume": 3, "weight": 3, "expose
 _CORE = {ScaleParameter.TRACE_LENGTH: "trace_length", ScaleParameter.PERSISTENCE: "persistence",
          ScaleParameter.VOLUME: "volume", ScaleParameter.WEIGHT: "weight", ScaleParameter.EXPOSED_AREA: "exposed_area",
          ScaleParameter.APEX_HEIGHT: "apex_height", ScaleParameter.EXTENT: "z_length"}
-#: decision 4: the centres of the search on a curved face (the first grid, and the new ones of each refinement,
-#: between the two neighbours of the best: the volume along the face is a saw, its peaks are kinks)
+#: decisions 4 and 31 (R01-36 of the review): the centres of the search on a curved face — the first grid, and the new
+#: ones of each refinement between the rays on each side of each of the best ``PEAKS`` peaks (the volume along the face
+#: is a saw, its peaks are kinks), ``REFINEMENTS`` times, then ``BEST_REFINEMENTS`` more around the best alone; with
+#: ``CORNERS``, also the wedges set at the vertices of the section inside the face (:class:`_Corners`)
 GRID = 13
 REFINE = 5
 REFINEMENTS = 3
+PEAKS = 3
+BEST_REFINEMENTS = 3
+CORNERS = True
+#: the guess of a line of :class:`_Corners` whose farthest wedge does not fit, in x = log(t / t_max), and the bracket
+#: about the guess of a homothety (a fraction of it)
+CORNER_GUESS = -0.7
+CORNER_BRACKET = 0.02
+#: the bracket of a new centre of a refinement about the factor of the rays on each side, in log s
+REFINE_GUESS = 0.02
+#: decision 31: the tolerance, in log s, of the wedges at the vertices and of the refinements (their volume to 0.3 %:
+#: the top of the bracket counts where they are compared); those chosen are found to :data:`FINAL_TOL` as given
+PEAK_TOL = 1e-3
+#: decision 31: the most wedges of the search measured again as given, from the largest, and how much larger than the
+#: best one given the next must be able to be (the top of its bracket) to be measured too (a fraction of its volume)
+VERIFY = 4
+VERIFY_TOL = 1e-3
 #: the tolerance of the factor, in log s, while searching and for the factor given
 SEARCH_TOL = 1e-5
 FINAL_TOL = 1e-10
@@ -386,15 +407,16 @@ class _Curved:
         return ratio.max(axis=1, initial=-np.inf)
 
     def solve(self, u: np.ndarray, low: np.ndarray, high: np.ndarray, f_high: np.ndarray, top_volume: np.ndarray,
-              tol: float, prune: bool = True, points=None):
+              tol: float, prune: bool = True, points=None, floor: float = 0.0):
         """For each centre (fractions ``u`` of the face), the largest s that fits, in log s, between ``low`` (a guess)
         and ``high`` (where it does not fit: F = ``f_high`` > 0, volume ``top_volume``): Illinois, with a bisection
         when the bracket does not halve in two steps, so that a measure with a jump still closes it. A wedge smaller
         than :data:`SMALLEST` of the largest is taken as gone. With ``prune``, a centre whose volume above the
-        bracket is already below the best volume found cannot be the one of largest volume: it is left (its volume
-        is that of the bottom of its bracket). Returns log s, its volume and measures, and the bracket above (log s,
-        F and volume). ``points(rows, x)``, when given, makes the wedges of another family of one parameter x, growing
-        with it (``local``, ``centres`` and ``s`` as :meth:`measures` takes them): ``u`` only counts its rows."""
+        bracket is already below the best volume found (of this batch, or ``floor``, the best of those before it)
+        cannot be the one of largest volume: it is left (its volume is that of the bottom of its bracket). Returns
+        log s, its volume and measures, and the bracket above (log s, F and volume). ``points(rows, x)``, when given,
+        makes the wedges of another family of one parameter x, growing with it (``local``, ``centres`` and ``s`` as
+        :meth:`measures` takes them): ``u`` only counts its rows."""
 
         n = len(u)
         if points is None:
@@ -427,8 +449,8 @@ class _Curved:
         width = high - low
         def still():
             out = ~gone & (high - low > tol) & (np.abs(f_low) > 1e-12)
-            if prune and n > 1:
-                out &= v_high >= volume.max() * (1.0 - TIE)
+            if prune and (n > 1 or floor > 0.0):
+                out &= v_high >= max(float(volume.max()), floor) * (1.0 - TIE)
             return out
         active = still()
         for count in range(MAX_STEPS):
@@ -461,6 +483,76 @@ class _Curved:
         return low, volume, values, high, f_high, v_high
 
 
+class _Corners:
+    """The wedges whose footprint ends at a vertex of the section inside the face of the largest wedge, a little into
+    the segment beyond (:data:`OVERLAP`), one with each end there: where the segments start and stop being touched, and
+    where the volume along the face has its peaks (kinks) — spec 010, decision 31 (R01-36 of the review) and spec 012,
+    decision 46. For an end at a point v of the face, its apex is on the line v − t d (d the side of the cone of that
+    end), and the wedges of the line are nested: the largest that fits is the largest t, a family of one parameter
+    x = log(t / t_max) for :meth:`_Curved.solve` (:meth:`points`); t is at most t_max, where the line leaves the cone of
+    the largest wedge."""
+
+    def __init__(self, search: _Curved, cone, apex) -> None:
+        self.search = search
+        self.p = np.asarray(apex, dtype=float)
+        face = search.face
+        # the side of the cone through the first point of the face (fraction 0), and the other one
+        first = face.points[0] - self.p
+        on_a = abs(float(cone.side_a[0] * first[1] - cone.side_a[1] * first[0])) <= 1e-9 * np.linalg.norm(first)
+        side_low, side_high = (cone.side_a, cone.side_b) if on_a else (cone.side_b, cone.side_a)
+        length = float(face.reach[-1])
+        ends, sides = [], []
+        for vertex in search.section:
+            at = _fraction_on(face, vertex)
+            if at is None or not 1e-9 < at < 1.0 - 1e-9:
+                continue
+            for offset, side in ((OVERLAP, side_high), (-OVERLAP, side_low)):
+                ends.append(face.at(np.array([at + offset]))[0])
+                sides.append(np.asarray(side, dtype=float))
+        self.ends, self.sides, self.t_max = np.zeros((0, 2)), np.zeros((0, 2)), np.zeros(0)
+        if not ends or length <= 0.0:
+            return
+        ends, sides = np.array(ends), np.array(sides)
+        basis = np.column_stack([cone.side_a, cone.side_b])
+        reach = np.array([np.linalg.solve(basis, v - self.p) for v in ends])  # v − p = α a + β b
+        use_a = np.all(np.isclose(sides, np.asarray(cone.side_a)[None, :]), axis=1)
+        t_max = np.where(use_a, reach[:, 0], reach[:, 1])
+        keep = t_max > 0.0
+        self.ends, self.sides, self.t_max = ends[keep], sides[keep], t_max[keep]
+
+    def __len__(self) -> int:
+        return len(self.t_max)
+
+    def points(self, rows, x):
+        """The wedges of the lines ``rows`` at ``x``, as :meth:`_Curved.measures` takes them."""
+
+        search = self.search
+        q = self.ends[rows] - (self.t_max[rows] * np.exp(x))[:, None] * self.sides[rows]
+        local = 2.0 * q - self.p  # the centre of a ray through q: q = c + ½ (p − c)
+        centres = np.array([lift(c, search.apex3, search.pyramid.normals, search.frame) for c in local])
+        return local, centres, np.full(len(rows), 0.5)
+
+    def apex(self, k: int, x: float) -> np.ndarray:
+        return self.ends[k] - self.t_max[k] * math.exp(x) * self.sides[k]
+
+    def ray(self, k: int, x: float) -> tuple[np.ndarray, float, float] | None:
+        """The wedge of line ``k`` at ``x`` as one of a ray: the centre c on the face where the ray from the apex p of
+        the largest wedge through its apex q meets the section, its factor s (q = c + s (p − c)) and the fraction of
+        the face of c; None when it is not one of a ray of the face."""
+
+        search = self.search
+        q = self.apex(k, x)
+        hit = perimeter._first_hit(search.section, self.p, q - self.p, perimeter.CONTACT_TOL * search.size)
+        if hit is None:
+            return None
+        centre = np.asarray(hit[2], dtype=float)
+        s = float(np.linalg.norm(q - centre) / np.linalg.norm(self.p - centre))
+        at = _fraction_on(search.face, centre)
+        if not 0.0 < s < 1.0 or at is None:
+            return None
+        return centre, s, at
+
+
 def _best(u: np.ndarray, volume: np.ndarray) -> int:
     """The centre of largest volume; on a tie (within :data:`TIE`), the nearest to the middle of the face."""
 
@@ -469,11 +561,84 @@ def _best(u: np.ndarray, volume: np.ndarray) -> int:
     return int(near[np.argmin(np.abs(u[near] - 0.5))])
 
 
+def _peaks(u: np.ndarray, volume: np.ndarray, count: int, settled: np.ndarray | None = None,
+           ray: np.ndarray | None = None) -> list[tuple[int, float, float]]:
+    """The ``count`` largest local peaks of the volume along the face: (index into ``u``, and the fractions of the face of
+    the rays on each side, between which it is refined). The profile is that of the rays (``ray``; all when None): each
+    the largest wedge of its ray. A peak is no smaller than the rays on each side and larger than one of them (both within
+    :data:`TIE`: in the middle of a flat stretch, where every place gives the same wedge, there is nothing to refine);
+    a wedge set at a vertex is a peak against the rays on each side, but it bounds no interval (it is the largest with
+    an end at that vertex, not the largest of its ray). With ``settled``, only a wedge whose factor was found is a peak
+    (one the search left, smaller than the best, has the volume of the bottom of its bracket). The largest first, on a
+    tie the nearest to the middle of the face."""
+
+    n = len(u)
+    ray = np.ones(n, dtype=bool) if ray is None else np.asarray(ray, dtype=bool)
+    rays = np.flatnonzero(ray)
+    rays = rays[np.argsort(u[rays], kind="stable")]
+    ru = u[rays]
+    found = []
+    for k in range(n):
+        if (settled is not None and not settled[k]) or not volume[k] > 0.0:
+            continue
+        if ray[k]:
+            r = int(np.flatnonzero(rays == k)[0])
+            sides = [j for j in (r - 1, r + 1) if 0 <= j < len(rays)]
+            left, right = ru[max(r - 1, 0)], ru[min(r + 1, len(rays) - 1)]
+        else:
+            r = int(np.searchsorted(ru, u[k], side="right"))
+            sides = [j for j in (r - 1, r) if 0 <= j < len(rays)]
+            left, right = ru[max(r - 1, 0)], ru[min(r, len(rays) - 1)]
+        near = [volume[rays[j]] for j in sides]
+        if all(volume[k] >= x * (1.0 - TIE) for x in near) and any(volume[k] > x * (1.0 + TIE) for x in near):
+            found.append((k, float(left), float(right)))
+    found.sort(key=lambda f: (-volume[f[0]], abs(u[f[0]] - 0.5)))
+    return found[:count]
+
+
+class _Known:
+    """The wedges found by the search of :func:`scale_perimeter`: per wedge its fraction ``u`` of the face, its
+    parameter (log s for a ray, x for a line of :class:`_Corners`: ``line`` its row, −1 for a ray), log s, volume,
+    measures, bracket above and whether its factor was found (``settled``: not left by the search for being small)."""
+
+    KEYS = ("x", "volume", "values", "high", "f_high", "v_high")
+
+    def __init__(self) -> None:
+        self.u = np.zeros(0)
+        self.line = np.zeros(0, dtype=int)
+        self.log_s = np.zeros(0)
+        self.settled = np.zeros(0, dtype=bool)
+        self.x = self.volume = self.high = self.f_high = self.v_high = np.zeros(0)
+        self.values = None
+
+    def add(self, u, line, log_s, found, settled) -> None:
+        self.u = np.concatenate([self.u, np.asarray(u, dtype=float)])
+        self.settled = np.concatenate([self.settled, np.asarray(settled, dtype=bool)])
+        self.line = np.concatenate([self.line, np.asarray(line, dtype=int)])
+        self.log_s = np.concatenate([self.log_s, np.asarray(log_s, dtype=float)])
+        for key, value in zip(self.KEYS, found):
+            old = getattr(self, key)
+            setattr(self, key, value if old is None else np.concatenate([old, value]))
+
+    def best_volume(self) -> float:
+        return float(self.volume.max()) if len(self.volume) else 0.0
+
+
+def _settled(search: _Curved, found, tol: float) -> np.ndarray:
+    """The rows of a :meth:`_Curved.solve` whose factor was found (to ``tol``, or exactly on the limit, or none):
+    not those it left for being smaller than the best."""
+
+    low, _, values, high, *_ = found
+    with np.errstate(invalid="ignore"):
+        exact = np.abs(search.excess(values)) <= 1e-12
+    return ~np.isfinite(low) | (high - low <= tol * (1.0 + 1e-9)) | exact
+
+
 def scale_perimeter(region: perimeter.Region, pyramid, cone, solid: Solid, frame, section,
                     candidates: list[Candidate], sizes: Sizes, unit_weight: float,
                     joint_numbers=(1, 2, 3)) -> Scaled | None:
-    """RF-6 to RF-8: a perimeter wedge scaled to its limits where its volume is largest (decision 4); None when
-    nothing limits it or it complies."""
+    """RF-6 to RF-8: a perimeter wedge scaled to its limits where its volume is largest (decisions 4 and 31); None
+    when nothing limits it or it complies."""
 
     if not candidates or not _exceeded(candidates, sizes):
         return None
@@ -491,55 +656,163 @@ def scale_perimeter(region: perimeter.Region, pyramid, cone, solid: Solid, frame
         search = _Curved(region, pyramid, solid, frame, section, candidates, unit_weight)
         exceed = [math.log(c.limit / sizes.of(c)) / c.power for c in candidates if sizes.of(c) > c.limit]
         top = max(math.log(sizes.of(c) / c.limit) for c in candidates if sizes.of(c) > 0.0)  # F of the largest wedge
-        u = np.linspace(0.0, 1.0, GRID)
+        start = min(exceed)
         largest = float(sizes.volume)
-        found = search.solve(u, np.full(GRID, min(exceed)), np.zeros(GRID), np.full(GRID, top), np.full(GRID, largest),
+        known = _Known()
+        u = np.linspace(0.0, 1.0, GRID)
+        found = search.solve(u, np.full(GRID, start), np.zeros(GRID), np.full(GRID, top), np.full(GRID, largest),
                              SEARCH_TOL)
-        keys = ("low", "volume", "values", "high", "f_high", "v_high")
-        known = {"u": u, **{key: value for key, value in zip(keys, found)}}
-        for _ in range(REFINEMENTS):
-            b = _best(known["u"], known["volume"])
-            order = np.argsort(known["u"])
-            ranked = int(np.flatnonzero(order == b)[0])
-            left = known["u"][order[max(ranked - 1, 0)]]
-            right = known["u"][order[min(ranked + 1, len(order) - 1)]]
-            new_u = np.linspace(left, right, REFINE + 2)[1:-1]
-            new_u = new_u[np.abs(new_u[:, None] - known["u"][None, :]).min(axis=1) > 1e-12]  # not twice
+        known.add(u, np.full(GRID, -1), found[0], found, _settled(search, found, SEARCH_TOL))
+        corners = _Corners(search, cone, region.apex) if CORNERS else None
+        if corners is not None and len(corners):  # decision 31: the wedges set at the vertices, where the kinks are
+            n = len(corners)
+            values, volume = search.measures(*corners.points(np.arange(n), np.zeros(n)))
+            f_top = search.excess(values)
+            # the bracket as in a homothety about the vertex (the wedges of a line are one near a flat face: the
+            # measure that governs grows as t to its power), measured a little above it in one batch, so that it starts
+            # narrow and a line whose wedges cannot pass the best is left at once
+            with np.errstate(divide="ignore", invalid="ignore"):
+                power = np.array([candidates[int(np.argmax(r))].power for r in values / search.limits[None, :]])
+                guess = np.where(np.isfinite(f_top), -f_top / power, CORNER_GUESS)
+            guess = np.clip(guess, math.log(SMALLEST), -SEARCH_TOL)
+            wide = f_top > 0.0
+            above = guess * (1.0 - CORNER_BRACKET)
+            f_above, v_above = f_top.copy(), volume.copy()
+            if wide.any():
+                rows = np.flatnonzero(wide)
+                v, v_above[rows] = search.measures(*corners.points(rows, above[rows]))
+                f_above[rows] = search.excess(v)
+            narrow = wide & (f_above > 0.0)
+            low = np.where(narrow, guess * (1.0 + CORNER_BRACKET), np.where(wide, above, 0.0))
+            high = np.where(narrow, above, 0.0)
+            found = search.solve(np.zeros(n), low, high, np.where(narrow, f_above, f_top),
+                                 np.where(narrow, v_above, volume), PEAK_TOL, points=corners.points,
+                                 floor=known.best_volume())
+            rows, at, log_s = [], [], []
+            for k in range(n):
+                # one left by the floor is smaller than the best and its bracket is open: its volume (the bottom of the
+                # bracket) and its place on the face would mislead the peaks
+                if not math.isfinite(found[0][k]) or found[3][k] - found[0][k] > PEAK_TOL:
+                    continue
+                ray = corners.ray(k, float(found[0][k]))
+                if ray is not None:
+                    rows.append(k)
+                    at.append(ray[2])
+                    log_s.append(math.log(ray[1]))
+            if rows:
+                rows = np.array(rows)
+                known.add(at, rows, log_s, tuple(value[rows] for value in found), np.ones(len(rows), dtype=bool))
+        for stage in range(REFINEMENTS + BEST_REFINEMENTS):
+            # new centres around each of the best peaks (decision 31: not only the first), then around the best alone;
+            # a wedge the search left counts with the top of its bracket (all that is known: it is below the best)
+            reach = np.where(known.settled, known.volume, np.maximum(known.volume, known.v_high))
+            new_u = []
+            for b, left, right in _peaks(known.u, reach, PEAKS if stage < REFINEMENTS else 1, ray=known.line < 0):
+                for x in np.linspace(left, right, REFINE + 2)[1:-1]:
+                    if np.abs(known.u - x).min() > 1e-12 and all(abs(x - y) > 1e-12 for y in new_u):  # not twice
+                        new_u.append(float(x))
             count = len(new_u)
             if not count:
                 break
-            start = known["low"][b] if math.isfinite(known["low"][b]) else min(exceed)
-            found = search.solve(new_u, np.full(count, start - 0.05), np.zeros(count), np.full(count, top),
-                                 np.full(count, largest), SEARCH_TOL)
-            known["u"] = np.concatenate([known["u"], new_u])
-            for key, value in zip(keys, found):
-                known[key] = np.concatenate([known[key], value])
-        b = _best(known["u"], known["volume"])
-        if not math.isfinite(known["low"][b]):
+            new_u = np.array(new_u)
+            # the guess, log s of the rays found on each side (linear in u), and the bracket a little above it,
+            # measured in one batch and raised step by step while it fits: it starts narrow, and a centre that cannot
+            # pass the best is left at once
+            rays = (known.line < 0) & known.settled & np.isfinite(known.x)
+            if rays.any():
+                order = np.argsort(known.u[rays])
+                guess = np.interp(new_u, known.u[rays][order], known.x[rays][order])
+            else:
+                guess = np.full(count, start)
+            local, centres = search.centres(new_u)
+            low = guess - REFINE_GUESS
+            high = np.minimum(guess + REFINE_GUESS, 0.0)
+            values, v_high = search.measures(local, centres, np.exp(high))
+            f_high = search.excess(values)
+            step = 2.0 * REFINE_GUESS
+            raise_ = (f_high <= 0.0) & (high < 0.0)
+            while raise_.any():
+                rows = np.flatnonzero(raise_)
+                low[rows] = high[rows]
+                high[rows] = np.minimum(high[rows] + step, 0.0)
+                values, v_high[rows] = search.measures(local[rows], centres[rows], np.exp(high[rows]))
+                f_high[rows] = search.excess(values)
+                step *= 2.0
+                raise_ = (f_high <= 0.0) & (high < 0.0)
+            found = search.solve(new_u, low, high, f_high, v_high, PEAK_TOL, floor=known.best_volume())
+            known.add(new_u, np.full(count, -1), found[0], found, _settled(search, found, PEAK_TOL))
+        # decision 31: the largest of the search, measured again on the wedge given (``_Exact``), whose measures
+        # may differ near a vertex or in a recess; the next ones while they may still be larger there (where the
+        # search measures too much, next to a vertex, so it does in the rest of that stretch of the first grid)
+        volume = known.volume.copy()
+        volume[~np.isfinite(known.x)] = 0.0
+        stretch = np.minimum((known.u * (GRID - 1)).astype(int), GRID - 2)
+        upper = np.maximum(volume, np.where(np.isfinite(known.v_high), known.v_high, volume))
+        chosen = None
+        checked = 0
+        for _ in range(4 * VERIFY):
+            if checked >= VERIFY or not (volume > 0.0).any():
+                break
+            b = _best(known.u, volume)
+            if chosen is not None and np.where(volume > 0.0, upper, 0.0).max() <= chosen[0] * (1.0 + VERIFY_TOL):
+                break  # none can pass the best given, even at the top of its bracket
+            searched = volume[b]
+            volume[b] = 0.0
+            found = _final(b, known, search, corners, region, pyramid, cone, frame, section, candidates,
+                           unit_weight, joint_numbers)
+            if found is None or not found[0] > 0.0:
+                # no wedge given there (in a recess, the search measures rock beyond it): neither where the search
+                # measures that same wedge
+                volume[np.abs(volume - searched) <= TIE * searched] = 0.0
+                continue
+            checked += 1
+            if found[0] < searched * (1.0 - VERIFY_TOL):
+                volume[stretch == stretch[b]] = 0.0  # the search measures too much here: so it does next to it
+            if chosen is None or found[0] > chosen[0] * (1.0 + TIE):
+                chosen = found
+        if chosen is None:
             return None  # no wedge is left anywhere
-        best_u = known["u"][b:b + 1]
-        position = float(best_u[0])
-        low, _, values, _, _, _ = search.solve(best_u, known["low"][b:b + 1], known["high"][b:b + 1],
-                                               known["f_high"][b:b + 1], known["v_high"][b:b + 1], FINAL_TOL,
-                                               prune=False)
-        s = float(math.exp(low[0]))
-        if not s < UNSCALED:
-            return None
-        ratio = values[0] / search.limits
-        which = int(np.argmax(ratio))  # the first of the largest: the order of the ties
-        parameter, joint = candidates[which].parameter, candidates[which].joint
-        local, _ = search.centres(best_u)
-        centre = local[0]
-        apex = centre + s * (search.apex2 - centre)
-        exact = _Exact(region, pyramid, cone, frame, section, candidates, unit_weight, centre, joint_numbers)
-        found = exact.refine(s)
-        if found is not None:  # a section with recesses: the wedge of its apex is smaller than the one searched
-            s, parameter, joint = found
-            apex = centre + s * (search.apex2 - centre)
+        _, scaled = chosen
+        return scaled
     scaled = perimeter.region_from_apex(section, cone, apex)
     if scaled is None:
         return None
     return Scaled(s, parameter, joint, region=scaled, position=position)
+
+
+def _final(b: int, known: _Known, search: _Curved, corners, region, pyramid, cone, frame, section, candidates,
+           unit_weight, joint_numbers) -> tuple[float, Scaled] | None:
+    """The wedge ``b`` of the search of :func:`scale_perimeter` as it is given, with its volume (m³): from the bottom
+    of its bracket (it fits as the search measures it), its factor is found to :data:`FINAL_TOL` on the wedge of its
+    apex (``_Exact``; decision 31: once, not first in the search and then again there); None when there is none."""
+
+    position = float(known.u[b])
+    line = int(known.line[b])
+    values = known.values[b:b + 1]
+    if line < 0:
+        s = float(math.exp(known.x[b]))
+        local, _ = search.centres(known.u[b:b + 1])
+        centre = local[0]
+    else:  # a wedge set at a vertex: the ray it is on
+        ray = corners.ray(line, float(known.x[b]))
+        if ray is None:
+            return None
+        centre, s, position = ray
+    if not s < UNSCALED:
+        return None
+    ratio = values[0] / search.limits
+    which = int(np.argmax(ratio))  # the first of the largest: the order of the ties
+    parameter, joint = candidates[which].parameter, candidates[which].joint
+    exact = _Exact(region, pyramid, cone, frame, section, candidates, unit_weight, centre, joint_numbers)
+    found = exact.refine(s)
+    if found is not None:  # a section with recesses: the wedge of its apex is smaller than the one searched
+        s, parameter, joint = found
+    where = perimeter.region_from_apex(section, cone, centre + s * (search.apex2 - centre))
+    if where is None:
+        return None
+    built = exact.built.get(s)
+    size = built[1] if built is not None else measures(perimeter_solid(where, pyramid, frame, joint_numbers), frame)
+    return float(np.nan_to_num(size.volume)), Scaled(s, parameter, joint, region=where, position=position)
 
 
 class _Exact:
@@ -587,7 +860,25 @@ class _Exact:
         if -1e-9 < f_low <= 0.0:
             return None
         low, high = math.log(s), 0.0
-        f_high, _ = self.excess(1.0)
+        f_high = math.nan
+        if math.isfinite(f_low):
+            # first a step to the limit as in a homothety, a little past it (spec 010, decision 31): the measures of
+            # the wedge given differ from those searched by little, so the bracket is narrow from the start
+            power = self.candidates[int(np.argmax(ratios))].power
+            trial = min(low - 1.02 * f_low / power, 0.0)
+            if trial < 0.0 and trial > math.log(SMALLEST):
+                f, r = self.excess(math.exp(trial))
+                if f_low > 0.0 and f <= 0.0:
+                    high, f_high, low, f_low, ratios = low, f_low, trial, f, r
+                elif f_low < 0.0 and f > 0.0:
+                    high, f_high = trial, f
+                elif f_low < 0.0 and f <= 0.0:
+                    low, f_low, ratios = trial, f, r
+                    if f > -1e-12:  # on its limit
+                        which = int(np.argmax(ratios))
+                        return math.exp(low), self.candidates[which].parameter, self.candidates[which].joint
+        if math.isnan(f_high):
+            f_high, _ = self.excess(1.0)
         if f_low > 0.0:  # a measure with a jump right there: below it
             high, f_high = low, f_low
             step = 1e-6
@@ -695,11 +986,6 @@ class _Placing:
         self.largest = float(sizes.volume)
         self.rays: dict[float, _Spot] = {}
         self.p = np.asarray(region.apex, dtype=float)
-        outline = np.asarray(region.outline, dtype=float)
-        # the side of the cone through the first point of the face (fraction 0), and the other one
-        first = outline[1] - self.p
-        on_a = abs(float(cone.side_a[0] * first[1] - cone.side_a[1] * first[0])) <= 1e-9 * np.linalg.norm(first)
-        self.side_low, self.side_high = (cone.side_a, cone.side_b) if on_a else (cone.side_b, cone.side_a)
 
     def _region(self, centre: np.ndarray, low: float) -> perimeter.Region | None:
         if not math.isfinite(low):
@@ -739,61 +1025,29 @@ class _Placing:
         return [self.rays[x] for x in sorted(self.rays)]
 
     def vertex_spots(self) -> list[_Spot]:
-        """The largest wedges whose footprint ends at each vertex of the section inside the face, a little into the
-        segment beyond (:data:`OVERLAP`), one with each end there: where the segments start and stop being touched,
-        and where the volume along the face has its peaks (kinks). For an end at a point v of the face, its apex is on
-        the line v − t d (d the side of the cone of that end), and the wedges of the line are nested: the largest
-        that fits is the largest t, solved to :data:`FINAL_TOL`; t is at most where the line leaves the cone of the
-        largest wedge. None is left for being small: a smaller one may be the least favourable (decision 46, 14)."""
+        """The largest wedges whose footprint ends at each vertex of the section inside the face (:class:`_Corners`),
+        solved to :data:`FINAL_TOL`. None is left for being small: a smaller one may be the least favourable
+        (decision 46, 14)."""
 
-        face = self.search.face
-        length = float(face.reach[-1])
-        ends, sides = [], []
-        for vertex in self.section:
-            at = _fraction_on(face, vertex)
-            if at is None or not 1e-9 < at < 1.0 - 1e-9:
-                continue
-            for offset, side in ((OVERLAP, self.side_high), (-OVERLAP, self.side_low)):
-                ends.append(face.at(np.array([at + offset]))[0])
-                sides.append(np.asarray(side, dtype=float))
-        if not ends or length <= 0.0:
+        search = self.search
+        corners = _Corners(search, self.cone, self.p)
+        n = len(corners)
+        if not n:
             return []
-        ends, sides = np.array(ends), np.array(sides)
-        basis = np.column_stack([self.cone.side_a, self.cone.side_b])
-        reach = np.array([np.linalg.solve(basis, v - self.p) for v in ends])  # v − p = α a + β b
-        use_a = np.all(np.isclose(sides, self.cone.side_a[None, :]), axis=1)
-        t_max = np.where(use_a, reach[:, 0], reach[:, 1])
-        keep = t_max > 0.0
-        ends, sides, t_max = ends[keep], sides[keep], t_max[keep]
-        if not len(ends):
-            return []
-        search, frame, normals, apex3 = self.search, self.frame, self.pyramid.normals, self.search.apex3
-
-        def points(rows, x):
-            q = ends[rows] - (t_max[rows] * np.exp(x))[:, None] * sides[rows]
-            local = 2.0 * q - self.p  # the centre of a ray through q: q = c + ½ (p − c)
-            centres = np.array([lift(c, apex3, normals, frame) for c in local])
-            return local, centres, np.full(len(rows), 0.5)
-
-        n = len(ends)
-        values, volume = search.measures(*points(np.arange(n), np.zeros(n)))
+        values, volume = search.measures(*corners.points(np.arange(n), np.zeros(n)))
         f_top = search.excess(values)
         fits = f_top <= 0.0
-        x, volume, values, *_ = search.solve(np.zeros(n), np.where(fits, 0.0, -0.7), np.zeros(n), f_top, volume,
-                                             FINAL_TOL, prune=False, points=points)
+        x, volume, values, *_ = search.solve(np.zeros(n), np.where(fits, 0.0, CORNER_GUESS), np.zeros(n), f_top,
+                                             volume, FINAL_TOL, prune=False, points=corners.points)
         out = []
         for k in range(n):
             if not math.isfinite(x[k]):
                 continue
-            q = ends[k] - t_max[k] * math.exp(x[k]) * sides[k]
-            hit = perimeter._first_hit(self.section, self.p, q - self.p, perimeter.CONTACT_TOL * search.size)
-            if hit is None:
+            found = corners.ray(k, float(x[k]))
+            if found is None:
                 continue
-            centre = np.asarray(hit[2], dtype=float)
-            s = float(np.linalg.norm(q - centre) / np.linalg.norm(self.p - centre))
-            at = _fraction_on(face, centre)
-            if not 0.0 < s < 1.0 or at is None:
-                continue
+            centre, s, at = found
+            q = corners.apex(k, float(x[k]))
             region = perimeter.region_from_apex(self.section, self.cone, q)
             if region is not None:
                 out.append(_Spot(at, centre, math.log(s), float(volume[k]), region, final=True,

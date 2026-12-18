@@ -1,8 +1,9 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 # Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
-"""Spec 010, non-functional requirement (decision 24 of the spec): the wedges of the quick-start tutorial scaled by
-the trace of J1 (its four perimeter wedges on curved or stepped faces and its two end wedges) are computed in less
-than 600 ms, and scaling the four wedges of the square tunnel of the theory manual (two on flat faces, two end ones,
+"""Spec 010, non-functional requirement (decision 24 of the spec; 600 ms until decision 31, R01-36 of the review, made
+the search of a wedge on a curved face find the largest): the wedges of the quick-start tutorial scaled by the trace
+of J1 (its four perimeter wedges on curved or stepped faces and its two end wedges) are computed in less than 1000
+ms, and scaling the four wedges of the square tunnel of the theory manual (two on flat faces, two end ones,
 homothetic) adds less than 10 ms each.
 
 Timing tests of the runner of OGR-CoreBlock, measured in a Python of their own as ``test_wedges_timing.py`` does: a
@@ -15,7 +16,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-TIMED = ("test_the_quick_start_tutorial_scaled_by_a_trace_takes_less_than_600_ms",
+TIMED = ("test_the_quick_start_tutorial_scaled_by_a_trace_takes_less_than_1000_ms",
          "test_a_homothetic_wedge_adds_less_than_10_ms")
 TESTS = Path(__file__).resolve().parent
 
@@ -60,9 +61,9 @@ def _seconds(case: str) -> float:
     return float(done.stdout.strip().splitlines()[-1])
 
 
-def test_the_quick_start_tutorial_scaled_by_a_trace_takes_less_than_600_ms():
+def test_the_quick_start_tutorial_scaled_by_a_trace_takes_less_than_1000_ms():
     seconds = _seconds("quick_start")
-    assert seconds < 0.6, f"the wedges took {seconds * 1000:.0f} ms"
+    assert seconds < 1.0, f"the wedges took {seconds * 1000:.0f} ms"
 
 
 def test_a_homothetic_wedge_adds_less_than_10_ms():

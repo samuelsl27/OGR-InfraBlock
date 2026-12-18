@@ -303,13 +303,15 @@ def test_decision46_a_segment_picks_its_sample_with_the_wedges_placed_on_it():
         window.do_compute()
         window.set_view("probability")
         mean_roof = next(w for w in window.wedges_result()[0]["wedges"] if w["number"] == 8)
-        window.choose_probability_segment(14)
-        assert window.picked is not None and window.picked["segment"] == 14
+        # segment 15, one the roof wedge of the deterministic analysis does not rest on (14 until decision 31 of spec
+        # 010 made that wedge the largest, which rests on 9 to 14)
+        window.choose_probability_segment(15)
+        assert window.picked is not None and window.picked["segment"] == 15
         roof = next(w for w in window.wedges_result()[0]["wedges"] if w["number"] == 8)
-        assert 14 in roof["segments"] and 14 not in mean_roof["segments"]
+        assert 15 in roof["segments"] and 15 not in mean_roof["segments"]
         window.pick_sample(window.picked["sample"])  # a chart: no segment, the wedges of the deterministic analysis
         roof = next(w for w in window.wedges_result()[0]["wedges"] if w["number"] == 8)
-        assert window.picked["segment"] is None and 14 not in roof["segments"]
+        assert window.picked["segment"] is None and 15 not in roof["segments"]
 
 
 def test_rf19_the_deterministic_model_of_the_sample_picked_opens_in_a_new_window():

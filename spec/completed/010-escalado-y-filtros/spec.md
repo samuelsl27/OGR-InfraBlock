@@ -7,6 +7,11 @@
 >
 > **Hecha (2026-12-09).** Validada con 754 tests en verde (`tasks.md`, «Validación»); la propietaria confirmó C-013
 > con la `v0.1.2`, dio por buenas las decisiones de la reevaluación (1 a 30) y las capturas, y la cerró.
+>
+> **Cambio del 2026-12-18** (tras cerrarla, a petición de la propietaria): defecto de la Revisión 01, del lado inseguro.
+> En una cara curva la cuña escalada podía quedarse por debajo de la mayor que cumple los límites (hasta un 18 % en
+> casos al azar), porque la búsqueda solo afinaba alrededor del mejor de sus 13 centros (R01-36; decisión 31, que cambia
+> la decisión 4 y el requisito de rendimiento). Tareas T11 a T16.
 
 ## Dependencias
 
@@ -177,7 +182,8 @@ se escala, con qué límite, con qué medidas y dónde queda la cuña en la exca
   de vértice 4,99724 m, longitud fuera del plano 15,7288 m (a 1e-5 relativo; la persistencia de J1, de una cuña de
   frente, a 1e-4: la 005, decisión 6).
 - Rendimiento: escalar todas las cuñas del Tutorial 01 por la traza de una junta y recalcular, en menos de
-  600 ms; una cuña en una cara plana o de frente añade menos de 10 ms (decisión 24).
+  1000 ms (600 hasta el cambio del 2026-12-18: decisión 31); una cuña en una cara plana o de frente añade menos de 10 ms
+  (decisión 24).
 - API: continuidad, límites y filtros son datos de la API (spec 015). Idiomas EN/ES.
 
 ## UX
@@ -393,6 +399,52 @@ revisión.]
     By»/«Escalada por», en el orden de la referencia (tras «Apex Angle»).
 30. **Lo que la cuña filtrada dice en la barra de estado**: «Filter: n wedges excluded» con la lista en su
     consejo; nada si ningún filtro está aplicado.
+
+## Decisiones del cambio del 2026-12-18 (R01-36 de la Revisión 01)
+
+31. **La mayor cuña escalada de una cara curva (R01-36; cambia la decisión 4 en su búsqueda).** La rejilla de 13 centros
+    y tres refinamientos alrededor del mejor no daba la mayor cuña: el volumen a lo largo de la cara tiene varios picos
+    (donde un lado de la cuña pasa un vértice, o cambia la medida que gobierna o el vértice extremo de la longitud z), y a
+    veces afinaba el que no era. En juntas y límites al azar sobre cuatro secciones, un 4,5 % de las cuñas quedaban más
+    de un 0,5 % por debajo de la misma búsqueda con 121 centros, la peor un 18 %; en el tutorial de inicio con 5 m de
+    longitud z, la de suelo daba 16,67 m³ donde caben 17,35 (el programa de referencia da 17,06, algo por debajo de su
+    límite: decisión 6). Menos volumen es menos peso y menos presión de sostenimiento: el lado inseguro.
+    - **La búsqueda.** Los 13 centros (1e-5 en log s); **las cuñas de los vértices**: en cada vértice de la sección
+      dentro de la cara, la mayor cuña con un extremo de su huella en él (su vértice en la recta v − t d, d el lado del
+      cono de ese extremo; las cuñas de esa recta están encajadas; las mismas de la decisión 46 de la 012); tres rondas
+      de 5 centros nuevos entre los rayos a cada lado de **los tres mejores picos** y tres más alrededor del mejor. Un
+      pico es un rayo, o una cuña de vértice, no menor que los rayos a cada lado y mayor que uno de ellos (una meseta no
+      tiene); una cuña de vértice no limita el intervalo (es la mayor con un extremo en ese vértice, no la mayor de su
+      rayo); un rayo que la búsqueda dejó por pequeño cuenta con la cima de su corchete. Las cuñas de los vértices y los
+      refinamientos van a 1e-3 en log s, con corchetes de partida cerca de la raíz (una homotecia alrededor del vértice;
+      el factor de los rayos a cada lado), y la poda contra la mejor ya hallada.
+    - **Sobre la cuña dada.** La búsqueda mide la cuña escalada por OGR-CoreBlock sobre las partes de la cuña mayor;
+      junto a un vértice mide a ratos de más, y en una sección con entrantes puede contar roca más allá de la abertura
+      (el punto 4 de la decisión 46 de la 012 lo anotaba). Por eso la cuña que se da es la mayor de sus candidatas **rehechas
+      como cuña dada** (`_Exact`, desde el fondo de su corchete a 1e-10): la mayor y las siguientes mientras la cima de su
+      corchete pueda pasar a la mejor dada en más de un 0,1 %, hasta 4; si una sale más de un 0,1 % menor que en la
+      búsqueda, se dejan las de su tramo de la rejilla, y si no se puede formar, las de su misma medida. `_Exact` empieza
+      con un paso al límite como en una homotecia. Junto a un salto de su medida (una cuña que pasa la esquina de un
+      escalón) la mayor que cumple puede quedar justo debajo del salto: se toma si es la mayor que se rehízo.
+    - **Validación.** El caso de 5 m de longitud z: 17,35 m³ en su límite (el programa de referencia, 17,06). Frente a
+      una búsqueda densa de 241 centros rehecha como cuña dada, varios casos del tutorial de inicio y del de escalado a
+      0,5 % o mejor (`test_scaling_largest.py`). En la carpeta de la revisión, 200 casos al azar por sección en cuatro
+      secciones contra la mayor de dos búsquedas con 121 centros (la de antes y la nueva): las cuñas más de un 0,5 % por
+      debajo pasan de un 3,7–9,8 % a un 0,4–2,1 % según la sección (las que quedan, picos estrechos que no son de vértice
+      y que solo una rejilla densa ve: con 121 centros, del 0 al 0,4 %, a ~2,5 veces el tiempo de antes). Las cifras y
+      los casos, con el R01-36 en la carpeta de la revisión.
+    - **Anomalía de la búsqueda de antes (regla 6).** En uno de esos casos (suelo escalonado del tutorial de inicio), la
+      de antes, con 13 o con 121 centros, dejaba la cuña de suelo **sin escalar** (44 m³) aunque pasaba sus límites: su
+      cuña escalada salía degenerada. Ahora da una que cumple (0,22 m³; la búsqueda densa sobre cuñas dadas, 0,25: la
+      medida de la búsqueda en secciones con entrantes queda para otra spec).
+    - **Tiempo** (cambia el requisito de rendimiento: 600 → 1000 ms). Más o menos el doble con cuñas escaladas en caras
+      curvas (+86 a +92 % en tres secciones; +156 % en una de 85 vértices, por sus muchas cuñas de vértice; el tutorial
+      de inicio escalado por una traza, de ~450 a ~800 ms con la máquina cargada; en el probabilístico y la orientación,
+      cada muestra con escalado, en la misma proporción). Se prefiere la precisión: la cuña corta queda del lado inseguro. Cada etapa va a
+      OGR-CoreBlock en un lote, así que lo baja la vectorización de `block` que pide R01-13 sin tocar esta búsqueda.
+    - **Resultados guardados antes**: la huella del modelo lleva la revisión de la búsqueda (`SCALE_SEARCH` 2) en lo que
+      puede escalar una cuña de perímetro (un límite marcado, una continuidad finita, la longitud del túnel); los de antes
+      salen desfasados. Un proyecto que no escala no cambia de huella.
 
 ## Dudas abiertas
 

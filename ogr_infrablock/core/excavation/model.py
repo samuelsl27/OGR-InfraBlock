@@ -50,6 +50,12 @@ def _item(path: str, index: int) -> str:
 # ------------------------------------------------------------ the values
 
 
+#: R01-36 of the first review (spec 010, decision 31): the revision of the search of a scaled perimeter wedge, in the
+#: fingerprint of every part that can make a perimeter wedge scale (a limit, a finite continuity, the length of the
+#: tunnel): results kept before it no longer belong to the model (spec 001, RF-12); a project nothing scales keeps
+#: its fingerprint
+SCALE_SEARCH = 2
+
 @dataclass(frozen=True)
 class AnalysisOptions:
     """RF-7, RF-14, RF-16, RF-23: ``standard`` is the design standard chosen; ``standards`` those of
@@ -323,6 +329,7 @@ class ExcavationPart:
                     seismic.update(trend=s.trend, plunge=s.plunge)
         return {"trend": value.trend, "plunge": value.plunge,
                 "length": value.length if value.length_on else None,
+                **({"scale_search": SCALE_SEARCH} if value.length_on else {}),
                 "unit_weight": {"rock": value.rock_unit_weight, "water": value.water_unit_weight},
                 "seismic": seismic,
                 "minimum_size": {"weight": m.weight, "apex_angle": m.apex_angle} if m.on else None}
