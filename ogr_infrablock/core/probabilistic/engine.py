@@ -6,9 +6,11 @@ The samples of the variables of the project are drawn with OGR-CoreBlock 010 (``
 Hypercube, the fixed seed or one from the clock, the correlation of c and φ). Each sample is a project with its values
 in its data (``variables.sample_project``), and its wedges are those of ``compute_wedges``, as the deterministic ones
 (decision 15). Of each, per segment of the section: the largest required pressure, apex height and weight and the least
-factor of safety of the valid perimeter wedges that rest on it (decision 21; a scaled wedge on the segments where it
-rests, or on those of the largest wedge without «location dependent scaling»: decision 20), NaN when none rests on it;
-and of each end wedge, its factor of safety, pressure, apex height and weight, NaN when it is not valid.
+factor of safety of the valid perimeter wedges that rest on it (decision 21), NaN when none rests on it; and of each end
+wedge, its factor of safety, pressure, apex height and weight, NaN when it is not valid. A scaled perimeter wedge counts,
+with «location dependent scaling», as the largest wedge of its code scaled to the limits that rests on each segment
+(decision 46, the change of 2026-12-18, which replaces decision 20: ``compute_wedges(positions=True)``); without it, the
+scaled wedge of the deterministic analysis counts on every segment of the largest wedge.
 
 With every combination (RF-11, decision 19), N // C samples of the variables are drawn and every combination computes
 all of them with its three joints; a sample carries its combination and its subsample.
@@ -72,17 +74,22 @@ def workers_for(workers: int | None):
 
 
 def _extract(wedge_set, count: int, location_scaling: bool) -> tuple[np.ndarray, np.ndarray]:
-    """Decisions 20, 21: the data of each segment (count × 4) and of each end wedge (2 × 4) of one sample."""
+    """Decisions 21, 46: the data of each segment (count × 4) and of each end wedge (2 × 4) of one sample. With
+    ``location_scaling``, a wedge with wedges placed on segments (``positions``) counts by them, each on the segments
+    where it is the largest (``placed_on``)."""
 
     segments = np.full((count, len(SEGMENT_DATA)), np.nan)
     ends = np.full((len(ENDS), len(END_DATA)), np.nan)
-    for wedge in wedge_set.wedges:
+    placed = {w.number for w in wedge_set.positions} if location_scaling else set()
+    rows = [(w, w.segments if location_scaling or not w.extent_segments else w.extent_segments)
+            for w in wedge_set.wedges if w.number not in placed]
+    rows += [(w, w.placed_on) for w in wedge_set.positions] if location_scaling else []
+    for wedge, on in rows:
         if not wedge.valid:
             continue
         if wedge.kind == "end":
             ends[ENDS.index(wedge.end)] = (wedge.fs, wedge.required_pressure, wedge.apex_height, wedge.weight)
             continue
-        on = wedge.segments if location_scaling or not wedge.extent_segments else wedge.extent_segments
         for segment in on:
             row = segments[segment - 1]
             if math.isfinite(wedge.required_pressure):
@@ -99,7 +106,7 @@ def compute_sample(project, columns, values, combination, count: int, location_s
     from ogr_infrablock.core.wedges.compute import compute_wedges
 
     try:
-        wedges = compute_wedges(sample_project(project, columns, values, combination))
+        wedges = compute_wedges(sample_project(project, columns, values, combination), positions=location_scaling)
     except Exception:  # noqa: BLE001  (a sample that cannot be computed counts as one without wedges: casos límite)
         return (np.full((count, len(SEGMENT_DATA)), np.nan), np.full((len(ENDS), len(END_DATA)), np.nan), True)
     segments, ends = _extract(wedges, count, location_scaling)

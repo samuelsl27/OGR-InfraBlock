@@ -108,6 +108,25 @@ Failed: 1**, dos veces. El fallo es `test_scaling_timing.py` (731 y 744 ms con u
 por otras sesiones (~100 procesos de Python); falla igual en `5d9aa71`, sin este cambio (748 ms), y el cambio no toca el
 escalado. Es el mismo test que la propietaria dio por bueno por la carga el 2026-12-13.
 
+## Cambio (2) del 2026-12-18 (decisión 46; R01-02 de la Revisión 01)
+
+- [x] **T32** `scaling.place`: los 30 centros, las rectas de los vértices, el afinado, la del determinista, las
+  candidatas medidas otra vez sobre la cuña dada; una cara plana de varios tramos — decisión 46 (1 a 5)
+  - Hecho cuando: `test_scaling_positions.py` da los 45 pesos de la referencia a ±1,5 % con los 30 centros y en continuo
+    iguales o mayores; una rejilla de 481 no halla nada mayor; toda colocada cumple sus límites y se apoya en su tramo.
+- [x] **T33** `compute_wedges(positions=True)`, `WedgeSet.positions`, `wedges_on_segment`; el determinista igual —
+  decisión 46 (6, 7)
+  - Hecho cuando: con una malla en el techo, la colocada en el tramo 14 cae (FS 0) y la del determinista no; sin
+    `positions`, los mismos datos campo a campo.
+- [x] **T34** El motor (`_extract`, `compute_sample`) y la huella — RF-12, decisión 46 (10)
+  - Hecho cuando: `test_probabilistic_engine.py` (RF-12 reescrito y la huella) en verde.
+- [x] **T35** `probabilistic_sample(segment)`, el tramo elegido en la ventana, la línea de la casilla y su español, el
+  catálogo — RF-12, RF-16, decisión 46 (8, 9)
+  - Hecho cuando: `test_api_probabilistic.py`, `test_probabilistic_window.py` y `test_i18n.py` en verde.
+- [x] **T36** Validación del cambio — decisión 46
+  - Hecho cuando: la suite entera pasa y los guiones de la revisión (variantes del tutorial de escalado, tutoriales de
+    sostenimiento probabilístico y de combinaciones avanzadas) dan lo que pide el R01-02.
+
 | Lo exigido (decisión 45) | Test o medida | Resultado |
 |---|---|---|
 | 1. Un hilo de BLAS, no en este proceso | `test_processes.py::test_rf1_the_threads_of_blas_are_limited_while_the_processes_are_created_and_given_back`, `::test_rf1_rf7_the_processes_see_one_thread_and_creating_one_never_waits_for_it`; guion de memoria de la revisión, 2000 muestras del Tutorial 07, 31 procesos: **3,6 GB, 0,12 GB por proceso** (antes 48,3 y 1,56), 12,2 y 12,4 s (antes 18,4 y 15,2) | ✓ |
@@ -210,3 +229,10 @@ corridas: en una, `test_scaling_timing.py` y `test_views_timing.py`; en la otra,
 `test_orientation_timing.py`. T28 solo cambia textos. Con la misma carga, `test_scaling_timing.py` falla igual en
 `07351ce`, sin T28 (894 y 955 ms, frente a 993 y 1009 ms con T28; el límite es 600 ms). Queda repetir la suite con la
 máquina libre. La propietaria los dio por buenos por la carga de la máquina (2026-12-13).
+
+Validación del cambio (2) (2026-12-18), con la `v0.1.14` fijada, sin `--dev-core`: suite entera **Passed 1117,
+Failed 3**, los tres de tiempos (`test_scaling_timing.py` ×2, `test_views_timing.py`) con ~100 procesos de Python de
+otras sesiones; en una corrida anterior con menos carga pasaron, y medidos uno tras otro el árbol de `a6fd20e` (sin el
+cambio) y el de ahora dan lo mismo (1110–1166 frente a 1078–1133 ms; 8,1–9,9 frente a 10,3–10,5 ms por cuña
+homotética): el determinista no hace nada nuevo sin `positions`. La tabla RF → evidencia, los guiones y lo hallado
+están con el R01-02 en la carpeta de la revisión.

@@ -255,19 +255,29 @@ def _sample_inputs(result: dict, job: int):
     return columns, row, combination
 
 
-def probabilistic_sample(workspace: Workspace, project_id: str, sample: int) -> dict:
+def probabilistic_sample(workspace: Workspace, project_id: str, sample: int, segment: int | None = None) -> dict:
     """RF-16, RF-18 (decision 25): the wedges of ``sample`` (from 0), computed again from its project as in the
-    calculation, with its input values and its combination."""
+    calculation, with its input values and its combination. ``segment`` (from 1; decision 46): with «location dependent
+    scaling», each scaled perimeter wedge is the largest of its code that rests on that segment, as the calculation
+    counted it there; left out, the wedges of the deterministic analysis."""
 
-    from ogr_infrablock.core.wedges.compute import compute_wedges
+    from ogr_infrablock.core.wedges.compute import compute_wedges, wedges_on_segment
 
     result = result_of(workspace, project_id)
     job = _sample_number(result, sample)
     columns, row, combination = _sample_inputs(result, job)
     project = workspace.get(project_id).project
-    wedges = compute_wedges(sample_project(project, columns, row, combination)).data()
+    count = int(result["segment_count"])
+    if segment is not None and (isinstance(segment, bool) or not isinstance(segment, (int, np.integer))
+                                or not 1 <= int(segment) <= count):
+        raise FieldError("probabilistic.no_segment", "segment", number=segment, count=count)
+    placed = segment is not None and bool(result.get("location_scaling"))
+    wedges = compute_wedges(sample_project(project, columns, row, combination), positions=placed)
+    if placed:
+        wedges = wedges_on_segment(wedges, int(segment))
     return {"project_id": project_id, "sample": job, "inputs": dict(zip(columns, row)),
-            "combination": list(combination), "wedges": wedges}
+            "combination": list(combination), "segment": None if segment is None else int(segment),
+            "wedges": wedges.data()}
 
 
 def probabilistic_model(workspace: Workspace, project_id: str, sample: int, compute: bool | None = None) -> dict:

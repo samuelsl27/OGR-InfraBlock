@@ -126,17 +126,19 @@ class ProbabilisticWindow:
 
     # -------------------------------------------------------- the sample picked (RF-16 to RF-19)
 
-    def pick_sample(self, sample: int | None) -> None:
-        """RF-16, RF-18: show the wedges of ``sample`` (from 0) in every view, or the mean wedges with None."""
+    def pick_sample(self, sample: int | None, segment: int | None = None) -> None:
+        """RF-16, RF-18: show the wedges of ``sample`` (from 0) in every view, or the mean wedges with None. Decision 46:
+        picked from a ``segment`` of the probability view, its scaled wedges are those placed on that segment."""
 
         result = self.probabilistic_result()
         if sample is None or result is None:
             self.picked = None
         else:
-            data = self.run("probabilistic_sample", sample=int(sample))
+            data = self.run("probabilistic_sample", sample=int(sample), segment=segment)
             if data is None:
                 return
-            self.picked = {"sample": int(sample), "data": data["wedges"], "inputs": data["inputs"], "result": result}
+            self.picked = {"sample": int(sample), "segment": segment, "data": data["wedges"], "inputs": data["inputs"],
+                           "result": result}
         self.refresh()
 
     def picked_wedges(self) -> dict | None:
@@ -159,7 +161,7 @@ class ProbabilisticWindow:
         if view is not None and state.segments:
             sample = view["segments"][state.segments[-1] - 1]["sample"]
         if sample is not None:
-            self.pick_sample(sample)
+            self.pick_sample(sample, state.segments[-1])
         else:
             self.refresh()
 

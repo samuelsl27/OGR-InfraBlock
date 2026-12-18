@@ -131,7 +131,11 @@ class Wedge:
     that is not scaled are its ``segments``).
 
     Spec 005, change of 2026-12-17 (decision 12): ``angle_limited``, the numbers of its joints of Barton-Bandis whose
-    angle the limit of :data:`BARTON_BANDIS_MAX_ANGLE` cut in the calculation that gives its data."""
+    angle the limit of :data:`BARTON_BANDIS_MAX_ANGLE` cut in the calculation that gives its data.
+
+    Spec 012, change of 2026-12-18 (decision 46): ``placed_on``, the segments where it is the largest scaled wedge of
+    its code that rests on them (only among the ``positions`` of a ``WedgeSet`` computed with them; not in
+    :meth:`data`)."""
 
     number: int
     kind: str
@@ -174,6 +178,7 @@ class Wedge:
     faces: tuple = ()
     extent_segments: tuple[int, ...] = ()
     angle_limited: tuple[int, ...] = ()
+    placed_on: tuple[int, ...] = ()
 
     @property
     def code_text(self) -> str:
@@ -214,7 +219,9 @@ class WedgeSet:
     (no section, parallel joints), the ``seismic`` force applied (RF-19: its design coefficient and its
     direction, None for the direction of sliding), the support of each segment (RF-20) and the critical
     wedges (RF-23). Spec 008: ``stress``, None without field stress, or whether it acts and with how many boundary
-    elements (RF-18)."""
+    elements (RF-18). Spec 012, decision 46: ``positions``, computed only when asked (``compute_wedges(positions=True)``),
+    the wedges of each scaled perimeter wedge placed on the segments where each is the largest (``placed_on``); not in
+    :meth:`data`."""
 
     combination: tuple[int, int, int]
     wedges: tuple[Wedge, ...] = ()
@@ -225,6 +232,7 @@ class WedgeSet:
     critical: dict = field(default_factory=lambda: {"min_fs": None, "max_pressure": None})
     stress: dict | None = None
     bolts: tuple[dict, ...] = ()
+    positions: tuple[Wedge, ...] = ()
 
     def wedge(self, number: int) -> Wedge | None:
         return next((w for w in self.wedges if w.number == number), None)
@@ -267,6 +275,8 @@ class _Shape:
     scale_factor: float = 1.0  # spec 010, RF-8
     scaled_by: dict | None = None
     extent_segments: tuple[int, ...] = ()  # spec 012, RF-12: the segments of the largest wedge
+    placed_on: tuple[int, ...] = ()  # spec 012, decision 46: the segments where it is the largest scaled wedge
+    extra: bool = False  # spec 012, decision 46: a wedge placed on segments, besides those of the deterministic analysis
 
 
 def _cut_by(size) -> tuple[str, ...]:
@@ -307,11 +317,12 @@ def _sizes(size, apex_height: float, unit_weight: float, z_length: float) -> sca
                          float(size.volume) * unit_weight, float(size.exposed_area), float(apex_height), float(z_length))
 
 
-def _perimeter_shapes(section, frame, normals, numbers, cuts=(), context=None) -> tuple[list[_Shape],
-                                                                                       list[tuple[str, Said]],
-                                                                                       list[Said]]:
+def _perimeter_shapes(section, frame, normals, numbers, cuts=(), context=None,
+                      placed=None) -> tuple[list[_Shape], list[tuple[str, Said]], list[Said]]:
     """The perimeter wedges, scaled to the limits of ``context`` (spec 010, a ``scaling.ScaleContext``) and then cut
-    by ``cuts`` (spec 006)."""
+    by ``cuts`` (spec 006). Spec 012, decision 46: with a list ``placed``, the largest scaled wedge of each code on each
+    segment (``scaling.place``) is added to it, cut as the wedge of the deterministic analysis, with the segments it is
+    the largest on that it still rests on (``placed_on``); that one, where it is the largest, has them too."""
 
     shapes, not_formed, notes = [], [], []
     for code in range(8):
@@ -332,6 +343,7 @@ def _perimeter_shapes(section, frame, normals, numbers, cuts=(), context=None) -
         factor, by = 1.0, None
         extent = tuple(where.segments)  # spec 012, RF-12: before it is scaled
         candidates = context.candidates(code + 1, "perimeter") if context is not None else []
+        places = ()
         if candidates and size.code == int(Code.OK):
             sizes = _sizes(size, perimeter.apex_height(section, where.apex), context.unit_weight, size.z_length)
             scaled = scaling.scale_perimeter(where, shape, cone, solid, frame, section, candidates, sizes,
@@ -340,21 +352,46 @@ def _perimeter_shapes(section, frame, normals, numbers, cuts=(), context=None) -
                 scaled_solid = perimeter_solid(scaled.region, shape, frame, numbers)
                 scaled_size = measures(scaled_solid, frame)
                 if scaled_size.code == int(Code.OK):
+                    if placed is not None:  # spec 012, decision 46
+                        places = scaling.place(where, shape, cone, solid, frame, section, candidates, sizes,
+                                               context.unit_weight, numbers, scaled)
                     where, factor, by = scaled.region, scaled.factor, scaled.scaled_by(numbers)
                     solid, size = scaled_solid, scaled_size
                 else:  # the block of the scaled wedge cannot be made: the largest one, and it is said
                     notes.append(say("wedge.scale_failed", number=code + 1))
-        centre = (float(size.centroid @ frame[0]), float(size.centroid @ frame[1])) if size.code == 0 else where.apex
-        height, segments, pieces, cut_by = perimeter.apex_height(section, where.apex), where.segments, (), ()
-        cut = _perimeter_cut(section, frame, numbers, code, shape, where, cuts)
-        if isinstance(cut, Said):
-            notes.append(cut)
-        elif cut is not None:
-            size, height, segments, pieces, cut_by, solid = cut
-        shapes.append(_Shape(code + 1, "perimeter", None, shape, size, height, (where.apex[0], where.apex[1], 0.0),
-                             where.outline, segments, centre, cut_by, pieces, solid=solid, scale_factor=factor,
-                             scaled_by=by, extent_segments=extent if factor != 1.0 else tuple(segments)))
+                    scaled = None
+        main = _placed_shape(section, frame, numbers, code, shape, where, solid, size, cuts, notes, factor, by, extent)
+        for place in places:
+            if place.scaled is scaled:
+                main = replace(main, placed_on=tuple(s for s in place.segments if s in main.segments))
+                continue
+            other_solid = perimeter_solid(place.scaled.region, shape, frame, numbers)
+            other_size = measures(other_solid, frame)
+            if other_size.code != int(Code.OK):
+                continue
+            other = _placed_shape(section, frame, numbers, code, shape, place.scaled.region, other_solid, other_size,
+                                  cuts, [], place.scaled.factor, place.scaled.scaled_by(numbers), extent)
+            on = tuple(s for s in place.segments if s in other.segments)
+            if on:
+                placed.append(replace(other, placed_on=on, extra=True))
+        shapes.append(main)
     return shapes, not_formed, notes
+
+
+def _placed_shape(section, frame, numbers, code, shape, where, solid, size, cuts, notes, factor, by, extent) -> _Shape:
+    """A perimeter wedge of ``code`` in ``where`` (its solid and measures given), cut by ``cuts`` (spec 006; what
+    cannot be cut is said in ``notes``)."""
+
+    centre = (float(size.centroid @ frame[0]), float(size.centroid @ frame[1])) if size.code == 0 else where.apex
+    height, segments, pieces, cut_by = perimeter.apex_height(section, where.apex), where.segments, (), ()
+    cut = _perimeter_cut(section, frame, numbers, code, shape, where, cuts)
+    if isinstance(cut, Said):
+        notes.append(cut)
+    elif cut is not None:
+        size, height, segments, pieces, cut_by, solid = cut
+    return _Shape(code + 1, "perimeter", None, shape, size, height, (where.apex[0], where.apex[1], 0.0), where.outline,
+                  segments, centre, cut_by, pieces, solid=solid, scale_factor=factor, scaled_by=by,
+                  extent_segments=extent if factor != 1.0 else tuple(segments))
 
 
 def _end_shapes(section, frame, normals, numbers, planes=None, context=None) -> tuple[list[_Shape], list[Said]]:
@@ -406,8 +443,10 @@ def _end_shapes(section, frame, normals, numbers, planes=None, context=None) -> 
 # ------------------------------------------------------------ the wedges of a project
 
 
-def compute_wedges(project) -> WedgeSet:
-    """RF-1 to RF-20, RF-23: the wedges of the combination of ``project``."""
+def compute_wedges(project, positions: bool = False) -> WedgeSet:
+    """RF-1 to RF-20, RF-23: the wedges of the combination of ``project``. Spec 012, decision 46: with ``positions``,
+    also the largest scaled wedge of each code on each segment (``WedgeSet.positions``), in the same batch as the others
+    (water, field stress, support, filters)."""
 
     joints_part = project.section("joints")
     combination = tuple(joints_part.combination)
@@ -425,7 +464,9 @@ def compute_wedges(project) -> WedgeSet:
     section = np.asarray(section_value.vertices, dtype=float)
     cuts, notes = truncation.active_cuts(project)
     context = scale_context(project)
-    shapes, not_formed, cut_notes = _perimeter_shapes(section, frame, joints.normals, joints.numbers, cuts, context)
+    placed: list[_Shape] | None = [] if positions else None
+    shapes, not_formed, cut_notes = _perimeter_shapes(section, frame, joints.normals, joints.numbers, cuts, context,
+                                                      placed)
     notes += cut_notes
     if options.end_wedges:
         end_shapes, end_notes = _end_shapes(section, frame, joints.normals, joints.numbers,
@@ -439,6 +480,8 @@ def compute_wedges(project) -> WedgeSet:
         direction = load["seismic_direction"]
         seismic = (float(load["seismic"]), None if direction is None else tuple(float(v) for v in direction))
     stress = stress_context(project)
+    count = len(shapes)
+    shapes = shapes + (placed or [])  # spec 012, decision 46: the placed ones in the same batch, after the others
     wedges, said, bolts = _equilibrium(project, shapes, joints, frame, trend, plunge, centre, stress)
     support = support_context(project)
     if support is not None:
@@ -450,10 +493,25 @@ def compute_wedges(project) -> WedgeSet:
                       for w, u, load in zip(wedges, unsupported, loads)]
     notes += said
     wedges = apply_filters(wedges, project.section("filter"), combination)  # spec 010, RF-14 (decision 26: last)
+    wedges, extra = wedges[:count], wedges[count:]
     notes += _stress_notes(stress, wedges)
     used = None if not stress.value.use else {"acts": stress.acts, "elements": stress.elements}
+    placed_wedges = tuple(w for w in wedges if w.placed_on) + tuple(extra)
     return WedgeSet(combination, tuple(wedges), tuple(not_formed), tuple(notes), seismic,
-                    _segments(wedges, len(section_value.vertices)), _critical(wedges), used, tuple(bolts))
+                    _segments(wedges, len(section_value.vertices)), _critical(wedges), used, tuple(bolts),
+                    tuple(sorted(placed_wedges, key=lambda w: (w.number, w.placed_on))))
+
+
+def wedges_on_segment(wedge_set: WedgeSet, segment: int) -> WedgeSet:
+    """Spec 012, decision 46 (RF-4 of the change): the wedges of ``wedge_set`` with each perimeter wedge that has one
+    placed on ``segment`` (its ``positions``) shown there; its data per segment and its critical wedges again."""
+
+    on = {w.number: w for w in wedge_set.positions if segment in w.placed_on}
+    if not on:
+        return wedge_set
+    wedges = [on.get(w.number, w) if w.kind == "perimeter" else w for w in wedge_set.wedges]
+    return replace(wedge_set, wedges=tuple(wedges), segments=_segments(wedges, len(wedge_set.segments)),
+                   critical=_critical(wedges))
 
 
 def scale_context(project) -> scaling.ScaleContext:
@@ -687,8 +745,8 @@ def _equilibrium(project, shapes: list[_Shape], joints, frame, trend, plunge, ce
             faces=face_data(shape.solid, shape.size, joints.numbers) if shape.solid is not None else (),
             extent_segments=shape.extent_segments,
             angle_limited=tuple(joints.numbers[k] for k in range(3) if eq.angle_limited[i, k]) if reason is None
-            else ()))
-        if reason is None and loads[i] is not None and loads[i].bolts is not None:
+            else (), placed_on=shape.placed_on))
+        if reason is None and loads[i] is not None and loads[i].bolts is not None and not shape.extra:
             moving = eq.direction[i] if moves else np.full(3, np.nan)
             bolts += bolt_data(shape.number, loads[i].bolts, moving)
     return wedges, said, bolts

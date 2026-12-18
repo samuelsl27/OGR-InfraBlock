@@ -169,6 +169,32 @@ def test_rf18_rf19_the_nearest_sample_its_wedges_and_its_deterministic_model():
     call(workspace, "project_close", project_id=model["project_id"], discard=True)
 
 
+def test_decision46_the_wedges_of_a_sample_on_a_segment_are_those_placed_on_it():
+    """RF-4 of the change of 2026-12-18: with «location dependent scaling», the wedges of a sample picked on a segment
+    have each scaled wedge where the calculation counted it on that segment; the data of the segment are theirs."""
+
+    workspace, pid = _tutorial(samples=2)
+    props = call(workspace, "joints_get", project_id=pid)["joints"]["properties"]
+    props[0]["continuity"] = {"type": "persistence", "value": 6.0}
+    call(workspace, "joints_set", project_id=pid, properties=props)
+    call(workspace, "compute", project_id=pid, workers=1)
+    plain = call(workspace, "probabilistic_sample", project_id=pid, sample=0)
+    placed = call(workspace, "probabilistic_sample", project_id=pid, sample=0, segment=14)
+    assert plain["segment"] is None and placed["segment"] == 14
+    roof = {w["number"]: w for w in plain["wedges"]["wedges"]}[8]
+    shown = {w["number"]: w for w in placed["wedges"]["wedges"]}[8]
+    assert roof["scale_factor"] < 1.0 and 14 not in roof["segments"] and 14 in shown["segments"]
+    weight = call(workspace, "probabilistic_values", project_id=pid, datum="weight", segments=[14])["values"][0]
+    assert math.isclose(placed["wedges"]["segments"][13]["weight"], weight)
+    _refused(lambda: call(workspace, "probabilistic_sample", project_id=pid, sample=0, segment=18),
+             "probabilistic.no_segment", "segment")
+    # unticked, the segment shows the wedges of the deterministic analysis, as the calculation counted them
+    call(workspace, "probabilistic_set", project_id=pid, location_scaling=False)
+    call(workspace, "compute", project_id=pid, workers=1)
+    again = call(workspace, "probabilistic_sample", project_id=pid, sample=0, segment=14)
+    assert again["wedges"] == call(workspace, "probabilistic_sample", project_id=pid, sample=0)["wedges"]
+
+
 def test_rf24_the_samples_and_the_view_exported_to_csv_in_the_units_of_the_project():
     from _gui import folder
 

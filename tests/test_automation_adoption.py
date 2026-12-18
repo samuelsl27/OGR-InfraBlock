@@ -112,14 +112,37 @@ def test_decision47_rf25_the_tools_are_those_of_before_but_closed_world_and_four
     assert set(after) == set(before) and len(after) == 108
     retold = {"server_info", "job_get", "job_cancel", "job_list"}
     for name, tool in after.items():
-        assert tool["inputSchema"] == before[name]["inputSchema"], name
+        schema = _as_before(name, tool["inputSchema"], before[name]["inputSchema"])
+        assert schema == before[name]["inputSchema"], name
         # RF-25 (decision 45): every tool says it is of a closed world; nothing else of its hints changes
         assert tool["annotations"] == {**before[name]["annotations"], "openWorldHint": False}, name
         if name in retold:
             assert tool["description"] != before[name]["description"] and "RF-" not in tool["description"], name
+        elif name in LATER:
+            assert tool["description"] != before[name]["description"], name
         else:
             assert tool["description"] == before[name]["description"], name
     assert "files are written only inside it" in after["server_info"]["description"]
+
+
+#: the tools a later change of a spec altered on purpose after the adoption: spec 012, decision 46 (2026-12-18), the
+#: segment of «probabilistic_sample» and the text of «location_scaling» of «probabilistic_set»
+LATER = {"probabilistic_sample"}
+
+
+def _as_before(name: str, schema: dict, before: dict) -> dict:
+    """The schema of a tool without what a later change added on purpose (checked here), to compare with the one saved
+    at the adoption."""
+
+    properties = dict(schema["properties"])
+    if name == "probabilistic_sample":
+        added = properties.pop("segment")
+        assert added["anyOf"] == [{"type": "integer"}, {"type": "null"}] and added["default"] is None, added
+    if name == "probabilistic_set":
+        told = dict(properties["location_scaling"])
+        assert told.pop("description").startswith("Ticked, each segment takes the largest scaled wedge")
+        properties["location_scaling"] = {**told, "description": before["properties"]["location_scaling"]["description"]}
+    return {**schema, "properties": properties}
 
 
 # ------------------------------------------------------------ the window (RF-26, RF-27, decision 48)

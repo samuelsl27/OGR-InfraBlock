@@ -137,6 +137,24 @@ Tests: `test_processes.py` (memoria, hilos, tamaño de lo escrito al crear, los 
 `test_calculation_notice.py` (la línea del diálogo, en español, y la ventana principal que la oye),
 `test_parent_watch.py` (el hijo instala el vigilante lo primero), `test_i18n.py` (los mensajes y los motivos).
 
+## Cambio (2) del 2026-12-18 (decisión 46 de la spec; R01-02 de la Revisión 01)
+
+Sin cambio de formato. La API gana `segment` en `probabilistic_sample`. El plan completo, con sus alternativas
+descartadas, está con el R01-02 en la carpeta de la revisión (fuera del repositorio, porque nombra el programa de
+referencia); aquí, lo que queda en el código.
+
+| Decisión | Alternativa descartada y por qué | RF |
+|---|---|---|
+| **`scaling.place`** junto a `scale_perimeter` (`core/wedges/scaling.py`): `_Placing` con los 30 centros (rayos de `_Curved`, a 1e-3 en log s), las rectas de los vértices (una familia de un parámetro que `_Curved.solve` resuelve con su `points`), un afinado y la del determinista (`Scaled.position`); las candidatas, medidas otra vez con `_Exact`; `_place_flat` para una cara plana | Meterlo en `scale_perimeter`: el determinista pagaría la búsqueda | RF-12 |
+| **`compute_wedges(positions=True)`**: `_perimeter_shapes(placed=...)` añade las colocadas (`_Shape.placed_on`, `extra`), recortadas como la del determinista; un solo `_equilibrium` para todas; `WedgeSet.positions`, `Wedge.placed_on`; `wedges_on_segment` | Un cálculo aparte para el probabilístico: duplicaría agua, tensiones, sostenimiento y filtros | RF-12 |
+| **El motor**: `compute_sample` pide las colocadas con la casilla; `_extract` cuenta, de una cuña con colocadas, cada una en sus `placed_on` | Pedirlas siempre: el coste sin la casilla | RF-12, RF-13 |
+| **`probabilistic_sample(segment)`** y `pick_sample(sample, segment)` en la ventana; la línea bajo la casilla en «Sampling»; `analysis.PLACEMENT` en la huella con la casilla | Guardar el tramo en el estado de la API: dejaría de ser de solo lectura | RF-12, RF-16 |
+
+Tests: `test_scaling_positions.py` (los 45 pesos de la referencia con 30 centros a ±1,5 % y en continuo iguales o
+mayores, una rejilla de 481 centros que no halla nada mayor, los límites, una cara plana de tres tramos, el determinista
+igual, los bulones de cada colocada, `wedges_on_segment`), `test_probabilistic_engine.py` (RF-12 reescrito, la huella),
+`test_api_probabilistic.py` y `test_probabilistic_window.py` (el tramo elegido; la línea del diálogo).
+
 ## Riesgos
 
 - **Tiempo de cálculo**: ~150 ms por muestra del Tutorial 07; con varios procesos, 1000 muestras en ~20 s aquí, más en

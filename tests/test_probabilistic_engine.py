@@ -71,21 +71,52 @@ def test_rnf_with_only_phi_random_each_factor_of_safety_scales_with_its_tangent(
     assert result["failed"] == [False] * 40 and result["design_fs"] == 1.0
 
 
-def test_rf12_a_scaled_wedge_counts_where_it_rests_or_on_the_whole_largest_wedge():
+def test_rf12_a_scaled_wedge_counts_as_the_largest_on_each_segment_or_on_the_whole_largest_wedge():
+    """Decision 46 (the change of 2026-12-18, which replaces decision 20): with the box, each segment of a scaled wedge
+    takes the largest wedge of its code scaled to the limits that rests on it; without it, the scaled wedge of the
+    deterministic analysis counts on every segment of the largest wedge."""
+
     from ogr_infrablock.core.joints.model import Continuity
 
     project = quick_start()
     joints = project.section("joints")
     props = tuple(replace(p, continuity=Continuity("persistence", 6.0)) for p in joints.properties)
-    wedges = compute_wedges(project.with_section("joints", replace(joints, properties=props)))
+    project = project.with_section("joints", replace(joints, properties=props))
+    wedges = compute_wedges(project, positions=True)
     roof = wedges.wedge(8)
     assert roof.scale_factor < 1.0 and roof.segments == (7, 8, 9, 10, 11, 12)
     assert roof.extent_segments == (5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15)
+    placed = {s: w for w in wedges.positions if w.number == 8 for s in w.placed_on}
+    assert set(placed) == set(roof.extent_segments)
     located, _ = _extract(wedges, 17, True)
     anywhere, _ = _extract(wedges, 17, False)
-    assert np.isnan(located[13, 1]) and anywhere[13, 1] == roof.apex_height  # segment 14: only without the box
-    assert located[8, 2] == anywhere[8, 2] == roof.weight
-    assert compute_wedges(project).wedge(8).extent_segments == compute_wedges(project).wedge(8).segments
+    # segment 14: before the change nothing rested on it with the box; now the largest roof wedge that does
+    assert 14 in placed[14].segments and placed[14].volume < roof.volume
+    assert located[13, 1] >= placed[14].apex_height and located[13, 2] >= placed[14].weight
+    assert anywhere[13, 1] == roof.apex_height and anywhere[13, 2] == roof.weight
+    # no segment of the scaled roof wedge is left without data with the box
+    assert not np.isnan(located[4:15, 2]).any()
+    # without the positions (the deterministic analysis), the box counts the wedges where they rest
+    plain, _ = _extract(compute_wedges(project), 17, True)
+    assert np.isnan(plain[13, 1])
+    unscaled = quick_start()
+    assert compute_wedges(unscaled).wedge(8).extent_segments == compute_wedges(unscaled).wedge(8).segments
+    assert compute_wedges(unscaled, positions=True).positions == ()
+
+
+def test_decision46_a_result_with_the_box_from_before_the_change_is_out_of_date():
+    from ogr_infrablock.core.probabilistic.analysis import fingerprint
+    from ogr_infrablock.core.project.fingerprint import _digest, model_fingerprint
+    from ogr_infrablock.core.project.sections import SECTIONS
+
+    def before(project) -> str:  # the fingerprint of decision 33, as it was
+        parts = {key: SECTIONS[key].write(project.section(key)) for key in ("joints", "probabilistic")}
+        return _digest({"model": model_fingerprint(project), **parts})
+
+    project = _phi_only(samples=4)
+    assert project.section("probabilistic").location_scaling and fingerprint(project) != before(project)
+    unticked = with_probabilistic(project, location_scaling=False)
+    assert fingerprint(unticked) == before(unticked)
 
 
 def test_rf3_a_random_seed_is_kept_in_the_result_and_said():

@@ -20,6 +20,12 @@
 > puede quedar parado para siempre cuando falta memoria; un hilo de BLAS por proceso, solo los procesos que caben en la
 > memoria, un proceso que falla devuelve su trabajo a los demás, y este proceso solo lo dice mientras calcula
 > (decisión 45; tareas T30 y T31). Lo mismo en el barrido de la spec 013 (su decisión 38).
+>
+> **Cambio (2) del 2026-12-18** (R01-02 de la Revisión 01, a petición de la propietaria): con «escalado según la
+> posición», cada tramo toma la mayor cuña escalada de cada código que se apoya en él, buscada en continuo y con sus
+> bulones en esa posición, en lugar de contar la cuña solo donde su volumen es máximo, que dejaba casi sin cuñas los
+> demás tramos (del lado inseguro). Elegir un tramo enseña las cuñas colocadas sobre él; el diálogo explica la casilla;
+> los resultados guardados con la casilla quedan desfasados (decisión 46, que sustituye a la 20; tareas T32 a T36).
 
 ## Dependencias
 
@@ -179,8 +185,11 @@ rotura y el ajuste son de OGR-CoreBlock (spec 010), y las cuñas de cada muestra
   N ≥ C), calculará cada una con sus juntas y juntará los resultados; cada muestra lleva su combinación y su
   submuestra (decisión 19).
 - **RF-12** (opcional): DONDE el usuario marque «Location dependent scaling»/«Escalado según la posición» (marcado por
-  defecto), EL SISTEMA contará cada cuña escalada solo en los tramos donde se apoya en su posición (la de la 010); sin
-  marcar, en todos los tramos de la cuña sin escalar (decisión 20).
+  defecto), EL SISTEMA dará en cada tramo, de cada cuña escalada, los datos de la mayor cuña escalada a sus límites que
+  se apoya en ese tramo, buscada en continuo y nunca menor que la mayor de 30 posiciones a distancias iguales a lo largo
+  de la cara, con los bulones que la cruzan en esa posición; sin marcar, contará la cuña escalada en todos los tramos de
+  la cuña sin escalar. Al elegir un tramo, las vistas enseñarán las cuñas colocadas sobre él, y el diálogo explicará en
+  una frase qué hace la casilla marcada y sin marcar (decisión 46, cambio del 2026-12-18, que sustituye a la 20).
 
 **Resultados por tramo de perímetro**
 
@@ -454,6 +463,7 @@ revisión.]
     la cuña, como el determinista); sin ella, en todos los tramos de la cuña sin escalar (que la cuña guarda ahora como
     `extent_segments`). **[SIN FUENTE]** del algoritmo de la referencia, que no se publica. Por defecto marcada, como en la
     captura 033 y los Tutoriales 09 y 11 («Ensure the Advanced Location Dependent Scaling box is checked»).
+    **Sustituida por la decisión 46 (2026-12-18)** en lo que hace la casilla marcada; sin marcar, sigue igual.
 21. **El dato de un tramo en una muestra (RF-13, RF-14).** La presión necesaria, la profundidad y el peso máximos, y el FS
     mínimo, de las cuñas válidas de perímetro que se apoyan en él (la presión, de las que tienen una finita), como los
     datos por tramo de la 005 (`_segments`). Es lo que reproduce el Tutorial 07 (decisión 5). Los percentiles y las
@@ -630,6 +640,71 @@ revisión.]
     Descartado: seguir con `ProcessPoolExecutor` y un vigilante, porque un fallo de un proceso rompe el grupo entero y
     una creación parada deja cogido el cerrojo que también piden `shutdown` y el hilo de gestión del grupo (colgaría
     además la salida del programa). La API, el MCP y el formato `.ogrib` no cambian.
+
+## Decisiones del cambio (2) del 2026-12-18 (R01-02 de la Revisión 01)
+
+46. **La mayor cuña escalada de cada tramo** (`scaling.place`, `compute_wedges(positions=True)`; sustituye a la
+    decisión 20 con la casilla marcada). Con juntas de persistencia o traza limitada, la cuña escalada es más pequeña que
+    la pared y puede estar en cualquier sitio de ella; contarla solo donde su volumen es máximo dejaba los demás tramos
+    casi sin cuñas: en el tutorial de combinaciones avanzadas de la referencia, presión máxima en el hastial izquierdo 23
+    kPa frente a 75, y probabilidad de rotura del techo 0,27 a 0,75 frente a 1; en el de sostenimiento probabilístico,
+    presión máxima media por muestra un 20 % menor y un 1 % de muestras con una cuña suelta entre bulones frente a un 35 %.
+    Del lado inseguro. Lo que se exige:
+    1. **«Se apoya en el tramo»** como en el determinista (005, RF-20): la región de la cuña tiene un lado sobre él, por
+       corto que sea. Es la regla de la referencia, hallada por comparación en la revisión (30 centros a distancias
+       iguales, k/29, a lo largo de la cara de la cuña sin escalar; en cada uno la mayor cuña que cumple los límites;
+       cada tramo, la mayor de las que lo tocan, aunque sea por un extremo): predice 44 de 45 pesos por tramo de tres
+       variantes de su tutorial de escalado a menos del 1,1 % (`_reference.POSITION_PERSISTENCE_WEIGHTS`).
+    2. **La familia de cuñas**: las de centro c en la cara de la cuña mayor, cada una con el mayor factor que cumple los
+       límites (decisión 4 de la 010). Bastan: todo vértice q dentro de la cuña mayor está en un rayo de su vértice p a
+       un centro c; en un rayo las cuñas están encajadas (el cono en q = c + s (p − c) está dentro del de un s mayor) y
+       toda medida que se limita crece al encajar, así que la mayor que cumple y se apoya en un tramo es la mayor de su
+       rayo (teoría de bloques: la cuña como traslación del cono de juntas, Goodman y Shi 1985, cap. 8).
+    3. **La búsqueda en continuo**: los 30 centros k/29 (nunca menos que la mayor de ellos); las cuñas con un extremo de
+       la huella en cada vértice de la sección dentro de la cara (un poco dentro del tramo siguiente, 1e-7 de la cara),
+       cada una la mayor de una recta de vértices encajados (la recta del vértice por un lado del cono): ahí empieza o
+       deja de tocarse un tramo, y ahí tiene sus picos el volumen a lo largo de la cara; un afinado alrededor del mejor
+       centro de cada tramo; y la cuña del determinista. Con los 30 centros solos el tramo 4 de la variante de 3 m da
+       14,6 kN donde cabe una de 24,1 en el borde. Descartado: una rejilla densa fija (no contiene los 30 y puede quedar
+       por debajo) y bisecar cada cambio de tramo (≥ 10 pasos para llegar a lo que da la recta del vértice en uno).
+    4. **La medida de la búsqueda se queda corta a ratos** (hallado al implementar, regla 6): la persistencia que mide
+       `_Curved` (el bloque de OGR-CoreBlock con los semiespacios movidos sobre las partes convexas de la cuña mayor)
+       sale hasta un 0,3 % menor que la de la región dada en tramos enteros de posiciones, hasta que un extremo de la
+       huella pasa un vértice de la sección, y deja pasar cuñas que en la región dada superan su límite (en la variante
+       de 3 m, centro 0,275: 2,9987 frente a 3,0046 m con s = 0,5005; iguales desde s = 0,5010). Afecta también a la
+       búsqueda del determinista de la 010, que `_Exact` corrige al final. Por eso las candidatas de cada tramo se miden
+       otra vez sobre la cuña dada (`_Exact`), de la mayor a la menor por lo que pueden llegar a medir, hasta que
+       ninguna puede ser mayor; se queda la mayor que sigue apoyándose en el tramo. Dos a menos de 1e-4 de volumen son
+       iguales: se queda la de huella más centrada en el tramo.
+    5. **Una cara plana de varios tramos alineados**: todas las posiciones dan la misma cuña (homotecia sobre un punto de
+       una cara recta); cada tramo, la centrada en él sin salirse de la cara. De un tramo, la del determinista.
+    6. **El dato del tramo** (decisión 21): de cada código, su cuña colocada en el tramo; luego el máximo de presión,
+       profundidad y peso y el mínimo de FS entre los códigos. Las colocadas van en el mismo lote de equilibrio que las
+       demás (agua, tensiones in situ, sostenimiento con los bulones que las cruzan con el desfase de la muestra,
+       filtros) y se recortan con las superficies como la del determinista; cuentan en los tramos para los que se
+       eligieron en los que aún se apoyan. Los datos de bulones del resultado son los de las cuñas del determinista.
+    7. **El determinista no cambia**: `compute_wedges(project)` da lo mismo; las colocadas (`WedgeSet.positions`, con
+       `placed_on`) se piden con `positions=True` y no entran en `data()` (el formato `.ogrib` no cambia). Las cuñas de
+       frente no cambian (no tienen tramos). Sin la casilla, como hasta ahora.
+    8. **Elegir un tramo** (RF-16): `probabilistic_sample` admite `segment`; con la casilla, cada cuña escalada que tiene
+       una colocada en ese tramo se enseña allí (`wedges_on_segment`). La ventana le pasa el tramo elegido en la vista de
+       probabilidad; un doble clic en una gráfica no tiene tramo y enseña las del determinista.
+    9. **El diálogo** («Sampling»): bajo la casilla, una línea (y su *tooltip*): «Marcada, cada tramo toma la mayor cuña
+       escalada que puede apoyarse en él; sin marcar, cada cuña escalada cuenta en todos los tramos de la cuña sin
+       escalar.» Se quita «más conservador»: sin marcar es lo prudente solo sin bulones. El catálogo de la API, igual.
+    10. **Los resultados guardados antes** con la casilla quedan desfasados: la huella del probabilístico lleva la regla de
+        colocación (`analysis.PLACEMENT`) con la casilla marcada; sin ella no cambia.
+    11. **Tiempo** (R01-13, blanda): la búsqueda añade filas de `block` de OGR-CoreBlock; cada etapa va en una llamada. En
+        un proceso, de 1,0 a 1,7 s por muestra en el tutorial de sostenimiento probabilístico y de 1,4 a 2,3 s en el de
+        combinaciones avanzadas (equipo cargado por otras sesiones). Lo baja la vectorización de `block` que pide R01-13.
+    12. **La cuña del determinista** sigue saliendo de sus 13 centros (R01-36, blanda): si en un tramo esta búsqueda halla
+        una mayor, se queda con ella (es la mayor que se apoya en ese tramo).
+    13. **Validación** (en la carpeta de la revisión): con solo los 30 centros, el tutorial de sostenimiento
+        probabilístico de la referencia sale como ella (media de la presión máxima por muestra a 1,1 errores típicos y
+        un 35,0 % de muestras con FS 0 frente a un 35,4 %); en continuo, un 4,5 % más de presión media y un 31,9 % de FS
+        0, del lado seguro: halla cuñas mayores que los 30 centros no ven. El dato de un tramo es el de la mayor cuña por
+        volumen (RF-12): en un 14 % de las muestras de ese tutorial la presión máxima sale menor en continuo, porque la
+        cuña mayor del tramo está cruzada por bulones (anotado para la revisión de la propietaria).
 
 ## Dudas abiertas
 

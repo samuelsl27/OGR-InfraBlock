@@ -54,6 +54,10 @@ def test_rf1_rf2_rf3_the_type_and_the_pages_of_the_sampling_and_the_seed():
         assert not sampling.fields.isEnabled() and sampling.reason.text().startswith("The analysis is deterministic")
         assert sampling.method.currentData() == "latin_hypercube" and sampling.samples.value() == 10000
         assert sampling.location.isChecked() and not sampling.combinations.isChecked()
+        # decision 46 (RF-5 of the change): what the box does, ticked and unticked, read in the dialog
+        note = sampling.location_note
+        assert note.wordWrap() and note.text() == sampling.location.toolTip()
+        assert note.text().startswith("Ticked, each segment takes the largest scaled wedge")
         assert seed.fixed.isChecked() and seed.seed.value() == 10116
         analysis.types["probabilistic"].setCurrentIndex(1)
         assert sampling.fields.isEnabled() and seed.fields.isEnabled() and not sampling.reason.isVisible()
@@ -284,6 +288,28 @@ def test_rf16_rf17_a_segment_picks_its_critical_sample_and_show_mean_wedges_goes
         # Ctrl adds a segment to those chosen
         window.choose_probability_segment(10, add=True)
         assert window.probability_state.segments == [9, 10] or window.probability_state.segments == [10]
+
+
+def test_decision46_a_segment_picks_its_sample_with_the_wedges_placed_on_it():
+    """RF-4 of the change of 2026-12-18: the sample picked on a segment shows its scaled wedges placed on it."""
+
+    with program() as app:
+        window = _tutorial(app, samples=2, compute=False)
+        workspace, pid = app.workspace, window.project_id
+        props = call(workspace, "joints_get", project_id=pid)["joints"]["properties"]
+        props[0]["continuity"] = {"type": "persistence", "value": 6.0}
+        call(workspace, "joints_set", project_id=pid, properties=props, compute=False)
+        window.changed()
+        window.do_compute()
+        window.set_view("probability")
+        mean_roof = next(w for w in window.wedges_result()[0]["wedges"] if w["number"] == 8)
+        window.choose_probability_segment(14)
+        assert window.picked is not None and window.picked["segment"] == 14
+        roof = next(w for w in window.wedges_result()[0]["wedges"] if w["number"] == 8)
+        assert 14 in roof["segments"] and 14 not in mean_roof["segments"]
+        window.pick_sample(window.picked["sample"])  # a chart: no segment, the wedges of the deterministic analysis
+        roof = next(w for w in window.wedges_result()[0]["wedges"] if w["number"] == 8)
+        assert window.picked["segment"] is None and 14 not in roof["segments"]
 
 
 def test_rf19_the_deterministic_model_of_the_sample_picked_opens_in_a_new_window():

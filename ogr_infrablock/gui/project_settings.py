@@ -196,9 +196,15 @@ class SamplingPage(_ProbabilisticPage):
         form.addRow(tr("Number of samples"), self.samples)
         self.location = QCheckBox(tr("Location dependent scaling"))
         self.location.setObjectName("location_scaling")
-        self.location.setToolTip(tr("A scaled wedge counts only on the segments where it rests; unticked, on every "
-                                    "segment of the wedge before it was scaled (more conservative)"))
+        # R01-02 (spec 012, decision 46): what the box does, ticked and unticked, in a sentence read in the dialog
+        said = tr("Ticked, each segment takes the largest scaled wedge that can rest on it; unticked, every scaled wedge "
+                  "counts on all the segments of the wedge before it was scaled.")
+        self.location.setToolTip(said)
         form.addRow(self.location)
+        self.location_note = QLabel(said)
+        self.location_note.setObjectName("location_scaling_note")
+        self.location_note.setWordWrap(True)
+        form.addRow(self.location_note)
         self.combinations = QCheckBox(tr("Compute all joint combinations"))
         self.combinations.setObjectName("all_combinations")
         self.combinations.setToolTip(tr("The samples are shared among the combinations of three joints"))

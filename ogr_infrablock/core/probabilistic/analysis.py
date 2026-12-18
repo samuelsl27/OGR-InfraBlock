@@ -14,12 +14,18 @@ from ogr_infrablock.core.project.fingerprint import _digest, model_fingerprint
 from ogr_infrablock.core.project.sections import SECTIONS
 
 KEY = "probabilistic"
+#: decision 46 (the change of 2026-12-18): the rule that places the scaled wedges on the segments with «location
+#: dependent scaling»; a result computed with another rule is out of date
+PLACEMENT = 1
 
 
 def fingerprint(project) -> str:
-    """Decision 33: what the probabilistic result depends on besides the model's fingerprint."""
+    """Decision 33: what the probabilistic result depends on besides the model's fingerprint; with «location dependent
+    scaling», the rule that places the scaled wedges (decision 46)."""
 
     parts = {key: SECTIONS[key].write(project.section(key)) for key in ("joints", "probabilistic") if key in SECTIONS}
+    if project.section("probabilistic").location_scaling:
+        parts["placement"] = PLACEMENT
     return _digest({"model": model_fingerprint(project), **parts})
 
 

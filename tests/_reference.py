@@ -401,6 +401,18 @@ SCALING_TUTORIAL_GOVERNS = {3: {1: ("trace_length", 2), 4: ("trace_length", 3), 
 #: for a limit of 3, decision 6) is that of the floor wedge [1], a homothetic one; with it, its volume (m³), weight
 #: (MN) and apex height (m)
 SCALING_TUTORIAL_FLOOR = {"trace": 3.00994, "volume": 2.17879, "weight": 0.0588274, "apex_height": 1.86393}
+#: spec 012, decision 46 (the change of 2026-12-18): its scaling tutorial without its limits (no tunnel length, c 0,
+#: φ 30°, γ 27 kN/m³), the three joints of one persistence (3, 1.5 or 6 m), probabilistic with «location dependent
+#: scaling»: the weight (kN) of each segment in its probability view, the largest of the scaled wedges that rest on it
+#: (three variants of the review, computed in it on 2026-12-13 and read in its view)
+POSITION_PERSISTENCE_WEIGHTS = {
+    3.0: {1: 58.833, 2: 12.407, 3: 10.437, 4: 14.753, 5: 36.6, 6: 49.829, 7: 54.197, 8: 55.245, 9: 55.245,
+          10: 55.245, 11: 55.245, 12: 55.245, 13: 43.92, 14: 33.898, 15: 12.448},
+    1.5: {1: 7.221, 2: 1.556, 3: 1.248, 4: 0.717, 5: 2.754, 6: 5.717, 7: 6.666, 8: 7.314, 9: 7.588, 10: 7.588,
+          11: 7.588, 12: 6.422, 13: 4.677, 14: 3.506, 15: 1.554},
+    6.0: {1: 466.865, 2: 98.59, 3: 97.862, 4: 307.246, 5: 334.805, 6: 336.277, 7: 336.277, 8: 336.277, 9: 336.277,
+          10: 336.277, 11: 336.277, 12: 336.277, 13: 336.277, 14: 336.277, 15: 98.7},
+}
 #: the current values of its dialog in its quick-start tutorial (capture 084): the largest of every wedge (m, m³, MN,
 #: m²): traces and persistences of J1, J2, J3
 QUICK_START_CURRENT = {"trace": (16.9536, 17.237, 19.3129), "persistence": (14.2462, 17.237, 18.6909),
