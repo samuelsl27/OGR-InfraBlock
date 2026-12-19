@@ -77,6 +77,12 @@ verde. Una tarea cada vez (la propietaria pidió el 2026-12-11 seguir hasta comp
   - Hecho cuando: `test_report_print.py::test_decision39_the_title_of_a_section…` y
     `test_report_document.py::test_decision39_the_title_of_a_section…` en verde.
 
+### Cambio del 2026-12-19 (R01-17 de la Revisión 01)
+
+- [x] **T30** La fila «Barton-Bandis Angle» en la tabla de cuñas del informe — RF-4 (decisión 40)
+  - Hecho cuando: `test_report_content.py::test_decision40_the_table_of_the_wedges_says_…` en verde (en rojo antes),
+    en inglés y en español, y `test_rf8_every_word_of_the_report_has_its_spanish` en verde.
+
 ## Validación (2026-12-11)
 
 Dependencias duras comprobadas: I-005 e I-011 en `spec/completed/` y «Hecho» en el roadmap; nada de OGR-CoreBlock más
@@ -140,3 +146,5 @@ cabecera de la tabla como fila corriente, Qt la partía entre dos páginas o dej
 página en algunas de las longitudes probadas; con `<thead>` y el título con la tabla, en ninguna. T29: Qt dejaba el
 título de la sección solo al pie de una página, delante de una vista o de una tabla, en algunas longitudes; ahora en
 ninguna, y en el PDF del caso «Imágenes de las vistas» abre la página de su primera vista.
+
+Cambio del 2026-12-19 (T30; spec, decisión 40): `test_report_content.py::test_decision40_…` en rojo antes (la tabla acababa en «Failure Mode») y en verde después: en el Tutorial 01 con juntas rugosas de Barton-Bandis, «Limited to 70° on J1, J3» en [3], «Limited to 70° on J2, J3» en [10], «—» en [1]; en español, «Ángulo de Barton-Bandis» y «Limitado a 70° en J1, J3»; sin el tope (Tutorial 01), sin fila. Suite entera (en paralelo, sin `--dev-core`, con la `v0.1.14` fijada y 83 procesos de Python de otras sesiones): **Passed: 1128  Failed: 3**, los tres de tiempos y ajenos al cambio, que fallan igual en un árbol aparte con `9ce0afa` sin él (`test_scaling_timing.py`: el Tutorial 01 escalado por una traza, 2206–2271 ms con límite de 1000, y la cuña homotética, 10,0–13,9 ms con límite de 10; `test_views_timing.py`: 0,44–0,56 s con límite de 0,4). Conviene repetirlos con la máquina libre.

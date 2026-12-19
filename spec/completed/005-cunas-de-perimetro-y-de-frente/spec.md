@@ -20,6 +20,10 @@
 > **Cambio del 2026-12-18** (tras cerrarla, a petición de la propietaria): defecto crítico de la Revisión 01, del lado
 > inseguro. En una sección no convexa la cuña de frente podía salir mucho menor que la mayor que cabe, sin aviso (R01-01;
 > decisión 14). Tareas T21 a T25.
+>
+> **Cambio del 2026-12-19** (tras cerrarla, a petición de la propietaria): al cerrar R01-17 de la Revisión 01 se halla
+> que el tope de Barton-Bandis con las tensiones in situ no tenía test y que el informe no lo decía. Lo primero se
+> comprueba aquí (decisión 15, tareas T26 y T27); lo segundo es la decisión 40 de la spec 014.
 
 ## Dependencias
 
@@ -483,6 +487,24 @@ propietaria del 2026-12-08):
       numérica o por rejilla (no exacta: es lo que hace la referencia); el diagrama de Voronoi con la distancia del
       triángulo (Chew y Kedem 1993: exacto pero mucho más código); enumerar todas las ternas de contactos (exacto pero de
       orden K³; se queda como oráculo de los tests).
+
+## Decisión del cambio del 2026-12-19 (R01-17 de la Revisión 01, completada)
+
+15. **El tope de Barton-Bandis con las tensiones in situ, comprobado (decisión 12).** `stressed_equilibrium` (spec 008)
+    pasa el tope a la resistencia de cada triángulo y marca la junta si actúa en alguno, pero ningún test lo comprobaba:
+    quitar el argumento no ponía nada en rojo (regla 7). Sin cambio de código, dos tests en `test_barton_bandis_limit.py`:
+    - **Solución cerrada.** Con un tensor hidrostático p·I, σn = p en cada triángulo y la resistencia de cada junta es
+      S = p·A·tan(min(φr + JRC·log₁₀(JCS/p), 70°)) (Barton y Choubey 1977; Hoek 2007, cap. 4), J = S·cos θ. En la cuña de
+      techo del ejemplo de tensiones del manual con juntas rugosas (JRC 16, JCS 150 MPa, φr 32°): con p = 200 kPa
+      (78,0° sin limitar) tan 70°, las tres juntas marcadas, y un 42 % menos que con 78,0°; con p = 2000 kPa (62,0°),
+      tan 62,0° y ninguna marca. A 1e-9.
+    - **El tutorial de tensiones** con esas juntas: en cada cuña la resistencia de cada junta no pasa de N·tan 70° (sin
+      el tope, la J1 de [4] con solo las tensiones in situ resistiría 3,64 N); las que gobiernan con tensiones in situ
+      llevan las marcas de ese cálculo ([4] J1 y J2, [8] J1 y J3; sin tensiones in situ, [4] J1 y [8] ninguna), la que
+      no gobierna ([5]) las del cálculo sin ellas, y las de frente no cambian (RF-17 de la 008).
+    - **El núcleo no cambia su valor por defecto**: este programa pasa 70° (decisión 12). Contra el programa de
+      referencia, las doce variantes con Barton-Bandis de la Revisión 01 dan el FS a 1e-13 donde el tope actúa (`V02`,
+      `W32`) y las demás como antes.
 
 ## Dudas abiertas
 

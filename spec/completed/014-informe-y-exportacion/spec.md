@@ -10,6 +10,9 @@
 >
 > **Corrección del 2026-12-12** tras revisar la propietaria un PDF de un caso: el PDF y la impresión con las páginas
 > propias (decisión 39) y las tres claves de la decisión 37 resueltas como ella eligió (T25–T29).
+>
+> **Cambio del 2026-12-19** (R01-17 de la Revisión 01, a petición de la propietaria): la tabla de cuñas dice dónde
+> actuó el tope del ángulo de Barton-Bandis (decisión 40, T30).
 
 ## Dependencias
 
@@ -393,6 +396,17 @@ en la tabla), B11 (lo favorable marcado: RF-5), B12 (unidad en cada fila y colum
     página que ocupa la tabla, como hace el navegador al imprimir; la línea sobre una tabla (su título) pasa a la
     página siguiente con ella, como el título de una vista, y el título de una sección pasa con lo que encabeza
     («Imágenes de las vistas» quedaba solo al pie de una página; en el HTML, `page-break-after: avoid`).
+
+**Cambio del 2026-12-19 (R01-17 de la Revisión 01)**
+
+40. **El tope de Barton-Bandis en la tabla de cuñas (spec 005, decisión 12).** El panel de cuñas y la tabla de
+    información de cuñas dicen en qué juntas se limitó a 70° el ángulo de Barton-Bandis; el informe no lo decía, y una
+    cuña con juntas rugosas daba un FS fijado por el tope sin nota. La tabla de cuñas lleva ahora la fila «Barton-Bandis
+    Angle» («Limited to 70° on J1, J3»; «—» en las demás), después de «Truncated by» y solo cuando el tope actúa en alguna
+    cuña, como en la información de cuñas; mismas claves y mismo texto (`api/report/fields.py`,
+    `angle_limited_text`). Descartado: un campo nuevo de la lista de campos de la 005, que son números con unidad que se
+    eligen; esto es una nota, como el recorte. La hoja de cálculo y el CSV, que exportan campos, no cambian; el dato va
+    en los datos de cada cuña de la API (`angle_limited`).
 
 ## Dudas abiertas
 

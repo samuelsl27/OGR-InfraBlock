@@ -107,6 +107,14 @@ Cambio del 2026-12-17 (decisiones 12 y 13):
   - Hecho cuando: las cuñas del ejemplo de los túneles en menos de 400 ms; la suite entera pasa y «Validación» dice
     el cambio.
 
+Cambio del 2026-12-19 (decisión 15):
+
+- [x] **T26** El tope con las tensiones in situ: la solución cerrada del tensor hidrostático y el tutorial de tensiones
+  con juntas rugosas (`test_barton_bandis_limit.py`) — decisión 15
+  - Hecho cuando: los dos tests en verde y en rojo con el tope quitado de `stressed_equilibrium`.
+- [x] **T27** Validación del cambio — decisión 15
+  - Hecho cuando: la suite entera pasa y «Validación» dice el cambio.
+
 Todos los RF de la spec aparecen en alguna tarea salvo RF-6, que pasa a la spec 010 (decisión 1).
 Desviación del plan: el bloque de OGR-CoreBlock y sus medidas quedaron en `core/wedges/solid.py` (las
 comparten las cuñas de perímetro y de frente), anotado en el plan.
@@ -203,3 +211,5 @@ de `test_scaling_timing.py`, que fallan igual sin este cambio (`f13766c` en un �
 `test_mcp_server.py` se quedó parado 22 min en `test_rf8_rf10_rf3_…` (sin procesos hijos) y se terminó a mano; pasó en
 la primera y la tercera vuelta y en ocho corridas sueltas: anomalía avisada a la propietaria (regla 6), sin relación
 vista con este cambio.
+
+Cambio del 2026-12-19 (T26 y T27; spec, decisión 15): `test_barton_bandis_limit.py` da, con el tensor hidrostático, J = p·A·tan 70°·cos θ con p = 200 kPa (78,0° sin limitar; las tres juntas marcadas) y p·A·tan 62,0°·cos θ con 2000 kPa (sin marcas), a 1e-9; en el tutorial de tensiones con juntas rugosas, ninguna junta pasa de N·tan 70° y las marcas son las del cálculo que gobierna. Los dos, en rojo con el tope quitado de `stressed_equilibrium`. Suite entera (en paralelo, sin `--dev-core`, con la `v0.1.14` fijada y 83 procesos de Python de otras sesiones): **Passed: 1128  Failed: 3**, los tres de tiempos y ajenos al cambio, que fallan igual en un árbol aparte con `9ce0afa` sin él (`test_scaling_timing.py`: el Tutorial 01 escalado por una traza, 2206–2271 ms con límite de 1000, y la cuña homotética, 10,0–13,9 ms con límite de 10; `test_views_timing.py`: 0,44–0,56 s con límite de 0,4). Conviene repetirlos con la máquina libre.

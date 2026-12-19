@@ -441,3 +441,46 @@ def test_decision39_the_methods_of_efficiency_are_named_as_the_bolt_editor_of_og
     keys = ("cosine", "linear", "binary")
     assert {key: EFFICIENCY_TEXTS[key] for key in keys} == {
         key: efficiency_name(EfficiencyMethod[key.upper()]) for key in keys}
+
+
+# ------------------------------------------------------------ decision 40 (R01-17): the limit of Barton-Bandis
+
+
+def _rough_quick_start():
+    """The quick-start tutorial with every joint property of Barton-Bandis with the rough joints of the variant of
+    decision 12 of spec 005 (JRC 16, JCS 150 MPa, φr 32°): the limit of 70° acts on wedges [3], [6], [9] and [10]."""
+
+    project = quick_start()
+    joints = project.section("joints")
+    rough = tuple(replace(p, model="barton_bandis", parameters={**dict(p.parameters),
+                                                                   "barton_bandis": (16.0, 150000.0, 32.0)})
+                  for p in joints.properties)
+    return project.with_section("joints", replace(joints, properties=rough))
+
+
+def test_decision40_the_table_of_the_wedges_says_on_which_joints_the_angle_of_barton_bandis_was_limited():
+    from ogr_ui.i18n import package_translations
+
+    from ogr_infrablock.i18n import spanish
+
+    project = _rough_quick_start()
+    limited = {w["number"]: w["angle_limited"] for w in _wedges(project) if w["valid"]}
+    assert limited[3] == [1, 3] and limited[10] == [2, 3] and not limited[1], limited
+    table = _table(_report(project))
+    rows = {row[0]: row[1:] for row in table.rows}
+    labels = [row[0] for row in table.rows]
+    # a row of its own after the fields (and after «Truncated by», when there is one), like «Wedge Information»
+    assert labels[-1] == "Barton-Bandis Angle", labels
+    cells = dict(zip(table.header[1:], rows["Barton-Bandis Angle"]))
+    assert cells["Lower Right [3]"] == "Limited to 70° on J1, J3"
+    assert cells["Far End [10]"] == "Limited to 70° on J2, J3"
+    assert cells["Floor [1]"] == "—"
+    # in Spanish
+    words = {**package_translations("es"), **spanish()}
+    workspace, pid = _open(project)
+    table = next(b for b in build_report(workspace, pid, tr=lambda t: words.get(t, t)).heading("wedges").blocks
+                 if isinstance(b, Grid))
+    rows = {row[0]: row[1:] for row in table.rows}
+    assert "Limitado a 70° en J1, J3" in rows["Ángulo de Barton-Bandis"]
+    # without the limit acting (the quick-start tutorial, Mohr-Coulomb), no such row
+    assert "Barton-Bandis Angle" not in [row[0] for row in _table(_report(quick_start())).rows]

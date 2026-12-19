@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 # Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
-"""What the report says of a project (spec 014, RF-2 to RF-8; decisions 1, 2, 6 to 12, 25 to 27; plan, «El
+"""What the report says of a project (spec 014, RF-2 to RF-8; decisions 1, 2, 6 to 12, 25 to 27, 40; plan, «El
 contenido»).
 
 One builder per heading, in the order of :data:`~ogr_infrablock.core.report.model.HEADINGS`, each from the operations
@@ -626,6 +626,11 @@ def _wedges(c: _Context, fields_keys: Sequence[str]) -> tuple:
         truncated = [written.truncated_text(w, tr) for w in wedges]
         if any(truncated):
             rows.append((tr("Truncated by"),) + tuple(t or "—" for t in truncated))
+        # decision 40 (R01-17; spec 005, decision 12): the joints whose angle of Barton-Bandis the limit of 70° cut, a
+        # row of its own only when it cut some, as in «Wedge Information»
+        limited = [written.angle_limited_text(w, tr, cell=True) for w in wedges]
+        if any(limited):
+            rows.append((tr("Barton-Bandis Angle"),) + tuple(t or "—" for t in limited))
         blocks.append(Grid(header, tuple(rows), colours=colours, strong=strong))
         if strong:
             blocks.append(Note(tr("In bold, the wedges of the least factor of safety and of the largest required "
