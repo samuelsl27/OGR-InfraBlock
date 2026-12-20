@@ -304,8 +304,7 @@ def test_rf18_the_panel_and_the_information_say_which_wedge_the_water_raises():
     with program() as app:
         window = _window(app)
         _steep_roof(window, 50.0)
-        panel = window.wedges_panel.list
-        texts = {panel.item(i).data(256): panel.item(i).text() for i in range(panel.count())}
+        texts = {n: window.wedges_panel.row_text(i) for i, n in enumerate(window.wedges_panel.numbers())}
         assert "The water raises its factor of safety" in texts[8]
         data, _ = window.wedges_result()
         raised = {w["number"] for w in data["wedges"] if w["water_raises_fs"]}

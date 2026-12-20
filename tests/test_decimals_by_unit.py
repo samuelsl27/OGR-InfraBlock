@@ -39,10 +39,13 @@ def test_decision54_the_quick_start_tutorial_in_mpa_reads_the_same_pressure_ever
         # the status bar
         status = window.status_slot("wedges").text()
         assert f"Most pressure: Roof [8] {ROOF}" in status, status
-        # the panel of the wedges (its default fields carry the pressure and the weight)
-        lines = texts(window)
-        assert ROOF in lines[3] and NEAR in lines[4] and FAR in lines[5], lines
-        assert "1.05699 MN" in lines[3]
+        # the panel of the wedges (its default fields carry the pressure and the weight; spec 005, decision 18: the
+        # number in its cell, the unit in the header of its column)
+        panel = window.wedges_panel
+        assert panel.headers()[2:] == ["Weight\n(MN)", "Pressure\n(MPa)"], panel.headers()
+        cells = [panel.cell(i, "required_pressure") + " MPa" for i in (3, 4, 5)]
+        assert cells == [ROOF, NEAR, FAR], texts(window)
+        assert panel.cell(3, "weight") + " MN" == "1.05699 MN"
         # «Wedge Information»
         app.set_wedge_fields(list(FIELD_KEYS))
         window.actions_by_key["wedge_info"].trigger()

@@ -124,8 +124,19 @@ def _image(view) -> QImage:
 
 
 def _has_colour(image: QImage, colour: str) -> bool:
+    """Whether some pixel has the hue of ``colour``, a pure red, green or blue: the grid is drawn with antialiasing, so
+    a line between two pixels gives none of the exact colour (seen on 2026-12-20, R01-07: with the window at the
+    700 px asked for, no longer forced taller by the panel of the view, every line of the grid fell between pixels)."""
+
     wanted = QColor(colour)
-    return any(image.pixelColor(x, y) == wanted for x in range(0, image.width(), 2) for y in range(0, image.height(), 2))
+    channels = (wanted.red(), wanted.green(), wanted.blue())
+    main = channels.index(255)
+
+    def tinted(pixel: QColor) -> bool:
+        values = (pixel.red(), pixel.green(), pixel.blue())
+        return all(values[main] > values[k] + 60 for k in range(3) if k != main)
+
+    return any(tinted(image.pixelColor(x, y)) for x in range(0, image.width(), 2) for y in range(0, image.height(), 2))
 
 
 def test_the_automatic_grid_is_one_two_or_five_times_a_power_of_ten_and_a_given_one_is_kept():

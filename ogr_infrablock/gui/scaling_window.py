@@ -117,7 +117,7 @@ class ScalingWindow:
         item = self.wedges_panel.list.itemAt(at)
         if item is None:
             return
-        menu = self._menu_for(item.data(Qt.ItemDataRole.UserRole))
+        menu = self._menu_for(item.data(0, Qt.ItemDataRole.UserRole))
         if menu is not None:
             self.context_menu = menu
             menu.popup(self.wedges_panel.list.viewport().mapToGlobal(at))

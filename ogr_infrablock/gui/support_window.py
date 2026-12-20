@@ -113,8 +113,9 @@ class SupportWindow:
         data, _ = self.wedges_result()
         units = self.document.project.units
         selected = self.command.selection() if hasattr(self.command, "selection") else ()
+        drawn = getattr(self, "wedge_drawn", None) if self.view_mode == "perimeter" else None  # decision 57
         scene = build_scene(self.document.project, data, self.view_mode, self.end_shown, self.app.bolt_visibility(),
-                            self.only_pattern, selected, lambda v: unit_systems.write(v, "stress", units))
+                            self.only_pattern, selected, lambda v: unit_systems.write(v, "stress", units), drawn)
         if scene is not None:
             preview = getattr(self.command, "support_preview", None)
             scene.preview = preview() if preview is not None else None

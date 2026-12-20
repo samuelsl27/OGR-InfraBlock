@@ -77,10 +77,12 @@ def _crossing(data: dict | None) -> set:
 
 
 def build_scene(project, data: dict | None, mode: str, ends: tuple[str, ...] = ("near",), visibility: str = "crossing",
-                only_pattern: int | None = None, selected=(), write: Callable[[float], str] = str) -> Scene | None:
+                only_pattern: int | None = None, selected=(), write: Callable[[float], str] = str,
+                drawn: Callable[[dict], bool] | None = None) -> Scene | None:
     """The scene of ``mode`` (``perimeter`` or ``end``) for ``project`` and its result «wedges» ``data``; ``ends``
     the end wedges shown; ``only_pattern``, the pattern being edited with «Hide other patterns»; ``write`` writes a
-    pressure with its unit."""
+    pressure with its unit; ``drawn``, whether a perimeter wedge is drawn (decision 57 of spec 011, R01-07: the
+    «Wedge Visibility» of the 3D views; None, every one)."""
 
     section = project.section("section")
     if mode == "section" or section is None:
@@ -95,7 +97,7 @@ def build_scene(project, data: dict | None, mode: str, ends: tuple[str, ...] = (
     if mode == "perimeter":
         contour = layout.Contour(section.vertices)
         for wedge in wedges:
-            if wedge["kind"] == "perimeter" and (wedge["valid"] or _filtered(wedge)):
+            if wedge["kind"] == "perimeter" and (wedge["valid"] or _filtered(wedge)) and (drawn is None or drawn(wedge)):
                 outline, label = [tuple(p) for p in wedge["outline"]], tuple(wedge["apex"][:2])
                 scene.numbers[wedge["number"]] = wedge_number(wedge)
                 if wedge["valid"]:

@@ -149,4 +149,17 @@ ES: dict[str, str] = {
     "Barton-Bandis angle limited to {angle}° on {joints}": "Ángulo de Barton-Bandis limitado a {angle}° en {joints}",
     "Limited to {angle}° on {joints}": "Limitado a {angle}° en {joints}",
     "Barton-Bandis Angle": "Ángulo de Barton-Bandis",
+    # change of 2026-12-20 (decision 18): the panel as a table, and the codes without a wedge folded
+    "Its name and its number, in its colour": "Su nombre y su número, en su color",
+    "z-Length": "Longitud z",
+    "Resisting": "Resistente",
+    "Driving": "Motora",
+    "Scaling": "Escalado",
+    "1 code": "1 código",
+    "{count} codes": "{count} códigos",
+    "1 end": "1 frente",
+    "{count} ends": "{count} frentes",
+    "{first} and {second}": "{first} y {second}",
+    "{what} without a wedge": "{what} sin cuña",
+    "Show or hide why these codes and ends form no wedge": "Muestra u oculta por qué estos códigos y frentes no forman cuña",
 }

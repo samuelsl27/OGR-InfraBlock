@@ -301,8 +301,7 @@ def test_rf21_the_panel_and_the_wedge_information_say_what_truncates_each_wedge(
         window.run("end_planes_set", near=True, near_distance=0.5)
         window.changed()
         panel = window.wedges_panel
-        lines = {panel.list.item(i).data(Qt.ItemDataRole.UserRole): panel.list.item(i).text()
-                 for i in range(panel.list.count())}
+        lines = {n: panel.row_text(i) for i, n in enumerate(panel.numbers())}  # spec 005, decision 18
         assert "Truncated by the near end truncation plane" in lines[9]
         assert "Truncated" not in lines[10]
         window.actions_by_key["wedge_info"].trigger()

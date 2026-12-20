@@ -6,24 +6,33 @@ A dock on the right, between the panel of the axis and that of the wedges, whose
 views, «Wedge Visibility» (a drop-down and, for the wedges chosen, a box for each), «Bolt Visibility» (the visibility
 of the designers and a mode of failure), «Wedge Translation» (a slider from −100 % to 100 % of the diagonal of the
 wedges and a button that takes them back), «Contours» (what is drawn on the joint faces and the triangles), the linked
-cameras of «Multi Perspective» and what the measure gives; in the other views it says it has no options. It never edits
-the project: it changes what the window shows (``view_state``) through the window.
+cameras of «Multi Perspective» and what the measure gives; in the support designers, the wedges and the bolts they draw
+(decision 57, R01-07); in the other views it says it has no options. It never edits the project: it changes what the
+window shows (``view_state``) through the window.
+
+Decision 56 (R01-07): the panel is as tall as the page it shows, at its width, and no taller: its pages are in a zone
+that scrolls when the column is short, and the height of the column left goes to the list of the wedges.
 """
 
 from __future__ import annotations
 
-from PySide6.QtCore import Qt
+from PySide6.QtCore import Qt, QTimer
+from PySide6.QtGui import QResizeEvent
 from PySide6.QtWidgets import (
+    QApplication,
     QCheckBox,
     QComboBox,
     QDockWidget,
     QFormLayout,
+    QFrame,
     QGroupBox,
     QHBoxLayout,
     QLabel,
     QListWidget,
     QListWidgetItem,
     QPushButton,
+    QScrollArea,
+    QSizePolicy,
     QSlider,
     QStackedWidget,
     QVBoxLayout,
@@ -42,6 +51,12 @@ BOLT_TEXTS = {"crossing": "Bolts Crossing Wedges", "all": "All Bolts", "none": "
 #: RF-13: the modes of failure of a bolt that can be shown alone, as «Bolt Information» names them (spec 009)
 FAILURE_TEXTS = {None: "Any mode of failure", **{k: v for k, v in BOLT_FAILURES.items() if k != "none"}}
 #: RF-17 (decision 24): what the contours draw on the joint faces
+#: decision 57 (R01-07): which end wedges the end support designer shows, the commands of «View» (spec 009)
+END_TEXTS = {"near": "Near End Wedge", "far": "Far End Wedge", "both": "Both End Wedges"}
+#: the end wedges each choice shows (``end_shown`` of the window)
+END_CHOICES = {"near": ("near",), "far": ("far",), "both": ("near", "far")}
+#: the views whose panel shows the wedges and the bolts they draw (decision 57)
+DESIGNERS = ("perimeter", "end")
 CONTOUR_TEXTS = {"none": "No Contours", "normal_stress": "Normal Stress", "shear_stress": "Shear Stress",
                  "sigma1": "Sigma 1", "sigma3": "Sigma 3", "sigma_x": "Sigma X", "sigma_y": "Sigma Y",
                  "tau_xy": "Tau XY", "water": "Water Pressure"}
@@ -60,6 +75,7 @@ class ViewPanel(QDockWidget):
         self.none = QLabel(tr("This view has no options here: they are in its menu and in «View»"))
         self.none.setWordWrap(True)
         self.none.setAlignment(Qt.AlignmentFlag.AlignTop)
+        self.none.setContentsMargins(6, 4, 6, 4)  # the margins of the other pages (R01-07: seen once it is one line)
         self.pages.addWidget(self.none)
         self.options = QWidget()
         box = QVBoxLayout(self.options)
@@ -71,10 +87,16 @@ class ViewPanel(QDockWidget):
         self.wedges.setObjectName("wedge_visibility")
         for key in WEDGE_VISIBILITY:
             self.wedges.addItem(tr(WEDGE_VISIBILITY_TEXTS[key]), key)
+        # decision 57: the end support designer chooses its end wedges instead
+        self.ends = QComboBox()
+        self.ends.setObjectName("end_wedge_visibility")
+        for key, text in END_TEXTS.items():
+            self.ends.addItem(tr(text), key)
         self.chosen = QListWidget()
         self.chosen.setObjectName("chosen_wedges")
         self.chosen.setMaximumHeight(130)
         inside.addWidget(self.wedges)
+        inside.addWidget(self.ends)
         inside.addWidget(self.chosen)
         box.addWidget(self.wedges_group)
         # RF-13: the bolts shown
@@ -141,9 +163,20 @@ class ViewPanel(QDockWidget):
         self._build_probability(window)
         self._build_axis_plot(window)
         self._build_report(window)
-        self.setWidget(self.pages)
+        # decision 56: the pages in a zone that scrolls, as tall as the page shown at most
+        self.area = QScrollArea()
+        self.area.setObjectName("view_panel_area")
+        self.area.setWidgetResizable(True)
+        self.area.setFrameShape(QFrame.Shape.NoFrame)
+        self.area.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
+        self.area.setWidget(self.pages)
+        self.setWidget(self.area)
+        self.setSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Maximum)
+        #: the height asked for the page shown, at the width it had (decision 56)
+        self._asked: tuple | None = None
 
         self.wedges.activated.connect(lambda _i: window.set_wedge_visibility(self.wedges.currentData()))
+        self.ends.activated.connect(lambda _i: window.show_end_wedges(END_CHOICES[self.ends.currentData()]))
         self.chosen.itemChanged.connect(self._chosen_changed)
         self.bolts.activated.connect(lambda _i: window.app.set_bolt_visibility(self.bolts.currentData()))
         self.failure.activated.connect(lambda _i: window.set_bolt_failure(self.failure.currentData()))
@@ -384,10 +417,16 @@ class ViewPanel(QDockWidget):
     def show_view(self) -> None:
         """The options of the view the window shows, as they are (B6: what cannot be used says why)."""
 
+        key = self.window_.current_view
+        try:
+            self._show_page(key)
+        finally:
+            self._fit()
+
+    def _show_page(self, key: str) -> None:
         window = self.window_
         from ogr_infrablock.gui.views_window import VIEWS_3D
 
-        key = window.current_view
         if key == "probability":
             self.pages.setCurrentWidget(self.probability)
             self._show_probability()
@@ -400,31 +439,37 @@ class ViewPanel(QDockWidget):
             self.pages.setCurrentWidget(self.report)
             self.report_summary.setText(window.report_status())
             return
-        if key not in VIEWS_3D:
+        designer = key in DESIGNERS and getattr(window, "view_mode", "section") == key
+        if key not in VIEWS_3D and not designer:
             self.pages.setCurrentWidget(self.none)
             return
         self.pages.setCurrentWidget(self.options)
         state = window.view_state
         self._filling = True
         try:
+            # decision 57: in the designers, the wedges and the bolts they draw; the rest is of the 3D views
+            for part in (self.failure, self.translation_group, self.contours_group):
+                part.setVisible(not designer)
+            end = key == "end"
+            self.wedges_group.setTitle(tr("End Wedge Visibility") if end else tr("Wedge Visibility"))
+            self.wedges.setVisible(not end)
+            self.ends.setVisible(end)
+            shown = tuple(getattr(window, "end_shown", ("near",)))
+            choice = next((k for k, ends in END_CHOICES.items() if ends == shown), "near")
+            self.ends.setCurrentIndex(self.ends.findData(choice))
             self.wedges.setCurrentIndex(WEDGE_VISIBILITY.index(state.wedges))
-            several = key in ("wedges3d", "front_perspective")
+            several = key in ("wedges3d", "front_perspective", "perimeter", "end")
             self.wedges_group.setEnabled(several)
             self.wedges_group.setToolTip("" if several else tr("Each wedge has its own view here"))
-            scene = window.scene()
             self.chosen.clear()
-            for wedge in scene.wedges:
-                if not wedge.drawable:
-                    continue
-                from ogr_infrablock.gui.wedge_fields import wedge_title
-
-                item = QListWidgetItem(swatch(wedge_colour(wedge.number)), wedge_title(wedge.data))
-                item.setData(Qt.ItemDataRole.UserRole, wedge.number)
+            for number, title in ([] if end else window.visible_choices()):
+                item = QListWidgetItem(swatch(wedge_colour(number)), title)
+                item.setData(Qt.ItemDataRole.UserRole, number)
                 item.setFlags(item.flags() | Qt.ItemFlag.ItemIsUserCheckable)
-                item.setCheckState(Qt.CheckState.Checked if wedge.number in state.chosen else Qt.CheckState.Unchecked)
+                item.setCheckState(Qt.CheckState.Checked if number in state.chosen else Qt.CheckState.Unchecked)
                 self.chosen.addItem(item)
-            self.chosen.setEnabled(state.wedges == "chosen")
-            self.chosen.setToolTip("" if state.wedges == "chosen" else tr("Choose «Chosen Wedges» to tick them"))
+            # decision 56: the boxes only with «Chosen Wedges», which is what they are for
+            self.chosen.setVisible(state.wedges == "chosen" and not end)
             self.bolts.setCurrentIndex(list(BOLT_TEXTS).index(window.app.bolt_visibility()))
             self.failure.setCurrentIndex(list(FAILURE_TEXTS).index(state.bolt_failure))
             self.failure.setEnabled(window.app.bolt_visibility() != "none")
@@ -436,11 +481,16 @@ class ViewPanel(QDockWidget):
             self.mesh.blockSignals(True)
             self.mesh.setChecked(state.mesh)
             self.mesh.blockSignals(False)
-            self.mesh.setEnabled(state.contour != "none")
-            self.contour_options.setEnabled(state.contour != "none")
+            # decision 56 (R01-07): the triangles and the options of the contours only with some contour, as the
+            # boxes of «Chosen Wedges»: grey and in view they took the height of the list of the wedges
+            self.mesh.setVisible(state.contour != "none")
+            self.contour_options.setVisible(state.contour != "none")
             self.contour_note.setText(window.contour_note)
             self.contour_note.setVisible(bool(window.contour_note))
             self.linked.setVisible(key == "multi")
+            if designer:
+                self.measure.setVisible(False)
+                return
             self.linked.blockSignals(True)
             self.linked.setChecked(state.linked)
             self.linked.blockSignals(False)
@@ -448,6 +498,63 @@ class ViewPanel(QDockWidget):
             self.measure.setVisible(bool(self.measure.text()))
         finally:
             self._filling = False
+
+    # -------------------------------------------------------- the height of the panel (decision 56)
+
+    def _need(self) -> int:
+        """The height of the page shown at the width of the zone."""
+
+        page = self.pages.currentWidget()
+        width = max(60, self.area.viewport().width())
+        layout = page.layout()
+        if layout is None:
+            return page.heightForWidth(width) if page.hasHeightForWidth() else page.sizeHint().height()
+        need = layout.totalHeightForWidth(width) if layout.hasHeightForWidth() else layout.sizeHint().height()
+        return max(need, layout.minimumSize().height())
+
+    def _fit(self) -> None:
+        """The zone no taller than the page shown; when that changes, the window gives the panel its height from the
+        list of the wedges (``resizeDocks``), which keeps its least (the table's minimum)."""
+
+        page = self.pages.currentWidget()
+        for index in range(self.pages.count()):  # a stack measures every page: the others count for nothing
+            other = self.pages.widget(index)
+            policy = QSizePolicy.Policy.Preferred if other is page else QSizePolicy.Policy.Ignored
+            other.setSizePolicy(policy, policy)
+        self.pages.updateGeometry()
+        need = self._need()
+        frame = 2 * self.area.frameWidth()
+        # as wide as the widest page needs, as before the zone: the column does not change its width with the view,
+        # and a page is never cut at the side
+        widest = max(self.pages.widget(i).minimumSizeHint().width() for i in range(self.pages.count()))
+        self.area.setMinimumWidth(widest + self.area.verticalScrollBar().sizeHint().width() + frame)
+        self.area.setMaximumHeight(need + frame)
+        self.area.setMinimumHeight(min(need, 3 * self.fontMetrics().lineSpacing()) + frame)
+        asked = (page, need)
+        if asked == self._asked:
+            return
+        self._asked = asked
+        # once the new limits have reached the layout of the column (after this turn of the event loop): asked
+        # now, the column would still measure the panel by its old maximum and leave a gap
+        QTimer.singleShot(0, self._ask_height)
+
+    def _ask_height(self) -> None:
+        window = self.window_
+        if self._asked is None or not self.isVisible() or self.isFloating() or not window.isVisible():
+            return
+        # the new maximum of the zone, through the layout of the panel, before the column is asked
+        self.layout().invalidate()
+        self.layout().activate()
+        title = max(0, self.height() - self.area.height())
+        window.resizeDocks([self], [self.area.maximumHeight() + title], Qt.Orientation.Vertical)
+        window.layout().activate()
+        # the zone lays out its scroll bars again at the size it got (a bar shown while it was short stays otherwise)
+        QApplication.sendEvent(self.area, QResizeEvent(self.area.size(), self.area.size()))
+
+    def resizeEvent(self, event) -> None:  # noqa: N802 (Qt API)
+        super().resizeEvent(event)
+        if self.pages.currentWidget() is not None:
+            self._fit()
 
     def _chosen_changed(self, item) -> None:
         if self._filling:

@@ -47,6 +47,7 @@ from ogr_infrablock.gui.view_panel import FAILURE_TEXTS as PANEL_FAILURES
 from ogr_infrablock.gui.continuity_page import NOTES as CONTINUITY_NOTES
 from ogr_infrablock.gui.scale_dialog import BLOCK_ROWS, GROUP_TITLES
 from ogr_infrablock.gui.wedge_fields import SCALED_BY_TEXTS
+from ogr_infrablock.gui.wedges_panel import SHORT_TEXTS as PANEL_HEADERS
 from ogr_infrablock.core.stress.model import TYPE_TEXTS as STRESS_TYPES
 from ogr_infrablock.core.water.model import TYPE_TEXTS as WATER_TYPES
 from ogr_infrablock.core.water.pressure import MODE_TERMS, SURFACE_TERMS
@@ -225,6 +226,7 @@ def declared_keys(messages=MESSAGES) -> set[str]:
     keys |= set(CONTINUITY_TEXTS.values()) | set(FILTER_MODES.values()) | set(SCALING_STEPS.values())
     keys |= set(CONTINUITY_NOTES.values()) | {text for _, text, _ in BLOCK_ROWS} | set(GROUP_TITLES.values())
     keys |= set(SCALED_BY_TEXTS.values())
+    keys |= set(PANEL_HEADERS.values())  # spec 005, decision 18
     # spec 011: the kinds of annotation
     keys |= set(KIND_NAMES.values()) | set(VIEWS_STEPS.values()) | set(WEDGE_VISIBILITY_TEXTS.values())
     keys |= set(PANEL_FAILURES.values()) | set(CONTOUR_TEXTS.values()) | set(SUBMENU_TITLES.values())

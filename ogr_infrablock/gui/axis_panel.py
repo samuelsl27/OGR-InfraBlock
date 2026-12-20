@@ -13,7 +13,7 @@ through the API.
 from __future__ import annotations
 
 from PySide6.QtCore import Qt, Signal
-from PySide6.QtWidgets import QDockWidget, QFormLayout, QLabel, QVBoxLayout, QWidget
+from PySide6.QtWidgets import QDockWidget, QFormLayout, QLabel, QSizePolicy, QVBoxLayout, QWidget
 
 from ogr_coreblock.ui.editors import Units, ValueBox
 from ogr_coreblock.units import Quantity
@@ -92,8 +92,10 @@ class AxisPanel(QDockWidget):
         self.note.setWordWrap(True)
         self.note.setVisible(False)
         layout.addWidget(self.note)
-        layout.addStretch(1)
         self.setWidget(body)
+        # decision 56 of spec 011 (R01-07): the panel is as tall as its fields and its note; the column's height
+        # left goes to the list of the wedges
+        self.setSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Maximum)
         self._shaft = False
         for key, box in (("trend", self.trend), ("plunge", self.plunge)):
             box.stepped.connect(lambda k=key, b=box: self._apply(k, b))
@@ -136,3 +138,16 @@ class AxisPanel(QDockWidget):
         else:
             self.note.setText("")
         self.note.setVisible(bool(self.note.text()))
+        self._fit()
+
+    def _fit(self) -> None:
+        """Decision 56 of spec 011: the most height of the panel is that of its content at its width."""
+
+        body = self.widget()
+        layout = body.layout()
+        need = layout.totalHeightForWidth(body.width()) if layout.hasHeightForWidth() else layout.sizeHint().height()
+        body.setMaximumHeight(max(need, layout.minimumSize().height()))
+
+    def resizeEvent(self, event) -> None:  # noqa: N802 (Qt API)
+        super().resizeEvent(event)
+        self._fit()
