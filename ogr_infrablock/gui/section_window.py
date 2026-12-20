@@ -150,9 +150,11 @@ class SectionWindow:
             self.app.set_grid({"visible": on})
 
     def units(self) -> Units:
-        """The units of the project, to show and read numbers in the window (B12)."""
+        """The units of the project, to show and read numbers in the window (B12), with the decimals of each unit (spec
+        001, decision 54): those of the API, so a dialog writes what the panel and the report write."""
 
-        return Units(system=unit_systems.system(self.document.project.units))
+        key = self.document.project.units
+        return Units(system=unit_systems.system(key), decimals=unit_systems.decimals_of(key))
 
     def _show_cursor(self, x: float, y: float) -> None:
         """RF-35: the coordinates of the cursor in the length unit of the project."""

@@ -359,4 +359,5 @@ class StatisticsDialog(QDialog):
 def _shown(units, value: float, quantity: Quantity) -> str:
     if value is None or not math.isfinite(value):
         return "—"
-    return units.system.format(float(value), quantity) if quantity != Quantity.DIMENSIONLESS else f"{value:g}"
+    # the decimals of the window's units (spec 001, decision 54), as every other number of the window
+    return units.text(float(value), quantity) if quantity != Quantity.DIMENSIONLESS else f"{value:g}"

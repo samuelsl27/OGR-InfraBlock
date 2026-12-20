@@ -295,6 +295,20 @@ tareas se hacen una tras otra, cada una con la suite en verde antes de la siguie
   - Hecho cuando: `Failed: 0` (o solo tiempos con la máquina cargada, explicados); la tabla de evidencias, en la
     validación de R01-27 de la revisión.
 
+## Cambio (2) del 2026-12-20 (decisión 54; Revisión 01, R01-05)
+
+- [x] **T44** `api/units.decimals_of` y su uso en `write` y `number` — RF-25 (decisión 54)
+  - Hecho cuando: los tests de la decisión 54 de `test_units.py` en verde (en rojo antes) y los que fijaban dos
+    decimales en MPa corregidos con la tabla (`test_units.py`, `test_report_content.py`).
+- [x] **T45** La ventana: `units()` con los decimales del sistema; el diálogo de estadísticas con `units.text` — RF-25
+  (decisión 54)
+  - Hecho cuando: `test_decimals_by_unit.py` en verde (en rojo antes: `window.units()` y el diálogo de estadísticas).
+- [x] **T46** Esta spec, la nota de la 011 (decisión 37), el roadmap y la petición a OGR-CoreBlock — RF-25 (decisión 54)
+  - Hecho cuando: escrito sin nombres del programa de referencia (test de la regla 9 en verde).
+- [x] **T47** Validación del cambio: suite entera — RF-25 (decisión 54)
+  - Hecho cuando: `Failed: 0` (o solo tiempos con la máquina cargada, explicados); la tabla de evidencias, en la
+    validación de R01-05 de la revisión.
+
 ## Cobertura
 
 | RF | Tareas |
@@ -320,7 +334,7 @@ tareas se hacen una tras otra, cada una con la suite en verde antes de la siguie
 | RF-20 | T20 |
 | RF-21, RF-22 | T9, T20 |
 | RF-23, RF-24 | T4, T21 |
-| RF-25 | T11, T21 |
+| RF-25 | T11, T21, T44–T47 |
 | RF-26 | T10, T22 |
 | RF-27 | T9, T21 |
 | RF-28 | T31 |
@@ -350,6 +364,13 @@ tareas se hacen una tras otra, cada una con la suite en verde antes de la siguie
   tema claro, en español con tema oscuro, e historial): falta que la propietaria las vea y que se
   recorra el flujo a mano, también abrir un fichero desde el explorador con el programa abierto.
   La propietaria las aceptó el 2026-12-07; la captura del menú «File» se rehízo con las fuentes.
+
+## Validación del cambio (2) del 2026-12-20 (T44 a T47; R01-05)
+
+Con la `v0.1.19` instalada desde la etiqueta y sin `--dev-core`: **Passed: 1211  Failed: 0**, con los tests de tiempos.
+`test_units.py` (cinco tests de la decisión 54) y `test_decimals_by_unit.py` (tres), en rojo antes y en verde después;
+tres aserciones que fijaban dos decimales en MPa, corregidas con la tabla (`test_units.py`, `test_report_content.py`).
+La tabla de evidencias, en la validación de R01-05 de la revisión.
 
 ## Validación del cambio del 2026-12-19 (T37 a T39)
 

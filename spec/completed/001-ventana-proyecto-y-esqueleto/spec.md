@@ -20,6 +20,11 @@
 > aquí, el test en la ventana: decisión 52) y los diálogos no cambian de tamaño ni mueven sus botones al cambiar un
 > dato (decisión 53, copia local hasta la pieza de OGR-GUI). Tareas T40 a T43. Con el mismo cambio, la spec 002
 > (decisión 29): lo tecleado en el dibujo durante una orden va a la entrada X,Y.
+>
+> **Cambio (2) del 2026-12-20** (tras cerrarla, a petición de la propietaria): defecto de la Revisión 01 (R01-05). Los
+> decimales de cada número dependen de la unidad del sistema, no solo de la magnitud: en MPa, MN y las unidades
+> imperiales grandes se escriben con los decimales que hacen falta para leer lo que se lee en kPa (decisión 54). RF-25
+> no cambia de texto: lo que se escribe a la vez en el nuevo sistema lleva ahora sus decimales. Tareas T44 a T47.
 
 ## Dependencias
 
@@ -543,6 +548,36 @@ Pendientes para la reevaluación de cada spec (no se tocan ahora: están en borr
     inglés y en español, al tamaño de apertura y en su mínimo: el mismo tamaño y OK en el mismo sitio. Sin la pieza,
     fallan. Descartado: esperar a OGR-GUI (prioridad alta); reservar solo el sitio del motivo (no cubre el analizador
     ni los anchos); abrir con holgura (un motivo de dos líneas la agota).
+
+## Decisiones del cambio (2) del 2026-12-20 (Revisión 01, R01-05)
+
+54. **Decimales según la unidad (RF-25; B12).** Los decimales eran los de OGR-CoreBlock 012 por magnitud (tensión,
+    fuerza, peso y peso específico 2), iguales en los seis sistemas. En kPa bastan; en MPa, la unidad de los ejemplos de
+    la referencia, la presión necesaria se leía «0.03 MPa» en el techo del tutorial de inicio (0,031820) y en la [6]
+    (0,02595), «0.01 MPa» en la [10] (0,005474) y «0.00498 MPa» en la [9] (el cero falso del núcleo, con tres cifras),
+    en un mismo panel; el peso específico de la roca, «0.03 MN/m³». Ahora, para cada sistema y magnitud,
+    d = máx(d₀, ⌈d₀ + log₁₀ f⌉), con d₀ los decimales del núcleo y f una unidad del sistema en la interna: un paso del
+    último decimal nunca es mayor que uno de la unidad interna con los suyos (0,01 kPa, 0,01 kN), y una presión de 1 kPa
+    se lee con tres cifras en todos los sistemas. Sale MPa, MN, MN/m y MN/m³ con 5; toneladas con 3 (los que escribe la
+    referencia en toneladas); tons y kips 3, tons/ft y kips/ft 4, tons/ft² y ksf 4, tons/ft³ y kips/ft³ 5; kPa, psf y
+    lbs como antes (no se baja de d₀); longitudes, áreas, volúmenes, ángulos, FS, escala y números sin unidad, como
+    antes. Fijos por unidad, no por valor: las columnas quedan alineadas, y el cero de verdad se escribe con los
+    decimales de su unidad («0.00000 MPa»); un valor no nulo que se escribiría como cero sigue con la regla del núcleo.
+    Un solo sitio lo decide: `api/units.decimals_of(units)` (el `Decimals` del núcleo para el sistema); `api/units.write`
+    y `number` lo usan si no se les dan decimales, y `SectionWindow.units()` lo pasa a `Units`, que usan los diálogos y
+    los editores del núcleo; el diálogo de estadísticas escribía con los decimales por defecto y pasa a `units.text`.
+    Así la barra de estado, el panel, la tabla de cuñas, el analizador, las vistas, el informe, los CSV y los diálogos
+    escriben el mismo valor con el mismo texto. No cambian las cajas de número (guardan 8 decimales), las cotas (spec
+    011), las gráficas, el formato `.ogrib` (los decimales no se guardan: decisión 3) ni hay opción de decimales (spec
+    011, decisión 37). Validación: las presiones necesarias del tutorial de inicio que publica la referencia,
+    0,031820274, 0,004978158 y 0,005474 MPa, se leen «0.03182 MPa», «0.00498 MPa» y «0.00547 MPa» en todos esos sitios;
+    en kPa, como antes. Lo prueban `tests/test_units.py` (la tabla, la regla con los factores exactos, el cero) y
+    `tests/test_decimals_by_unit.py` (la ventana). Descartado: los 3 decimales que escribe la referencia en MPa (la [9]
+    con una cifra, «0.005»), 4 (dos cifras de 1 a 10 kPa), cifras significativas (columnas desalineadas) y corregir cada
+    sitio que escribe. Lo común se pide a OGR-CoreBlock como valor por defecto de C-012 (dependencia blanda,
+    `../../Promps/2026_12_20_infrablock_pide_coreblock_decimales_segun_unidad.md`); hasta su etiqueta, se hace aquí con
+    su API pública (`Decimals` y el argumento `decimals` de `format` y de `Units`), sin copiar código; con ella,
+    `decimals_of` llamará a la del núcleo.
 
 ## Dudas abiertas
 

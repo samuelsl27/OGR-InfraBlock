@@ -581,6 +581,8 @@ revisión.]
     visualización»): los números de las vistas siguen los decimales por magnitud de OGR-CoreBlock 012 (los de toda la
     ventana); las cotas tienen los suyos en su formato (la referencia: «the number of decimal places» de una cota).
     Una opción global de decimales no está en ninguna página de la referencia **[SIN FUENTE]**: queda fuera.
+    (Cambio del 2026-12-20, Revisión 01: los decimales por magnitud dependen además de la unidad del sistema; spec 001,
+    decisión 54.)
 38. **Informe (014)**: toma las imágenes de las vistas con la misma función de exportación (RF-22).
 39. **Probabilístico (012) y orientación (013)**: añaden sus vistas al selector (decisión 2) y pueden usar la vista 3D
     con las cuñas medias.
