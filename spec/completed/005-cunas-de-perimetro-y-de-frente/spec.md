@@ -24,6 +24,11 @@
 > **Cambio del 2026-12-19** (tras cerrarla, a petición de la propietaria): al cerrar R01-17 de la Revisión 01 se halla
 > que el tope de Barton-Bandis con las tensiones in situ no tenía test y que el informe no lo decía. Lo primero se
 > comprueba aquí (decisión 15, tareas T26 y T27); lo segundo es la decisión 40 de la spec 014.
+>
+> **Cambio del 2026-12-20** (tras cerrarla, a petición de la propietaria): al cerrar R01-31 de la Revisión 01 se halla
+> que el coeficiente del agua de la norma no tenía test en el probabilístico, el barrido de orientaciones, la
+> automatización ni las tensiones in situ, y que los resultados guardados antes de la decisión 13 abrían como al día.
+> Decisión 16, tareas T28 a T31.
 
 ## Dependencias
 
@@ -505,6 +510,41 @@ propietaria del 2026-12-08):
     - **El núcleo no cambia su valor por defecto**: este programa pasa 70° (decisión 12). Contra el programa de
       referencia, las doce variantes con Barton-Bandis de la Revisión 01 dan el FS a 1e-13 donde el tope actúa (`V02`,
       `W32`) y las demás como antes.
+
+## Decisión del cambio del 2026-12-20 (R01-31 de la Revisión 01, completada)
+
+16. **El coeficiente del agua en todos los caminos, comprobado, y los resultados de antes, desfasados (decisión 13).**
+    Todo cálculo de cuñas pasa por `_equilibrium` (el determinista, cada muestra del probabilístico, cada orientación del
+    barrido, el analizador, el informe y cada fila de la automatización), y el agua de cálculo llega también a las
+    tensiones in situ como fuerza activa. Pero solo el determinista sin tensiones in situ tenía test: un camino propio
+    (un probabilístico más rápido, por ejemplo) podría dejar de aplicarlo sin poner nada en rojo (regla 7).
+    - **Contra el programa de referencia** (regla 1), con la variante `N14` de la decisión 13 (agua × 1,3): el barrido de
+      orientaciones da en el eje del modelo (45/0) el FS mínimo de la cuña [9] (0,39971; 0,43794 con el coeficiente a
+      1); el probabilístico con la presión de agua casi fija (σ = 1e-6 kPa) da en cada muestra los FS de los dos frentes
+      y, en las cuñas de perímetro, el de la [6], la menor; la automatización con una fila del mismo eje, los FS de las
+      cinco cuñas válidas. A 1e-3 (medido: 1e-6). Los tres, en rojo sin el coeficiente.
+    - **Una equivalencia exacta** para las tensiones in situ y los casos límite: con agua constante la fuerza de cada
+      junta es u·A·n (spec 007), así que todo resultado con el coeficiente γw y la presión u es el de γw = 1 y la presión
+      γw·u; con el agua por cota la presión es γ·(h − y), y con el contorno drenado se escala por d/D, así que γw y el
+      peso específico del agua γ van juntos. En el tutorial de tensiones con agua, a 1e-9 en el FS, la presión necesaria,
+      los FS con y sin tensiones in situ y las fuerzas normal y resistente de cada junta, con las tensiones in situ
+      gobernando en varias cuñas; con γw = 1,3, con γw = 0,7 (un coeficiente menor que 1 se aplica tal cual: el núcleo
+      solo rechaza el 0) y con el agua por cota y contorno drenado. En rojo con el coeficiente quitado del camino de las
+      tensiones in situ. Las fuerzas de agua de cada junta que se enseñan siguen siendo las características (el
+      programa de referencia enseña las de cálculo, como enseña el peso de cálculo: decir cuáles se enseñan es otra
+      spec de la Revisión 01).
+    - **La huella** (spec 001, RF-12): la de la parte de análisis lleva la revisión del agua de cálculo
+      (`WATER_DESIGN = 2`, `core/excavation/model.py`) cuando el coeficiente del agua de la norma elegida no es 1; los
+      resultados guardados antes de la decisión 13 (FS 12,24 donde es 10,24 en `N14`) salen desfasados, también el
+      probabilístico y el barrido, que leen la huella del modelo. Sin norma, o con el coeficiente a 1 (las seis
+      predefinidas), la huella no cambia. Como `end_face_search` (decisión 14) y `SCALE_SEARCH` (spec 010, decisión 31).
+      Los guardados entre el 2026-12-17 y el 2026-12-20 con un coeficiente distinto de 1 también se recalculan (dan lo
+      mismo). Descartado: dejarlo (un resultado del lado inseguro como al día) y mirar también si hay agua (la parte de
+      análisis no ve las juntas; solo cuesta un recálculo).
+    - Contra el programa de referencia, hoy, las 35 variantes deterministas con norma propia de la Revisión 01: `N14` a
+      9,5e-7, `N16` a 2,9e-10 (y su presión necesaria de [1] a 4e-14) y los frentes de `Y23` a 5e-13; las diferencias
+      que quedan son ajenas al agua (cuñas escaladas con otro método, coeficientes de los anclajes y la posición de las
+      cuñas de frente con el agua por cota).
 
 ## Dudas abiertas
 
