@@ -8,6 +8,11 @@ was left out or is not imported, with the reasons of OGR-CoreBlock 011), what to
 planes, user planes), whether the sets are weighted by Terzaghi, whether to replace the joints there are or
 append to them, and whether a repeated plane is imported too. «Import» puts it in the project through the
 API in one step «Import joints»; until it can, it is grey with the reason (B6).
+
+Spec 012, RF-4 and decision 47 (Revision 01, R01-33): the summary gives the K of Fisher of each set, and a box,
+checked by default and in both kinds of analysis, imports it as the dispersion of its joint (the table goes to Fisher
+with K); grey with its reason without «Sets» or without a K. Appending, a line says what that changes in the joints
+there are (``fisher_note``).
 """
 
 from __future__ import annotations
@@ -32,6 +37,7 @@ from ogr_ui.i18n import tr
 from ogr_ui.themes import theme_color
 
 from ogr_infrablock.api.ops import call
+from ogr_infrablock.core.joints.importing import fisher_note
 from ogr_infrablock.core.messages import ProjectError
 from ogr_infrablock.gui import questions
 from ogr_infrablock.gui.joint_values import orientation_text
@@ -61,6 +67,9 @@ class ImportJointsDialog(QDialog):
         self.weighted = QCheckBox(tr("Weighted (Terzaghi)"))
         self.weighted.setToolTip(tr("The mean plane of each set with the weights of Terzaghi for the bias of the "
                                     "lines of survey"))
+        # spec 012, decision 47: the K of Fisher of each set, imported by default
+        self.fisher = QCheckBox(tr("Fisher K of the sets"))
+        self.fisher.setChecked(True)
         self.replace = QRadioButton(tr("Replace the joints"))
         self.append = QRadioButton(tr("Append to the joints"))
         self.replace.setChecked(True)
@@ -68,6 +77,9 @@ class ImportJointsDialog(QDialog):
         self.reason_label = QLabel()
         self.reason_label.setWordWrap(True)
         self.reason_label.setStyleSheet(f"color: {theme_color('error')};")
+        self.note_label = QLabel()  # decision 47 (4): what the K changes in the joints there are
+        self.note_label.setWordWrap(True)
+        self.note_label.setVisible(False)
         self.buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Ok | QDialogButtonBox.StandardButton.Cancel)
         self.buttons.button(QDialogButtonBox.StandardButton.Ok).setText(tr("Import"))
         self.buttons.button(QDialogButtonBox.StandardButton.Cancel).setText(tr("Cancel"))
@@ -83,6 +95,7 @@ class ImportJointsDialog(QDialog):
         for box in self.kinds.values():
             what_layout.addWidget(box)
         what_layout.addWidget(self.weighted)
+        what_layout.addWidget(self.fisher)
         how = QGroupBox(tr("Joints of the project"))
         how_layout = QVBoxLayout(how)
         how_layout.addWidget(self.replace)
@@ -95,9 +108,10 @@ class ImportJointsDialog(QDialog):
         layout.addLayout(file_line)
         layout.addWidget(self.summary, 1)
         layout.addLayout(options)
+        layout.addWidget(self.note_label)
         layout.addWidget(self.reason_label)
         layout.addWidget(self.buttons)
-        for box in (*self.kinds.values(), self.weighted):
+        for box in (*self.kinds.values(), self.weighted, self.fisher, self.replace):
             box.toggled.connect(self._changed)
         self.gate()
         open_at_content_size(self, QSize(560, 520))
@@ -148,10 +162,17 @@ class ImportJointsDialog(QDialog):
     def _summary_lines(read: dict) -> list[str]:
         lines = [tr("Sets: {count}").format(count=len(read["sets"]))]
         for joint_set in read["sets"]:
-            mean = (orientation_text(joint_set["dip"], joint_set["dip_direction"]) if joint_set["dip"] is not None
-                    else tr("no mean plane"))
-            lines.append("  " + tr("{name}: {poles} poles, mean plane {mean}").format(
-                name=joint_set["name"], poles=joint_set["poles"], mean=mean))
+            fields = {"name": joint_set["name"], "poles": joint_set["poles"]}
+            if joint_set["dip"] is None:
+                line = tr("{name}: {poles} poles, mean plane {mean}").format(mean=tr("no mean plane"), **fields)
+            else:
+                fields["mean"] = orientation_text(joint_set["dip"], joint_set["dip_direction"])
+                # spec 012, decision 47: its K of Fisher, or none (one pole, or all equal)
+                k = joint_set.get("k")
+                line = (tr("{name}: {poles} poles, mean plane {mean}, no Fisher K").format(**fields) if k is None
+                        else tr("{name}: {poles} poles, mean plane {mean}, Fisher K {k}").format(k=f"{k:.2f}",
+                                                                                                **fields))
+            lines.append("  " + line)
         lines.append(tr("Planes: {count}").format(count=read["planes"]))
         lines.append(tr("User planes: {count}").format(count=len(read["user_planes"])))
         for plane in read["user_planes"]:
@@ -178,11 +199,25 @@ class ImportJointsDialog(QDialog):
         available = self.available()
         return [key for key, box in self.kinds.items() if box.isChecked() and available.get(key, False)]
 
+    def fisher_problem(self) -> str:
+        """Spec 012, decision 47: why the K of Fisher cannot be imported ("" when it can): only the sets bring it, and
+        a set of one pole or of equal poles has none."""
+
+        if "sets" not in self.chosen():
+            return tr("Only the sets bring it: choose Sets")
+        if not any(s.get("k") is not None for s in self.read["sets"]):
+            return tr("No set of the file has a Fisher K")
+        return ""
+
+    def fisher_chosen(self) -> bool:
+        return self.read is not None and self.fisher.isChecked() and not self.fisher_problem()
+
     def values(self) -> dict:
         """What ``joints_import`` takes."""
 
         return {"path": self.path.text(), "kinds": self.chosen(), "weighted": self.weighted.isChecked(),
-                "replace": self.replace.isChecked(), "duplicates": self.duplicates.isChecked()}
+                "replace": self.replace.isChecked(), "duplicates": self.duplicates.isChecked(),
+                "fisher": self.fisher_chosen()}
 
     def problem(self) -> str:
         if not self.path.text():
@@ -203,6 +238,15 @@ class ImportJointsDialog(QDialog):
         self.reason_label.setText(reason)
         self.reason_label.setVisible(bool(reason))
         self.weighted.setEnabled(self.kinds["sets"].isChecked() and self.available().get("sets", False))
+        why = self.fisher_problem() if self.read is not None else tr("Choose a file of joints")
+        self.fisher.setEnabled(not why)
+        self.fisher.setToolTip(why or tr("Each set takes the Fisher K of its poles as the dispersion of its joint, "
+                                         "and the table of orientations goes to Fisher with K"))
+        note = None
+        if self.fisher_chosen():
+            note = fisher_note(self.window_.document.project.section("joints"), self.replace.isChecked())
+        self.note_label.setText(text_of(note) if note is not None else "")
+        self.note_label.setVisible(note is not None)
 
     def accept(self) -> None:
         """Import through the window in one step; a refusal (fewer than three joints…) stays said here."""

@@ -26,6 +26,11 @@
 > bulones en esa posición, en lugar de contar la cuña solo donde su volumen es máximo, que dejaba casi sin cuñas los
 > demás tramos (del lado inseguro). Elegir un tramo enseña las cuñas colocadas sobre él; el diálogo explica la casilla;
 > los resultados guardados con la casilla quedan desfasados (decisión 46, que sustituye a la 20; tareas T32 a T36).
+>
+> **Cambio del 2026-12-20** (R01-33 de la Revisión 01, a petición de la propietaria): la K de Fisher de cada familia,
+> que la API ya importaba (decisión 8), se ofrece en el diálogo «Import Joints...», marcada por defecto y también en el
+> determinista, y el resumen la enseña; la tabla pasa a Fisher solo si se trae alguna K, y al añadir a una tabla con otra
+> estadística se dice antes qué cambia (decisión 47; tareas T39 a T43).
 
 ## Dependencias
 
@@ -727,6 +732,36 @@ revisión.]
         kPa de presión máxima media por muestra (+21 % sobre la referencia) y un 53,7 % de muestras con FS 0 (35,4 % en
         la referencia): del lado seguro, por elección de la propietaria. El tiempo por muestra sube (en un proceso, de
         1,0 a 3,9 s en el primero y de 1,4 a 3,7 s en el segundo): lo baja R01-13.
+
+## Decisiones del cambio del 2026-12-20 (R01-33 de la Revisión 01)
+
+47. **La K de Fisher al importar, desde la ventana** (RF-4; completa la decisión 8). La API ya la importaba
+    (`joints_import(fisher=True)`), pero el diálogo «Import Joints...» de la spec 004 no la pedía ni la enseñaba: con el
+    archivo de juntas del tutorial de importación de la referencia había que teclear a mano las tres K que su modelo
+    guarda. Lo que se hace:
+    1. **La casilla** «Fisher K of the sets» en el grupo «Import», bajo «Weighted (Terzaghi)», **marcada por defecto**;
+       se puede usar con «Sets» elegido y alguna familia con K; si no, gris con su motivo («Only the sets bring it:
+       choose Sets», «No set of the file has a Fisher K»). El resumen da la K de cada familia con plano medio, con dos
+       decimales, o «no Fisher K»; con «Weighted», la ponderada (pesos de Terzaghi normalizados a N, Diederichs 1990).
+       Descartado: importarla siempre (no se podría evitar) y un paso aparte después de importar.
+    2. **La tabla pasa a Fisher con K solo si alguna junta importada trae K** (`imported_joints`): con solo planos o
+       familias sin K se queda como estaba. Antes pasaba igualmente y convertía las σ: cambiaba la tabla sin traer nada.
+    3. **También en el determinista**: la K se guarda como dispersión de la junta, que no entra en la huella del modelo
+       (decisión 33): ningún resultado queda desfasado y está al pasar a probabilístico. La referencia ofrece su casilla
+       solo en el probabilístico; aquí no, para no tener que importar otra vez al cambiar.
+    4. **Añadir con K a una tabla con otra estadística** (la estadística es de toda la tabla, decisión 7): pasa a Fisher
+       igualmente; si estaba en «buzamiento y dirección» con distribuciones, se guardan pero dejan de actuar; si estaba
+       sin estadística con dispersiones guardadas, empiezan a actuar. El diálogo lo dice en una línea antes de importar
+       y `joints_import` lo devuelve en `notes` (`fisher_note`, mensajes `import.fisher_stops` e
+       `import.fisher_starts`). Con σ no se dice nada: K = (81/σ)² es la misma distribución (Butler 1992). Descartado:
+       dejar la tabla como estaba (la K no actuaría) y negarse. La descripción de la herramienta `joints_import` del
+       servidor MCP cambia con ella (`test_automation_adoption.py`, `LATER`).
+    5. **Una familia de un polo o de polos iguales** no tiene K (K = (N − 1)/(N − R), Fisher 1953: N = 1 no la define y
+       R = N la hace infinita): su junta queda fija, como los planos sueltos y los del usuario.
+    6. **Validación**: el archivo de juntas del tutorial de importación de los ejemplos privados, importado desde la
+       ventana con las opciones por defecto, da las K que guarda el modelo del tutorial de la referencia (78.0566,
+       50.7021 y 68.3342, a cuatro decimales; `_reference.IMPORT_TUTORIAL_FISHER_K`) a 1e-4 (medido 2,7e-5); el test se
+       salta sin los ejemplos privados.
 
 ## Dudas abiertas
 

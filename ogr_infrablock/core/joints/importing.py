@@ -169,7 +169,8 @@ def imported_joints(joints: Joints, planes, replace: bool, duplicates: bool,
     fewer than three joints at the end, is a :class:`ProjectError`.
 
     Spec 012, RF-4 (decision 8): with ``fisher`` (the K of each plane, None for none), each joint imported takes its K
-    as its dispersion and the table goes to Fisher with K (the deviations already there become their K, (81/σ)²)."""
+    as its dispersion and the table goes to Fisher with K (the deviations already there become their K, (81/σ)²,
+    Butler 1992). Decision 47 (2): only when some joint imported brings a K; otherwise the table stays as it was."""
 
     planes = [(float(d), float(a)) for d, a in planes]
     k_of = {}
@@ -186,7 +187,7 @@ def imported_joints(joints: Joints, planes, replace: bool, duplicates: bool,
                 for dip, direction in kept)
     old = joints.joints
     statistics, option = joints.statistics, joints.fisher_option
-    if fisher is not None:
+    if any(j.dispersion is not None for j in new):  # only with fisher; decision 47 (2): a K brought
         if option == "std":
             from dataclasses import replace as replaced
 
@@ -198,6 +199,24 @@ def imported_joints(joints: Joints, planes, replace: bool, duplicates: bool,
         raise ProjectError(say("import.too_few", count=len(rows)))
     combination = (1, 2, 3) if replace else joints.combination
     return Joints(rows, combination, joints.properties, statistics, option), len(new), left_out
+
+
+def fisher_note(joints: Joints, replace: bool) -> Said | None:
+    """Spec 012, decision 47 (4; R01-33): what changes in ``joints`` (those there are) when the K of Fisher is appended
+    to them: the statistics are of the whole table (decision 7) and go to Fisher with K. The distributions of dip and
+    dip direction of a table «dip and dip direction» are kept but stop acting; the dispersions of a table without
+    statistics start acting. None when replacing (none is left), when the table is already Fisher (a deviation is the
+    same distribution as its K, (81/σ)², Butler 1992) or when nothing of the kind is there."""
+
+    if replace or joints.statistics == "fisher":
+        return None
+    if joints.statistics == "dip_dip_direction":
+        if any(not (j.dip_stats.fixed and j.dip_direction_stats.fixed) for j in joints.joints):
+            return say("import.fisher_stops")
+        return None
+    if any(j.dispersion is not None for j in joints.joints):
+        return say("import.fisher_starts")
+    return None
 
 
 def _row(issue) -> Said:

@@ -537,3 +537,8 @@ AUTOMATION_TUTORIAL_RESULTS: dict[str, dict[int, tuple[float, float]]] = {
     "Tunnel C": {2: (1.457959152481733, 0.0), 3: (1.073552037261273, 0.0), 7: (INF, 0.0),
                  9: (3.362529204321468, 0.0)},
 }
+
+#: its tutorial of importing joints of the stereonet program (spec 012, decision 47; R01-33): the K of Fisher of its
+#: three sets, as its model of the tutorial stores them after importing the file of the stereonet program of its
+#: examples (four decimals, the option «K»), in the order of the sets
+IMPORT_TUTORIAL_FISHER_K = (78.0566, 50.7021, 68.3342)

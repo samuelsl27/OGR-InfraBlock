@@ -243,6 +243,30 @@ def test_rf4_importing_sets_brings_their_fisher_k_and_the_table_turns_to_k():
     assert all(s["k"] > 0 for s in read["sets"])
 
 
+def test_decision47_appending_with_k_to_a_table_of_dip_and_dip_direction_says_what_stops_acting():
+    """Spec 012, decision 47 (4): the table goes to Fisher with K, the distributions of dip and dip direction of the
+    joints there are are kept, and the answer says they stop acting; without a K imported, nothing changes."""
+
+    from _joint_files import archive, data_text, folder, views_text, write
+
+    workspace, pid = _tutorial()
+    call(workspace, "joints_set", project_id=pid, statistics={"method": "dip_dip_direction", "fisher_option": "std"},
+         joints=[{"dip": 45.0, "dip_direction": d, "property": "p1", "dip_stats": NORMAL} for d in (180.0, 60.0, 300.0)])
+    rows = [["40.0", "250.0", "1"], ["42.0", "252.0", "1"], ["41.0", "249.0", "1"], ["20.0", "100.0", ""]]
+    with folder() as where:
+        path = write(where, "survey.zzz", archive([
+            ("a", data_text(rows, columns=("Dip", "Dip Direction", "Set"))), ("b", views_text(sets=((1, "Bedding"),)))]))
+        planes = call(workspace, "joints_import", project_id=pid, path=str(path), kinds=["planes"], fisher=True)
+        assert planes["notes"] == []
+        assert call(workspace, "joints_get", project_id=pid)["joints"]["statistics"]["method"] == "dip_dip_direction"
+        done = call(workspace, "joints_import", project_id=pid, path=str(path), kinds=["sets"], fisher=True)
+    assert [n["code"] for n in done["notes"]] == ["import.fisher_stops"]
+    joints = call(workspace, "joints_get", project_id=pid)["joints"]
+    assert joints["statistics"] == {"method": "fisher", "fisher_option": "k"}
+    assert joints["joints"][0]["dip_stats"]["kind"] == "normal", "kept, though it does not act"
+    assert joints["joints"][-1]["dispersion"] > 0.0
+
+
 def test_spec014_rf16_the_samples_and_the_view_to_a_spreadsheet_with_the_rows_of_the_csv():
     from _gui import folder
     from _xlsx_reader import read

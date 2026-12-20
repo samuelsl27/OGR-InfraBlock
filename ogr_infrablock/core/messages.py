@@ -247,6 +247,9 @@ MESSAGES: dict[str, str] = {
                                   "dip, or trend and plunge of the pole): its first line is «{found}»",
     "import.set_without_mean": "The set «{name}» has no poles: it has no mean plane",
     "import.nothing": "There is nothing to import",
+    "import.fisher_stops": "The table goes to Fisher: the distributions of dip and dip direction of the joints there "
+                           "are are kept, but stop acting",
+    "import.fisher_starts": "The table goes to Fisher: the dispersions of the joints there are start acting",
     "import.too_few": "With what is imported there would be {count} joints: at least three are needed",
     "import.row": "Line {line}: {reason}",
     "import.code.orientation_not_numeric": "the orientation is not a number",

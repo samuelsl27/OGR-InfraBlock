@@ -170,3 +170,60 @@ def test_the_dip_direction_of_an_imported_plane_is_normalised():
                                    duplicates=True)
     assert [j.dip_direction for j in joints.joints] == [0.0, 350.0, 5.0]
     assert math.isfinite(joints.joints[0].dip)
+
+
+# ------------------------------------------------------------ the K of Fisher (spec 012, decision 47; R01-33)
+
+
+def test_decision47_the_table_goes_to_fisher_only_when_a_joint_imported_brings_its_k():
+    """Spec 012, decision 47 (2): with ``fisher`` and no K in what is imported (planes, sets of one pole), the
+    statistics of the table stay as they were and the deviations are not turned into K."""
+
+    from dataclasses import replace
+
+    before = replace(JOINTS.default(), statistics="none", fisher_option="std")
+    before = replace(before, joints=(replace(before.joints[0], dispersion=7.0),) + before.joints[1:])
+    planes = ((30.0, 10.0), (35.0, 100.0))
+    kept, _, _ = imported_joints(before, planes, replace=False, duplicates=True, fisher=(None, None))
+    assert (kept.statistics, kept.fisher_option) == ("none", "std") and kept.joints[0].dispersion == 7.0
+    assert all(j.dispersion is None for j in kept.joints[3:])
+    turned, _, _ = imported_joints(before, planes, replace=False, duplicates=True, fisher=(None, 40.0))
+    assert (turned.statistics, turned.fisher_option) == ("fisher", "k")
+    assert math.isclose(turned.joints[0].dispersion, (81.0 / 7.0) ** 2) and turned.joints[4].dispersion == 40.0
+
+
+def test_decision47_a_set_of_one_pole_or_of_equal_poles_has_no_k_and_its_joint_is_fixed():
+    """Spec 012, decision 47 (5): K = (N − 1)/(N − R) (Fisher 1953) is not defined with one pole and is infinite with
+    poles all equal: the joint of the set has no dispersion."""
+
+    rows = [["40.0", "250.0", "1"], ["20.0", "100.0", "2"], ["20.0", "100.0", "2"], ["70.0", "10.0", "3"],
+            ["72.0", "14.0", "3"]]
+    with folder() as where:
+        imported = read(write(where, "sets.zzz", archive([
+            ("a", data_text(rows, columns=("Dip", "Dip Direction", "Set"))),
+            ("b", views_text(sets=((1, "One"), (2, "Equal"), (3, "Two"))))])))
+    found = planes_of(imported, ("sets",), weighted=False, duplicates=True)
+    assert found.fisher[:2] == (None, None) and found.fisher[2] > 0.0
+
+
+def test_decision47_the_note_of_what_changes_in_the_joints_there_are_when_appending_with_k():
+    """Spec 012, decision 47 (4): the table goes to Fisher with K; appending, the distributions of dip and dip
+    direction of the joints there are stop acting, or their dispersions start acting, and that is said. Replacing,
+    with deviations (the same distribution as K) or already with Fisher, nothing is said."""
+
+    from dataclasses import replace
+
+    from ogr_infrablock.core.joints.importing import fisher_note
+    from ogr_infrablock.core.probabilistic.model import Dist
+
+    base = JOINTS.default()
+    normal_dist = Dist("normal", 2.0, 5.0, 5.0)
+    by_dip = replace(base, statistics="dip_dip_direction",
+                     joints=(replace(base.joints[0], dip_stats=normal_dist),) + base.joints[1:])
+    assert fisher_note(by_dip, replace=False).code == "import.fisher_stops"
+    assert fisher_note(by_dip, replace=True) is None
+    assert fisher_note(replace(by_dip, joints=base.joints), replace=False) is None, "no distribution to stop"
+    with_deviation = replace(base, joints=(replace(base.joints[0], dispersion=7.0),) + base.joints[1:])
+    assert fisher_note(replace(with_deviation, statistics="none"), replace=False).code == "import.fisher_starts"
+    assert fisher_note(replace(with_deviation, statistics="fisher"), replace=False) is None
+    assert fisher_note(replace(base, statistics="none"), replace=False) is None, "no dispersion to start"

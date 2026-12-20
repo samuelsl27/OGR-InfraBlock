@@ -61,6 +61,14 @@ ES: dict[str, str] = {
     "Sets: {count}": "Familias: {count}",
     "{name}: {poles} poles, mean plane {mean}": "{name}: {poles} polos, plano medio {mean}",
     "no mean plane": "sin plano medio",
+    "Fisher K of the sets": "K de Fisher de las familias",
+    "{name}: {poles} poles, mean plane {mean}, Fisher K {k}": "{name}: {poles} polos, plano medio {mean}, K de Fisher {k}",
+    "{name}: {poles} poles, mean plane {mean}, no Fisher K": "{name}: {poles} polos, plano medio {mean}, sin K de Fisher",
+    "Only the sets bring it: choose Sets": "Solo la traen las familias: elige Familias",
+    "No set of the file has a Fisher K": "Ninguna familia del fichero tiene K de Fisher",
+    "Each set takes the Fisher K of its poles as the dispersion of its joint, and the table of orientations goes to "
+    "Fisher with K": "Cada familia toma la K de Fisher de sus polos como dispersión de su junta, y la tabla de "
+                     "orientaciones pasa a Fisher con K",
     "Planes: {count}": "Planos: {count}",
     "User planes: {count}": "Planos del usuario: {count}",
     "Rows left out:": "Filas omitidas:",
