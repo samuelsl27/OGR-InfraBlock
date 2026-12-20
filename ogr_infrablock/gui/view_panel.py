@@ -62,6 +62,25 @@ CONTOUR_TEXTS = {"none": "No Contours", "normal_stress": "Normal Stress", "shear
                  "tau_xy": "Tau XY", "water": "Water Pressure"}
 
 
+#: decision 60 (R01-08, RF-3): the modes of failure of the legend of the force diagrams, in this order
+LEGEND_MODES = ("tensile", "pullout", "stripping", "shear", "compression", "user_defined", "simple_force")
+
+
+def diagram_legend(grayscale: bool = False) -> str:
+    """Decision 60: the legend of the force diagrams, a square in the colour of each mode and its name (never the
+    colour alone, B4), the colours grey with the grayscale of the display options (spec 011, RF-19)."""
+
+    from ogr_infrablock.gui.view3d_pages import FAILURE_COLOURS, grey
+
+    parts = []
+    for mode in LEGEND_MODES:
+        colour = grey(FAILURE_COLOURS[mode]) if grayscale else FAILURE_COLOURS[mode]
+        # a name is never split between two lines (R01-08, ux-review: «User-» and «defined» apart)
+        name = tr(BOLT_FAILURES[mode]).replace(" ", "&nbsp;").replace("-", "&#8209;")
+        parts.append(f'<span style="color:{colour}">&#9632;</span>&nbsp;{name}')
+    return " &nbsp; ".join(parts)
+
+
 class ViewPanel(QDockWidget):
     """``show_view(window)`` shows the options of the view the window shows."""
 
@@ -112,6 +131,20 @@ class ViewPanel(QDockWidget):
             self.failure.addItem(tr(text), key)
         inside.addWidget(self.bolts)
         inside.addWidget(self.failure)
+        # decision 60 (R01-08, RF-3): the force diagrams and the intersections, with the colours of the modes
+        self.diagrams = QCheckBox(tr("Bolt Force Diagrams"))
+        self.diagrams.setObjectName("bolt_force_diagrams")
+        self.diagrams.setToolTip(tr("The tensile force each bolt can apply along it, coloured by the mode of failure"))
+        self.crosses = QCheckBox(tr("Bolt–Joint Intersections"))
+        self.crosses.setObjectName("bolt_intersections")
+        self.crosses.setToolTip(tr("A cross where each bolt that acts leaves its wedge"))
+        self.legend = QLabel()
+        self.legend.setObjectName("diagram_legend")
+        self.legend.setWordWrap(True)
+        self.legend.setTextFormat(Qt.TextFormat.RichText)
+        inside.addWidget(self.diagrams)
+        inside.addWidget(self.legend)
+        inside.addWidget(self.crosses)
         box.addWidget(self.bolts_group)
         # RF-14: the separation of the wedges
         self.translation_group = QGroupBox(tr("Wedge Translation"))
@@ -178,8 +211,10 @@ class ViewPanel(QDockWidget):
         self.wedges.activated.connect(lambda _i: window.set_wedge_visibility(self.wedges.currentData()))
         self.ends.activated.connect(lambda _i: window.show_end_wedges(END_CHOICES[self.ends.currentData()]))
         self.chosen.itemChanged.connect(self._chosen_changed)
-        self.bolts.activated.connect(lambda _i: window.app.set_bolt_visibility(self.bolts.currentData()))
+        self.bolts.activated.connect(lambda _i: window.set_bolt_visibility(self.bolts.currentData()))
         self.failure.activated.connect(lambda _i: window.set_bolt_failure(self.failure.currentData()))
+        self.diagrams.toggled.connect(lambda on: self._filling or window.do_bolt_force_diagrams(on))
+        self.crosses.toggled.connect(lambda on: self._filling or window.do_bolt_intersections(on))
         self.slider.valueChanged.connect(lambda value: window.set_separation(value / 100.0))
         self.reset.clicked.connect(lambda: window.do_reset_translation())
         self.contour.activated.connect(lambda _i: window.set_contour(self.contour.currentData()))
@@ -448,8 +483,12 @@ class ViewPanel(QDockWidget):
         self._filling = True
         try:
             # decision 57: in the designers, the wedges and the bolts they draw; the rest is of the 3D views
-            for part in (self.failure, self.translation_group, self.contours_group):
+            for part in (self.failure, self.translation_group, self.contours_group, self.diagrams, self.crosses):
                 part.setVisible(not designer)
+            self.diagrams.setChecked(state.force_diagrams)
+            self.crosses.setChecked(state.intersections)
+            self.legend.setText(diagram_legend(window.display().grayscale))
+            self.legend.setVisible(state.force_diagrams and not designer)
             end = key == "end"
             self.wedges_group.setTitle(tr("End Wedge Visibility") if end else tr("Wedge Visibility"))
             self.wedges.setVisible(not end)
@@ -470,9 +509,11 @@ class ViewPanel(QDockWidget):
                 self.chosen.addItem(item)
             # decision 56: the boxes only with «Chosen Wedges», which is what they are for
             self.chosen.setVisible(state.wedges == "chosen" and not end)
-            self.bolts.setCurrentIndex(list(BOLT_TEXTS).index(window.app.bolt_visibility()))
+            # decision 36 of spec 009 (R01-08, RF-7): the designers' visibility in a designer, the 3D one elsewhere
+            visibility = window.app.designer_bolt_visibility() if designer else window.app.bolt_visibility()
+            self.bolts.setCurrentIndex(list(BOLT_TEXTS).index(visibility))
             self.failure.setCurrentIndex(list(FAILURE_TEXTS).index(state.bolt_failure))
-            self.failure.setEnabled(window.app.bolt_visibility() != "none")
+            self.failure.setEnabled(visibility != "none")
             self.slider.blockSignals(True)
             self.slider.setValue(round(state.separation * 100.0))
             self.slider.blockSignals(False)

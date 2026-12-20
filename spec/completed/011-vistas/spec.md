@@ -39,6 +39,13 @@
 > bulones dibujan, y «Wedge Visibility» decide también las cuñas del diseñador de perímetro (RF-12 cambiado; decisión
 > 57); y el reparto de los paneles se recuerda (decisión 58). Tareas T35 a T38. La tabla de cuñas es de la spec 005
 > (decisión 18).
+>
+> **Cambio (3) del 2026-12-20** (tras cerrarla, a petición de la propietaria): el sostenimiento en las vistas 3D
+> (Revisión 01, R01-08). Todo bulón tiene su menú (editar, borrar, propiedades) y su doble clic (decisión 59); los
+> diagramas de fuerza de los bulones y sus intersecciones con las cuñas, con dos órdenes y su leyenda (decisión 60); la
+> gunita de perímetro translúcida en su color (decisión 61); y el dato emergente de un bulón con su longitud en la cuña,
+> su anclaje, su fuerza y su eficiencia (RF-18 ampliado; decisión 62). Tareas T39 a T42. Lo de los diseñadores es de la
+> spec 009 (decisiones 34 a 39).
 
 ## Dependencias
 
@@ -231,6 +238,9 @@ se dice qué muestran en una excavación.
   terminarán el modo. «Edit Spot Bolts...»/«Editar bulones sueltos...» (la lista de antes) seguirá como alternativa de
   teclado. El menú contextual de un bulón suelto en 3D tendrá «Move Spot Bolts», «Edit Spot Bolt…» y «Delete Spot
   Bolt» (decisiones 42 y 43).
+  [Cambio (3) del 2026-12-20, decisiones 59 a 61] Todo bulón (de malla, suelto, de frente) tiene su menú con editar,
+  borrar y sus propiedades, y su doble clic; las órdenes «Bolt Force Diagrams» y «Bolt–Joint Intersections» dibujan el
+  diagrama de fuerza sobre cada bulón y la intersección con su cuña; la gunita de perímetro se dibuja translúcida.
 - **RF-14** (ubicuo): EL SISTEMA tendrá en el panel un deslizador «Wedge Translation»/«Separar cuñas» que mueve todas
   las cuñas en su dirección de deslizamiento, hacia fuera o hacia dentro del hueco, con un botón y una orden de menú
   que las devuelven a su sitio, y Mayús/Ctrl con la rueda para moverlas a pasos grandes (10 %) o pequeños (1 %)
@@ -261,6 +271,8 @@ se dice qué muestran en una excavación.
   sección o una anotación (2D), EL SISTEMA dará sus datos principales en una etiqueta emergente, con el modo
   «Max»/«Máx.», «Min»/«Mín.» o «None»/«Ninguno» de «View → Data Tips»/«Ver → Datos emergentes», una preferencia
   del usuario (decisión 25).
+  [Cambio (3) del 2026-12-20, decisión 62] Con «Max», el de un bulón que actúa da también su longitud en la cuña, su
+  anclaje, su fuerza y su eficiencia.
 - **RF-19** (ubicuo): EL SISTEMA tendrá «Display Options...»/«Opciones de visualización...» con el color y la opacidad
   de la excavación, los colores de junta en 3D, las juntas sin usar en la estereográfica, la proyección de la
   estereográfica, el tamaño de los bulones en el diseñador de frentes (50 a 200 %) y la escala de grises (también en
@@ -851,6 +863,64 @@ No cambia el formato.
     («Sidebar»): «the program will remember the change». Descartado: guardarlo en el proyecto (es de la pantalla de cada
     uno). El tamaño de la ventana de proyecto sigue sin recordarse (la pieza común `ogr_ui.window_places` no se usa
     aquí): queda anotado para la revisión de ventanas (R01-11).
+
+## Cambio (3) del 2026-12-20 (Revisión 01, R01-08): el sostenimiento en las vistas 3D
+
+La propietaria pidió el 2026-12-20 reevaluar R01-08 de la Revisión 01 (fuera del repositorio) contra el código, la
+bibliografía y la documentación y llevarlo hasta el final. Dependencias comprobadas (regla 10): 009 y 011 hechas; de
+OGR-CoreBlock, lo que trae la `v0.1.19` fijada (`support.force_diagram`, spec 008, RF-8; `Segments3D` con un color por
+segmento y atado a un bloque, y `Surface3D` con su opacidad, spec 015). Sin cambio de formato ni de huella: lo nuevo son
+órdenes y estado de la ventana. Cambian RF-13 (decisiones 59 a 61) y RF-18 (decisión 62). La parte de los diseñadores,
+en la spec 009 (decisiones 34 a 39). Tareas T39 a T42.
+
+59. **El menú y el doble clic de todo bulón en 3D** (RF-13; amplía la decisión 43). La decisión 43 daba menú solo a los
+    bulones sueltos; el tutorial de sostenimiento de perímetro de la referencia edita la malla y las propiedades con el
+    botón derecho «on ANY bolt in the pattern in any pane» («is only available as a right-click shortcut» en 3D). Ahora,
+    sobre cualquier bulón: «Move Spot Bolts» si es suelto (como antes), «Edit … N...», «Delete … N» y «Bolt
+    Properties...» de su elemento (las mismas órdenes que en el diseñador, decisión 34 de la 009) y las dos órdenes de
+    la decisión 60; debajo, el menú de la vista. La gunita (una superficie del contexto, que la vista no elige) y la
+    presión (que no se dibuja en 3D, tampoco en la referencia) se editan en el diseñador. **Un doble clic justo sobre un
+    bulón** abre la edición de su elemento; en el resto del panel sigue maximizándolo (RF-7; el tutorial: «Maximize the
+    Perspective view by double-clicking»). Descartado: hacer de la gunita un bloque elegible (se separaría con las cuñas
+    y se rotularía como ellas).
+60. **Los diagramas de fuerza y las intersecciones** (RF-13; la ayuda «Bolt Force Diagrams»: «displayed directly on the
+    bolts … through the Display Options dialog or the right-click menu»; el tutorial: «Support Force Diagram» y
+    «Bolt-Joint Intersection» en el menú de un bulón). Dos órdenes marcables, «Bolt Force Diagrams»/«Diagramas de fuerza
+    de los bulones» y «Bolt–Joint Intersections»/«Intersecciones bulón-junta», en «View», en el menú de un bulón y como
+    casillas en el panel de las vistas 3D (grises fuera de ellas). No se guardan con el proyecto, como el modo de rotura
+    de la decisión 19: el tutorial pide quitarlas al acabar.
+    - **El diagrama** (`core/views/diagrams.py`, sin Qt): sobre cada bulón dibujado, la capacidad a tracción a la
+      distancia x de la cabeza (OGR-CoreBlock, `force_diagram`, con las propiedades de cálculo de la norma que usa el
+      equilibrio) en 41 puntos, cada tramo en el color del modo que la limita: los de la ayuda como los dibuja OGR
+      SupraBlock (su spec 010, decisión 11: arranque verde, tracción rojo, desconchado cian, compresión azul oscuro,
+      corte magenta, definido por el usuario amarillo, fuerza simple verde oscuro). Un bulón que actúa por corte se
+      dibuja constante a su fuerza («a constant (shear) support force»); uno que actúa a compresión, con su diagrama en
+      el color de ese modo **[SIN FUENTE]**. El diagrama se levanta perpendicular al bulón en el plano que forma con el
+      eje del túnel (con la X local si va a lo largo del eje) y la mayor capacidad dibujada mide un quinto del bulón más
+      largo **[SIN FUENTE]**; una línea de la cabeza y otra del final lo cierran. Se mueve con la cuña, como su bulón.
+      La leyenda (el color y el nombre de cada modo: nunca el color solo, B4) va en el panel mientras están encendidos:
+      la vista 3D del núcleo no tiene leyenda para segmentos.
+    - **La intersección**: una cruz de tres trazos en los ejes locales, de un 4 % del bulón **[SIN FUENTE]**, en el
+      color de tinta del tema, donde cada bulón que actúa sale de su cuña (la cabeza más su longitud dentro, a lo largo
+      del bulón: el resultado «bolts»), atada a la cuña.
+    - El dibujo se escribe aquí con piezas públicas del núcleo y se pide a OGR-CoreBlock como pieza común (blanda:
+      `../../Promps/2026_12_20_infrablock_pide_coreblock_diagrama_de_bulon.md`). Descartado: guardarlas en las opciones
+      de visualización (cambiaría el formato 11); esperar al núcleo.
+61. **La gunita en 3D** (RF-13; el tutorial: «semi-transparent shading on the perimeter where the shotcrete has been
+    applied. The colour corresponds to the shotcrete colour … only the colour of the innermost layer»). La escena
+    (`Scene3D.shotcrete`) parte el contorno por los extremos de todas las capas de perímetro y da a cada tramo cubierto
+    la capa más interior que lo cubre (la última de la lista: la que el diseñador dibuja más adentro), une los
+    contiguos de una misma capa y extruye cada uno a lo largo del túnel dibujado, separado de la excavación hacia el
+    hueco un 0,4 % del tamaño de la sección **[SIN FUENTE]** (la `v0.1.19` no aparta las superficies coincidentes;
+    la `v0.1.20` sí). Se dibuja como superficie del contexto, opacidad 0,5 **[SIN FUENTE]**, en el color de su propiedad
+    y gris con la escala de grises. La de los frentes no se dibuja en 3D: la referencia no lo describe y su cara es la
+    de una cuña, que se separa; sigue en la leyenda del diseñador de frentes. Descartado: una superficie por capa (se
+    mezclarían los colores donde se solapan).
+62. **El dato emergente de un bulón en 3D** (RF-18; amplía la decisión 45; el tutorial: «Bolt Property Type, … Wedge
+    Length, Anchorage Length, Bolt Failure Mode, Support Force, and Bolt Efficiency»). Con «Max», un bulón que actúa
+    suma «Wedge length 0.083 m · anchorage 4.917 m» y «Force 0.08754 MN · efficiency 0.8754» en las unidades del
+    proyecto (B12). Los trae el bulón de la escena (`BoltSegment.inside`, `anchored`, `force`, `efficiency`, del
+    resultado). «Min» sigue con la propiedad.
 
 ## Dudas abiertas
 

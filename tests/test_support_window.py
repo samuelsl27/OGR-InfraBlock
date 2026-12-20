@@ -98,19 +98,23 @@ def test_rf3_without_a_section_or_end_wedges_the_designers_are_grey_with_their_r
 
 
 def test_rf27_the_bolts_drawn_follow_the_visibility_chosen():
+    """Changed by decision 36 (R01-08, RF-7): the designers have their own visibility, every bolt by default."""
+
     with program() as app:
         window = _window(app)
         window.run("support_add", kind="patterns", item={"length": 5.0, "start": list(START), "end": list(END)})
         window.recompute()
         window.actions_by_key["perimeter_designer"].trigger()
+        assert len(window.view.scene.bolts) == 27 and app.designer_bolt_visibility() == "all"
+        assert window.actions_by_key["bolts_all"].isChecked()
+        window.actions_by_key["bolts_crossing"].trigger()
         crossing = len(window.view.scene.bolts)
-        assert crossing > 0 and all(b[5] for b in window.view.scene.bolts)
-        window.actions_by_key["bolts_all"].trigger()
-        assert len(window.view.scene.bolts) == 27 and app.bolt_visibility() == "all"
+        assert 0 < crossing < 27 and all(b[5] for b in window.view.scene.bolts)
+        assert app.designer_bolt_visibility() == "crossing" and app.bolt_visibility() == "crossing"
         window.actions_by_key["bolts_none"].trigger()
         assert window.view.scene.bolts == []
-        window.actions_by_key["bolts_crossing"].trigger()
-        assert len(window.view.scene.bolts) == crossing
+        window.actions_by_key["bolts_all"].trigger()
+        assert len(window.view.scene.bolts) == 27
 
 
 # ------------------------------------------------------------ T9: adding (RF-4, RF-5, RF-9, RF-11–RF-13, RF-15–RF-18)

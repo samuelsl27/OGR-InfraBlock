@@ -296,3 +296,72 @@ def test_change_a_measure_gives_the_components_along_the_local_axes_and_snaps_by
     assert len(scene.snap_points()) == wedges + tube + 2 * len(scene.bolts)
     assert len(scene.snap_points({"wedges"})) == wedges and len(scene.snap_points({"excavation"})) == tube
     assert len(scene.snap_points(set())) == 0
+
+
+# ------------------------------------------------------------ R01-08 (decisions 61 and 62 of spec 011)
+
+
+def _supported(layers=(), patterns=()):
+    from ogr_infrablock.core.support.model import Support
+
+    return quick_start().with_section("support", Support(shotcrete_layers=tuple(layers), patterns=tuple(patterns)))
+
+
+def test_decision62_a_bolt_that_acts_brings_its_length_in_the_wedge_anchorage_force_and_efficiency():
+    from _reference import SUPPORT_TUTORIAL_POINTS
+
+    from ogr_infrablock.core.support.model import Pattern
+
+    start, end = SUPPORT_TUTORIAL_POINTS
+    project = _supported(patterns=[Pattern(length=5.0, start=start, end=end)])
+    data = compute_wedges(project).data()
+    scene = _scene(project)
+    by_key = {(b["source"], b["item"], b["position"], b["row"], b["wedge"]): b for b in data["bolts"]}
+    acting = [b for b in scene.bolts if b.wedge is not None]
+    assert acting
+    for bolt in acting:
+        datum = by_key[bolt.key[:4] + (bolt.wedge,)]
+        assert (bolt.inside, bolt.anchored, bolt.force) == (datum["inside"], datum["anchored"], datum["force"])
+        assert bolt.efficiency == datum["efficiency"]
+    assert all(b.inside is None and b.force is None for b in scene.bolts if b.wedge is None)
+
+
+def test_decision61_the_shotcrete_is_the_stretch_covered_with_the_innermost_layer_moved_into_the_opening():
+    from ogr_infrablock.core.support import layout
+    from ogr_infrablock.core.support.model import ShotcreteLayer
+    from ogr_infrablock.core.views.scene import SHOTCRETE_GAP, shotcrete_spans
+
+    section = [tuple(v) for v in QUICK_START_SECTION]
+    contour = layout.Contour(section)
+    a, b, c = (contour.at(s)[0] for s in (0.1 * contour.total, 0.3 * contour.total, 0.5 * contour.total))
+    # the first layer from a to c, the second (inner) from b to c: a–b in the first, b–c in the second
+    first, second = ShotcreteLayer(property="one", start=a, end=c), ShotcreteLayer(property="two", start=b, end=c)
+    spans = shotcrete_spans(contour, [first, second])
+    assert [k for k, _, _ in spans] == [0, 1]
+    assert math.isclose(spans[0][1], 0.1 * contour.total, rel_tol=1e-9)
+    assert math.isclose(spans[0][2], 0.2 * contour.total, rel_tol=1e-9)
+    assert math.isclose(spans[1][2], 0.2 * contour.total, rel_tol=1e-9)
+    # the inner one first in the list: it covers a–c alone (the help: only the colour of the innermost layer)
+    assert [k for k, _, _ in shotcrete_spans(contour, [second, first])] == [1]
+    # a layer round the whole perimeter, starting past the first vertex, is one stretch
+    whole = ShotcreteLayer(property="one", start=b, end=b)
+    (k, s0, length), = shotcrete_spans(contour, [whole])
+    assert k == 0 and math.isclose(length, contour.total, rel_tol=1e-9)
+    # in the scene: extruded along the tunnel drawn, a gap into the opening (inside the section), in its colour's key
+    from ogr_infrablock.core.support.model import ShotcreteProperty, Support
+
+    project = quick_start().with_section("support", Support(
+        shotcrete_properties=(ShotcreteProperty(key="one"), ShotcreteProperty(key="two", name="Two")),
+        shotcrete_layers=(first, second)))
+    scene = _scene(project)
+    assert [key for key, _, _ in scene.shotcrete] == ["one", "two"]
+    frame = scene.frame
+    size = float(np.linalg.norm(np.ptp(np.asarray(QUICK_START_SECTION), axis=0)))
+    for _, vertices, faces in scene.shotcrete:
+        local = vertices @ frame.T
+        assert np.allclose(sorted(set(np.round(local[:, 2], 9))), scene.z_range)
+        assert layout.inside_section(section, local[:, :2]).all()  # in the opening
+        gaps = [np.linalg.norm(np.asarray(contour.nearest(p)) - p) for p in local[:, :2]]
+        assert max(gaps) <= 4.0 * SHOTCRETE_GAP * size + 1e-9 and min(gaps) >= SHOTCRETE_GAP * size * 0.999
+        assert all(len(f) == 4 for f in faces)
+    assert _scene(quick_start()).shotcrete == ()

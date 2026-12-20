@@ -19,7 +19,10 @@ from PySide6.QtWidgets import QMenu
 from ogr_ui.i18n import tr
 
 from ogr_infrablock.core.views.scene import nearest_on_screen, ray_plane, view_axes
-from ogr_infrablock.gui.view3d_pages import SPOT_SOURCES, number_of
+from ogr_infrablock.gui.view3d_pages import number_of
+
+#: the sources of the bolts that have a menu of their own (decision 59, R01-08: every bolt of the support)
+BOLT_SOURCES = ("pattern", "spot", "end_pattern", "end_spot")
 
 #: a measure snaps to a vertex this near the cursor, in pixels (decision 23)
 SNAP_PX = 10.0
@@ -135,6 +138,15 @@ class ViewInput(QObject):
                 self.host.measure_click(point)
             event.accept()
             return True
+        elif (kind == QEvent.Type.MouseButtonDblClick and event.button() == Qt.MouseButton.LeftButton
+              and not self.host.measuring() and hasattr(self.host, "edit_bolt")):
+            # spec 011, decision 59 (R01-08, RF-2): a double click right on a bolt opens its dialog; elsewhere the view
+            # keeps it (it maximizes the panel, RF-7)
+            bolt = self.bolt_at(event.position())
+            if bolt is not None:
+                self.host.edit_bolt(bolt)
+                event.accept()
+                return True
         elif kind == QEvent.Type.KeyPress and event.key() == Qt.Key.Key_Escape:
             if self.host.dragging():
                 return False  # the view lets the handle go (OGR-CoreBlock)
@@ -148,19 +160,27 @@ class ViewInput(QObject):
             return True
         return False
 
+    def bolt_at(self, pos):
+        """The bolt (``BoltSegment``) under ``pos`` and its segment (layer, index), or (None, None)."""
+
+        segment = self.widget.segment_at(QPointF(pos))
+        bolts = getattr(self.widget, "bolt_layers", {}).get(segment[0], []) if segment is not None else []
+        if segment is not None and segment[1] < len(bolts):
+            self._segment = segment
+            return bolts[segment[1]]
+        return None
+
     def context_menu(self, pos) -> None:
         """RF-7, RF-12 (spec 010, RF-10): the commands of OGR-CoreBlock and, over a wedge, those of the wedge."""
 
         widget = self.widget
         canvas = widget.canvas
         menu = QMenu(widget)
-        # change of 2026-12-11 (decision 43): over a spot bolt, its own commands first
-        segment = widget.segment_at(QPointF(pos))
-        bolts = getattr(widget, "bolt_layers", {}).get(segment[0], []) if segment is not None else []
-        bolt = bolts[segment[1]] if segment is not None and segment[1] < len(bolts) else None
-        if bolt is not None and bolt.key[0] in SPOT_SOURCES:
-            widget.set_segment_selection(*segment)
-            self.host.fill_spot_bolt_menu(menu, bolt)
+        # change of 2026-12-11 (decision 43), decision 59 (R01-08, RF-1): over a bolt, its own commands first
+        bolt = self.bolt_at(pos)
+        if bolt is not None and bolt.key[0] in BOLT_SOURCES:
+            widget.set_segment_selection(*self._segment)
+            self.host.fill_bolt_menu(menu, bolt)
             menu.addSeparator()
             key = None
         else:

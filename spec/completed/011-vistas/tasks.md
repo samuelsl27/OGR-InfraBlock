@@ -231,6 +231,25 @@ Cambio (2) del 2026-12-20 (Revisión 01, R01-07; decisiones 56 a 58):
 - [x] **T38** Validación del cambio — RF-12, RF-13
   - Hecho cuando: la suite entera en verde.
 
+Cambio (3) del 2026-12-20 (Revisión 01, R01-08; decisiones 59 a 62):
+
+- [x] **T39** Los datos del bulón que actúa y la gunita en la escena (`core/views/scene.py`), los diagramas y las
+  intersecciones (`core/views/diagrams.py`), con `tests/test_views_scene.py` y `tests/test_bolt_diagrams.py` —
+  RF-13, RF-18 (decisiones 60 a 62)
+  - Hecho cuando: el anclaje mecánico horizontal y el Swellex del tutorial con «stripping, tensile, pullout» en forma
+    cerrada; la gunita con la capa más interior, hacia el hueco, a lo largo del túnel.
+- [x] **T40** La gunita, los diagramas y las cruces en las vistas 3D, sus dos órdenes, las casillas y la leyenda
+  (`view3d_pages.py`, `views_window.py`, `view_panel.py`, `actions.py`), con `tests/test_view3d_support.py` — RF-13
+  (decisiones 60 y 61)
+  - Hecho cuando: los datos de la vista los llevan, atados a su cuña; órdenes y panel a la par; gris con la escala de
+    grises; las órdenes grises fuera de 3D con su motivo.
+- [x] **T41** El menú y el doble clic de todo bulón y su dato emergente (`view3d_input.py`, `views_window.py`,
+  `data_tips.py`) — RF-13, RF-18 (decisiones 59 y 62)
+  - Hecho cuando: el menú de un bulón de la malla edita, borra y da sus propiedades y los diagramas; el doble clic sobre
+    él lo edita y fuera maximiza; el dato emergente con 0.083 m, 4.917 m, 0.08754 MN y 0.8754.
+- [x] **T42** Validación del cambio — RF-13, RF-18
+  - Hecho cuando: la suite entera en verde.
+
 ## Validación del cambio del 2026-12-11 (2)
 
 Con OGR-CoreBlock `v0.1.4` (fijada en `4449d97`). Suite entera: **Passed: 899  Failed: 0** (3 tests nuevos).
@@ -289,3 +308,17 @@ en todas (3D: panel de la vista 340 px, lista 293 px). Una ventana de 1100×700 
 vista: `test_section_view.py::test_style_and_colour_change_what_is_painted` buscaba un píxel #ff0000 exacto de la
 rejilla, que con la vista a su alto cae entre píxeles y sale suavizado; mira ahora el tono (con la rejilla sin color,
 ninguno).
+
+## Validación del cambio (3) del 2026-12-20 (Revisión 01, R01-08)
+
+Con OGR-CoreBlock `v0.1.19`, sin `--dev-core`; la misma corrida de la suite que la spec 009 (**Passed 1255, Failed 4**,
+los cuatro de tiempos que ya fallaban antes del cambio).
+Tests nuevos: `test_bolt_diagrams.py` (5), `test_view3d_support.py` (5) y dos en `test_views_scene.py`.
+
+| Decisión | Test que la cubre | Resultado |
+|---|---|---|
+| 59 (menú y doble clic en 3D) | `test_view3d_support::test_decision59_the_menu_of_a_bolt_of_a_pattern_in_3d_edits_deletes_and_gives_its_properties`, `::…a_double_click_on_a_bolt_opens_its_dialog_and_elsewhere_maximizes_the_panel`; `test_view3d_pages::test_change_rf13_the_menu_of_a_spot_bolt_moves_edits_and_deletes_it` sigue | verde |
+| 60 (diagramas e intersecciones) | `test_bolt_diagrams` (anclaje mecánico horizontal; el Swellex del tutorial: «stripping, tensile, pullout» y su capacidad en forma cerrada min(P + B·x, T, B·(L − x)); corte constante; la dirección; la cruz), `test_view3d_support::test_decision60_…` (capas atadas a su cuña, órdenes y panel a la par, leyenda, gris, grises fuera de 3D) | verde |
+| 61 (gunita) | `test_views_scene::test_decision61_the_shotcrete_is_the_stretch_covered_with_the_innermost_layer_moved_into_the_opening`, `test_view3d_support::test_decision61_…` | verde |
+| 62 (dato emergente) | `test_views_scene::test_decision62_…`, `test_support_direct::test_decision62_the_tip_of_a_bolt_in_3d_gives_its_length_in_the_wedge_anchorage_force_and_efficiency` | verde |
+

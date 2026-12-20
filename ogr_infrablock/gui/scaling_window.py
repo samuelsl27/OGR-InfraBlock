@@ -122,10 +122,26 @@ class ScalingWindow:
             self.context_menu = menu
             menu.popup(self.wedges_panel.list.viewport().mapToGlobal(at))
 
-    def _view_menu(self, x: float, y: float, where) -> None:
-        if self.view_mode == "section":
+    def wedge_menu_actions(self, menu, x: float, y: float) -> None:
+        """The commands of the wedge under (x, y) of a designer in ``menu`` (RF-10), after those of the support."""
+
+        data, _ = self.wedges_result()
+        number = wedge_at(self.view.scene, x, y)
+        wedge = next((w for w in (data or {}).get("wedges", []) if w["number"] == number), None)
+        if wedge is None:
             return
-        menu = self._menu_for(wedge_at(self.view.scene, x, y))
+        if menu.actions():
+            menu.addSeparator()
+        action = menu.addAction(tr("Scale Wedge {wedge}...").format(wedge=wedge_title(wedge)))
+        action.setObjectName("scale_this_wedge")
+        action.triggered.connect(lambda: self.do_scale_wedges(int(number)))
+        gate(action, self.actions_by_key["scale_wedges"].isEnabled(), self.actions_by_key["scale_wedges"].statusTip())
+
+    def _view_menu(self, x: float, y: float, where) -> None:
+        """RF-10, and spec 009, decision 34 (R01-08, RF-1): the menu of a designer, with the support and the wedge
+        under the cursor."""
+
+        menu = self.designer_menu(x, y)
         if menu is not None:
             self.context_menu = menu
             menu.popup(where)
