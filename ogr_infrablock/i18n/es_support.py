@@ -225,4 +225,21 @@ ES: dict[str, str] = {
     "passive": "pasiva",
     "reverse": "invertir",
     "{count} bolts": "{count} bulones",
+    # R01-08 of the Revision 01 (decisions 34 to 39): the menus of the support, «Apply», what a bolt put in does
+    "Edit Bolt Pattern {number}...": "Editar la malla de bulones {number}...",
+    "Delete Bolt Pattern {number}": "Borrar la malla de bulones {number}",
+    "Edit Shotcrete Layer {number}...": "Editar la capa de gunita {number}...",
+    "Delete Shotcrete Layer {number}": "Borrar la capa de gunita {number}",
+    "Edit Pressure {number}...": "Editar la presión {number}...",
+    "Delete Pressure {number}": "Borrar la presión {number}",
+    "Edit End Bolt Pattern {number}...": "Editar la malla de bulones de frente {number}...",
+    "Delete End Bolt Pattern {number}": "Borrar la malla de bulones de frente {number}",
+    "Only in a 3D view or a support designer": "Solo en una vista 3D o en un diseñador de sostenimiento",
+    "{item} does not act: it crosses {wedges} in the section, not in 3D (the wedge does not reach it)":
+        "{item} no actúa: corta {wedges} en la sección, no en 3D (la cuña no llega a él)",
+    "{item} does not act: it ends inside {wedges}, without anchorage":
+        "{item} no actúa: acaba dentro de {wedges}, sin anclaje",
+    "{item} does not act: it does not leave the face of {wedges} (too short, or pointing out)":
+        "{item} no actúa: no sale de la cara de {wedges} (corto, o apunta hacia fuera)",
+    "{item} does not act: it crosses no wedge": "{item} no actúa: no corta ninguna cuña",
 }

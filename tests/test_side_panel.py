@@ -170,12 +170,15 @@ def test_decision57_the_perimeter_designer_offers_and_draws_the_wedges_and_the_b
         assert drawn() == [] and window.view.scene.numbers == {}
         window.actions_by_key["show_all_wedges"].trigger()
         assert drawn() == [1, 3, 6, 8]
-        # the bolts: the preference of the designers, from the panel
-        index = panel.bolts.findData("all")
+        # the bolts: the preference of the designers, from the panel (their own since R01-08: decision 36 of spec 009,
+        # every bolt by default; that of the 3D views stays as it was)
+        assert panel.bolts.currentData() == "all" and window.actions_by_key["bolts_all"].isChecked()
+        index = panel.bolts.findData("crossing")
         panel.bolts.setCurrentIndex(index)
         panel.bolts.activated.emit(index)
-        assert app.bolt_visibility() == "all" and window.actions_by_key["bolts_all"].isChecked()
-        app.set_bolt_visibility("crossing")
+        assert app.designer_bolt_visibility() == "crossing" and window.actions_by_key["bolts_crossing"].isChecked()
+        assert app.bolt_visibility() == "crossing"
+        app.set_designer_bolt_visibility("all")
 
 
 def test_decision57_the_end_designer_offers_its_end_wedges_and_the_bolts():

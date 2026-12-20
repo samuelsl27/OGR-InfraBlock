@@ -254,6 +254,10 @@ class ViewsWindow:
         tilted = rulers_reason(self.document.project)
         gate(self.actions_by_key["rulers_3d"], three_d and not tilted, why if not three_d else tilted)
         self.actions_by_key["rulers_3d"].setChecked(state.rulers and not tilted)
+        # decision 60 (R01-08, RF-3): the force diagrams and the intersections, in the 3D views
+        for key, on in (("bolt_force_diagrams", state.force_diagrams), ("bolt_intersections", state.intersections)):
+            gate(self.actions_by_key[key], three_d, why)
+            self.actions_by_key[key].setChecked(on)
         mode = self.app.data_tip_mode()
         for key, value in (("data_tips_max", DataTipMode.MAXIMUM), ("data_tips_min", DataTipMode.MINIMUM),
                            ("data_tips_none", DataTipMode.NONE)):
@@ -643,6 +647,20 @@ class ViewsWindow:
         self.animation_dialog.show()
         self.animation_dialog.raise_()
 
+    def do_bolt_force_diagrams(self, on: bool) -> None:
+        """Decision 60 (R01-08, RF-3; the help of the reference program: «Force Diagrams» in the options or the menu of
+        a bolt): the force diagram on each bolt drawn in the 3D views of this window."""
+
+        self.view_state.force_diagrams = bool(on)
+        self.refresh()
+
+    def do_bolt_intersections(self, on: bool) -> None:
+        """Decision 60 (R01-08, RF-3; the help: «Bolt-Joint Intersection … a small marker at each bolt-wedge
+        intersection»): a cross where each bolt that acts leaves its wedge."""
+
+        self.view_state.intersections = bool(on)
+        self.refresh()
+
     def do_rulers_3d(self, on: bool) -> None:
         """Decision 51 (change of 2026-12-11 (2)): the rulers of the orthogonal panels on or off."""
 
@@ -791,6 +809,7 @@ class ViewsWindow:
             if self.run("support_edit", kind=kind, number=index + 1, item=changes) is None:
                 self.redraw_views()
                 return
+            self.pending_bolt_check = (kind, index)  # spec 009, decision 37 (R01-08, RF-8): said once computed
             self.changed()
 
     def handle_cancelled(self, widget, key: str) -> None:
@@ -837,28 +856,28 @@ class ViewsWindow:
                                      z=length(h[2]), unit=unit, length=length(size), trend=format_number(trend, 1),
                                      plunge=format_number(plunge, 1))
 
-    def fill_spot_bolt_menu(self, menu, bolt) -> None:
-        """Decision 43 (the help: «right-click directly ON a spot bolt»): «Move Spot Bolts», «Edit Spot Bolt N...» and
-        «Delete Spot Bolt N» of the spot bolt ``bolt`` (a ``BoltSegment``) of a 3D view."""
+    def fill_bolt_menu(self, menu, bolt) -> None:
+        """Decision 43, and decision 59 (R01-08, RF-1; the help: «right-click directly ON a spot bolt»; the tutorial of
+        perimeter support: «Right-click on ANY bolt in the pattern in any pane»): the commands of the bolt ``bolt`` (a
+        ``BoltSegment``) of a 3D view — «Move Spot Bolts» for a spot bolt, then edit, delete and the bolt properties
+        of its item (spec 009, decision 34), and the force diagrams and the intersections (decision 60)."""
 
         from ogr_infrablock.gui.data_tips import BOLT_KINDS
 
         kind, index = BOLT_KINDS[bolt.key[0]], bolt.key[1]
-        menu.addAction(self.actions_by_key["move_spot_bolts"])
-        if kind == "spot_bolts":
-            edit, delete = tr("Edit Spot Bolt {number}..."), tr("Delete Spot Bolt {number}")
-        else:
-            edit, delete = tr("Edit End Spot Bolt {number}..."), tr("Delete End Spot Bolt {number}")
-        menu.addAction(edit.format(number=index + 1)).triggered.connect(
-            lambda _=False: self.edit_support_item(kind, index))
-        menu.addAction(delete.format(number=index + 1)).triggered.connect(
-            lambda _=False: self.delete_spot_bolt(kind, index))
+        if kind in ("spot_bolts", "end_spot_bolts"):
+            menu.addAction(self.actions_by_key["move_spot_bolts"])
+        self.fill_support_menu(menu, kind, index)
+        menu.addSeparator()
+        for key in ("bolt_force_diagrams", "bolt_intersections"):
+            menu.addAction(self.actions_by_key[key])
 
-    def delete_spot_bolt(self, kind: str, index: int) -> None:
-        """Decision 43: a spot bolt deleted in one step «Delete support» (spec 009, RF-28)."""
+    def edit_bolt(self, bolt) -> None:
+        """Decision 59 (R01-08, RF-2): a double click on a bolt of a 3D view opens the dialog of its item."""
 
-        if self.run("support_delete", items=[[kind, index + 1]]) is not None:
-            self.changed()
+        from ogr_infrablock.gui.data_tips import BOLT_KINDS
+
+        self.edit_support_item(BOLT_KINDS[bolt.key[0]], bolt.key[1])
 
     def do_edit_spot_bolts(self) -> None:
         """Decisions 20 and 42: the list of the spot bolts; each opens its dialog of spec 009 (the keyboard way of

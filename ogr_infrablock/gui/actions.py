@@ -169,6 +169,12 @@ ACTIONS: tuple[ActionSpec, ...] = (
                "Draw only the bolts that cross a wedge: those that act", checkable=True, separator_before=True),
     ActionSpec("bolts_all", "All Bolts", "view", "", "Draw every bolt of the patterns", checkable=True),
     ActionSpec("bolts_none", "No Bolts", "view", "", "Draw no bolt", checkable=True),
+    # spec 011, decision 60 (R01-08, RF-3): the force diagrams of the bolts and their intersections in the 3D views
+    ActionSpec("bolt_force_diagrams", "Bolt Force Diagrams", "view", "",
+               "Draw on each bolt in the 3D views the tensile force it can apply along it, coloured by the mode of "
+               "failure", checkable=True),
+    ActionSpec("bolt_intersections", "Bolt–Joint Intersections", "view", "",
+               "Mark in the 3D views where each bolt that acts leaves its wedge", checkable=True),
     # spec 011: the panel of the view and the commands of the 3D views (RF-7, RF-12, RF-14), and the data tips (RF-18)
     ActionSpec("show_view_panel", "View Panel", "view", "", "Show or hide the panel of the options of the view",
                checkable=True, separator_before=True),

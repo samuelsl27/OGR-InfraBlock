@@ -52,6 +52,15 @@ STEEP_PLUNGE = 70.0
 SPOT_SOURCES = ("spot", "end_spot")
 WEDGE_VISIBILITY_TEXTS = {"all": "All Wedges", "perimeter": "Perimeter Wedges", "end": "End Wedges",
                           "below_design": "FS < Design", "chosen": "Chosen Wedges", "none": "No Wedges"}
+#: decision 60 (R01-08, RF-3): the colour of each mode of failure on a force diagram, those of the help of the reference
+#: program («light blue = stripping, red = tensile, green = pullout, yellow = user-defined, dark blue = compression»;
+#: shear purple) as OGR SupraBlock draws them (its spec 010, decision 11); the end of a bolt, where nothing holds, grey
+FAILURE_COLOURS = {"pullout": "#00a000", "tensile": "#e00000", "stripping": "#00c8c8", "compression": "#00008b",
+                   "shear": "#d000d0", "user_defined": "#d4b000", "simple_force": "#006400", "none": "#808080"}
+#: the width of the strokes of a force diagram and of a cross of an intersection, in pixels
+DIAGRAM_WIDTH, CROSS_WIDTH = 2.0, 2.5
+#: decision 61 (R01-08, RF-4): the opacity of the shotcrete in 3D («semi-transparent shading») [SIN FUENTE]
+SHOTCRETE_OPACITY = 0.5
 
 
 def grey(colour: str) -> str:
@@ -81,6 +90,8 @@ class ViewState:
     moving_spots: bool = False
     snap: set = field(default_factory=lambda: set(SNAP_CLASSES))
     rulers: bool = True  # change of 2026-12-11 (2), decision 51: the rulers of the orthogonal panels
+    force_diagrams: bool = False  # decision 60 (R01-08, RF-3): the force diagrams on the bolts
+    intersections: bool = False  # decision 60: where each bolt that acts leaves its wedge
 
 
 def shown_wedge(wedge, state: ViewState, design_fs: float) -> bool:
@@ -138,6 +149,12 @@ def view_data(host, scene, state: ViewState, numbers=None, title: str = "", tip=
         names = {"ground": tr("Ground surface"), "truncation": tr("Truncation surface")}
         for key, points, polygons in scene.surfaces:
             surfaces.append(Surface3D(key, names[key], points, polygons, paint(colours[key]), 0.35))
+        # decision 61 (R01-08, RF-4): the shotcrete of the perimeter, translucent, in the colour of its innermost layer
+        shotcretes = {p.key: p for p in host.document.project.section("support").shotcrete_properties}
+        for k, (key, points, polygons) in enumerate(getattr(scene, "shotcrete", ())):
+            prop = shotcretes.get(key)
+            surfaces.append(Surface3D(f"shotcrete{k}", tr("Shotcrete: {name}").format(name=prop.name if prop else key),
+                                      points, polygons, paint(prop.colour if prop else "#888888"), SHOTCRETE_OPACITY))
     design_fs = host.document.project.section("analysis").design_fs
     blocks, segments = [], []
     contoured = {c["number"] for c in contours}
@@ -193,6 +210,7 @@ def view_data(host, scene, state: ViewState, numbers=None, title: str = "", tip=
         bolt_layer(f"bolts{number}", bolts, block_key(number))
     if loose:
         bolt_layer("bolts", loose)
+    support_layers(host, scene, state, tied, loose, segments, paint)
     if moving:
         spots = spot_bolts_drawn(host.document.project, scene)
         if spots:
@@ -207,6 +225,44 @@ def view_data(host, scene, state: ViewState, numbers=None, title: str = "", tip=
     origin, unit, axes = ruler_data(host, scene)
     return View3DData(tuple(blocks), tuple(surfaces), tuple(segments), (), fields, trend, title, tuple(handles),
                       panel_names(host.document.project), ruler_origin=origin, ruler_unit=unit, ruler_axes=axes)
+
+
+def support_layers(host, scene, state: ViewState, tied: dict, loose: list, segments: list, paint) -> None:
+    """Decision 60 (R01-08, RF-3): when the window asks, the force diagram of each bolt drawn and the cross where each
+    bolt that acts leaves its wedge, in layers tied to the wedge of their bolts (they move with it) or loose."""
+
+    from ogr_coreblock.ui.view3d import Segments3D
+
+    if not (state.force_diagrams or state.intersections):
+        return
+    from ogr_infrablock.core.views.diagrams import bolt_diagrams, intersection_marks
+
+    groups = [(f"{number}", bolts, block_key(number)) for number, bolts in tied.items()]
+    if loose:
+        groups.append(("", loose, None))
+    if state.force_diagrams:
+        drawn = [b for _, bolts, _ in groups for b in bolts]
+        diagrams = {id(d.bolt): d for d in bolt_diagrams(host.document.project, drawn, scene.frame)}
+        for name, bolts, block in groups:
+            parts = [diagrams[id(b)].segments() for b in bolts if id(b) in diagrams]
+            if not parts:
+                continue
+            starts = np.vstack([s for s, _, _ in parts])
+            ends = np.vstack([e for _, e, _ in parts])
+            colours = tuple(paint(FAILURE_COLOURS.get(m, FAILURE_COLOURS["none"])) for _, _, modes in parts
+                            for m in modes)
+            segments.append(Segments3D(f"diagram{name}", tr("Bolt Force Diagrams"), starts, ends, colours,
+                                       DIAGRAM_WIDTH, block=block))
+    if state.intersections:
+        ink = paint(theme_color("ink"))
+        for name, bolts, block in groups:
+            marks = intersection_marks(bolts, scene.frame)
+            if not marks:
+                continue
+            starts = np.vstack([s for _, _, s, _ in marks])
+            ends = np.vstack([e for _, _, _, e in marks])
+            segments.append(Segments3D(f"cross{name}", tr("Bolt–Joint Intersections"), starts, ends,
+                                       (ink,) * len(starts), CROSS_WIDTH, block=block))
 
 
 #: change of 2026-12-11 (2), decision 50: the rulers are drawn with the axis within this of horizontal or vertical (°)
@@ -445,7 +501,7 @@ class View3DPage(QWidget):
         return (host.display(), host.app.bolt_visibility(), state.bolt_failure, state.contour, state.mesh,
                 tuple(sorted((k, repr(v.to_dict())) for k, v in state.settings.items())),
                 tuple(tuple(p) for p in np.asarray(state.measure, dtype=float).tolist()), state.moving_spots,
-                tuple(sorted(state.snap)),
+                tuple(sorted(state.snap)), state.force_diagrams, state.intersections,
                 tuple(f.key for f in host.wedge_fields()), host.app.data_tip_mode(), current_language(),
                 current_theme(), tuple(self.numbers_of(k) and tuple(sorted(self.numbers_of(k)))
                                        for k in range(len(self.views))),

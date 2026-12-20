@@ -42,6 +42,24 @@ VISIBILITY_ACTIONS = {"crossing": "bolts_crossing", "all": "bolts_all", "none": 
 #: the commands of the perimeter and of the ends (decision 2: they take the window to their designer)
 PERIMETER_ACTIONS = ("add_bolt_pattern", "add_spot_bolt", "add_shotcrete_layer", "add_pressure")
 END_ACTIONS_SUPPORT = ("add_end_bolt_pattern", "add_end_spot_bolt", "end_shotcrete_pressure")
+#: decision 37 (R01-08, RF-8): the kinds of item that are bolts
+BOLT_ITEMS = ("patterns", "spot_bolts", "end_patterns", "end_spot_bolts")
+#: decision 34 (R01-08, RF-1): the commands of an item in its menu, edit and delete, by kind (English texts)
+ITEM_TEXTS = {"patterns": ("Edit Bolt Pattern {number}...", "Delete Bolt Pattern {number}"),
+              "spot_bolts": ("Edit Spot Bolt {number}...", "Delete Spot Bolt {number}"),
+              "shotcrete_layers": ("Edit Shotcrete Layer {number}...", "Delete Shotcrete Layer {number}"),
+              "pressures": ("Edit Pressure {number}...", "Delete Pressure {number}"),
+              "end_patterns": ("Edit End Bolt Pattern {number}...", "Delete End Bolt Pattern {number}"),
+              "end_spot_bolts": ("Edit End Spot Bolt {number}...", "Delete End Spot Bolt {number}")}
+#: decision 34: the properties of each kind of item in its menu (a pressure has none apart: its dialog is its property)
+ITEM_PROPERTIES = {"patterns": "bolt_properties", "spot_bolts": "bolt_properties", "end_patterns": "bolt_properties",
+                   "end_spot_bolts": "bolt_properties", "shotcrete_layers": "shotcrete_properties"}
+#: decision 34: the commands of each designer in its menu away from the support (the shortcuts of the panel of the
+#: designer of the reference program); None, a separator
+DESIGNER_MENUS = {"perimeter": ("bolt_properties", "shotcrete_properties", None, "add_bolt_pattern", "add_spot_bolt",
+                                "add_shotcrete_layer", "add_pressure"),
+                  "end": ("bolt_properties", "shotcrete_properties", None, "add_end_bolt_pattern",
+                          "add_end_spot_bolt", "end_shotcrete_pressure")}
 
 
 class SupportWindow:
@@ -54,6 +72,7 @@ class SupportWindow:
         self.support_marks: list = []
         self.bolt_info_window = None
         self.view.cursor_moved.connect(self._hover)
+        self.view.double_click = self._double_click  # decision 34 (R01-08, RF-2)
 
     def _hover(self, x: float, y: float) -> None:
         moved = getattr(self.command, "moved", None)
@@ -86,9 +105,12 @@ class SupportWindow:
         for ends, key in END_ACTIONS.items():
             self.actions_by_key[key].setChecked(self.end_shown == ends)
             gate(self.actions_by_key[key], self.view_mode == "end", tr("Only in the end support designer"))
-        visibility = self.app.bolt_visibility()
+        # decision 36 (R01-08, RF-7): the visibility of the view in front, the designers' or the 3D views'
+        visibility = self.bolt_visibility_here()
+        where = self.bolt_visibility_view()
         for value, key in VISIBILITY_ACTIONS.items():
-            self.actions_by_key[key].setChecked(visibility == value)
+            self.actions_by_key[key].setChecked(where is not None and visibility == value)
+            gate(self.actions_by_key[key], where is not None, tr("Only in a 3D view or a support designer"))
         designer = self.view_mode != "section"
         has_items = self._has_items()
         for key in ("edit_support", "delete_support"):
@@ -100,6 +122,7 @@ class SupportWindow:
         self._update_scene()
         if self.bolt_info_window is not None:
             self.bolt_info_window.refresh()
+        self.say_bolt_crossing()
 
     def _has_items(self) -> bool:
         support = self.document.project.section("support")
@@ -114,7 +137,8 @@ class SupportWindow:
         units = self.document.project.units
         selected = self.command.selection() if hasattr(self.command, "selection") else ()
         drawn = getattr(self, "wedge_drawn", None) if self.view_mode == "perimeter" else None  # decision 57
-        scene = build_scene(self.document.project, data, self.view_mode, self.end_shown, self.app.bolt_visibility(),
+        scene = build_scene(self.document.project, data, self.view_mode, self.end_shown,
+                            self.app.designer_bolt_visibility(),
                             self.only_pattern, selected, lambda v: unit_systems.write(v, "stress", units), drawn)
         if scene is not None:
             preview = getattr(self.command, "support_preview", None)
@@ -183,20 +207,47 @@ class SupportWindow:
     def do_end_both(self) -> None:
         self._show_ends(("near", "far"))
 
+    def bolt_visibility_view(self) -> str | None:
+        """Decision 36 (R01-08, RF-7): «designer» or «3d», whose visibility of the bolts the view in front uses; None
+        when it draws no bolt."""
+
+        from ogr_infrablock.gui.views_window import VIEWS_3D
+
+        current = getattr(self, "current_view", self.view_mode)
+        if current in ("perimeter", "end") and self.view_mode == current:
+            return "designer"
+        return "3d" if current in VIEWS_3D else None
+
+    def bolt_visibility_here(self) -> str:
+        """The visibility of the bolts of the view in front (that of the 3D views out of the designers)."""
+
+        if self.bolt_visibility_view() == "designer":
+            return self.app.designer_bolt_visibility()
+        return self.app.bolt_visibility()
+
+    def set_bolt_visibility(self, value: str) -> None:
+        """Decision 36: the commands of «View» and the panel change the visibility of the view in front."""
+
+        if self.bolt_visibility_view() == "designer":
+            self.app.set_designer_bolt_visibility(value)
+        else:
+            self.app.set_bolt_visibility(value)
+
     def do_bolts_crossing(self) -> None:
-        self.app.set_bolt_visibility("crossing")
+        self.set_bolt_visibility("crossing")
 
     def do_bolts_all(self) -> None:
-        self.app.set_bolt_visibility("all")
+        self.set_bolt_visibility("all")
 
     def do_bolts_none(self) -> None:
-        self.app.set_bolt_visibility("none")
+        self.set_bolt_visibility("none")
 
     # -------------------------------------------------------- the API, with the marks of RF-19
 
     def run_support(self, name: str, **arguments):
         """An operation of the support; its error is said and, an overlap of pressures, marked (RF-19)."""
 
+        self.pending_bolt_check = None
         try:
             done = call(self.app.workspace, name, project_id=self.project_id, compute=False, **arguments)
         except ProjectError as error:
@@ -205,8 +256,45 @@ class SupportWindow:
             self._update_scene()
             return None
         self.support_marks = []
+        kind = arguments.get("kind")
+        if name in ("support_add", "support_edit") and kind in BOLT_ITEMS:  # decision 37 (R01-08, RF-8)
+            items = self.document.project.section("support").items(kind)
+            self.pending_bolt_check = (kind, arguments["number"] - 1 if name == "support_edit" else len(items) - 1)
         self.changed()
         return done
+
+    def say_bolt_crossing(self) -> None:
+        """Decision 37 (R01-08, RF-8): once the result belongs to the model, what the bolts just put do, said on the
+        status bar when none of them acts (``core.support.crossing``): it crosses a wedge in the section but not in
+        3D, it ends inside one, it is on the face of an end wedge without leaving it, or it crosses none."""
+
+        from ogr_infrablock.core.support.crossing import SOURCES, crossing
+        from ogr_infrablock.gui.bolt_info import SOURCE_TEXTS
+        from ogr_infrablock.gui.wedge_fields import wedge_title
+
+        pending = getattr(self, "pending_bolt_check", None)
+        if pending is None:
+            return
+        data, current = self.wedges_result()
+        if not current or data is None:
+            return  # without «Auto Compute», it is said after «Compute»
+        self.pending_bolt_check = None
+        kind, index = pending
+        project = self.document.project
+        if not 0 <= index < len(project.section("support").items(kind)):
+            return
+        got = crossing(project, data, kind, index)
+        names = {w["number"]: wedge_title(w) for w in data.get("wedges", [])}
+        item = tr(SOURCE_TEXTS[SOURCES[kind]]).format(number=index + 1)
+        # short enough for the status bar of a window of 1366 px beside its permanent fields (R01-08, ux-review)
+        texts = {"through": tr("{item} does not act: it crosses {wedges} in the section, not in 3D (the wedge does not "
+                               "reach it)"),
+                 "ends_inside": tr("{item} does not act: it ends inside {wedges}, without anchorage"),
+                 "face": tr("{item} does not act: it does not leave the face of {wedges} (too short, or pointing out)"),
+                 "none": tr("{item} does not act: it crosses no wedge")}
+        if got.case in texts:
+            wedges = ", ".join(names.get(n, f"[{n}]") for n in getattr(got, got.case, []))
+            self.statusBar().showMessage(texts[got.case].format(item=item, wedges=wedges), 15000)
 
     def _apex(self, kind: str):
         data, _ = self.wedges_result()
@@ -391,6 +479,64 @@ class SupportWindow:
         self.run_support("support_delete", items=[[kind, index + 1] for kind, index in items])
         self.statusBar().showMessage(tr("The support was deleted: Ctrl+Z brings it back"), 10000)
 
+    # -------------------------------------------------------- the menus and the double click (decision 34, R01-08)
+
+    def fill_support_menu(self, menu, kind: str, index: int) -> None:
+        """RF-1: the commands of item ``index`` (from 0) of ``kind`` in its menu: edit it, delete it (a pattern
+        whole, the help of the reference program: «It is not possible to delete individual bolts in a pattern») and
+        its properties."""
+
+        edit, delete = ITEM_TEXTS[kind]
+        action = menu.addAction(tr(edit).format(number=index + 1))
+        action.setObjectName("edit_this_support")
+        action.triggered.connect(lambda _=False, k=kind, i=index: self.edit_support_item(k, i))
+        action = menu.addAction(tr(delete).format(number=index + 1))
+        action.setObjectName("delete_this_support")
+        action.triggered.connect(lambda _=False, k=kind, i=index: self.delete_support_items([(k, i)]))
+        if kind in ITEM_PROPERTIES:
+            menu.addAction(self.actions_by_key[ITEM_PROPERTIES[kind]])
+
+    def fill_designer_menu(self, menu) -> None:
+        """RF-1: away from the support, the commands of the designer in front (properties and adding)."""
+
+        for key in DESIGNER_MENUS.get(self.view_mode, ()):
+            if key is None:
+                menu.addSeparator()
+            else:
+                menu.addAction(self.actions_by_key[key])
+
+    def designer_menu(self, x: float, y: float):
+        """RF-1: the menu of the designer at (x, y): the commands of the item of the support under it (none while a
+        command is picking: the click is the command's), then those of the wedge under it, and away from the support
+        the commands of the designer; None in the view of the section."""
+
+        from PySide6.QtWidgets import QMenu
+
+        if self.view_mode == "section":
+            return None
+        menu = QMenu(self)
+        found = self.support_item_at(x, y) if self.command is None else None
+        if found is not None:
+            self.fill_support_menu(menu, *found)
+        wedge = getattr(self, "wedge_menu_actions", None)
+        if wedge is not None:
+            wedge(menu, x, y)
+        if found is None and self.command is None:
+            menu.addSeparator()
+            self.fill_designer_menu(menu)
+        return menu if [a for a in menu.actions() if not a.isSeparator()] else None
+
+    def _double_click(self, x: float, y: float) -> bool:
+        """RF-2: a double click on an item of the support of a designer, with no command, opens its dialog."""
+
+        if self.view_mode == "section" or self.command is not None:
+            return False
+        found = self.support_item_at(x, y)
+        if found is None:
+            return False
+        self.edit_support_item(*found)
+        return True
+
     def edit_support_item(self, kind: str, index: int) -> None:
         """RF-28: the dialog of item ``index`` of ``kind``; accepted, the item changes in one step, or its points are
         picked again («Pick points again»)."""
@@ -422,11 +568,26 @@ class SupportWindow:
                                                shaft=self._shaft())
             repick = lambda values: self._pick_inside(kind, values, number)  # noqa: E731
 
+        # decision 35 (R01-08, RF-5): «Apply» changes the item in one step and leaves the dialog; OK then gives only
+        # what was not applied yet (no empty step in the history)
+        applied: list = []
+
+        def apply(values: dict) -> None:
+            if self.run_support("support_edit", kind=kind, number=number, item=values) is not None:
+                applied[:] = [values]
+
+        dialog.applied.connect(apply)
+
         def accepted(d):
             values = d.values()
+            if applied and not d.repick and values == applied[0]:
+                return
             if d.repick:
                 for key in ("start", "end", "point"):
                     values.pop(key, None)
+                # from a 3D view (decision 59, R01-08) the points are picked in the designer of the item
+                if not self._enter("end" if kind.startswith("end_") else "perimeter"):
+                    return
                 repick(values)
             else:
                 self.run_support("support_edit", kind=kind, number=number, item=values)

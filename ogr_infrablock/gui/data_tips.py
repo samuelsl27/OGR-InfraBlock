@@ -94,12 +94,35 @@ def bolt_tip(host, bolt) -> str:
         wedge = host.scene().wedge(bolt.wedge)
         name = wedge_title(wedge.data) if wedge is not None else str(bolt.wedge)
         lines.append(tr("Acting on {wedge} · failure: {mode}").format(wedge=name, mode=failure))
+        # spec 011, decision 62 (R01-08, RF-6; the help of the reference program: «Wedge Length, Anchorage Length,
+        # Bolt Failure Mode, Support Force, and Bolt Efficiency»)
+        if bolt.inside is not None:
+            lines.append(tr("Wedge length {inside} · anchorage {anchored}").format(
+                inside=_length(host, bolt.inside), anchored=_length(host, bolt.anchored or 0.0)))
+            lines.append(tr("Force {force} · efficiency {efficiency}").format(
+                force=_force(host, bolt.force or 0.0), efficiency=_efficiency(bolt.efficiency)))
     return "\n".join(lines)
 
 
-def support_tip(host, kind: str, index: int) -> str:
-    """An item of the support in a designer (spec 009): a bolt by its property (and its length, spacing and the
-    bolts that act on «Max»), a layer by its shotcrete, a pressure by its value."""
+def _force(host, value: float) -> str:
+    from ogr_infrablock.api import units as unit_systems
+
+    return unit_systems.write(value, "force", host.document.project.units)
+
+
+def _efficiency(value) -> str:
+    return "—" if value is None else f"{value:.4f}"
+
+
+#: decision 39 of spec 009 (R01-08, RF-6): the wedges a bolt of a designer acts on that its tip lists
+TIP_WEDGES = 4
+
+
+def support_tip(host, kind: str, index: int, position: int | None = None) -> str:
+    """An item of the support in a designer (spec 009): a bolt by its property (and its length, spacing and, on
+    «Max», for the bolt at ``position`` of its pattern, a line for each wedge it acts on with its length in the wedge,
+    its anchorage, its force, its efficiency and its mode: decision 39, R01-08, RF-6), a layer by its shotcrete, a
+    pressure by its value."""
 
     from ogr_infrablock.api import units as unit_systems
 
@@ -113,13 +136,22 @@ def support_tip(host, kind: str, index: int) -> str:
         if mode is DataTipMode.MAXIMUM:
             sources = {v: k for k, v in BOLT_KINDS.items()}
             data, _ = host.wedges_result()
-            acting = [b for b in (data or {}).get("bolts", []) if b["source"] == sources[kind] and b["item"] == index]
+            acting = [b for b in (data or {}).get("bolts", []) if b["source"] == sources[kind] and b["item"] == index
+                      and (position is None or b["position"] == position)]
             if acting:
                 from ogr_infrablock.gui.bolt_info import FAILURE_TEXTS
 
-                modes = sorted({tr(FAILURE_TEXTS[b["failure"]]) for b in acting})
-                lines.append(tr("Acting on wedges: {count} · failure: {modes}").format(count=len(acting),
-                                                                                    modes=", ".join(modes)))
+                names = {w["number"]: wedge_title(w) for w in (data or {}).get("wedges", [])}
+                for bolt in acting[:TIP_WEDGES]:
+                    lines.append(tr("{wedge}: wedge length {inside}, anchorage {anchored}, {force}, efficiency "
+                                    "{efficiency}, {mode}").format(
+                        wedge=names.get(bolt["wedge"], f"[{bolt['wedge']}]"), inside=_length(host, bolt["inside"]),
+                        anchored=_length(host, bolt["anchored"]), force=_force(host, bolt["force"]),
+                        efficiency=_efficiency(bolt["efficiency"]), mode=tr(FAILURE_TEXTS[bolt["failure"]])))
+                if len(acting) > TIP_WEDGES:
+                    lines.append(tr("… and {count} more").format(count=len(acting) - TIP_WEDGES))
+            else:
+                lines.append(tr("It acts on no wedge"))
         return "\n".join(lines)
     if kind == "shotcrete_layers":
         prop = next((p for p in support.shotcrete_properties if p.key == item.property), None)
@@ -146,9 +178,9 @@ def section_tip(host, x: float, y: float) -> str:
             if abs(point[0] - x) <= tolerance and abs(point[1] - y) <= tolerance:
                 return vertex_tip(host, index, point)
         return ""
-    from ogr_infrablock.gui.support_drawing import hit, wedge_at
+    from ogr_infrablock.gui.support_drawing import hit_bolt, wedge_at
 
-    found = hit(view.scene, x, y, tolerance)
+    found = hit_bolt(view.scene, x, y, tolerance)
     if found is not None:
         return support_tip(host, *found)
     number = wedge_at(view.scene, x, y)

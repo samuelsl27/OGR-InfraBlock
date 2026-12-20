@@ -366,11 +366,19 @@ class SectionView(QWidget):
         event.accept()
 
     def mouseDoubleClickEvent(self, event) -> None:  # noqa: N802 (Qt API)
-        """Spec 011, RF-21: a double click on an annotation opens its format."""
+        """Spec 011, RF-21: a double click on an annotation opens its format; spec 009, decision 34 (R01-08, RF-2): on
+        an item of the support of a designer, its dialog (``double_click``, the window's, says whether it took it)."""
 
         if self.hook is not None and self.hook.annotation_double(self, event.position()):
             event.accept()
             return
+        handler = getattr(self, "double_click", None)
+        if event.button() == Qt.MouseButton.LeftButton and handler is not None:
+            x, y = self.to_world(event.position())
+            if handler(float(x), float(y)):
+                self._press = None
+                event.accept()
+                return
         super().mouseDoubleClickEvent(event)
 
     def contextMenuEvent(self, event) -> None:  # noqa: N802 (Qt API)

@@ -17,7 +17,7 @@ from __future__ import annotations
 import dataclasses
 import math
 
-from PySide6.QtCore import QSize
+from PySide6.QtCore import QSize, Signal
 from PySide6.QtGui import QColor, QIcon, QPixmap
 from PySide6.QtWidgets import (
     QButtonGroup,
@@ -63,13 +63,43 @@ def swatch(colour: str) -> QIcon:
 
 
 class SupportDialog(FormDialog):
-    """A form of an item of the support, with the helpers to build it."""
+    """A form of an item of the support, with the helpers to build it.
+
+    Spec 009, decision 35 (R01-08, RF-5): editing, «Apply» gives the values to the window (``applied``) and leaves the
+    dialog open, as the help of the reference program says («to view the results of changes without closing the
+    dialog»)."""
+
+    #: decision 35: the values given with «Apply»
+    applied = Signal(dict)
 
     def __init__(self, parent, title: str, units: Units) -> None:
         super().__init__(parent, title)
         self.units = units
         #: «Pick points again»: the window closes the dialog and asks for the points
         self.repick = False
+        #: decision 35: the «Apply» of a dialog that edits (None while adding)
+        self.apply_button = None
+
+    def gate(self, *_args) -> None:
+        super().gate()
+        if getattr(self, "apply_button", None) is not None:
+            reason = self.problem()
+            self.apply_button.setEnabled(not reason)
+            self.apply_button.setToolTip(reason)
+
+    def _add_apply(self) -> None:
+        """Decision 35: «Apply» between OK and Cancel, grey with the reason as OK."""
+
+        self.apply_button = self.buttons.addButton(QDialogButtonBox.StandardButton.Apply)
+        self.apply_button.setText(tr("Apply"))
+        self.apply_button.setObjectName("apply")
+        self.apply_button.clicked.connect(self.apply)
+        self.gate()
+
+    def apply(self) -> None:
+        if self.problem():
+            return
+        self.applied.emit(self.values())
 
     def property_combo(self, properties, current: str) -> QComboBox:
         combo = QComboBox()
@@ -159,10 +189,14 @@ class SupportDialog(FormDialog):
         self.form.addRow(label)
 
     def repick_button(self, text: str) -> None:
+        """«Pick points again» of a dialog that edits; with it, «Apply» (decision 35: every dialog that edits has
+        both)."""
+
         button = QPushButton(text)
         button.setObjectName("repick")
         button.clicked.connect(self._repick)
         self.form.addRow(button)
+        self._add_apply()
 
     def _repick(self) -> None:
         if self.problem():

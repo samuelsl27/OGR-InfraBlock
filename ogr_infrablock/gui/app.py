@@ -50,6 +50,8 @@ STRESS_WARNING_KEY = "field_stress_warning"
 #: spec 009, RF-25, RF-27: the columns of «Bolt Information» and the bolts the designers draw
 BOLT_FIELDS_KEY = "bolt_fields"
 BOLT_VISIBILITY_KEY = "bolt_visibility"
+#: spec 009, decision 36 (R01-08, RF-7): the bolts the designers draw, their own (the one above is the 3D views')
+DESIGNER_BOLT_VISIBILITY_KEY = "designer_bolt_visibility"
 #: spec 011, RF-18: how much a data tip says
 DATA_TIPS_KEY = "data_tips"
 #: spec 011, RF-19: the display options the user made those of the new projects
@@ -141,8 +143,23 @@ class InfraBlockApp:
         for window in self.windows():
             window.refresh()
 
+    def designer_bolt_visibility(self) -> str:
+        """Spec 009, decision 36 (R01-08, RF-7): the bolts the two designers draw: all (by default; those that do not
+        act faint), those that cross a wedge or none."""
+
+        from ogr_infrablock.gui.support_drawing import VISIBILITY
+
+        value = self._get(DESIGNER_BOLT_VISIBILITY_KEY)
+        return value if value in VISIBILITY else "all"
+
+    def set_designer_bolt_visibility(self, value: str) -> None:
+        self._set(DESIGNER_BOLT_VISIBILITY_KEY, value)
+        for window in self.windows():
+            window.refresh()
+
     def bolt_visibility(self) -> str:
-        """Spec 009, RF-27: the bolts the designers draw: those that cross a wedge (by default), all or none."""
+        """Spec 011, RF-13 (spec 009, RF-27): the bolts the 3D views draw: those that cross a wedge (by default), all or
+        none; the designers have their own since R01-08 (:meth:`designer_bolt_visibility`)."""
 
         from ogr_infrablock.gui.support_drawing import VISIBILITY
 

@@ -48,8 +48,8 @@ class Scene:
 
     mode: str
     wedges: list = field(default_factory=list)  # (number, colour, outline points, label point)
-    bolts: list = field(default_factory=list)  # (kind, item, head, end, colour, crossing)
-    points: list = field(default_factory=list)  # (kind, item, xy, colour, crossing)
+    bolts: list = field(default_factory=list)  # (kind, item, head, end, colour, crossing, position)
+    points: list = field(default_factory=list)  # (kind, item, xy, colour, crossing, position)
     layers: list = field(default_factory=list)  # (item, path, colour, rank)
     pressures: list = field(default_factory=list)  # (item, path, text, active)
     legend: list = field(default_factory=list)  # (colour or None, text)
@@ -59,14 +59,22 @@ class Scene:
     numbers: dict = field(default_factory=dict)  # spec 010: number → what is written («8s»)
     filtered: list = field(default_factory=list)  # spec 010: (number, outline points, label point), grey
     point_size: float = 1.0  # spec 011, RF-19: the size of the bolts of the end support designer (1 = 100 %)
+    #: spec 009, decision 38 (R01-08, RF-9): number → the pieces of a wedge cut by the surfaces (drawn instead of its
+    #: outline, as the 3D views draw its solid)
+    cut: dict = field(default_factory=dict)
 
     def extent(self) -> list:
         out = []
         for _, _, points, label in self.wedges:
             out += list(points) + [label]
-        for _, _, head, end, _, _ in self.bolts:
-            out += [head, end]
+        for bolt in self.bolts:
+            out += [bolt[2], bolt[3]]
         return out
+
+    def outlines(self, number: int, points) -> list:
+        """Decision 38: the polygons drawn of wedge ``number``: its pieces once cut, else its ``points``."""
+
+        return self.cut.get(number) or [points]
 
 
 def _crossing(data: dict | None) -> set:
@@ -82,7 +90,8 @@ def build_scene(project, data: dict | None, mode: str, ends: tuple[str, ...] = (
     """The scene of ``mode`` (``perimeter`` or ``end``) for ``project`` and its result «wedges» ``data``; ``ends``
     the end wedges shown; ``only_pattern``, the pattern being edited with «Hide other patterns»; ``write`` writes a
     pressure with its unit; ``drawn``, whether a perimeter wedge is drawn (decision 57 of spec 011, R01-07: the
-    «Wedge Visibility» of the 3D views; None, every one)."""
+    «Wedge Visibility» of the 3D views; None, every one). ``visibility`` is that of the designers (decision 36 of
+    spec 009, R01-08: every bolt by default, those that do not act drawn faint)."""
 
     section = project.section("section")
     if mode == "section" or section is None:
@@ -100,6 +109,12 @@ def build_scene(project, data: dict | None, mode: str, ends: tuple[str, ...] = (
             if wedge["kind"] == "perimeter" and (wedge["valid"] or _filtered(wedge)) and (drawn is None or drawn(wedge)):
                 outline, label = [tuple(p) for p in wedge["outline"]], tuple(wedge["apex"][:2])
                 scene.numbers[wedge["number"]] = wedge_number(wedge)
+                pieces = [[tuple(p) for p in piece["points"]] for piece in wedge.get("pieces") or []
+                          if len(piece["points"]) >= 3]
+                if pieces:  # decision 38 (R01-08, RF-9): the wedge as the surfaces cut it, as in 3D
+                    scene.cut[wedge["number"]] = pieces
+                    # its number by the point of the cut wedge nearest its apex (the apex may have been cut away)
+                    label = min((p for piece in pieces for p in piece), key=lambda p: math.dist(p, label))
                 if wedge["valid"]:
                     scene.wedges.append((wedge["number"], wedge_colour(wedge["number"]), outline, label))
                 else:
@@ -140,13 +155,14 @@ def build_scene(project, data: dict | None, mode: str, ends: tuple[str, ...] = (
             for number, (_, _, xy) in enumerate(layout.end_grid(section.vertices, pattern)):
                 hit = ("end_patterns", item, number) in crossing
                 if shown and (visibility == "all" or hit):
-                    scene.points.append(("end_patterns", item, xy, colours.get(pattern.property, "#000000"), hit))
+                    scene.points.append(("end_patterns", item, xy, colours.get(pattern.property, "#000000"), hit,
+                                         number))
         for item, bolt in enumerate(support.end_spot_bolts):
             if bolt.end in ends and shown:
                 hit = ("end_spot_bolts", item, 0) in crossing
                 if visibility == "all" or hit:
                     scene.points.append(("end_spot_bolts", item, tuple(bolt.point),
-                                         colours.get(bolt.property, "#000000"), hit))
+                                         colours.get(bolt.property, "#000000"), hit, 0))
         for key in support.end_shotcrete:
             prop = shotcretes.get(key)
             if prop is not None:
@@ -163,7 +179,7 @@ def _add_bolt(scene: Scene, kind, item, position, xy, direction, length, colour,
     if not shown or (visibility == "crossing" and not hit):
         return
     end = (xy[0] + length * direction[0], xy[1] + length * direction[1])
-    scene.bolts.append((kind, item, tuple(xy), end, colour, hit))
+    scene.bolts.append((kind, item, tuple(xy), end, colour, hit, position))
 
 
 # ------------------------------------------------------------ choosing what is under a click (RF-28)
@@ -194,8 +210,12 @@ def wedge_at(scene: Scene | None, x: float, y: float) -> int | None:
 
     if scene is None:
         return None
-    found = [(abs(_area(points)), number) for number, _, points, _ in scene.wedges if _inside((x, y), points)]
-    found += [(abs(_area(points)), number) for number, points, _ in scene.filtered if _inside((x, y), points)]
+    found = []
+    for number, points in [(n, p) for n, _, p, _ in scene.wedges] + [(n, p) for n, p, _ in scene.filtered]:
+        polygons = scene.outlines(number, points)  # decision 38: a cut wedge by its pieces
+        inside = [abs(_area(polygon)) for polygon in polygons if _inside((x, y), polygon)]
+        if inside:
+            found.append((sum(abs(_area(polygon)) for polygon in polygons), number))
     return min(found)[1] if found else None
 
 
@@ -215,6 +235,14 @@ def _to_segment(p, a, b) -> float:
 def hit(scene: Scene | None, x: float, y: float, tolerance: float):
     """The item (kind, index) under (x, y), within ``tolerance`` metres, the nearest; None if there is none."""
 
+    found = hit_bolt(scene, x, y, tolerance)
+    return None if found is None else found[:2]
+
+
+def hit_bolt(scene: Scene | None, x: float, y: float, tolerance: float):
+    """As :func:`hit`, with the position in its pattern of a bolt (None for a layer or a pressure): (kind, index,
+    position) — decision 39 of spec 009 (R01-08, RF-6): the data tip of that bolt."""
+
     if scene is None:
         return None
     best = None
@@ -225,16 +253,16 @@ def hit(scene: Scene | None, x: float, y: float, tolerance: float):
         if distance <= tolerance and (best is None or distance < best[0]):
             best = (distance, key)
 
-    for kind, item, head, end, _, _ in scene.bolts:
-        take(_to_segment(point, head, end), (kind, item))
-    for kind, item, xy, _, _ in scene.points:
-        take(math.dist(point, xy), (kind, item))
+    for kind, item, head, end, _, _, position in scene.bolts:
+        take(_to_segment(point, head, end), (kind, item, position))
+    for kind, item, xy, _, _, position in scene.points:
+        take(math.dist(point, xy), (kind, item, position))
     for item, path, _, _ in scene.layers:
         for a, b in zip(path[:-1], path[1:]):
-            take(_to_segment(point, a, b), ("shotcrete_layers", item))
+            take(_to_segment(point, a, b), ("shotcrete_layers", item, None))
     for item, path, _, _ in scene.pressures:
         for a, b in zip(path[:-1], path[1:]):
-            take(_to_segment(point, a, b) + 1e-9, ("pressures", item))
+            take(_to_segment(point, a, b) + 1e-9, ("pressures", item, None))
     return None if best is None else best[1]
 
 
@@ -268,13 +296,15 @@ def paint_scene(painter: QPainter, view, scene: Scene) -> None:
         if len(points) < 2:
             continue
         painter.setPen(QPen(grey, 1.2, Qt.PenStyle.DashLine))
-        painter.drawPolygon(QPolygonF([view.to_screen(*p) for p in points]))
+        for polygon in scene.outlines(number, points):  # decision 38: a cut wedge by its pieces
+            painter.drawPolygon(QPolygonF([view.to_screen(*p) for p in polygon]))
         painter.drawText(view.to_screen(*label) + QPointF(4.0, -4.0), scene.numbers.get(number, str(number)))
     for number, colour, points, label in scene.wedges:
         if len(points) < 2:
             continue
         painter.setPen(QPen(QColor(colour), 1.6))
-        painter.drawPolygon(QPolygonF([view.to_screen(*p) for p in points]))
+        for polygon in scene.outlines(number, points):
+            painter.drawPolygon(QPolygonF([view.to_screen(*p) for p in polygon]))
         painter.drawText(view.to_screen(*label) + QPointF(4.0, -4.0), scene.numbers.get(number, str(number)))
     for item, path, colour, rank in scene.layers:
         chosen = ("shotcrete_layers", item) in scene.selected
@@ -297,7 +327,7 @@ def paint_scene(painter: QPainter, view, scene: Scene) -> None:
             middle = path[len(path) // 2]
             painter.setPen(colour)
             painter.drawText(view.to_screen(*middle) + QPointF(6.0, 14.0), text)
-    for kind, item, head, end, colour, crossing in scene.bolts:
+    for kind, item, head, end, colour, crossing, _position in scene.bolts:
         chosen = (kind, item) in scene.selected
         pen_colour = QColor(colour)
         if not crossing:
@@ -306,7 +336,7 @@ def paint_scene(painter: QPainter, view, scene: Scene) -> None:
                    Qt.PenStyle.DashLine if chosen else Qt.PenStyle.SolidLine)
         painter.setPen(pen)
         painter.drawLine(view.to_screen(*head), view.to_screen(*end))
-    for kind, item, xy, colour, crossing in scene.points:
+    for kind, item, xy, colour, crossing, _position in scene.points:
         chosen = (kind, item) in scene.selected
         at = view.to_screen(*xy)
         painter.setPen(QPen(accent if chosen else QColor(colour), 1.6))
@@ -389,7 +419,7 @@ def grey_scene(scene: Scene, paint: Callable[[str], str]) -> None:
     """Spec 011, RF-19 (decision 26): every colour of ``scene`` through ``paint`` (the grayscale of every view)."""
 
     scene.wedges = [(n, paint(c), points, label) for n, c, points, label in scene.wedges]
-    scene.bolts = [(k, i, h, e, paint(c), crossing) for k, i, h, e, c, crossing in scene.bolts]
-    scene.points = [(k, i, xy, paint(c), crossing) for k, i, xy, c, crossing in scene.points]
+    scene.bolts = [(k, i, h, e, paint(c), crossing, p) for k, i, h, e, c, crossing, p in scene.bolts]
+    scene.points = [(k, i, xy, paint(c), crossing, p) for k, i, xy, c, crossing, p in scene.points]
     scene.layers = [(i, path, paint(c), rank) for i, path, c, rank in scene.layers]
     scene.legend = [(None if c is None else paint(c), text) for c, text in scene.legend]

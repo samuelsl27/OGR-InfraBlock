@@ -59,6 +59,30 @@ verde. Una tarea cada vez (la propietaria pidió el 2026-12-09 seguir hasta comp
 - [x] **T15** Validación del cambio — decisiones 32 y 33
   - Hecho cuando: la suite entera pasa y «Validación» dice el cambio.
 
+## Cambio (2) del 2026-12-20 (Revisión 01, R01-08; decisiones 34 a 39)
+
+- [x] **T16** El cruce de un bulón en la sección (`core/support/crossing.py`, `tests/test_support_crossing.py`) —
+  RF-22, RF-28 (decisión 37)
+  - Hecho cuando: distingue cruza y sale, acaba dentro, en la cara de una cuña de frente y no toca ninguna; con piezas,
+    mira las piezas.
+- [x] **T17** La visibilidad de los diseñadores aparte, «todos» por defecto, y la cuña recortada (`app.py`,
+  `support_window.py`, `support_drawing.py`, `view_panel.py`) — RF-1, RF-27 (decisiones 36 y 38)
+  - Hecho cuando: los bulones que no actúan se dibujan atenuados; la vista 3D sigue con los que cortan; la cuña
+    recortada por su pieza, igual que la proyección de su sólido 3D.
+- [x] **T18** El dato emergente de un bulón del diseñador (`data_tips.py`) — RF-25, RF-28 (decisión 39)
+  - Hecho cuando: el bulón de la imagen del tutorial da 0.083 m, 4.917 m, 0.08754 MN y 0.8754.
+- [x] **T19** Los menús del diseñador y el doble clic (`support_window.py`, `scaling_window.py`, `section_view.py`) —
+  RF-28 (decisión 34)
+  - Hecho cuando: cada clase da editar, borrar y propiedades; fuera de todo, las órdenes del diseñador; con una orden en
+    curso, no; de dos mallas superpuestas, la más cercana; el doble clic edita.
+- [x] **T20** «Apply» y el aviso del bulón que no actúa (`support_dialogs.py`, `support_window.py`, `views_window.py`) —
+  RF-28 (decisiones 35 y 37)
+  - Hecho cuando: «Apply» en un paso, recalcula, deja el diálogo y OK no deja un paso vacío; la barra dice el caso, sin
+    «Auto Compute» tras «Compute».
+- [x] **T21** Validación del cambio: el tutorial de sostenimiento sin el menú «Support» tras la malla — decisiones 34 a 39
+  - Hecho cuando: `test_support_direct.py::test_r01_08_the_support_tutorial_without_the_menu_support_after_the_pattern`
+    da los FS de las cuatro imágenes del tutorial y la suite entera pasa.
+
 RF que pasan a otras specs (decisiones 11, 27, 28 de la spec): RF-14 y la parte 3D de RF-27 (011); el resumen en el
 informe de RF-26 (014).
 
@@ -124,3 +148,24 @@ variantes de bulones de la Revisión 01, a 9e-10 como mucho. Suite entera (en pa
 sesiones): **Passed: 1135  Failed: 4**, los cuatro de tiempos (`test_scaling_timing.py` ×2, `test_views_timing.py`,
 `test_start.py`, 5,21 s con límite de 5); los de escalado y vistas fallan igual, a la vez, en una copia de `61a73aa` sin
 el cambio, y ninguno pasa por los bulones.
+
+## Validación del cambio (2) del 2026-12-20 (Revisión 01, R01-08)
+
+Con OGR-CoreBlock `v0.1.19`, sin `--dev-core`. Suite entera (en paralelo): **Passed 1255, Failed 4**, los cuatro de
+tiempos que ya fallaban antes de empezar en la misma máquina (`test_scaling_timing.py` ×2, `test_views_timing.py`, el
+redibujo tras recalcular, y `test_wedges_timing.py`, 40 vértices). `test_support_timing.py` (malla de 200 bulones) pasa;
+medido solo tres veces alternando con el código de antes, la edición tarda 308–412 ms con el cambio y 366–417 ms sin él.
+Los tests de la regla 9, de la cabecera SPDX y de los textos, en verde. Tests nuevos: `test_support_crossing.py` (4) y
+`test_support_direct.py` (15); `test_support_window.py::test_rf27_…` y `test_side_panel.py::test_decision57_…`
+cambiados por la decisión 36 (la visibilidad de los diseñadores, todos por defecto).
+
+| Decisión | Test que la cubre | Resultado |
+|---|---|---|
+| 34 (menús y doble clic) | `test_support_direct::test_decision34_the_menu_of_each_item_of_the_support_in_the_designer`, `::…away_from_the_support_the_menu_gives_the_commands_of_the_designer`, `::…while_a_command_picks_the_menu_leaves_the_support_alone`, `::…of_two_patterns_on_top_of_each_other_the_menu_takes_the_nearest`, `::…a_double_click_on_an_item_opens_its_dialog` | verde |
+| 35 («Apply») | `::test_decision35_apply_changes_the_pattern_in_one_step_recomputes_and_leaves_the_dialog_open` (FS de la malla de 2 × 2 del tutorial con el diálogo abierto; OK sin paso vacío; gris con un dato malo), `::…every_dialog_that_edits_has_apply_and_those_that_add_do_not` | verde |
+| 36 (todos los bulones) | `::test_decision36_the_designer_draws_every_bolt_the_idle_ones_faint_and_the_3d_views_keep_theirs`, `::…the_end_designer_draws_its_bolts_that_do_not_act_hollow` | verde |
+| 37 (el aviso) | `test_support_crossing` (los cuatro casos y las piezas), `test_support_direct::test_decision37_the_status_bar_says_why_a_bolt_just_put_does_not_act`, `::…without_auto_compute_it_is_said_after_compute` | verde |
+| 38 (la cuña recortada) | `::test_decision38_a_wedge_cut_by_a_truncation_surface_is_drawn_as_in_3d` (el tutorial de truncamiento: la [8] por su pieza, sus vértices los de la proyección del sólido 3D) | verde |
+| 39 (dato emergente) | `::test_decision39_the_tip_of_a_bolt_in_the_designer_gives_a_line_for_each_wedge_it_acts_on` (0.083 m, 4.917 m, 0.08754 MN, 0.8754, Tensile: el bulón de la imagen del tutorial) | verde |
+| Validación de la revisión | `::test_r01_08_the_support_tutorial_without_the_menu_support_after_the_pattern`: el tutorial de sostenimiento de perímetro sin abrir el menú «Support» después de la malla; los FS de sus cuatro imágenes a 5e-4 | verde |
+

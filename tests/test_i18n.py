@@ -58,6 +58,7 @@ from ogr_infrablock.gui.water_grid_dialog import KIND_TEXTS as GRID_KINDS
 from ogr_infrablock.gui.water_grid_dialog import METHOD_TEXTS
 from ogr_infrablock.gui.bolt_info import COLUMNS as BOLT_COLUMNS
 from ogr_infrablock.gui.bolt_info import FAILURE_TEXTS, SOURCE_TEXTS
+from ogr_infrablock.gui.support_window import ITEM_TEXTS
 from ogr_infrablock.gui.support_dialogs import END_ORIENTATION_TEXTS, END_TEXTS, ORIENTATION_TEXTS, SHAFT_END_TEXTS
 from ogr_infrablock.gui.wedge_fields import CUT_TEXTS, FIELDS, LIMITED_TEXTS, STRESS_TEXTS, SUPPORT_TEXTS
 from ogr_infrablock.gui.import_joints import KIND_TEXTS
@@ -112,6 +113,11 @@ EXCEPTIONS: dict[tuple[str, str], str] = {
     ("gui/view3d_pages.py", "w{}"): "the key of a wedge in the 3D view, never shown",
     ("gui/view3d_pages.py", "spothead{}"): "the key of the handle of the head of a spot bolt in the 3D view, never shown",
     ("gui/view3d_pages.py", "spotend{}"): "the key of the handle of the end of a spot bolt in the 3D view, never shown",
+    ("gui/view3d_pages.py", "shotcrete{}"): "the key of a surface of shotcrete in the 3D view, never shown (R01-08)",
+    ("gui/view3d_pages.py", "diagram{}"): "the key of a layer of force diagrams in the 3D view, never shown (R01-08)",
+    ("gui/view3d_pages.py", "cross{}"): "the key of a layer of intersections in the 3D view, never shown (R01-08)",
+    ("gui/view_panel.py", '<span style="color:{}">&#9632;</span>&nbsp;{}'):
+        "a square of the colour of a mode of failure and its name already translated (spec 011, decision 60)",
     ("gui/export.py", "PNG"): "the name of a format of image, the same in every language",
     ("gui/export.py", "SVG"): "the name of a format of drawing, the same in every language",
     ("gui/stereonet_page.py", "j{}"): "the key of a joint in the stereonet, never shown",
@@ -222,6 +228,7 @@ def declared_keys(messages=MESSAGES) -> set[str]:
     keys |= set(ORIENTATION_TEXTS.values()) | set(END_ORIENTATION_TEXTS.values()) | set(END_TEXTS.values())
     keys |= set(SHAFT_END_TEXTS.values()) | {text for _, text, _ in BOLT_COLUMNS} | set(FAILURE_TEXTS.values())
     keys |= set(SOURCE_TEXTS.values()) | set(SUPPORT_TEXTS.values()) | set(LIMITED_TEXTS.values())
+    keys |= {text for pair in ITEM_TEXTS.values() for text in pair}  # spec 009, decision 34 (R01-08)
     # spec 010: the continuities of a joint and the modes of the filter
     keys |= set(CONTINUITY_TEXTS.values()) | set(FILTER_MODES.values()) | set(SCALING_STEPS.values())
     keys |= set(CONTINUITY_NOTES.values()) | {text for _, text, _ in BLOCK_ROWS} | set(GROUP_TITLES.values())

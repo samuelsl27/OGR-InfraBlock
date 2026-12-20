@@ -83,7 +83,10 @@ class WedgeSolid:
 class BoltSegment:
     """A bolt drawn: ``key`` (source, item, position, row, end) as the result names it; its ``property``; ``start`` and
     ``stop`` (3,) where it is drawn; ``wedge``, the number of the wedge it acts on (None: one of all the bolts, not
-    tied to a wedge); ``failure``, its mode of failure (a bolt that acts)."""
+    tied to a wedge); ``failure``, its mode of failure (a bolt that acts).
+
+    Spec 011, decision 62 (R01-08, RF-6): a bolt that acts brings its data of the result: its length ``inside`` the
+    wedge and ``anchored`` beyond it (m), the ``force`` it applies (kN) and its ``efficiency`` (None when it has none)."""
 
     key: tuple
     property: str
@@ -92,6 +95,10 @@ class BoltSegment:
     wedge: int | None = None
     failure: str | None = None
     length: float = 0.0
+    inside: float | None = None
+    anchored: float | None = None
+    force: float | None = None
+    efficiency: float | None = None
 
 
 @dataclass(frozen=True)
@@ -110,6 +117,8 @@ class Scene3D:
     shaft: bool = False
     computed: bool = False
     notes: tuple = field(default_factory=tuple)
+    #: spec 011, decision 61 (R01-08, RF-4): the shotcrete of the perimeter, (key of its property, vertices, faces)
+    shotcrete: tuple = ()
 
     def wedge(self, number: int) -> WedgeSolid | None:
         return next((w for w in self.wedges if w.number == number), None)
@@ -337,8 +346,100 @@ def build_scene(project, data: dict | None) -> Scene3D:
                                  joints, clips, separation_direction(wedge, faces), shift, wedge))
     shifts = {9: scene.end_shift("near"), 10: scene.end_shift("far")}
     bolts = _acting_bolts(data, frame, shifts) + _other_bolts(project, frame, (z0, z1), scene, data)
+    shotcrete = shotcrete_strips(section, project.section("support").shotcrete_layers, frame, z0, z1,
+                                 SHOTCRETE_GAP * size)
     return Scene3D(frame, (z0, z1), (tube[0], tube[1]), tuple(surfaces), tuple(wedges), tuple(bolts), shaft,
-                   data is not None)
+                   data is not None, shotcrete=tuple(shotcrete))
+
+
+#: decision 61: how far the shotcrete is drawn from the excavation, towards the opening, as a fraction of the size of the
+#: section, so that the two surfaces do not fight in the depth of the picture [SIN FUENTE]
+SHOTCRETE_GAP = 0.004
+#: the longest a corner of a strip moved off the contour may be, in gaps (a sharp corner is not drawn as a spike)
+MITRE_LIMIT = 4.0
+
+
+def shotcrete_spans(contour, layers) -> list[tuple[int, float, float]]:
+    """Decision 61 (the help of the reference program: «only the colour of the innermost layer of shotcrete will be
+    displayed»): the stretches of the perimeter some layer covers, each with the index of the innermost layer over it (the
+    last of the list, the one the designer draws furthest inside): (index, s₀, length), the touching ones of one layer
+    joined, also across the first vertex."""
+
+    from ogr_infrablock.core.support import layout
+
+    if not layers or contour.total <= 0.0:
+        return []
+    stretches = [layout.stretch_of(contour, layer) for layer in layers]
+    cuts = {0.0, contour.total}
+    for stretch in stretches:
+        for a, b in contour.intervals(*stretch):
+            cuts.update((a, b))
+    cuts = sorted(cuts)
+    pieces: list[list] = []
+    for a, b in zip(cuts[:-1], cuts[1:]):
+        if b - a <= contour.tol:
+            continue
+        middle = 0.5 * (a + b)
+        over = [k for k, stretch in enumerate(stretches) if contour.contains(middle, *stretch)]
+        if not over:
+            continue
+        top = max(over)
+        if pieces and pieces[-1][0] == top and abs(pieces[-1][2] - a) <= contour.tol:
+            pieces[-1][2] = b
+        else:
+            pieces.append([top, a, b])
+    if len(pieces) > 1 and pieces[0][0] == pieces[-1][0] and pieces[0][1] <= contour.tol \
+            and abs(pieces[-1][2] - contour.total) <= contour.tol:
+        last = pieces.pop()
+        pieces[0] = [last[0], last[1], pieces[0][2] + contour.total]
+    return [(k, a % contour.total, min(b - a, contour.total)) for k, a, b in pieces]
+
+
+def offset_path(points, gap: float) -> np.ndarray:
+    """The polyline ``points`` (local x, y) of an anticlockwise contour moved ``gap`` to its left, into the opening:
+    each corner along the bisector of its two segments (mitre, no longer than :data:`MITRE_LIMIT` gaps)."""
+
+    p = np.asarray(points, dtype=float).reshape(-1, 2)
+    keep = [0] + [k for k in range(1, len(p)) if np.linalg.norm(p[k] - p[k - 1]) > 1e-12]
+    p = p[keep]
+    if len(p) < 2:
+        return p
+    steps = p[1:] - p[:-1]
+    tangents = steps / np.linalg.norm(steps, axis=1)[:, None]
+    normals = np.column_stack([-tangents[:, 1], tangents[:, 0]])  # the left of the direction: into the opening
+    out = np.empty_like(p)
+    out[0] = p[0] + gap * normals[0]
+    out[-1] = p[-1] + gap * normals[-1]
+    for k in range(1, len(p) - 1):
+        bisector = normals[k - 1] + normals[k]
+        size = np.linalg.norm(bisector)
+        if size < 1e-12:
+            out[k] = p[k] + gap * normals[k]
+            continue
+        bisector /= size
+        cos = float(bisector @ normals[k])
+        out[k] = p[k] + bisector * gap * min(1.0 / max(cos, 1e-12), MITRE_LIMIT)
+    return out
+
+
+def shotcrete_strips(section, layers, frame: np.ndarray, z0: float, z1: float, gap: float) -> list[tuple]:
+    """Decision 61 (R01-08, RF-4): the shotcrete of the perimeter as the 3D views draw it: each stretch of
+    :func:`shotcrete_spans` along the contour, moved ``gap`` into the opening and extruded from ``z0`` to ``z1``:
+    (key of the property of its layer, vertices, faces)."""
+
+    from ogr_infrablock.core.support import layout
+
+    if not layers:
+        return []
+    contour = layout.Contour(section)
+    out = []
+    for index, s0, length in shotcrete_spans(contour, layers):
+        path = offset_path(contour.path(s0, length), gap)
+        if len(path) < 2:
+            continue
+        vertices, faces = extrude(path, frame, z0, z1, closed=False)
+        out.append((layers[index].property, vertices, faces))
+    return out
 
 
 _END_SOURCES = ("end_pattern", "end_spot")
@@ -360,8 +461,14 @@ def _acting_bolts(data: dict | None, frame: np.ndarray, shifts: dict) -> list[Bo
         start = np.asarray(bolt["head"], dtype=float) @ frame + shift
         stop = np.asarray(bolt["end"], dtype=float) @ frame + shift
         out.append(BoltSegment(_key(bolt), bolt["property"], start, stop, int(bolt["wedge"]), bolt.get("failure"),
-                               float(bolt.get("length", np.linalg.norm(stop - start)))))
+                               float(bolt.get("length", np.linalg.norm(stop - start))), _number(bolt.get("inside")),
+                               _number(bolt.get("anchored")), _number(bolt.get("force")),
+                               _number(bolt.get("efficiency"))))
     return out
+
+
+def _number(value) -> float | None:
+    return None if value is None else float(value)
 
 
 def _other_bolts(project, frame: np.ndarray, z_range, scene: Scene3D, data: dict | None) -> list[BoltSegment]:

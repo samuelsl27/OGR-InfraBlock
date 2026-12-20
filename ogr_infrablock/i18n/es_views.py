@@ -138,7 +138,12 @@ ES: dict[str, str] = {
     "Bolt: {name}": "Bulón: {name}",
     "Length: {length}": "Longitud: {length}",
     "Spacing: {in_plane} × {out_of_plane}": "Separación: {in_plane} × {out_of_plane}",
-    "Acting on wedges: {count} · failure: {modes}": "Actúa en cuñas: {count} · rotura: {modes}",
+    "{wedge}: wedge length {inside}, anchorage {anchored}, {force}, efficiency {efficiency}, {mode}":
+        "{wedge}: longitud en la cuña {inside}, anclaje {anchored}, {force}, eficiencia {efficiency}, {mode}",
+    "… and {count} more": "… y {count} más",
+    "It acts on no wedge": "No actúa en ninguna cuña",
+    "Wedge length {inside} · anchorage {anchored}": "Longitud en la cuña {inside} · anclaje {anchored}",
+    "Force {force} · efficiency {efficiency}": "Fuerza {force} · eficiencia {efficiency}",
     "Acting on {wedge} · failure: {mode}": "Actúa en {wedge} · rotura: {mode}",
     # the animation (RF-15)
     "Animation...": "Animación...",
@@ -320,4 +325,15 @@ ES: dict[str, str] = {
         "Reglas a lo largo de los ejes locales X, Y, Z en la planta, el alzado y el perfil",
     "The axis plunges {plunge}°: a ruler would not give the coordinate; the status bar does":
         "El eje tiene una inmersión de {plunge}°: una regla no daría la coordenada; la barra de estado sí",
+    # R01-08 of the Revision 01 (decisions 59 to 62): the support in the 3D views
+    "Bolt Force Diagrams": "Diagramas de fuerza de los bulones",
+    "Bolt–Joint Intersections": "Intersecciones bulón-junta",
+    "Draw on each bolt in the 3D views the tensile force it can apply along it, coloured by the mode of failure":
+        "Dibuja sobre cada bulón de las vistas 3D la fuerza de tracción que puede dar a lo largo de él, coloreada según "
+        "el modo de rotura",
+    "Mark in the 3D views where each bolt that acts leaves its wedge":
+        "Marca en las vistas 3D dónde sale de su cuña cada bulón que actúa",
+    "The tensile force each bolt can apply along it, coloured by the mode of failure":
+        "La fuerza de tracción que puede dar cada bulón a lo largo de él, coloreada según el modo de rotura",
+    "A cross where each bolt that acts leaves its wedge": "Una cruz donde cada bulón que actúa sale de su cuña",
 }

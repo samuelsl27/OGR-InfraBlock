@@ -13,6 +13,15 @@
 > cuña acorta no da fuerza si su eficiencia se usa, con los tres métodos (decisión 33). Lo resolvió OGR-CoreBlock 008 en
 > su `v0.1.15` (cambio del 2026-12-17, a petición de este programa); llega con la `v0.1.19` fijada (spec 001, decisión
 > 49). Tareas T13 a T15.
+>
+> **Cambio (2) del 2026-12-20** (tras cerrarla, a petición de la propietaria): experiencia de uso de la Revisión 01
+> (R01-08), trabajar sobre el propio sostenimiento. En los diseñadores, el botón derecho sobre un elemento da editarlo,
+> borrarlo y sus propiedades, y fuera de todo las órdenes del diseñador; el doble clic lo edita (decisión 34); la edición
+> tiene «Apply» (decisión 35); los diseñadores dibujan todos los bulones por defecto, con su propia visibilidad (RF-27
+> cambiado; decisión 36); la barra de estado dice por qué no actúa un bulón recién puesto (decisión 37); la cuña que
+> cortan las superficies se dibuja recortada, como en 3D (decisión 38); y el dato emergente de un bulón da su longitud en
+> la cuña, su anclaje, su fuerza y su eficiencia (decisión 39). Tareas T16 a T21. Lo de las vistas 3D es de la spec 011
+> (decisiones 59 a 62).
 
 ## Dependencias
 
@@ -215,10 +224,15 @@ OGR-CoreBlock (spec 008), y sus editores, de su spec 016.
 - **RF-27** (ubicuo): EL SISTEMA tendrá en el menú «View» la visibilidad de bulones del diseñador: los
   que cortan cuñas (por defecto), todos o ninguno; y «Hide other patterns»/«Ocultar las otras mallas»
   en el diálogo de editar una malla. Los bulones en 3D son de la spec 011.
+  [Cambio (2) del 2026-12-20, decisión 36] Los diseñadores tienen su propia visibilidad, **todos por defecto** (los que
+  no actúan, atenuados); la de «los que cortan cuñas» por defecto queda para las vistas 3D. Las órdenes de «View» y el
+  panel cambian la de la vista delante.
 - **RF-28** (ubicuo): EL SISTEMA permitirá editar y borrar cada malla, bulón suelto, capa y presión,
   eligiéndolo en el diseñador, con deshacer; conservará el sostenimiento al mover vértices proyectando
   sus puntos sobre el contorno de cada momento; y al borrar la sección borrará el sostenimiento puesto
   (no sus propiedades) en el mismo paso (spec 002, RF-15).
+  [Cambio (2) del 2026-12-20, decisiones 34, 35 y 37] También con el botón derecho y el doble clic sobre el elemento, y
+  con «Apply» en su diálogo; al poner un bulón que no actúa, la barra de estado dice por qué.
 
 **Propiedades, condición de contorno, fichero y API**
 
@@ -473,6 +487,70 @@ Las 25 variantes de bulones de la Revisión 01 (los seis tipos, corte, sin efici
 eficiencias, separación y longitud) dan el FS de la referencia a 9e-10 como mucho. Ni el formato ni el modelo cambian;
 los resultados guardados con otra versión del núcleo se recalculan al abrir (spec 001). El FS de un proyecto con
 «Linear», o con bulones que la cuña acorta y la eficiencia binaria, cambia (del lado seguro).
+
+## Decisiones del cambio (2) del 2026-12-20 (Revisión 01, R01-08)
+
+Trabajar sobre el propio sostenimiento. La propietaria pidió el 2026-12-20 reevaluarlo contra el código, la
+bibliografía y la documentación y llevarlo hasta el final (la spec de la revisión, fuera del repositorio, con su plan y
+sus tareas). Dependencias comprobadas (regla 10): 006, 009 y 011 en `spec/completed/` y «Hecho»; de OGR-CoreBlock, lo
+que trae la `v0.1.19` fijada (`support.force_diagram`, spec 008, RF-8). Sin cambio de formato ni de huella. Cambia
+RF-27 (decisión 36) y amplía RF-28 (decisiones 34 y 35). La parte de las vistas 3D, en la spec 011 (decisiones 59 a
+62). Tareas T16 a T21.
+
+34. **El menú y el doble clic de cada elemento en los diseñadores** (RF-28; amplía la decisión 23). La ayuda del
+    programa de referencia da en cada orden de edición y de borrado el atajo «right-click directly on …» (un bulón de
+    la malla, el bulón suelto, la capa, la presión) y su tutorial de sostenimiento de perímetro se hace con él.
+    - **El botón derecho sobre un elemento** da «Edit … N...», «Delete … N» (la malla entera: «It is not possible to
+      delete individual bolts in a pattern»; un paso «Delete support» que se deshace) y sus propiedades («Bolt
+      Properties...» sobre un bulón, «Shotcrete Properties...» sobre una capa; una presión no tiene propiedades aparte).
+      Se elige lo más cercano al cursor dentro de la tolerancia de siempre: de dos mallas superpuestas, la del bulón más
+      cercano. Sobre una cuña, después, su «Scale Wedge [n]...» (spec 010, RF-10).
+    - **Fuera de todo sostenimiento**, el menú da las órdenes del diseñador delante: las propiedades y añadir (en el de
+      frentes, sus tres). Son los atajos del panel del diseñador de la referencia, y con ellos el tutorial se hace sin el
+      menú «Support» después de la malla.
+    - **Con una orden en curso** (picar puntos, elegir para editar o borrar) el botón derecho no da el menú del
+      sostenimiento: el clic es de la orden.
+    - **El doble clic** sobre un elemento, sin orden en curso, abre su diálogo de edición; en otro sitio no hace nada
+      nuevo.
+    - Al volver a picar los puntos desde una vista 3D (spec 011, decisión 59), la ventana pasa antes al diseñador del
+      elemento.
+    Descartado: un panel de botones como el de la referencia (el panel lateral se acaba de compactar, spec 011, decisión
+    56).
+35. **«Apply» en la edición** (RF-28). Los seis diálogos de edición (malla, bulón suelto, capa, presión, malla y bulón de
+    frente) tienen «Apply»: cambia el elemento con lo escrito en un paso que se deshace, recalcula con «Auto Compute»
+    y deja el diálogo abierto (la ayuda: «to view the results of changes without closing the dialog»). OK aplica lo que
+    falte (nada si ya está aplicado: no deja un paso vacío); Cancel cierra sin deshacer lo aplicado (Ctrl+Z lo deshace).
+    «Apply» está gris con el motivo, como OK, mientras un dato no vale. Los diálogos de añadir no lo tienen (faltan los
+    puntos). Descartado: solo en la malla y el bulón suelto, como la referencia (la capa y la presión se editan igual).
+36. **Los diseñadores tienen su propia visibilidad de bulones, «todos» por defecto** (cambia RF-27). Con la de partida
+    («los que cortan cuñas», común con las vistas 3D) el bulón que se acababa de poner desaparecía si no actuaba (en la
+    Revisión 01, de seis bulones sueltos de un caso de túneles que se cruzan se veían tres; de una malla, tres de
+    doce). La
+    preferencia nueva `designer_bolt_visibility` (todos por defecto, los que cortan, ninguno) es la de los dos
+    diseñadores: los que no actúan se dibujan atenuados y los puntos de los frentes que no actúan, huecos. La de siempre,
+    `bolt_visibility`, sigue siendo la de las vistas 3D y del DXF 3D, con «los que cortan cuñas» por defecto (la
+    referencia: «By default, only bolts that intersect the wedges are displayed»). Las órdenes de «View» y el desplegable
+    del panel cambian la de la vista delante y marcan la suya; fuera de un diseñador o una vista 3D están grises con su
+    motivo. Descartado: cambiar el defecto de la común (las vistas 3D dibujarían todas las filas de las mallas); que
+    «los que cortan» y «todos» dibujen lo mismo en el diseñador (regla 7).
+37. **El aviso del bulón que no actúa**. Tras añadir o cambiar una malla o un bulón suelto (de perímetro o de frente,
+    también al soltar el asa de un bulón suelto en 3D), en cuanto el resultado es del modelo (en seguida con «Auto
+    Compute»; si no, tras «Compute»), si ningún bulón suyo actúa en ninguna cuña la barra de estado dice por qué, leído
+    en la sección (`core/support/crossing.py`, sin Qt): cruza en la sección el contorno de una cuña (sus piezas, si las
+    superficies la cortan) y sale de él, pero no en 3D, porque la cuña no llega a su sitio a lo largo del eje; entra y
+    acaba dentro, sin anclaje (RF-22); un bulón de frente está en la cara de una cuña pero no sale de ella; o no toca
+    ninguna. Si alguno actúa, no dice nada. Descartado: calcular el cruce aparte del cálculo (daría otra respuesta que
+    el equilibrio).
+38. **La cuña recortada en el diseñador** (RF-1). Una cuña de perímetro que cortan las superficies (spec 006, RF-3,
+    RF-10) se dibuja con el contorno de cada pieza del resultado (`pieces`), no con el de su región entera: son las que
+    dan el sólido que dibujan las vistas 3D. Su número va en el punto de la cuña recortada más cercano a su vértice (el
+    vértice puede quedar fuera). El clic sobre ella (su menú, su dato emergente) mira las piezas. Las de frente no las
+    cortan superficies.
+39. **El dato emergente de un bulón del diseñador** (spec 011, RF-18). Con «Max», además de la propiedad, la longitud y
+    el espaciado, una línea por cada cuña en que actúa esa posición de la malla (pueden ser varias filas en varias
+    cuñas, decisión 12): «Roof [8]: wedge length 0.083 m, anchorage 4.917 m, 0.08754 MN, efficiency 0.8754, Tensile»,
+    hasta cuatro y «… and N more»; si no actúa en ninguna, «It acts on no wedge». Es el bulón de la imagen del tutorial
+    de sostenimiento (0,08 m, 4,92 m, 0,088 MN y 0,8754 en ella, con dos decimales).
 
 ## Dudas abiertas
 
