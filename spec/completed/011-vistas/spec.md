@@ -31,6 +31,14 @@
 > 3D no se repintaba tras un cambio hasta que se movía con el ratón: el defecto era de OGR-CoreBlock (de la `v0.1.3` a
 > la `v0.1.9`) y su `v0.1.10` lo corrigió; este programa lo lleva desde la `v0.1.14`. Lo nuevo aquí es el test de la
 > ventana (decisión 55; tareas T33 y T34). Ningún archivo de `ogr_infrablock/` cambia.
+>
+> **Cambio (2) del 2026-12-20** (tras cerrarla, a petición de la propietaria): defecto de experiencia de uso de la
+> Revisión 01 (R01-07). El panel de la vista se quedaba con 567 px en todas las vistas (también en la sección, donde
+> dice una línea) y la lista de cuñas con 56. Ahora el panel del eje y el de la vista toman el alto de su contenido y
+> la lista el resto (decisión 56); en los diseñadores de sostenimiento el panel de la vista ofrece qué cuñas y qué
+> bulones dibujan, y «Wedge Visibility» decide también las cuñas del diseñador de perímetro (RF-12 cambiado; decisión
+> 57); y el reparto de los paneles se recuerda (decisión 58). Tareas T35 a T38. La tabla de cuñas es de la spec 005
+> (decisión 18).
 
 ## Dependencias
 
@@ -205,6 +213,9 @@ se dice qué muestran en una excavación.
 - **RF-12** (ubicuo): EL SISTEMA tendrá en el panel de la vista «Wedge Visibility»/«Cuñas visibles»: todas, de
   perímetro, de frente, las de FS < diseño, las elegidas por casillas, o ninguna; y «Hide Wedge»/«Ocultar cuña» y
   «Show All Wedges»/«Mostrar todas las cuñas» en el menú contextual de una cuña (decisión 18).
+  [Cambio (2) del 2026-12-20] La misma elección decide las cuñas que dibuja el diseñador de perímetro, y está en su
+  panel; el diseñador de frentes ofrece en el panel sus cuñas de frente (cercana, lejana, las dos); los dos, la
+  visibilidad de los bulones de la spec 009 (RF-27) (decisión 57).
 - **RF-13** (ubicuo): EL SISTEMA dibujará en 3D los bulones según «Bolt Visibility»/«Bulones visibles»: los que
   cortan cuñas (atados a su cuña, se mueven con ella), todos, ninguno, o los de un modo de rotura del bulón; en el
   color de su propiedad, como los diseñadores (spec 009, RF-27; decisión 19).
@@ -799,6 +810,47 @@ No cambia el formato.
     Descartado: compensar aquí con `canvas.update()` tras cada cambio, porque el núcleo ya lo hace y una segunda petición
     solo se juntaría con la primera; y copiar el test del núcleo, porque prueba el widget, no que este programa le dé
     sus datos por un camino que pida el repintado.
+
+## Cambio (2) del 2026-12-20: el panel lateral (Revisión 01, R01-07)
+
+56. **El panel del eje y el de la vista toman el alto de su contenido; la lista de cuñas, el resto** (decisión 5).
+    Medido en la ventana real con la letra de Windows a 1920×1009 (una pantalla de 1080 maximizada): eje 112 px, vista
+    567 px en todas las vistas (un `QStackedWidget` mide su página más alta; en la sección solo dice una línea) y cuñas
+    229 px, de los que la lista recibía 56. Ahora las páginas del panel de la vista van en una zona desplazable cuyo
+    alto máximo es el de la página que enseña a su ancho (las demás páginas no cuentan: política `Ignored`); el panel
+    no crece en vertical (`Maximum`) y, cuando cambia de página o de alto, pide el suyo a la ventana (`resizeDocks`,
+    tras una vuelta del bucle de eventos para que la columna vea su máximo nuevo), que lo toma de la lista. El panel
+    del eje, igual, con el alto de sus campos y su nota. El de las cuñas es el único que crece; su tabla conserva un
+    mínimo (la cabecera y tres cuñas de tres líneas): lo que no cabe entonces del panel de la vista se desplaza dentro
+    de él (pantallas de 768). La zona es tan ancha como la página más ancha, como antes: la columna no cambia de ancho
+    con la vista y nada se corta de lado. En las vistas 3D, la lista de casillas de «Chosen Wedges» solo aparece con
+    esa elección (el programa de referencia enseña su botón de elegir solo con su «User Defined»), y «Show triangles» y
+    «Contour Options...» solo con algún contorno (con «No Contours» estaban grises y a la vista). Resultado, Tutorial 01
+    a 1920×1009, en inglés y en español: se leen enteras las seis cuñas en todas las vistas (en 3D, la lista 293 px y
+    el panel de la vista 340 px sin desplazarse); la caverna, las cuatro. A 1366×697, en 3D, la lista conserva su mínimo
+    (156 px: dos o tres cuñas) y el panel de la vista se desplaza. Descartado: un solo panel con todo (cambia esta decisión 5 y las órdenes de «View» de cada panel);
+    proporciones fijas (en la sección sobra la mitad).
+57. **Los diseñadores ofrecen en el panel sus cuñas y sus bulones** (RF-12, RF-13; spec 009, RF-27). La ayuda del
+    programa de referencia («Wedge Visibility», «Perimeter Support Designer», «End Support Designer») da la visibilidad
+    de cuñas en los dos diseñadores, la de la vista 3D en el de perímetro y una propia («End Wedge Visibility») en el
+    de frentes, «independent of» la otra. Aquí el panel de la vista enseña en el diseñador de perímetro «Wedge
+    Visibility» (la misma elección que las vistas 3D, `view_state.wedges`, que ahora también decide qué cuñas de
+    perímetro dibuja y numera: `build_scene` recibe la regla del núcleo, `wedge_shown`) y en el de frentes «End Wedge
+    Visibility»/«Cuñas de frente visibles» (cercana, lejana, las dos: las órdenes de «View» de la spec 009); en los dos,
+    «Bolt Visibility» con las tres de los diseñadores (la preferencia de la spec 009, RF-27). El modo de rotura, la
+    separación, los contornos y la medida, que son de las vistas 3D, no aparecen. El submenú «Wedge Visibility» de
+    «View» y «Show All Wedges» quedan habilitados en el diseñador de perímetro (regla 3); fuera, dicen «Only in a 3D view
+    or the perimeter support designer». Los bulones siguen su propia visibilidad aunque su cuña esté oculta, como en 3D.
+    Descartado: una visibilidad aparte para el diseñador de perímetro (la referencia la comparte); el modo de rotura en
+    los diseñadores (la referencia lo da en las vistas 3D).
+58. **El reparto de los paneles se recuerda** (preferencia del usuario `main_window_state`). Al cerrar una ventana de
+    proyecto se guarda `saveState` (qué paneles se ven, en qué lado, flotantes o no, su ancho y su alto; versión 1) y
+    cada ventana nueva lo toma; al cambiar de idioma, la ventana rehecha toma el de la vieja. Las órdenes «View → …
+    Panel» quedan marcadas según lo que se ve. El alto recordado vale dentro de la decisión 56. Un estado que no se lee
+    (otra versión, datos rotos) se ignora y quedan los paneles de partida. La ayuda del programa de referencia
+    («Sidebar»): «the program will remember the change». Descartado: guardarlo en el proyecto (es de la pantalla de cada
+    uno). El tamaño de la ventana de proyecto sigue sin recordarse (la pieza común `ogr_ui.window_places` no se usa
+    aquí): queda anotado para la revisión de ventanas (R01-11).
 
 ## Dudas abiertas
 

@@ -59,7 +59,9 @@ ES: dict[str, str] = {
     "FS < Design": "FS < diseño",
     "Chosen Wedges": "Cuñas elegidas",
     "No Wedges": "Ninguna cuña",
-    "Choose «Chosen Wedges» to tick them": "Elige «Cuñas elegidas» para marcarlas",
+    # change of 2026-12-20 (decisions 56 and 57, R01-07): the designers in the panel of the view
+    "End Wedge Visibility": "Cuñas de frente visibles",
+    "Only in a 3D view or the perimeter support designer": "Solo en una vista 3D o en el diseñador de sostenimiento de perímetro",
     "Each wedge has its own view here": "Aquí cada cuña tiene su propia vista",
     "Bolt Visibility": "Bulones visibles",
     "Any mode of failure": "Cualquier modo de rotura",

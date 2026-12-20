@@ -35,6 +35,12 @@
 > tolerancia del núcleo (longitud z, trazas y persistencias mucho menores; la decisión 6 (c) lo atribuyó a la
 > referencia y se equivocó), la traza de una junta paralela al eje que acaba en un vértice salía 0 y no la limitaba su
 > límite, y una cuña con una púa en su región se perdía entera con un motivo falso. Decisión 17, tareas T32 a T37.
+>
+> **Cambio (3) del 2026-12-20** (tras cerrarla, a petición de la propietaria): defecto de experiencia de uso de la
+> Revisión 01 (R01-07). La lista de cuñas recibía 56 px y no se leía entera ninguna cuña; los avisos ocupaban más que
+> ella. La lista pasa a ser una tabla (los números en columnas con la unidad en la cabecera, las palabras y los avisos
+> de cada cuña en una línea debajo) y los códigos y frentes que no forman cuña se pliegan en una línea que se abre
+> (RF-22, RF-23; decisión 18; tareas T38 a T40). El alto que recibe el panel es de la spec 011 (decisión 56).
 
 ## Dependencias
 
@@ -212,6 +218,10 @@ juntas cuando hay más de tres.
   por dato de cada junta), con el mismo filtro de campos («Filter Wedge Info...»/«Filtrar datos de
   cuñas...»), las unidades del proyecto junto a cada dato y «Copy»/«Copiar» como texto con tabuladores.
   El panel lateral definitivo y el informe son de las specs 011 y 014, que toman estos datos.
+  [Cambio (3) del 2026-12-20] En el panel, las cuñas son una tabla: una fila por cuña con su nombre, su FS y los
+  datos numéricos elegidos (la unidad en la cabecera de su columna) y, debajo, a todo el ancho, una línea con los
+  datos de palabras y los avisos de la cuña; con los datos de partida no se desplaza de lado. Los códigos y los
+  frentes que no forman cuña se pliegan en una línea con su recuento, «N códigos sin cuña», que se abre (decisión 18).
 - **RF-23** (ubicuo): EL SISTEMA destacará la cuña de menor FS y la de mayor presión necesaria en la
   lista y en la barra de estado.
 - **RF-24** (ubicuo): EL SISTEMA dará a cada cuña un color estable ligado a su número, el mismo en
@@ -615,6 +625,39 @@ propietaria del 2026-12-08):
     - **Fuera de este cambio**: la traza de una cuña truncada (la referencia la reduce en el Tutorial 16, [8], aunque la
       superficie no toca la excavación y sus caras, áreas, persistencias y longitud z son iguales a 1e-9: se mide sobre
       la excavación y no cambia al truncar).
+
+## Decisión del cambio (3) del 2026-12-20 (R01-07 de la Revisión 01)
+
+18. **La lista de cuñas, una tabla; los códigos sin cuña, plegados (RF-22, RF-23).** Medido en la ventana real con la
+    letra de Windows (Segoe UI 9) a 1920×1009 (una pantalla de 1080 maximizada): el panel «Wedges» recibía 229 px, la
+    lista 56 y los avisos 87; ninguna de las seis cuñas del Tutorial 01 ni de las cuatro de la caverna se leía entera
+    (cada una, un párrafo de tres o cuatro líneas con el nombre de cada dato repetido). Lo del alto es de la spec 011
+    (decisión 56); aquí, lo que cabe en el ancho:
+    - **Una tabla con los números en columnas** (`QTreeWidget`): el cuadro del color, el nombre y el número (se parte
+      en dos líneas si no cabe), el FS y una columna por cada dato elegido en «Filter Wedge Info...» que es un número
+      (con magnitud y no por junta, y el parámetro de escalado), alineado a la derecha y **con la unidad en la
+      cabecera** («Weight» y debajo «(kN)»), como las tablas del informe y los CSV (spec 014, decisión 3; B12). Las
+      cabeceras usan un nombre corto (`SHORT_TEXTS`: «Weight», «Pressure»…); su consejo da el nombre entero con la
+      unidad. Una tabla de cinco columnas con el modo no cabe: el texto más largo de cada columna del Tutorial 01 pide
+      unos 530 px en inglés y 600 en español («Hastial inferior izquierdo [6]», «Sliding on the intersection of joints
+      J1 and J3»), el doble del panel (300 px).
+    - **Debajo de cada fila, a todo el ancho, la línea de palabras** (un hijo con la primera columna extendida; un
+      delegado mide su alto con el ancho entero): la marca del crítico («◀ lowest FS, most pressure», B5), el modo sin
+      su nombre («Falling», se explica solo), los demás datos de palabras con el suyo («Joint Code: 111») y, debajo, lo
+      que siempre está a la vista (B11: truncada, el agua sube su FS, FS con y sin tensiones, FS con y sin
+      sostenimiento, el tope de Barton-Bandis) y el motivo de una cuña no válida (B6). El crítico en negrita y lo no
+      válido o desfasado en gris, la fila y su línea. Los datos por junta siguen solo en «Wedge Information».
+    - **Los códigos y los frentes sin cuña, plegados** en un botón con flecha y su recuento («4 codes without a
+      wedge», «1 code and 2 ends without a wedge»/«4 códigos sin cuña», «1 código y 2 frentes sin cuña»), cerrado al
+      abrir la ventana y como lo deje el usuario mientras está abierta. Son `not_formed` y las notas `wedge.no_end`.
+      Los demás avisos (agua, escalado que no se pudo hacer, parte fina, búsqueda detenida, sismo) siguen siempre a la
+      vista: cambian cómo se lee un resultado. La zona de avisos toma el alto de sus líneas hasta seis y se desplaza
+      después, desde la primera línea (sigue la decisión 11).
+
+    Con los datos de partida no hay desplazamiento lateral en ninguno de los dos idiomas; si el usuario elige más
+    números de los que caben, la tabla se desplaza de lado. Descartado: la tabla de cinco columnas (no cabe);
+    párrafos, una línea por dato, como el programa de referencia (cada nombre se repite en cada cuña y no se compara
+    de un vistazo); quitar la unidad de los valores sin ponerla en la cabecera (B12); plegar todos los avisos (B11).
 
 ## Dudas abiertas
 

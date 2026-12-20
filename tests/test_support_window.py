@@ -268,7 +268,7 @@ def test_rf25_rf26_bolt_information_and_the_factor_of_safety_without_support():
         app.set_bolt_fields(["wedge", "failure", "efficiency"])
         assert window.bolt_info_window.table.columnCount() == 3
         # B11: the panel says the factor of safety without support beside the one with it
-        texts = [window.wedges_panel.list.item(i).text() for i in range(window.wedges_panel.list.count())]
+        texts = [window.wedges_panel.row_text(i) for i in range(len(window.wedges_panel.numbers()))]
         assert any("without it" in t and "0.791" in t for t in texts)
 
 

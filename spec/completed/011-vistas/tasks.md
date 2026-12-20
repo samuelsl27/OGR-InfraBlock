@@ -214,6 +214,23 @@ Cambio del 2026-12-20 (Revisión 01, R01-26; decisión 55):
 - [x] **T34** Validación del cambio — RF-6
   - Hecho cuando: la suite entera en verde.
 
+Cambio (2) del 2026-12-20 (Revisión 01, R01-07; decisiones 56 a 58):
+
+- [x] **T35** El alto de los paneles: el de la vista a la medida de su página, el del eje fijo, las casillas de
+  «Chosen Wedges» solo con esa elección (`gui/view_panel.py`, `axis_panel.py`, `wedges_panel.py`), con
+  `tests/test_side_panel.py` — decisión 56
+  - Hecho cuando: en la sección el panel de la vista mide su línea; en 3D no pasa de su contenido y lo devuelve al
+    salir; en 1366×697 la lista conserva su mínimo; cuatro cuñas del Tutorial 01 enteras a 1920×1009 en todas las vistas.
+- [x] **T36** Las opciones de los diseñadores y la visibilidad de cuñas en el de perímetro (`view_panel.py`,
+  `views_window.py`, `support_window.py`, `support_drawing.py`) — RF-12, RF-13 (decisión 57)
+  - Hecho cuando: ocultar una cuña la quita del diseñador de perímetro; el desplegable de frentes cambia el de frentes;
+    el submenú de «View» habilitado en el de perímetro.
+- [x] **T37** El reparto recordado (`main_window.py`, `app.py`) — decisión 58
+  - Hecho cuando: una ventana nueva toma el ancho y los paneles ocultos de la última cerrada; el cambio de idioma los
+    conserva; un estado ilegible se ignora.
+- [x] **T38** Validación del cambio — RF-12, RF-13
+  - Hecho cuando: la suite entera en verde.
+
 ## Validación del cambio del 2026-12-11 (2)
 
 Con OGR-CoreBlock `v0.1.4` (fijada en `4449d97`). Suite entera: **Passed: 899  Failed: 0** (3 tests nuevos).
@@ -250,3 +267,25 @@ y R01-36. Conviene repetirlo con la máquina libre. Los tests de la regla 9 y de
 Con `_stale()` de OGR-CoreBlock sin su `update()` en memoria (el defecto de la `v0.1.3` a la `v0.1.9`), fallan cinco de
 los siete; pasan el del clic (el gesto del ratón repinta por su cuenta) y el de la página detrás (Qt la pinta entera al
 enseñarla), como en el test del núcleo.
+
+## Validación del cambio (2) del 2026-12-20 (Revisión 01, R01-07)
+
+Con OGR-CoreBlock `v0.1.19`, sin `--dev-core`. Trece tests nuevos en `tests/test_side_panel.py`. Suite entera (en
+paralelo, con unos 135 procesos de Python de otras sesiones): **Passed 1225, Failed 3**, los tres de tiempos y ajenos al
+cambio: `test_scaling_timing.py` ×2 y `test_views_timing.py::test_the_3d_view_is_redrawn_after_a_change_that_recomputes_in_less_than_400_ms`
+(0,44–0,51 s); repetidos solos tres veces con el cambio y tres sin él, alternando, fallan igual o más sin él (el
+redibujo, dos de tres sin el cambio y ninguna con él). Rehacer la tabla de cuñas cuesta 5 ms por recálculo (antes 2).
+Los tests de la regla 9, de la cabecera SPDX y de los textos, en verde.
+
+| Decisión | Test que la cubre | Resultado |
+|---|---|---|
+| 56 (alto de los paneles) | `test_side_panel::test_decision56_in_the_section_the_panel_of_the_view_is_its_line_and_the_list_takes_the_rest`, `::…in_3d_the_panel_of_the_view_is_as_tall_as_its_page_and_gives_it_back` (cuatro cuñas enteras o más a 1920×1009), `::…the_boxes_of_the_chosen_wedges_appear_only_with_chosen_wedges`, `::…the_triangles_and_the_options_of_the_contours_appear_only_with_a_contour`, `::…in_a_short_window_the_list_keeps_its_least_and_the_panel_of_the_view_scrolls`, `::…the_panel_of_the_axis_is_as_tall_as_its_fields`, `::…a_floating_panel_of_the_view_changes_view_without_failing`; sin el tope, tres en rojo | verde |
+| 57 (diseñadores, RF-12, RF-13) | `::test_decision57_the_perimeter_designer_offers_and_draws_the_wedges_and_the_bolts_chosen`, `::…the_end_designer_offers_its_end_wedges_and_the_bolts`, `::…in_spanish_the_designers_read_in_spanish`; sin la visibilidad en `build_scene`, el primero en rojo | verde |
+| 58 (reparto recordado) | `::test_decision58_a_new_window_takes_the_panels_as_the_last_one_closed_left_them`, `::…a_new_language_keeps_the_panels_of_the_window`, `::…a_state_that_does_not_read_leaves_the_panels_as_they_start`; sin guardar al cerrar, el primero en rojo | verde |
+
+Medido en la ventana real con la letra de Windows (guion de la revisión, Tutorial 01 a 1920×1009, inglés y español):
+antes, el panel de la vista 567 px y la lista 56 px en todas las vistas, ninguna cuña entera; después, las seis enteras
+en todas (3D: panel de la vista 340 px, lista 293 px). Una ventana de 1100×700 ya no crece de alto por el panel de la
+vista: `test_section_view.py::test_style_and_colour_change_what_is_painted` buscaba un píxel #ff0000 exacto de la
+rejilla, que con la vista a su alto cae entre píxeles y sale suavizado; mira ahora el tono (con la rejilla sin color,
+ninguno).

@@ -47,6 +47,8 @@ SECTION_VIEWS = ("section", "perimeter", "end")
 SCENE_PARTS = ("section", "excavation", "analysis", "boundaries", "support")
 #: the views that show the wedges in 3D
 VIEWS_3D = ("wedges3d", "multi", "ends", "front_perspective")
+#: decision 57 (R01-07): the views whose wedges «Wedge Visibility» chooses: the 3D views and the perimeter designer
+VISIBILITY_VIEWS = VIEWS_3D + ("perimeter",)
 #: the submenus of «View» of what the panel of the view chooses (rule 3)
 SUBMENU_TITLES = {"wedges": "Wedge Visibility", "failure": "Bolt Failure Mode", "contour": "Contours"}
 #: the commands of what the measure snaps to (change of 2026-12-11, decision 44), in the submenu «Measure Snap»
@@ -226,8 +228,9 @@ class ViewsWindow:
         view = page.active_view() if three_d and page is not None else None
         self.actions_by_key["four_views"].setChecked(view is not None and view.options().layout == "quad")
         state = self.view_state
-        gate(self.actions_by_key["show_all_wedges"], three_d and state.wedges != "all",
-             why if not three_d else tr("Every wedge is shown"))
+        chooses = self.current_view in VISIBILITY_VIEWS  # decision 57: the perimeter designer too
+        gate(self.actions_by_key["show_all_wedges"], chooses and state.wedges != "all",
+             tr("Only in a 3D view or the perimeter support designer") if not chooses else tr("Every wedge is shown"))
         from ogr_ui.data_tip_mode import DataTipMode
 
         self.actions_by_key["grayscale"].setChecked(self.display().grayscale)
@@ -330,11 +333,15 @@ class ViewsWindow:
         for key in SNAP_COMMANDS:
             self.actions_by_key[key].setChecked(key[len("snap_"):] in state.snap)
             gate(self.actions_by_key[key], three_d, tr("Only in a 3D view"))
+        chooses = self.current_view in VISIBILITY_VIEWS  # decision 57: the perimeter designer too
         for name, current in (("wedges", state.wedges), ("failure", state.bolt_failure), ("contour", state.contour)):
             submenu, entries = self.view_submenus[name]
             for key, action in entries.items():
                 action.setChecked(key == current)
-                gate(action, three_d, tr("Only in a 3D view"))
+                if name == "wedges":
+                    gate(action, chooses, tr("Only in a 3D view or the perimeter support designer"))
+                else:
+                    gate(action, three_d, tr("Only in a 3D view"))
 
     def _section_tip(self, x: float, y: float) -> None:
         """RF-18: the data tip of what is under the cursor in the view of the section or a designer."""
@@ -370,6 +377,30 @@ class ViewsWindow:
         state.wedges = mode
         self._apply_view_options()
 
+    def visible_choices(self) -> list[tuple[int, str]]:
+        """Decision 57: the wedges «Chosen Wedges» ticks, (number, «Roof [8]»): those the 3D views can draw."""
+
+        from ogr_infrablock.gui.wedge_fields import wedge_title
+
+        return [(w.number, wedge_title(w.data)) for w in self.scene().wedges if w.drawable]
+
+    def show_end_wedges(self, ends) -> None:
+        """Decision 57: the end wedges the end support designer shows, from the panel (as «View»)."""
+
+        self._show_ends(tuple(ends))
+
+    def wedge_drawn(self, wedge: dict) -> bool:
+        """Decision 57: whether the perimeter designer draws ``wedge`` (a wedge of the result) with the wedges chosen
+        in «Wedge Visibility»; the rule is the core's, as in the 3D views."""
+
+        from types import SimpleNamespace
+
+        from ogr_infrablock.core.views.visibility import wedge_shown
+
+        state = self.view_state
+        solid = SimpleNamespace(number=wedge["number"], kind=wedge["kind"], valid=wedge["valid"], data=wedge)
+        return wedge_shown(solid, state.wedges, state.chosen, self.document.project.section("analysis").design_fs)
+
     def choose_wedge(self, number: int, shown: bool) -> None:
         state = self.view_state
         (state.chosen.add if shown else state.chosen.discard)(number)
@@ -397,6 +428,8 @@ class ViewsWindow:
         page = self.current_page()
         if page is not None:
             page.apply_options()
+        if self.current_view == "perimeter":  # decision 57: the designer draws the wedges chosen
+            self._update_scene()
         self.view_panel.show_view()
         self._show_view_submenus()
         self._show_views_quietly()
@@ -407,9 +440,10 @@ class ViewsWindow:
         from ogr_infrablock.gui.actions import gate as _gate
 
         state = self.view_state
-        three_d = self.current_view in VIEWS_3D
-        _gate(self.actions_by_key["show_all_wedges"], three_d and state.wedges != "all",
-              tr("Only in a 3D view") if not three_d else tr("Every wedge is shown"))
+        chooses = self.current_view in VISIBILITY_VIEWS
+        _gate(self.actions_by_key["show_all_wedges"], chooses and state.wedges != "all",
+              tr("Only in a 3D view or the perimeter support designer") if not chooses else
+              tr("Every wedge is shown"))
 
     def fill_view_menu(self, menu, number) -> None:
         """RF-12 (spec 010, RF-10): the commands of the window in the menu of a 3D view; over a wedge, its own."""

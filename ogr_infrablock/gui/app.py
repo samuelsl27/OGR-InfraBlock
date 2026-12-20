@@ -54,6 +54,8 @@ BOLT_VISIBILITY_KEY = "bolt_visibility"
 DATA_TIPS_KEY = "data_tips"
 #: spec 011, RF-19: the display options the user made those of the new projects
 DISPLAY_DEFAULTS_KEY = "display_defaults"
+#: spec 011, decision 58 (R01-07): how the panels of the last window closed were laid out
+PANELS_KEY = "main_window_state"
 
 
 def preferences() -> Preferences:
@@ -275,6 +277,9 @@ class InfraBlockApp:
 
     def _show(self, project_id: str) -> MainWindow:
         window = MainWindow(self, project_id)
+        saved = self._get(PANELS_KEY)  # spec 011, decision 58: the panels as the user left them
+        if saved is not None:
+            window.restore_panels(saved)
         self._windows.append(window)
         window.show()
         return window
@@ -348,6 +353,8 @@ class InfraBlockApp:
 
         if window in self._windows:
             self._windows.remove(window)
+        if not getattr(window, "rebuilding", False):  # spec 011, decision 58: for the next window
+            self._set(PANELS_KEY, window.panels_state())
         if not getattr(window, "rebuilding", False) and window.project_id in self.workspace.documents:
             call(self.workspace, "project_close", project_id=window.project_id, discard=True)
 
@@ -394,6 +401,7 @@ class InfraBlockApp:
         for old in self.windows():
             new = MainWindow(self, old.project_id)
             new.restoreGeometry(old.saveGeometry())
+            new.restore_panels(old.panels_state())  # spec 011, decision 58
             new.toolbar.setVisible(old.toolbar.isVisible())
             new.actions_by_key["show_toolbar"].setChecked(old.toolbar.isVisible())
             new.statusBar().setVisible(old.statusBar().isVisible())

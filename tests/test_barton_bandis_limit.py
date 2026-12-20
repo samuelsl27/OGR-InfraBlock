@@ -102,7 +102,7 @@ def test_decision12_the_panel_the_table_of_the_wedges_and_the_editor_say_the_lim
                    joints=[{"dip": 60.0, "dip_direction": d, "property": "p1"} for d in (30.0, 150.0, 270.0)])
         window.recompute()
         qapp().processEvents()
-        texts = [window.wedges_panel.list.item(i).text() for i in range(window.wedges_panel.list.count())]
+        texts = [window.wedges_panel.row_text(i) for i in range(len(window.wedges_panel.numbers()))]
         assert any("Barton-Bandis angle limited to 70° on J1, J3" in t for t in texts), texts
         window.actions_by_key["wedge_info"].trigger()
         table = window.wedge_info_window.table
@@ -113,7 +113,7 @@ def test_decision12_the_panel_the_table_of_the_wedges_and_the_editor_say_the_lim
         window.wedge_info_window.close()
         set_language("es")
         window.refresh()
-        texts = [window.wedges_panel.list.item(i).text() for i in range(window.wedges_panel.list.count())]
+        texts = [window.wedges_panel.row_text(i) for i in range(len(window.wedges_panel.numbers()))]
         assert any("Ángulo de Barton-Bandis limitado a 70° en J1, J3" in t for t in texts), texts
         set_language("en")
         window.actions_by_key["input_data"].trigger()

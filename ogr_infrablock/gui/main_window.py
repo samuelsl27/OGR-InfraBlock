@@ -12,7 +12,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from PySide6.QtCore import Qt
+from PySide6.QtCore import QByteArray, Qt
 from PySide6.QtGui import QAction, QKeySequence
 from PySide6.QtWidgets import QMainWindow, QMenu, QMessageBox, QToolButton
 
@@ -46,6 +46,9 @@ from ogr_infrablock.gui.support_window import SupportWindow
 from ogr_infrablock.gui.views_window import ViewsWindow
 from ogr_infrablock.gui.water_window import WaterWindow
 from ogr_infrablock.gui.wedges_window import WedgesWindow
+
+#: spec 011, decision 58: the version of the state of the panels; a state of another is not restored
+PANELS_VERSION = 1
 
 
 class MainWindow(ViewsWindow, AnnotationsWindow, SupportWindow, SectionWindow, BoundariesWindow, ExcavationWindow, JointsWindow, WedgesWindow, WaterWindow,
@@ -188,6 +191,26 @@ class MainWindow(ViewsWindow, AnnotationsWindow, SupportWindow, SectionWindow, B
             self.statusBar().insertPermanentWidget(0, label)
             self.status_slots[key] = label
         return self.status_slots[key]
+
+    # -------------------------------------------------------- the panels (spec 011, decision 58; R01-07)
+
+    def panels_state(self) -> QByteArray:
+        """Which panels are shown, where, floating or not, and their widths and heights (``saveState``)."""
+
+        return self.saveState(PANELS_VERSION)
+
+    def restore_panels(self, state) -> bool:
+        """The panels as ``state`` says (one of :meth:`panels_state`); one that does not read is left out and the
+        panels stay as they are. The commands of «View» that show them follow."""
+
+        try:
+            done = isinstance(state, QByteArray) and self.restoreState(state, PANELS_VERSION)
+        except (TypeError, ValueError):
+            done = False
+        for key, dock in (("show_axis_panel", self.axis_panel), ("show_view_panel", self.view_panel),
+                          ("show_wedges_panel", self.wedges_panel)):
+            self.actions_by_key[key].setChecked(not dock.isHidden())
+        return bool(done)
 
     # -------------------------------------------------------- refreshing (RF-15, RF-18, RF-29, RF-32)
 

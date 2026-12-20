@@ -41,8 +41,8 @@ def _wedges(window) -> dict:
 
 
 def _panel_texts(window) -> list[str]:
-    panel = window.wedges_panel.list
-    return [panel.item(i).text() for i in range(panel.count())]
+    # spec 005, decision 18: each wedge, its cells and the line under them
+    return [window.wedges_panel.row_text(i) for i in range(len(window.wedges_panel.numbers()))]
 
 
 # ------------------------------------------------------------ T7 (RF-1, RF-8, RF-14)

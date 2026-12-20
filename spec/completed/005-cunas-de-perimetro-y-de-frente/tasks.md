@@ -149,6 +149,19 @@ Cambio (2) del 2026-12-20 (decisión 17, R01-03 de la Revisión 01):
 - [x] **T37** Validación del cambio — decisión 17
   - Hecho cuando: la suite entera pasa y «Validación» dice el cambio.
 
+Cambio (3) del 2026-12-20 (decisión 18, R01-07 de la Revisión 01):
+
+- [x] **T38** La lista como tabla (`gui/wedges_panel.py`, el menú contextual en `scaling_window.py`) y los tests que
+  leían su texto — RF-22, RF-23 (decisión 18)
+  - Hecho cuando: cabeceras cortas con unidad, celdas sin unidad, la línea de palabras y avisos, crítico en negrita y no
+    válido en gris; sin desplazamiento lateral con los datos de partida en inglés y español; los tests de las specs
+    005 a 010 que leían la lista, en verde con el mismo contenido.
+- [x] **T39** Los códigos y frentes sin cuña plegados y la zona de avisos con tope — RF-22 (decisión 18)
+  - Hecho cuando: cerrado por defecto con su recuento, se abre y sigue abierto tras recalcular; los demás avisos a la
+    vista; la zona no pasa de seis líneas y se lee desde la primera.
+- [x] **T40** Validación del cambio — decisión 18
+  - Hecho cuando: la suite entera pasa y «Validación» dice el cambio.
+
 Todos los RF de la spec aparecen en alguna tarea salvo RF-6, que pasa a la spec 010 (decisión 1).
 Desviación del plan: el bloque de OGR-CoreBlock y sus medidas quedaron en `core/wedges/solid.py` (las
 comparten las cuñas de perímetro y de frente), anotado en el plan.
@@ -277,3 +290,15 @@ paralelo, con ~150 procesos de Python de otras sesiones): **Passed: 1198  Failed
 mismo proceso, sin diferencia sistemática) y `test_mcp_server.py::<process>`, que se quedó girando más de 25 min y se paró
 a mano: la anomalía ya avisada el 2026-12-18; sus cinco tests pasan solos y pasaron en la corrida anterior. Los tests de la
 regla 9 y de la cabecera SPDX, en verde. Detalle en `R01-03_tasks.md` de la revisión.
+
+Cambio (3) del 2026-12-20 (T38 a T40; spec, decisión 18), con la `v0.1.19` fijada y sin `--dev-core`:
+`test_wedges_panel.py` da los cinco datos de cada cuña del Tutorial 01 sin desplazamiento lateral en la columna más
+estrecha, en inglés y en español (FS, peso y presión en columnas con la unidad en la cabecera; el modo en la línea de
+debajo; un nombre largo se parte y su fila lo mide), el crítico en negrita con su marca, la no válida en gris con su
+motivo, los códigos y los frentes sin cuña plegados con su recuento (cerrados al abrir, abiertos tras recalcular si el
+usuario los abrió) y la zona de avisos con su tope de seis líneas. Los tests de las specs 005 a 010 que leían el texto
+de la lista leen el mismo contenido en la tabla. Medido en la ventana real (letra de Windows, 1920×1009): la lista pasa
+de 56 px y ninguna cuña entera a las seis enteras del Tutorial 01 en todas las vistas (el alto, decisión 56 de la spec
+011). Suite entera (en paralelo, con ~135 procesos de Python de otras sesiones): **Passed: 1225  Failed: 3**, los tres de
+tiempos y ajenos al cambio (`test_scaling_timing.py` ×2, `test_views_timing.py`), que fallan igual sin el cambio medidos
+a la vez (detalle en `R01-07_tasks.md` de la revisión). Los tests de la regla 9 y de la cabecera SPDX, en verde.

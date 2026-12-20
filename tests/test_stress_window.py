@@ -260,8 +260,7 @@ def test_rf18_the_panel_says_the_factors_of_safety_with_and_without_the_field_st
     with program() as app:
         window = _window(app)
         _stressed(window)
-        panel = window.wedges_panel.list
-        texts = {panel.item(i).data(256): panel.item(i).text() for i in range(panel.count())}
+        texts = {n: window.wedges_panel.row_text(i) for i, n in enumerate(window.wedges_panel.numbers())}
         assert "Field stress: FS 1.166 with it, 0.000 without it" in texts[8]
         assert "Field stress: FS 0.744 with it, 0.964 without it" in texts[5]
         # RF-17: the end wedges have none, and say so
@@ -271,7 +270,7 @@ def test_rf18_the_panel_says_the_factors_of_safety_with_and_without_the_field_st
         assert "The required support pressure is computed without the field stress" in notes
         # whatever the fields chosen (B11)
         app.set_wedge_fields(["volume"])
-        texts = {panel.item(i).data(256): panel.item(i).text() for i in range(panel.count())}
+        texts = {n: window.wedges_panel.row_text(i) for i, n in enumerate(window.wedges_panel.numbers())}
         assert "Field stress: FS 1.166" in texts[8]
 
 
@@ -324,8 +323,7 @@ def test_the_marks_in_spanish():
         _stressed(window)
         window.show()
         qapp().processEvents()
-        panel = window.wedges_panel.list
-        texts = {panel.item(i).data(256): panel.item(i).text() for i in range(panel.count())}
+        texts = {n: window.wedges_panel.row_text(i) for i, n in enumerate(window.wedges_panel.numbers())}
         assert "Tensiones in situ: FS 1.166 con ellas, 0.000 sin ellas" in texts[8]
         assert "Sin tensiones in situ: cuña de frente" in texts[9]
         assert window.status_slot("stress").text() == "FS con tensiones in situ"
