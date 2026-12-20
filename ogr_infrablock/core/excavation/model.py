@@ -21,7 +21,7 @@ import math
 from dataclasses import dataclass, field
 from typing import Any
 
-from ogr_coreblock.design import FACTOR_SLOTS, NONE, STANDARDS, DesignStandard, FactorError
+from ogr_coreblock.design import FACTOR_SLOTS, NONE, STANDARDS, DesignStandard, Factor, FactorError
 from ogr_coreblock.orientation import normalize_azimuth
 
 from ogr_infrablock.core.messages import TYPE_NAMES, FieldError, Term
@@ -55,6 +55,13 @@ def _item(path: str, index: int) -> str:
 #: tunnel): results kept before it no longer belong to the model (spec 001, RF-12); a project nothing scales keeps
 #: its fingerprint
 SCALE_SEARCH = 2
+
+#: R01-31 of the first review (spec 005, decision 16): the revision of the design water (the factor of the water
+#: pressure of the standard multiplies the water of every wedge since 2026-12-17, decision 13), in the fingerprint of
+#: the analysis part when the factor of the water of the standard chosen is not 1: results kept before it no longer
+#: belong to the model (spec 001, RF-12); without a standard, or with the factor 1 (every predefined one), the
+#: fingerprint does not change
+WATER_DESIGN = 2
 
 @dataclass(frozen=True)
 class AnalysisOptions:
@@ -259,8 +266,11 @@ class AnalysisPart:
 
     def fingerprint_data(self, value: AnalysisOptions) -> dict:
         # the name of the standard and the user's standards not chosen change no result (RF-27)
-        return {"mode": value.mode, "end_wedges": value.end_wedges, "design_fs": value.design_fs,
+        data = {"mode": value.mode, "end_wedges": value.end_wedges, "design_fs": value.design_fs,
                 "factors": list(value.standard.factors)}
+        if value.standard.factors[Factor.WATER_PRESSURE] != 1.0:
+            data["water_design"] = WATER_DESIGN
+        return data
 
 
 class ExcavationPart:

@@ -115,6 +115,22 @@ Cambio del 2026-12-19 (decisión 15):
 - [x] **T27** Validación del cambio — decisión 15
   - Hecho cuando: la suite entera pasa y «Validación» dice el cambio.
 
+Cambio del 2026-12-20 (decisión 16):
+
+- [x] **T28** El barrido de orientaciones, el probabilístico y la automatización de `N14` contra el programa de
+  referencia (`test_design_water.py`) — decisión 16
+  - Hecho cuando: los tres en verde y en rojo con `design_water_force` quitado de `_equilibrium`.
+- [x] **T29** La equivalencia γw·u en el tutorial de tensiones con agua, con γw 1,3 y 0,7 y con el contorno drenado —
+  decisión 16
+  - Hecho cuando: en verde, con las tensiones in situ gobernando en alguna cuña, y en rojo con el coeficiente quitado
+    del camino de las tensiones in situ.
+- [x] **T30** La huella: `WATER_DESIGN` en la parte de análisis cuando el coeficiente del agua no es 1 — decisión 16;
+  spec 001, RF-12
+  - Hecho cuando: un resultado con la huella de antes sale desfasado (también el probabilístico y el barrido); sin
+    norma, con una predefinida o con el coeficiente a 1, la huella no cambia.
+- [x] **T31** Validación del cambio — decisión 16
+  - Hecho cuando: la suite entera pasa y «Validación» dice el cambio.
+
 Todos los RF de la spec aparecen en alguna tarea salvo RF-6, que pasa a la spec 010 (decisión 1).
 Desviación del plan: el bloque de OGR-CoreBlock y sus medidas quedaron en `core/wedges/solid.py` (las
 comparten las cuñas de perímetro y de frente), anotado en el plan.
@@ -213,3 +229,19 @@ la primera y la tercera vuelta y en ocho corridas sueltas: anomalía avisada a l
 vista con este cambio.
 
 Cambio del 2026-12-19 (T26 y T27; spec, decisión 15): `test_barton_bandis_limit.py` da, con el tensor hidrostático, J = p·A·tan 70°·cos θ con p = 200 kPa (78,0° sin limitar; las tres juntas marcadas) y p·A·tan 62,0°·cos θ con 2000 kPa (sin marcas), a 1e-9; en el tutorial de tensiones con juntas rugosas, ninguna junta pasa de N·tan 70° y las marcas son las del cálculo que gobierna. Los dos, en rojo con el tope quitado de `stressed_equilibrium`. Suite entera (en paralelo, sin `--dev-core`, con la `v0.1.14` fijada y 83 procesos de Python de otras sesiones): **Passed: 1128  Failed: 3**, los tres de tiempos y ajenos al cambio, que fallan igual en un árbol aparte con `9ce0afa` sin él (`test_scaling_timing.py`: el Tutorial 01 escalado por una traza, 2206–2271 ms con límite de 1000, y la cuña homotética, 10,0–13,9 ms con límite de 10; `test_views_timing.py`: 0,44–0,56 s con límite de 0,4). Conviene repetirlos con la máquina libre.
+
+Cambio del 2026-12-20 (T28 a T31; spec, decisión 16), con la `v0.1.19` fijada y sin `--dev-core`: `test_design_water.py`
+da los FS de `N14` (agua × 1,3) del programa de referencia por el barrido de orientaciones (en 45/0, el FS mínimo
+0,39971 de [9]; 0,43794 con el coeficiente a 1), por cada muestra del probabilístico con la presión de agua casi fija
+(los dos frentes y la [6]) y por la automatización (las cinco cuñas válidas), a 1e-3 (medido: 1e-6); los tres, en rojo con
+`design_water_force` quitado de `_equilibrium`. La equivalencia γw·u (γw 1,3 y 0,7, agua constante) y γw·γ (agua por cota
+con el contorno drenado), a 1e-9 en el tutorial de tensiones con las tensiones in situ gobernando; en rojo con el
+coeficiente quitado del camino de las tensiones in situ (FS con tensiones 1,3272 frente a 1,3240 en [1]). La huella: un
+resultado con la de antes sale desfasado (también el probabilístico y el barrido); sin norma, con las seis predefinidas o
+con el coeficiente a 1, la misma huella que antes. Suite entera (en paralelo, con ~100 procesos de Python de otras
+sesiones): **Passed: 1175  Failed: 4**, los cuatro de tiempos y ajenos al cambio, que fallan igual en un árbol aparte con
+`7720a42` sin él, medidos a la vez dos veces cada uno (`test_scaling_timing.py`: el Tutorial 01 escalado por una traza,
+2398–2570 ms con límite de 1000, y la cuña homotética, 12,1–14,4 ms con límite de 10; `test_views_timing.py`: 0,50–0,60 s
+con límite de 0,4; `test_wedges_timing.py`, 40 vértices: 110–120 ms con límite de 100). Son los mismos de las
+validaciones del 2026-12-18 y 2026-12-19; conviene repetirlos con la máquina libre. Los tests de la regla 9 y de la
+cabecera SPDX, en verde.
