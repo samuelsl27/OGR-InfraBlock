@@ -90,7 +90,12 @@ class ContinuityPage(QWidget):
         distributions = dict(prop.distributions)
         if self.distribution.value is not None:  # spec 012, RF-5
             distributions["continuity_value"] = self.distribution.value
-        return prop.replace(extra={**prop.extra, "continuity": self.values()}, distributions=distributions)
+        continuity = self.values()
+        if self.value.invalid_reason():
+            # spec 001, decision 50: a number out of range (OGR-CoreBlock v0.1.18) is not kept in the property, which
+            # keeps its last valid one (the water page does the same)
+            continuity["value"] = continuity_of(prop)["value"]
+        return prop.replace(extra={**prop.extra, "continuity": continuity}, distributions=distributions)
 
     def set_probabilistic(self, probabilistic: bool) -> None:
         """Spec 012, RF-5: the button of the distribution of the value, in a probabilistic analysis."""

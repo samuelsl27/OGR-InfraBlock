@@ -17,7 +17,7 @@ dependencies = [
     # The shared rock-block core, with its widgets (PySide6, OGR-GUI, VTK).
     # Pinned to a tag (AGENTS.md), raised on purpose in a commit of its own; the
     # test runner reads the pin from here and refuses any other version.
-    "ogr-coreblock[gui] @ git+https://github.com/samuelsl27/OGR-CoreBlock@v0.1.14",
+    "ogr-coreblock[gui] @ git+https://github.com/samuelsl27/OGR-CoreBlock@v0.1.19",
     "numpy>=1.26",
     "scipy>=1.11",
     "matplotlib>=3.8",
@@ -28,7 +28,9 @@ Homepage = "https://opengeorock.org"
 Repository = "https://github.com/samuelsl27/OGR-InfraBlock"
 
 [project.optional-dependencies]
-mcp = ["mcp>=2.1,<3"]
+# Below 2.4, as OGR-CoreBlock v0.1.19: the SDK 2.4.0 no longer writes the «title» keys of the input
+# schema of each tool, and tests/data/mcp_contract.json, the frozen contract (spec 015), keeps them.
+mcp = ["mcp>=2.1,<2.4"]
 
 [project.scripts]
 ogr-infrablock = "ogr_infrablock.__main__:main"

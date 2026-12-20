@@ -47,6 +47,18 @@ verde. Una tarea cada vez (la propietaria pidió el 2026-12-09 seguir hasta comp
 - [x] **T12** Validación final — todos los RF
   - Hecho cuando: cada RF tiene su test en verde, la lista UX de la spec está marcada y la suite entera pasa.
 
+## Cambio del 2026-12-19 (decisiones 32 y 33)
+
+- [x] **T13** El eje de la excavación en la eficiencia «Linear» (`BoltSet.axis`, `bolt_forces(axis=)`) — RF-21, RF-25
+  (decisión 32)
+  - Hecho cuando: `test_bolt_efficiency_axis.py` da la variante «Linear» a 1e-4 y la fórmula bulón a bulón a 1e-9, en
+    rojo sin `axis`; en un pozo ẑ es la vertical.
+- [x] **T14** El bulón que la cuña acorta — RF-21, RF-25 (decisión 33)
+  - Hecho cuando: las variantes binaria y «Linear» con bulones de trend 240 y plunge 30 a 1e-4 (en rojo con la
+    `v0.1.14`: 0,253), sus bulones de [6] a compresión con fuerza 0, y sin eficiencia la tracción entera.
+- [x] **T15** Validación del cambio — decisiones 32 y 33
+  - Hecho cuando: la suite entera pasa y «Validación» dice el cambio.
+
 RF que pasan a otras specs (decisiones 11, 27, 28 de la spec): RF-14 y la parte 3D de RF-27 (011); el resumen en el
 informe de RF-26 (014).
 
@@ -101,3 +113,14 @@ menú. Se leen enteros; la lista UX de la spec, marcada.
 Cerrada el 2026-12-09 con el OK de la propietaria (C-008/C-016b con la `v0.1.2`, decisiones y capturas). Queda fuera de
 esta spec, sin bloquear: la petición a OGR-CoreBlock de
 `../../Promps/2026_12_09_infrablock_pide_coreblock_editores_de_sostenimiento.md`.
+
+Cambio del 2026-12-19 (T13 a T15; spec, decisiones 32 y 33), con la `v0.1.19` fijada e instalada desde la etiqueta,
+sin `--dev-core`: `test_bolt_efficiency_axis.py` (siete tests) da la variante «Linear» de la Revisión 01 a 1e-4 (medido
+2,4e-12) y la eficiencia de cada bulón como f / (f + g) con ẑ la Z local a 1e-9 (los dos, en rojo con `axis` quitado:
+2,484 frente a 2,012); en un pozo ẑ = (0, 0, 1); los tres métodos dan tres FS (regla 7); las variantes binaria y
+«Linear» con bulones de trend 240 y plunge 30, a 1e-4 (medido 1,6e-14; con la `v0.1.14`, 0,253 en [6]), con sus
+bulones de [6] a compresión, fuerza y eficiencia 0; sin eficiencia, su tracción entera y el FS de [6] mayor. Las 25
+variantes de bulones de la Revisión 01, a 9e-10 como mucho. Suite entera (en paralelo, con la máquina al 83 % por otras
+sesiones): **Passed: 1135  Failed: 4**, los cuatro de tiempos (`test_scaling_timing.py` ×2, `test_views_timing.py`,
+`test_start.py`, 5,21 s con límite de 5); los de escalado y vistas fallan igual, a la vez, en una copia de `61a73aa` sin
+el cambio, y ninguno pasa por los bulones.

@@ -376,9 +376,9 @@ class InfraBlockApp:
 
     def change_theme(self, name: str) -> None:
         themes.apply_theme(self.qapp, name)
+        # spec 001, decision 51: since OGR-GUI 0.2.4 (OGR-CoreBlock v0.1.15) the icons follow the theme by themselves;
+        # the window no longer makes the one of the command search again
         self.prefs.save_theme(name)
-        for window in self.windows():
-            window.follow_theme()
 
     def change_language(self, code: str) -> None:
         """The new language at once: every window is built again with the same project, history,

@@ -19,7 +19,6 @@ from PySide6.QtWidgets import QMainWindow, QMenu, QMessageBox, QToolButton
 from ogr_ui import command_search, disabled_reasons
 from ogr_ui.background import TaskCancelled, run_task
 from ogr_ui.i18n import tr
-from ogr_ui.resources.icons import icon
 from ogr_ui.widgets import StatusLabel
 from ogr_ui.widgets.status_bar import OgrStatusBar
 from ogr_infrablock.api.ops import call
@@ -312,12 +311,6 @@ class MainWindow(ViewsWindow, AnnotationsWindow, SupportWindow, SectionWindow, B
         worker = getattr(self, "task_worker", None)
         if worker is not None:
             worker.stop.set()
-
-    def follow_theme(self) -> None:
-        """After a change of theme with the window open (RF-33): the icons of ``ogr_ui`` take the
-        theme's colour when they are made, so the one of the command search is made again."""
-
-        self.actions_by_key["find_command"].setIcon(icon("find_command"))
 
     # -------------------------------------------------------- File (RF-9 to RF-11, RF-17)
 

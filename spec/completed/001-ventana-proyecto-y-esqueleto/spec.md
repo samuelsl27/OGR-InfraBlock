@@ -9,6 +9,11 @@
 > que sustituye a los de la `v0.1.9` a la `v0.1.13`): los rótulos de la barra de estado que crecen no ensanchan la
 > ventana (`StatusLabel`, decisión 47) y las tablas del programa se leen enteras (`ogr_ui.columns`, decisión 48).
 > Tareas T34 a T36.
+>
+> **Cambio del 2026-12-19** (tras cerrarla, a petición de la propietaria, al completar R01-18 de la Revisión 01 y por los
+> avisos de OGR-CoreBlock de la `v0.1.18` y la `v0.1.19`): se fija la `v0.1.19` (decisión 49), las páginas del editor de
+> propiedades de junta no guardan un número fuera de rango (decisión 50) y la lupa sigue al tema sin rehacerla aquí
+> (decisión 51). Tareas T37 a T39.
 
 ## Dependencias
 
@@ -465,6 +470,33 @@ Pendientes para la reevaluación de cada spec (no se tocan ahora: están en borr
     de `JointOrientationTable` y lo recibe del núcleo; el árbol de la automatización no es una tabla y se queda como
     está. Lo comprueba `cuts` de `ogr_ui.testing.columns` con la letra de la interfaz, en inglés y en español: antes
     del cambio cortaba «Máx. relativo» en la tabla de variables y la etiqueta de la alineación.
+
+## Decisiones del cambio del 2026-12-19 (OGR-CoreBlock `v0.1.19`, OGR-GUI `0.2.5`)
+
+49. **Se fija la `v0.1.19` de OGR-CoreBlock** (desde la `v0.1.14`), en un commit propio: `pyproject.toml` y la versión
+    que comprueba `test_runner.py`; el entorno, reinstalado desde la etiqueta (`ogr-coreblock` 0.1.19, `ogr-gui` 0.2.5,
+    `mcp` 2.3.0). Trae, de la `v0.1.15`, el eje de la eficiencia «Linear» y el bulón que se acorta (spec 009,
+    decisiones 32 y 33); de la `v0.1.16`, `JointStrength` (no hace falta aquí); de la `v0.1.17`, BS 8006-1:2010 la
+    última en la lista de normas (la lista es común) y `factor_uses` (opcional); de la `v0.1.18`, el número fuera de
+    rango que se queda en su cuadro (decisión 50) y el halo de los rótulos de la estereográfica; de la `v0.1.19`,
+    OGR-GUI 0.2.5 (`interface_fonts()` con las fuentes de iconos: `test_columns.py` deja de depender del orden). **El
+    extra `[mcp]` pasa a `mcp>=2.1,<2.4`**, como el del núcleo: el SDK 2.4.0 ya no escribe las claves `title` del
+    esquema de cada herramienta, y el contrato congelado de la spec 015 (`tests/data/mcp_contract.json`) lleva 490.
+    Descartado: fijar solo la `v0.1.15`, que basta para el cálculo; los avisos piden la última y las intermedias no
+    cambian ningún cálculo de este programa (con la `v0.1.19` instalada y nada más tocado, la suite pasa).
+50. **Un número fuera de rango no se guarda en la propiedad.** Desde la `v0.1.18` (spec 016 de OGR-CoreBlock, RF-37)
+    un `ValueBox` deja escrito el número fuera de su rango, con su motivo, y lo devuelve. El editor de propiedades de
+    junta del núcleo guarda en la propiedad mostrada lo que muestran sus campos mientras se editan, y también lo de las
+    páginas de este programa: con «-5» en «Water Pressure» o «-2» en «Joint Structure», al elegir otra propiedad (con
+    sus cuadros válidos) el editor quedaba sin motivo y OK habilitado, con el número dentro sin que se viera. Las dos
+    páginas conservan ahora el último número válido de la propiedad. Repasados los nueve archivos de `gui/` con
+    `ValueBox`: los demás leen al aplicar tras `invalid_reason()`, o el número no llega al proyecto (el diálogo de
+    escalado convierte un límite no positivo en «sin límite», como cuando Qt lo recortaba a 0). Descartado: impedir
+    cambiar de propiedad mientras haya un motivo (el editor es del núcleo; OGR SupraBlock resolvió igual sus familias).
+51. **La lupa sigue al tema sola.** OGR-GUI 0.2.4 rehace el icono de la acción del buscador al cambiar el tema, al
+    volver al bucle de eventos (lo que este programa le avisó el 2026-12-08). Se quitan `MainWindow.follow_theme` y su
+    llamada en `change_theme`, que lo rehacían aquí (la validación del 2026-12-08); el test del tema cambiado en vivo pasa
+    por el bucle de eventos antes de mirar el icono, y comprueba que la ventana ya no lo rehace.
 
 ## Dudas abiertas
 

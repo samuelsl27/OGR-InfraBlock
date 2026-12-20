@@ -380,15 +380,19 @@ def _icon_lightness(action) -> int:
 
 def test_the_icons_follow_a_theme_changed_live():
     # RF-33 and the reading in both themes: an icon made in the light theme is dark; after the dark
-    # theme is applied with the window open it must turn light, as one made in the dark theme is
+    # theme is applied with the window open it must turn light, as one made in the dark theme is.
+    # Decision 51: OGR-GUI 0.2.4 remakes the icon of the command search itself, once back in the event loop
     with program() as app:
         window = app.new_project()
         find = window.actions_by_key["find_command"]
         assert _icon_lightness(find) < 128
         app.change_theme("dark")
+        qapp().processEvents()
         assert _icon_lightness(find) > 128
         app.change_theme("light")
+        qapp().processEvents()
         assert _icon_lightness(find) < 128
+        assert not hasattr(window, "follow_theme")
 
 
 def test_the_dark_theme_is_applied_without_rebuilding_and_both_are_remembered():

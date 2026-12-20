@@ -7,6 +7,12 @@
 >
 > **Hecha (2026-12-09).** Validada con 689 tests en verde (`tasks.md`, «Validación»); la propietaria confirmó C-008 y
 > C-016b con la `v0.1.2`, dio por buenas las decisiones de la reevaluación (1 a 31) y las capturas, y la cerró.
+>
+> **Cambio del 2026-12-19** (tras cerrarla, a petición de la propietaria): defecto de la Revisión 01 (R01-18), del lado
+> inseguro. La eficiencia «Linear» toma como ẑ el eje de la excavación, no la vertical (decisión 32), y un bulón que la
+> cuña acorta no da fuerza si su eficiencia se usa, con los tres métodos (decisión 33). Lo resolvió OGR-CoreBlock 008 en
+> su `v0.1.15` (cambio del 2026-12-17, a petición de este programa); llega con la `v0.1.19` fijada (spec 001, decisión
+> 49). Tareas T13 a T15.
 
 ## Dependencias
 
@@ -437,6 +443,36 @@ su revisión.]
 31. **El FS sin sostenimiento con tensiones y presiones** (RF-26, RF-29): con «Aplicar las presiones como condición
     de contorno» marcada, el cálculo de tensiones lleva las presiones también al dar el FS sin sostenimiento (el campo
     es uno por proyecto); para ver el FS sin ningún efecto del sostenimiento, se desmarca la casilla.
+
+## Decisiones del cambio del 2026-12-19 (Revisión 01, R01-18; OGR-CoreBlock `v0.1.19`)
+
+Dependencia dura nueva: el cambio del 2026-12-17 de C-008 (`bolt_forces(..., axis=)` y su RF-23), «Hecho» en el
+roadmap de OGR-CoreBlock en la `v0.1.15`; la `v0.1.19` fijada lo trae (spec 001, decisión 49).
+
+32. **El eje de la eficiencia «Linear»** (RF-21, RF-25). La ayuda del programa de referencia da e = f / (f + g), con
+    f = −b̂ · ŝ y g = |(b̂ × ẑ) · ŝ|, y escribe ẑ = (0, 0, 1) en los ejes de la excavación: es su eje, no la vertical
+    (solo coinciden en un pozo). OGR-CoreBlock tomaba la vertical; desde la `v0.1.15`, `bolt_forces` recibe el eje en
+    `axis`. `BoltSet` (`core/wedges/support.py`) guarda la Z local de la excavación (`frame[2]` de los ejes del
+    cálculo, unitaria: el eje del túnel de cualquier trend y plunge, la vertical en un pozo) y `forces` la pasa; las
+    cuñas de perímetro y las de frente usan la misma. Es el único punto por el que pasan los bulones de todo análisis
+    (determinista, probabilístico, orientación, analizador y automatización). Evidencia: la variante de la Revisión 01
+    con la malla del tutorial de sostenimiento y «Linear» da en la referencia FS 2,012, 0,473 y 0,620 en [3], [6] y [8];
+    con la vertical, 2,484, 0,790 y 0,736 (del lado inseguro); con el eje, los de la referencia a 2,4e-12. Descartado:
+    calcular g en este programa (es del núcleo) o un eje por bulón o por cuña (la ayuda lo define en los ejes de la
+    excavación).
+33. **Un bulón que la cuña acorta** (RF-21, RF-25). Con c = −b̂ · ŝ < 0 la cuña empuja el bulón hacia la roca. Con la
+    eficiencia en uso, los tres métodos le dan eficiencia y fuerza nulas y modo de fallo «compression», salga por la
+    junta que salga (OGR-CoreBlock 008, RF-23, `v0.1.15`). Antes, en una junta que se abre, el método binario le daba
+    toda su capacidad: en la variante de la Revisión 01 con bulones de trend 240 y plunge 30 (trend 60 y plunge −30 en
+    el convenio de la referencia), FS 0,253 en [6] frente a 0,210 de la referencia; ahora a 1,6e-14. **Sin la
+    eficiencia, el bulón da su tracción entera**, como dice la ayuda (sin la eficiencia, e = 1 en todos los modos de
+    deformación) y como hace el núcleo (su RF-11). Descartado: anularlo también sin eficiencia, que contradice esa
+    ayuda sin un caso que lo respalde (ninguna variante tiene bulones que se acorten sin eficiencia).
+
+Las 25 variantes de bulones de la Revisión 01 (los seis tipos, corte, sin eficiencia, desfase, orientaciones, las tres
+eficiencias, separación y longitud) dan el FS de la referencia a 9e-10 como mucho. Ni el formato ni el modelo cambian;
+los resultados guardados con otra versión del núcleo se recalculan al abrir (spec 001). El FS de un proyecto con
+«Linear», o con bulones que la cuña acorta y la eficiencia binaria, cambia (del lado seguro).
 
 ## Dudas abiertas
 

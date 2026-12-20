@@ -105,7 +105,8 @@ class BoltSet:
     """The bolts that act on a wedge: per bolt (M), its design property (``kind``, ``params``, ``table``,
     ``method``, ``shear``), its length in the rock, Lw and La, its global direction and the outward normal of the
     face it leaves by, where it is (``heads`` and ``ends`` local) and where it comes from (``sources``: its kind,
-    item, position and row; ``properties``: the key of its property)."""
+    item, position and row; ``properties``: the key of its property); and the ``axis`` of the excavation (global,
+    unit: the local Z, the axis of a tunnel, the vertical in a shaft), the ẑ of the «Linear» efficiency."""
 
     kind: np.ndarray
     params: np.ndarray
@@ -121,17 +122,25 @@ class BoltSet:
     ends: np.ndarray
     sources: list
     properties: list
+    axis: np.ndarray
 
     @property
     def count(self) -> int:
         return len(self.kind)
 
     def forces(self, movement: np.ndarray):
-        """OGR-CoreBlock 008, ``bolt_forces``, for C directions of movement (C, 3) (NaN: it does not move)."""
+        """OGR-CoreBlock 008, ``bolt_forces``, for C directions of movement (C, 3) (NaN: it does not move).
+
+        The «Linear» efficiency is f / (f + g) with f = −b̂ · ŝ and g = |(b̂ × ẑ) · ŝ|, ẑ the axis of the excavation:
+        the help of the reference program writes ẑ = (0, 0, 1) in the axes of the excavation, whose z is the axis of
+        the tunnel (spec 009, decision 32; OGR-CoreBlock 008, RF-12, ``axis``, v0.1.15). A bolt that gets shorter
+        (−b̂ · ŝ < 0) whose efficiency is used gives nothing and fails by compression with the three methods; without
+        the efficiency it gives its whole tension (decision 33; OGR-CoreBlock 008, RF-23)."""
 
         movement = np.asarray(movement, dtype=float).reshape(-1, 3)
         return bolt_forces(self.kind, self.params, self.inside, self.anchored, self.lengths, self.directions,
-                           self.normals, movement, self.table, efficiency=self.method, shear=self.shear)
+                           self.normals, movement, self.table, efficiency=self.method, shear=self.shear,
+                           axis=self.axis)
 
 
 @dataclass
@@ -246,7 +255,9 @@ def _bolt_set(context: SupportContext, solid, frame, candidates, end: str | None
                    lengths[index], np.asarray(result.inside[0])[acts], np.asarray(result.anchored[0])[acts],
                    world_directions[index], np.asarray(result.normal[0])[acts], heads[index],
                    heads[index] + lengths[index, None] * directions[index],
-                   [candidates[i][4] for i in index], [candidates[i][3] for i in index])
+                   [candidates[i][4] for i in index], [candidates[i][3] for i in index],
+                   # spec 009, decision 32: the axis of the excavation, the same for the perimeter and the end wedges
+                   frame[2] / np.linalg.norm(frame[2]))
 
 
 # ------------------------------------------------------------ the covered part of a face (RF-20, RF-24)

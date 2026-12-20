@@ -137,7 +137,15 @@ class WaterPage(QWidget):
         distributions = dict(prop.distributions)
         if self.distribution.value is not None:  # spec 012, RF-5
             distributions["water_pressure"] = self.distribution.value
-        return prop.replace(extra={**prop.extra, "water": self.values()}, distributions=distributions)
+        water = self.values()
+        stored = water_of(prop)
+        # spec 001, decision 50: since OGR-CoreBlock v0.1.18 a box keeps a number out of its range, and the editor keeps
+        # what its fields show in the property shown while they are edited; such a number is not kept: the property
+        # keeps its last valid one (another property chosen, OK would send it unseen)
+        for key, box in (("pressure", self.pressure), ("elevation", self.elevation), ("distance", self.distance)):
+            if box.invalid_reason():
+                water[key] = stored[key]
+        return prop.replace(extra={**prop.extra, "water": water}, distributions=distributions)
 
     def set_probabilistic(self, probabilistic: bool) -> None:
         """Spec 012, RF-5: the button of the distribution of the constant pressure, in a probabilistic analysis."""

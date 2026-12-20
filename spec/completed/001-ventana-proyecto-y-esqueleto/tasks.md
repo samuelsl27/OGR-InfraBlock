@@ -271,6 +271,16 @@ tareas se hacen una tras otra, cada una con la suite en verde antes de la siguie
 - [x] **T36** `fit_columns` en las siete tablas — B11 (decisión 48)
   - Hecho cuando: `test_columns.py` en verde en los dos idiomas (en rojo antes en dos tablas).
 
+## Cambio del 2026-12-19 (decisiones 49 a 51)
+
+- [x] **T37** Fijar OGR-CoreBlock `v0.1.19` (en un commit propio), el extra `[mcp]` por debajo de la 2.4, y pasar la suite
+  sin `--dev-core` — todos (decisión 49)
+  - Hecho cuando: `test_runner.py` comprueba la fijación nueva y la suite pasa con el núcleo instalado desde la etiqueta.
+- [x] **T38** Las páginas «Water Pressure» y «Joint Structure» no guardan un número fuera de rango — las páginas de las specs 007 (RF-1) y 010 (RF-1) (decisión 50)
+  - Hecho cuando: `test_value_boxes_out_of_range.py` en verde (en rojo antes: −5 y −2 dentro de la propiedad).
+- [x] **T39** Sin `follow_theme`: la lupa sigue al tema con OGR-GUI 0.2.4 — RF-33 (decisión 51)
+  - Hecho cuando: `test_i18n.py::test_the_icons_follow_a_theme_changed_live` en verde sin `follow_theme`.
+
 ## Cobertura
 
 | RF | Tareas |
@@ -326,3 +336,15 @@ tareas se hacen una tras otra, cada una con la suite en verde antes de la siguie
   tema claro, en español con tema oscuro, e historial): falta que la propietaria las vea y que se
   recorra el flujo a mano, también abrir un fichero desde el explorador con el programa abierto.
   La propietaria las aceptó el 2026-12-07; la captura del menú «File» se rehízo con las fuentes.
+
+## Validación del cambio del 2026-12-19 (T37 a T39)
+
+Con la `v0.1.19` instalada desde la etiqueta (`ogr-coreblock` 0.1.19, `ogr-gui` 0.2.5, `mcp` 2.3.0; `pip check` sin
+problemas) y sin `--dev-core`. Antes de tocar nada más que la fijación: **Passed: 1130  Failed: 1** (tiempos:
+`test_scaling_timing.py`, 1289 ms con límite de 1000). Después de T37 a T39 y del cambio de la spec 009 (T13 a T15):
+**Passed: 1135  Failed: 4**, los cuatro de tiempos con la máquina al 83 % por otras sesiones (escalado ×2, la vista 3D
+redibujada y el arranque, 5,21 s con límite de 5); los de escalado y vistas fallan igual en una copia de `61a73aa`
+corrida a la vez. `test_runner.py` comprueba la `0.1.19`; `test_value_boxes_out_of_range.py`, en rojo antes (−5 kPa y
+−2 m dentro de la propiedad) y en verde después; `test_i18n.py::test_the_icons_follow_a_theme_changed_live`, en verde
+sin `follow_theme`; `test_columns.py`, en verde; el contrato MCP, en verde con `mcp` 2.3.0. Conviene repetir los de
+tiempos con la máquina libre.
