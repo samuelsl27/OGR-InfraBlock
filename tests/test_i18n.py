@@ -123,7 +123,7 @@ EXCEPTIONS: dict[tuple[str, str], str] = {
     # spec 015: the paths of the data a spreadsheet varies, the parts of a spreadsheet read and the names of the files
     # a run writes (English, as the reference program's «Results.xlsx»: a script finds them by name)
     **{("core/automation/variables.py", text): _PATH for text in (
-        "excavation.unit_weight.{}", "excavation.seismic.{}", "excavation.seismic.{}[{}]", "joints.joints[{}].{}",
+        "excavation.seismic.{}", "excavation.seismic.{}[{}]", "joints.joints[{}].{}",
         "joints.properties[{}].parameters.{}[{}]", "joints.properties[{}].waviness", "joints.properties[{}].water.{}",
         "joints.properties[{}].continuity.value", "stress.{}.{}", "scaling.all.{}.value", "scaling.all.{}[{}].value",
         "support.bolt_properties[{}].parameters.{}[{}]", "support.shotcrete_properties[{}].{}",

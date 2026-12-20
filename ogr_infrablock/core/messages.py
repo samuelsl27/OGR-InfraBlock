@@ -373,7 +373,37 @@ MESSAGES: dict[str, str] = {
     "automation.not_number": "{cell}: not a number ({text})",
     "automation.out_of_range": "{cell}: out of range: {reason}",
     "automation.no_datum": "{cell}: the project has no datum «{key}»: the column is left out",
-    "automation.unused": "{cell}: {title}: the project does not use this datum ({reason})",
+    # Revision 01, R01-29 (decisions 53, 54): a value the run would not apply is an error of its cell, and its row is
+    # not computed; the datum says what to turn on
+    "automation.unused": "{cell}: {title}: the project does not use this datum ({reason}): the row is not computed; "
+                         "to use it, {action}",
+    "automation.no_datum_value": "{cell}: the project has no datum «{key}»: the row is not computed",
+    "automation.no_key": "{cell}: a column without a key: its values are not read",
+    "automation.use.length": "tick «Tunnel Length» in «Input Data»",
+    "automation.use.seismic": "tick «Seismic Force» in «Input Data»",
+    "automation.use.seismic_coefficient": "choose «Sliding direction» or «Trend and plunge» as the direction of "
+                                          "«Seismic Force» in «Input Data»",
+    "automation.use.seismic_trend_plunge": "choose «Trend and plunge» as the direction of «Seismic Force» in "
+                                           "«Input Data»",
+    "automation.use.seismic_local": "choose «Local X, Y, Z» as the direction of «Seismic Force» in «Input Data»",
+    "automation.use.seismic_north_east_down": "choose «North, East, Down» as the direction of «Seismic Force» in "
+                                              "«Input Data»",
+    "automation.use.minimum": "tick «Minimum Wedge Size» in «Input Data»",
+    "automation.use.joint": "put the joint in the combination in use in «Input Data», or tick «All joint "
+                            "combinations»",
+    "automation.use.property": "give the property to a joint of the combination in use in «Input Data»",
+    "automation.use.property_any": "give the property to a joint in «Input Data»",
+    "automation.use.water": "choose «{type}» on the page «Water Pressure» of the property in «Input Data»",
+    "automation.use.water_weight": "give a property of the combination in use a water pressure by a water level or "
+                                   "by a grid of heads, in «Input Data»",
+    "automation.use.continuity": "choose «Persistence» or «Trace Length» on the page «Joint Structure» of the "
+                                 "property in «Input Data»",
+    "automation.use.stress": "tick «Use stresses in analysis» in «Field Stress»",
+    "automation.use.stress_type": "choose «{type}» as the type of field stress in «Field Stress»",
+    "automation.use.limit": "tick the limit in «Scale Wedges» («All Wedges»)",
+    "automation.use.bolt": "use the property in a bolt pattern or a spot bolt",
+    "automation.use.shotcrete": "use the property in a shotcrete layer",
+    "automation.use.end_pressure": "tick «Apply a pressure on the ends» in «End Shotcrete and Pressure»",
     "automation.row_skipped": "Row {row}: empty, skipped",
     "automation.no_wedges": "Row {row}: no wedge: {reason}",
     "automation.none": "No combination of joints forms a wedge",

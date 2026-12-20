@@ -509,3 +509,31 @@ ORIENTATION_TUTORIAL_END_WEDGES: dict[tuple[int, int, int], dict[int, dict]] = {
         10: {"exposed_area": 22.07314369309461, "volume": 11.04581827397732, "apex_height": 1.501256698306899, "fs": 0.8151296108503517, "mode": 'Sliding on J1&J2'},
     },
 }
+
+
+# ------------------------------------------------------------ its tutorial of automation from a spreadsheet (R01-29)
+
+#: the section of its tutorial of deterministic automation: a circle of radius 10 m, 40 vertices every 9°,
+#: anticlockwise from (-10, 0), as its base file stores them
+AUTOMATION_TUTORIAL_SECTION: tuple[tuple[float, float], ...] = tuple(
+    (10.0 * math.cos(math.radians(180.0 + 9.0 * k)), 10.0 * math.sin(math.radians(180.0 + 9.0 * k))) for k in range(40))
+#: its base file: three joints, one property (c 0.1 MPa, φ 35°, no tensile strength, waviness 0, a constant water
+#: pressure of 0), trend 0, plunge 0, γ 0.027 MN/m³, γw 0.00981 MN/m³, the end wedges computed
+AUTOMATION_TUTORIAL_JOINTS = ((45.0, 180.0), (45.0, 60.0), (45.0, 300.0))
+#: its sheet, a row per tunnel (MPa, MN/m³, degrees): trend, plunge, γ, J1 dip and dip direction, J2, J3, cohesion,
+#: friction angle, tensile strength, waviness, water pressure
+AUTOMATION_TUTORIAL_CASES: dict[str, tuple[float, ...]] = {
+    "Tunnel A": (0.0, 20.0, 0.026, 45.0, 180.0, 45.0, 60.0, 45.0, 300.0, 0.1, 25.0, 0.0, 10.0, 0.1),
+    "Tunnel B": (45.0, 20.0, 0.026, 30.0, 30.0, 70.0, 170.0, 60.0, 280.0, 0.0, 30.0, 0.0, 10.0, 0.2),
+    "Tunnel C": (90.0, 20.0, 0.026, 50.0, 25.0, 55.0, 100.0, 45.0, 50.0, 0.0, 35.0, 0.2, 10.0, 0.3),
+}
+#: its results of the sheet («Results.xlsx» of the tutorial, all their figures): factor of safety and required
+#: support pressure (MPa) of some wedges of each tunnel (INF: stable)
+AUTOMATION_TUTORIAL_RESULTS: dict[str, dict[int, tuple[float, float]]] = {
+    "Tunnel A": {1: (0.0, 0.08229585953783586), 2: (0.0, 0.09685628506580127), 8: (0.0, 0.1186163089055352),
+                 9: (0.6103458825132031, 0.04042852411155894), 10: (0.0, 0.09856764019559745)},
+    "Tunnel B": {1: (0.0, 0.1988463069038034), 6: (0.0, 0.2111263547349907), 8: (0.0, 0.2011556975277342),
+                 9: (0.04192613324385286, 0.1924469517495477)},
+    "Tunnel C": {2: (1.457959152481733, 0.0), 3: (1.073552037261273, 0.0), 7: (INF, 0.0),
+                 9: (3.362529204321468, 0.0)},
+}

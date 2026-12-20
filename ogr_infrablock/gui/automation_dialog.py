@@ -3,9 +3,11 @@
 """«Automate from Spreadsheet...» (spec 015, RF-17 to RF-23; decisions 23 to 33).
 
 The data of the project that can vary, by groups, with their value and unit (those the project does not use now in
-italics, the reason in their tip); the data of each wedge the results give; «Write Template...»; the sheet to compute;
-where the results go, «Save each case as a project», «All joint combinations» and the folder of results; «Compute» in
-the background with its progress and Cancel; the log. Not modal; what is grey says why (B6).
+italics, with a note under the list that says what the italics mean and, in the tip of the row, why and what to turn
+on: Revision 01, R01-29, decision 57); the data of each wedge the results give; «Write Template...» (which says the
+data chosen that the project does not use); the sheet to compute; where the results go, «Save each case as a
+project», «All joint combinations» (the italics of every combination) and the folder of results; «Compute» in the
+background with its progress and Cancel; the log. Not modal; what is grey says why (B6).
 """
 
 from __future__ import annotations
@@ -66,9 +68,20 @@ class AutomationDialog(QDialog):
         self.tree = QTreeWidget()
         self.tree.setObjectName("automation_data")
         self.tree.setHeaderLabels([tr("Datum"), tr("Value"), tr("Unit")])
+        self.items: dict[str, QTreeWidgetItem] = {}
         self._fill_tree()
         self.tree.itemChanged.connect(lambda *_: self._check())
         left_layout.addWidget(self.tree, 1)
+        # R01-29, decision 57 (RF-3): what the italics mean
+        self.italics_note = QLabel(tr("In italics: data the project does not use now (their tip says why and what to "
+                                      "change). A row of the sheet that gives one of them a value other than the "
+                                      "project's is not computed."))
+        self.italics_note.setObjectName("automation_italics")
+        self.italics_note.setWordWrap(True)
+        note_font = self.italics_note.font()
+        note_font.setItalic(True)
+        self.italics_note.setFont(note_font)
+        left_layout.addWidget(self.italics_note)
         self.template_button = QPushButton(tr("Write Template..."))
         self.template_button.setObjectName("automation_template")
         self.template_button.clicked.connect(lambda: self.write_template())
@@ -114,6 +127,7 @@ class AutomationDialog(QDialog):
         many = joints > 3
         self.all_combinations.setEnabled(many)
         self.all_combinations.setToolTip("" if many else tr("With three joints there is one combination only"))
+        self.all_combinations.toggled.connect(self._mark_use)
         grid.addWidget(self.all_combinations, 4, 0, 1, 3)
         grid.addWidget(QLabel(tr("Results folder:")), 5, 0)
         self.folder = QLineEdit()
@@ -164,18 +178,27 @@ class AutomationDialog(QDialog):
             item.setData(0, KEY_ROLE, variable["key"])
             item.setFlags(item.flags() | Qt.ItemFlag.ItemIsUserCheckable)
             item.setCheckState(0, Qt.CheckState.Unchecked)
-            if not variable["used"]:
-                font = item.font(0)
-                font.setItalic(True)
-                for column in range(3):
-                    item.setFont(column, font)
-                item.setToolTip(0, tr(variable["reason"]))
+            _mark(item, variable)
+            self.items[variable["key"]] = item
             group.addChild(item)
         self.tree.expandAll()
         for column in range(3):
             self.tree.resizeColumnToContents(column)
         self.tree.header().setStretchLastSection(False)
         self.tree.header().setSectionResizeMode(0, self.tree.header().ResizeMode.Stretch)
+
+    def _mark_use(self, every: bool) -> None:
+        """R01-29, decision 56: with «All joint combinations» each joint is used: the italics of the run that will be
+        computed."""
+
+        data = self.window_of.run("automation_variables", all_combinations=bool(every))
+        if data is None:
+            return
+        self.data = data
+        for variable in data["variables"]:
+            item = self.items.get(variable["key"])
+            if item is not None:
+                _mark(item, variable)
 
     # -------------------------------------------------------- choices
 
@@ -245,6 +268,13 @@ class AutomationDialog(QDialog):
             return False
         self.sheet.setText(str(path))
         self.log.addItem(tr("Template written: {path}").format(path=path))
+        # R01-29, decision 57: the data chosen that a row cannot change while the project does not use them
+        chosen = set(self.chosen_keys())
+        unused = [f"{_shown(v, 'group')} — {_shown(v, 'text')}" for v in self.data["variables"]
+                  if v["key"] in chosen and not v["used"]]
+        if unused:
+            self.log.addItem(tr("Data chosen that the project does not use now: {names}. A row that gives one of them "
+                                "a value other than the project's is not computed.").format(names=", ".join(unused)))
         return True
 
     def compute(self) -> dict | None:
@@ -281,6 +311,24 @@ class AutomationDialog(QDialog):
         if self.result is not None:
             questions.reveal(Path(self.result["output"]).parent)
 
+
+
+def _mark(item: QTreeWidgetItem, variable: dict) -> None:
+    """A datum the project does not use now in italics, with why and what to turn on in the tip of its row
+    (R01-29, decision 57); one used, upright and without a tip."""
+
+    font = item.font(0)
+    font.setItalic(not variable["used"])
+    tip = ""
+    if not variable["used"]:
+        action = variable["templates"].get("action")
+        lines = [tr(variable["reason"])]
+        if action:
+            lines.append(tr("To use it, {action}").format(action=text_of(said_of(action))))
+        tip = "\n".join(lines)
+    for column in range(3):
+        item.setFont(column, font)
+        item.setToolTip(column, tip)
 
 
 def _shown(variable: dict, part: str) -> str:
