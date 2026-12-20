@@ -37,8 +37,9 @@ def test_rf10_each_field_written_without_unit_and_its_header_with_it():
     wedges = {w["number"]: w for w in _wedges(quick_start()) if w["valid"]}
     roof = wedges[8]
     weight = field("weight")
-    assert written.value_text(roof, weight, "metric_mpa") == "1.06 MN"
-    assert written.number_text(roof, weight, "metric_mpa") == "1.06"
+    # spec 001, decision 54: five decimals in MN (the 1.0569913 MN of the reference)
+    assert written.value_text(roof, weight, "metric_mpa") == "1.05699 MN"
+    assert written.number_text(roof, weight, "metric_mpa") == "1.05699"
     assert written.header_text(weight, "metric_mpa") == "Wedge Weight (MN)"
     assert written.header_text(field("area"), "metric_kpa", 2) == "Joint Area — J2 (m²)"
     assert written.header_text(field("fs"), "metric_kpa") == "Factor of Safety"
@@ -143,7 +144,7 @@ def test_rf2_rf8_the_general_data_and_the_seismic_force_in_the_units_of_the_proj
     general = _pairs(report.heading("general"))
     assert general["Tunnel Axis Trend"] == "45.00°" and general["Tunnel Axis Plunge"] == "0.00°"
     assert general["Design Factor of Safety"] == "1.000" and general["Design Standard"] == "No standard"
-    assert general["Unit Weight of Rock"] == "0.03 MN/m³" and general["Tunnel Length"] == "Not limited"
+    assert general["Unit Weight of Rock"] == "0.02700 MN/m³" and general["Tunnel Length"] == "Not limited"
     assert general["Minimum Wedge Size"] == "Not used"
     assert report.heading("seismic") is None and "seismic" in report.unused
     workspace, pid = _open(quick_start())
