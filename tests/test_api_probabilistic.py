@@ -245,7 +245,7 @@ def test_rf4_importing_sets_brings_their_fisher_k_and_the_table_turns_to_k():
 
 def test_decision47_appending_with_k_to_a_table_of_dip_and_dip_direction_says_what_stops_acting():
     """Spec 012, decision 47 (4): the table goes to Fisher with K, the distributions of dip and dip direction of the
-    joints there are are kept, and the answer says they stop acting; without a K imported, nothing changes."""
+    joints already there are kept, and the answer says they stop acting; without a K imported, nothing changes."""
 
     from _joint_files import archive, data_text, folder, views_text, write
 

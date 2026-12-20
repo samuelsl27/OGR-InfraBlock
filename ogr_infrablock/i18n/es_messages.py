@@ -139,10 +139,10 @@ ES: dict[str, str] = {
                                              "polo): su primera línea es «{found}»",
     "The set «{name}» has no poles: it has no mean plane": "La familia «{name}» no tiene polos: no tiene plano medio",
     "There is nothing to import": "No hay nada que importar",
-    "The table goes to Fisher: the distributions of dip and dip direction of the joints there are are kept, but stop "
-    "acting": "La tabla pasa a Fisher: las distribuciones de buzamiento y dirección de las juntas que ya hay se guardan, "
+    "The table goes to Fisher: the distributions of dip and dip direction of the joints already there are kept, but "
+    "stop acting": "La tabla pasa a Fisher: las distribuciones de buzamiento y dirección de las juntas que ya hay se guardan, "
               "pero dejan de actuar",
-    "The table goes to Fisher: the dispersions of the joints there are start acting":
+    "The table goes to Fisher: the dispersions of the joints already there start acting":
         "La tabla pasa a Fisher: las dispersiones de las juntas que ya hay empiezan a actuar",
     "With what is imported there would be {count} joints: at least three are needed":
         "Con lo importado quedarían {count} juntas: hacen falta al menos tres",

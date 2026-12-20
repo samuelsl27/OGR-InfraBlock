@@ -208,7 +208,7 @@ def test_decision47_a_set_of_one_pole_or_of_equal_poles_has_no_k_and_its_joint_i
 
 def test_decision47_the_note_of_what_changes_in_the_joints_there_are_when_appending_with_k():
     """Spec 012, decision 47 (4): the table goes to Fisher with K; appending, the distributions of dip and dip
-    direction of the joints there are stop acting, or their dispersions start acting, and that is said. Replacing,
+    direction of the joints already there stop acting, or their dispersions start acting, and that is said. Replacing,
     with deviations (the same distribution as K) or already with Fisher, nothing is said."""
 
     from dataclasses import replace

@@ -199,7 +199,7 @@ def test_decision47_appending_to_another_statistics_says_what_changes_before_imp
             dialog.append.setChecked(True)
             assert dialog.note_label.isVisibleTo(dialog)
             assert dialog.note_label.text() == ("The table goes to Fisher: the distributions of dip and dip direction "
-                                                "of the joints there are are kept, but stop acting")
+                                                "of the joints already there are kept, but stop acting")
             dialog.fisher.setChecked(False)
             assert not dialog.note_label.isVisibleTo(dialog)
             dialog.fisher.setChecked(True)
