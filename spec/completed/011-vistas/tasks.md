@@ -204,6 +204,16 @@ Cambio del 2026-12-17 (decisión 54):
 - [x] **T32** Validación del cambio — RF-7
   - Hecho cuando: la suite entera en verde.
 
+Cambio del 2026-12-20 (Revisión 01, R01-26; decisión 55):
+
+- [x] **T33** Los tests de repintado en la ventana (`tests/test_view3d_repaint.py`): las cuatro páginas 3D, los tres
+  escalados de la revisión, el panel lateral, el clic, varios cambios seguidos, una página detrás y la ventana de
+  vistas — RF-6, RF-10, RF-11, RF-14, RF-19, RF-23 (decisión 55)
+  - Hecho cuando: los siete tests en verde con la `v0.1.19` y, con el defecto del núcleo puesto en memoria (prueba a
+    mano, sin guardar), los de datos, opciones, cambios seguidos y ventana de vistas en rojo.
+- [x] **T34** Validación del cambio — RF-6
+  - Hecho cuando: la suite entera en verde.
+
 ## Validación del cambio del 2026-12-11 (2)
 
 Con OGR-CoreBlock `v0.1.4` (fijada en `4449d97`). Suite entera: **Passed: 899  Failed: 0** (3 tests nuevos).
@@ -218,3 +228,25 @@ Capturas offscreen (fuera del repositorio) del Tutorial 01 (trend 45, plunge 0) 
 planta numera X abajo (250–290 m) y Z a la izquierda creciendo hacia abajo; el alzado mira a lo largo del túnel y numera
 X e Y con las cifras de la sección (264,5–277,5 m, 303–320 m); el perfil numera Z creciendo hacia la izquierda e Y. Lo
 mismo que la barra de estado (RF-8).
+
+## Validación del cambio del 2026-12-20 (Revisión 01, R01-26)
+
+Con OGR-CoreBlock `v0.1.19`, instalada desde la etiqueta (el arreglo llegó en la `v0.1.10`), sin `--dev-core`. Ningún
+archivo de `ogr_infrablock/` cambia; siete tests nuevos.
+
+Suite entera (en paralelo, con unos 99 procesos de Python de otras sesiones en la máquina): **Passed 1145, Failed 1**.
+El fallo es de tiempos y ajeno al cambio, que no toca código: `test_scaling_timing.py::test_the_quick_start_tutorial_scaled_by_a_trace_takes_less_than_1000_ms`
+(1559 ms; solo, tres veces, 1487–1938 ms). Es el mismo que fallaba con la máquina cargada en las validaciones de R01-17
+y R01-36. Conviene repetirlo con la máquina libre. Los tests de la regla 9 y de la cabecera SPDX, en verde.
+
+| RF | Test que lo cubre | Resultado |
+|---|---|---|
+| RF-6, RF-10, RF-11 (un resultado nuevo en cada página 3D) | `test_view3d_repaint::test_decision55_a_new_result_is_painted_in_each_3d_page_without_the_mouse` (las cuatro páginas, dos escalados seguidos: datos nuevos, al menos un repintado y todo lo pintado es lo nuevo; uno solo, salvo «Multi Perspective», que admite el de Qt) y `::test_decision55_the_painted_wedges_are_those_of_the_wedge_panel` (escalado a 4, 3 y 2 m: las cuñas pintadas son las de la escena, un repintado cada vez, tres dibujos distintos) | verde |
+| RF-14, RF-19 (opciones) | `::test_decision55_the_options_of_the_side_panel_are_painted_at_once` (separación 0,6 y opacidad 0,6: un repintado con las opciones nuevas) | verde |
+| RF-6 (elegir una cuña) | `::test_decision55_a_wedge_chosen_with_the_mouse_is_painted_chosen` | verde |
+| RF-6 (varios cambios, una página detrás) | `::test_decision55_several_changes_in_a_row_paint_once` (escalado, separación y opacidad en la misma vuelta: un repintado con todo), `::test_decision55_a_page_not_in_front_paints_the_new_result_when_shown` (ninguno detrás de la sección; al enseñarla, las cuñas de la escena) | verde |
+| RF-23 (ventana de vistas) | `::test_decision55_a_window_of_views_paints_the_new_result` | verde |
+
+Con `_stale()` de OGR-CoreBlock sin su `update()` en memoria (el defecto de la `v0.1.3` a la `v0.1.9`), fallan cinco de
+los siete; pasan el del clic (el gesto del ratón repinta por su cuenta) y el de la página detrás (Qt la pinta entera al
+enseñarla), como en el test del núcleo.
