@@ -26,6 +26,11 @@
 >
 > **Cambio del 2026-12-17** (por el aviso de OGR-CoreBlock de la `v0.1.14`, con lo de la `v0.1.12`): la vista 3D
 > encuadra el túnel con sus cuñas y tiene «Encuadrar todo» en su menú contextual (decisión 54; tareas T31 y T32).
+>
+> **Cambio del 2026-12-20** (tras cerrarla, a petición de la propietaria): defecto de la Revisión 01 (R01-26). La vista
+> 3D no se repintaba tras un cambio hasta que se movía con el ratón: el defecto era de OGR-CoreBlock (de la `v0.1.3` a
+> la `v0.1.9`) y su `v0.1.10` lo corrigió; este programa lo lleva desde la `v0.1.14`. Lo nuevo aquí es el test de la
+> ventana (decisión 55; tareas T33 y T34). Ningún archivo de `ogr_infrablock/` cambia.
 
 ## Dependencias
 
@@ -764,6 +769,34 @@ No cambia el formato.
     también. En el menú contextual, «Encuadrar todo» va junto a «Encuadrar» (que encuadra las cuñas) y «Vista
     anterior». Como «Encuadrar», no está en la barra de menús: es una orden de la vista, igual que hasta ahora.
     Descartado: dejar `"blocks"` (con un túnel largo la primera imagen no mostraba dónde están las cuñas).
+
+## Cambio del 2026-12-20: la vista 3D se repinta sola (Revisión 01, R01-26; OGR-CoreBlock `v0.1.10`)
+
+55. **Las vistas 3D pintan el resultado del momento, sin esperar al ratón** (RF-6, RF-10, RF-11, RF-14, RF-19, RF-23).
+    La revisión vio que, tras cambiar un dato (un escalado, otra terna), el panel de cuñas daba los valores nuevos y la
+    vista 3D seguía con las cuñas anteriores hasta girarla o acercarla. La causa estaba en OGR-CoreBlock: la llamada
+    que pide el repintado tras marcar la escena como pendiente había quedado detrás de un `return` en la `v0.1.3`.
+    OGR-CoreBlock la devolvió a su sitio en la `v0.1.10` (petición de OGR SupraBlock del 2026-12-15, que cita esta) y lo
+    prueba sobre el widget suelto: un repintado tras cada llamada que cambia la escena, uno con varias seguidas y
+    ninguno con la vista oculta. Este programa no tenía compensación que quitar.
+
+    Lo que faltaba era el test **en esta ventana**: `tests/test_view3d_repaint.py`, con la ventana enseñada offscreen,
+    VTK sin pintar (`set_rendering_allowed(False)`, devuelto después) y un filtro que guarda los datos y las opciones
+    que cada lienzo tenía al pintar. El criterio no es el número que da el código hoy, sino que lo pintado sea lo que la
+    ventana enseña en ese momento (las cuñas de la escena). Cubre un resultado nuevo en las cuatro páginas 3D y en una
+    ventana de vistas, los tres escalados de la revisión (las cuñas pintadas son las de la escena y los tres dibujos
+    difieren), el deslizador de separación y la opacidad, una cuña elegida con el ratón, varios cambios seguidos (un
+    repintado) y una página detrás de la sección (ninguno, y el resultado nuevo al enseñarla). Con el defecto puesto
+    en memoria, cinco de los siete tests fallan.
+
+    «Multi Perspective» puede repintar una tesela dos veces tras un cambio: la vez que pide la vista y otra de Qt,
+    porque la rejilla reparte otra vez el ancho de las teselas (unos píxeles) y una tesela movida o redimensionada se
+    repinta. Las dos veces pinta el resultado nuevo, así que el test lo admite. Que las teselas bailen unos píxeles con
+    cada cambio es una **anomalía menor (regla 6)** que no se corrige aquí: queda para la propietaria.
+
+    Descartado: compensar aquí con `canvas.update()` tras cada cambio, porque el núcleo ya lo hace y una segunda petición
+    solo se juntaría con la primera; y copiar el test del núcleo, porque prueba el widget, no que este programa le dé
+    sus datos por un camino que pida el repintado.
 
 ## Dudas abiertas
 
