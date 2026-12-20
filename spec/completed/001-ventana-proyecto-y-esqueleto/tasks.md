@@ -281,6 +281,20 @@ tareas se hacen una tras otra, cada una con la suite en verde antes de la siguie
 - [x] **T39** Sin `follow_theme`: la lupa sigue al tema con OGR-GUI 0.2.4 — RF-33 (decisión 51)
   - Hecho cuando: `test_i18n.py::test_the_icons_follow_a_theme_changed_live` en verde sin `follow_theme`.
 
+## Cambio del 2026-12-20 (decisiones 52 y 53; Revisión 01, R01-27)
+
+- [x] **T40** El test de las celdas con eventos reales en las tablas de la ventana — B8 (decisión 52)
+  - Hecho cuando: `test_typed_cells.py` en verde con la `v0.1.19`, y en rojo con la selección aplazada de antes.
+- [x] **T41** `gui/steady_dialogs.py` y `FormDialog` sobre él — UX (decisión 53)
+  - Hecho cuando: los formularios no cambian de tamaño ni mueven OK al vaciar un número o marcar una casilla (en rojo
+    antes).
+- [x] **T42** «Input Data», el analizador, «Shotcrete Properties» y los `EditorDialog` que crea este programa, y el
+  recorrido de todos los diálogos de la ventana — UX (decisión 53)
+  - Hecho cuando: `test_steady_dialogs.py` en verde (en rojo antes en los diálogos de la tabla de la decisión 53).
+- [x] **T43** Validación del cambio: suite entera — B8, UX (decisiones 52 y 53)
+  - Hecho cuando: `Failed: 0` (o solo tiempos con la máquina cargada, explicados); la tabla de evidencias, en la
+    validación de R01-27 de la revisión.
+
 ## Cobertura
 
 | RF | Tareas |

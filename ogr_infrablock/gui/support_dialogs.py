@@ -17,6 +17,7 @@ from __future__ import annotations
 import dataclasses
 import math
 
+from PySide6.QtCore import QSize
 from PySide6.QtGui import QColor, QIcon, QPixmap
 from PySide6.QtWidgets import (
     QButtonGroup,
@@ -44,6 +45,7 @@ from ogr_ui.i18n import tr
 
 from ogr_infrablock.core.support.model import BoltProperty, ShotcreteProperty
 from ogr_infrablock.gui.section_dialogs import FormDialog
+from ogr_infrablock.gui.steady_dialogs import hold_buttons, hold_editor
 
 #: the orientations of a bolt by their key (RF-6, RF-13, RF-15), English texts of the interface
 ORIENTATION_TEXTS = {"normal": "Normal to the boundary", "trend_plunge": "Local trend and plunge",
@@ -468,6 +470,7 @@ def bolt_properties_dialog(parent, support, units: Units) -> BoltPropertiesDialo
 
     dialog = BoltPropertiesDialog([to_editor(p) for p in support.bolt_properties], parent, units=units,
                                   used=support.used_bolts())
+    hold_editor(dialog)  # spec 001, decision 53 (R01-27, RF-3): «Grouted dowel» widened it 23 px
     editor = dialog.editor
     # the choice of active or passive of the slopes: hidden, the bolts of a tunnel are passive (decision 17)
     for widget in (getattr(editor, "application", None), getattr(editor, "_application_label", None)):
@@ -516,12 +519,18 @@ class ShotcretePropertiesDialog(QDialog):
         right.addLayout(name_row)
         right.addWidget(self.editor)
         right.addWidget(self.reason)
-        body = QHBoxLayout()
+        # spec 001, decision 53 (R01-27, RF-3): the list and the editor in a body that scrolls instead of growing the
+        # dialog (an empty number widened it 2 px)
+        self.body = QWidget()
+        self.body.setObjectName("shotcrete_body")
+        body = QHBoxLayout(self.body)
+        body.setContentsMargins(0, 0, 0, 0)
         body.addLayout(left)
         body.addLayout(right, 1)
         layout = QVBoxLayout(self)
-        layout.addLayout(body)
+        layout.addWidget(self.body, 1)
         layout.addWidget(self.buttons)
+        self.scroll = hold_buttons(self, self.body, QSize(0, 0))
         self._current = -1
         self.list.currentRowChanged.connect(self._chosen)
         add.clicked.connect(self.add)

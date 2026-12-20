@@ -14,6 +14,12 @@
 > avisos de OGR-CoreBlock de la `v0.1.18` y la `v0.1.19`): se fija la `v0.1.19` (decisión 49), las páginas del editor de
 > propiedades de junta no guardan un número fuera de rango (decisión 50) y la lupa sigue al tema sin rehacerla aquí
 > (decisión 51). Tareas T37 a T39.
+>
+> **Cambio del 2026-12-20** (tras cerrarla, a petición de la propietaria): defecto de la Revisión 01 (R01-27, RF-1 y
+> RF-3). Las celdas de las tablas guardan lo tecleado desde la primera tecla (arreglo de OGR-CoreBlock `v0.1.10`;
+> aquí, el test en la ventana: decisión 52) y los diálogos no cambian de tamaño ni mueven sus botones al cambiar un
+> dato (decisión 53, copia local hasta la pieza de OGR-GUI). Tareas T40 a T43. Con el mismo cambio, la spec 002
+> (decisión 29): lo tecleado en el dibujo durante una orden va a la entrada X,Y.
 
 ## Dependencias
 
@@ -497,6 +503,46 @@ Pendientes para la reevaluación de cada spec (no se tocan ahora: están en borr
     volver al bucle de eventos (lo que este programa le avisó el 2026-12-08). Se quitan `MainWindow.follow_theme` y su
     llamada en `change_theme`, que lo rehacían aquí (la validación del 2026-12-08); el test del tema cambiado en vivo pasa
     por el bucle de eventos antes de mirar el icono, y comprueba que la ventana ya no lo rehace.
+
+## Decisiones del cambio del 2026-12-20 (Revisión 01)
+
+52. **Una celda abierta con una tecla guarda esa tecla** (B8; las tablas de las specs 002, 004, 007, 012 y 013). La
+    revisión tecleó «65» en el buzamiento de una junta elegido con un clic y quedó «5», un dato válido que nada
+    avisaba: la primera tecla abría el editor y la selección aplazada de la `ValueBox` del núcleo (B8: el valor se
+    selecciona al entrar) llegaba después y la segunda tecla la sustituía. OGR-CoreBlock lo arregló en la `v0.1.10`
+    (`EntrySelection`: la selección se anula si llega una tecla antes; petición de OGR SupraBlock del 2026-12-15, que
+    cita esta revisión), y la `v0.1.19` fijada lo trae. Faltaba el test **en esta ventana**:
+    `tests/test_typed_cells.py`, con eventos reales, tecla a tecla y 20 ms entre teclas, sin llamar a `createEditor`
+    a mano (que no pasa por el camino que fallaba). Cubre la tabla de juntas de «Input Data» (buzamiento, dirección
+    y la dispersión del probabilístico: «65», «0.5» y «-30»; −30° de buzamiento se rechaza y la celda conserva su
+    valor, y en la dirección queda 330°), B8 tal cual con doble clic y F2 (el valor entero seleccionado), y las tablas
+    de texto de Qt, que nunca fallaron: coordenadas, malla de agua y alineación del gráfico del eje. Con la selección
+    aplazada de antes puesta en memoria, los de la tabla de juntas fallan («65» da «5»). Descartado: una compensación
+    local, como la que tuvo OGR SupraBlock mientras esperaba: el núcleo ya lo hace.
+53. **Un diálogo no cambia de tamaño ni mueve sus botones al cambiar un dato o de pestaña** (UX; los diálogos de las
+    specs 002 a 012). Qt pone como mínimo de una ventana el de su diseño cada vez que lo recalcula y la agranda si lo
+    pasa; `open_at_content_size` abre al tamaño del contenido y `FormDialog` a su mínimo, así que lo que aparecía
+    movía OK justo cuando se iba a pulsar: el motivo en rojo de un número vacío (+18 px en «Field Stress», las mallas
+    y los bulones sueltos de perímetro y de frente y «Section Template»; +33 px en «View Limits», con dos líneas), la
+    peor combinación y el aviso «Out of date» del analizador (+30 y +20 px), el tipo «Grouted dowel» de «Bolt
+    properties» (+23 px de ancho), y la página «Joint Properties» de «Input Data», que el editor del núcleo mide solo
+    al enseñarse (+172 px de ancho). Ahora, `gui/steady_dialogs.py`: el contenido de cada diálogo en una zona
+    desplazable; al enseñarse por primera vez, el diálogo fija su mínimo en lo que pide entonces su contenido entero
+    y abre a ese tamaño; después, lo que aparece ocupa sitio dentro y lo que no cabe se desplaza. El motivo y los
+    botones quedan fuera, siempre a la vista. Antes de medir enseña una vez cada página de sus pestañas, al ancho con
+    el que abrirá y sin pintar, para que cuente el mínimo que piden al enseñarse; y los formularios abren con una
+    línea de más para el motivo mientras no lo hay, de modo que el primero de una línea no saca la barra. Lo usan
+    `FormDialog` (con sus 16 subclases), «Input Data», el analizador de combinaciones, «Shotcrete Properties» y los
+    `EditorDialog` del núcleo que crea este programa («Bolt properties» y el editor de una distribución de sus
+    botones). Es la pieza que OGR SupraBlock pidió a OGR-GUI y a OGR-CoreBlock el 2026-12-19 (petición abierta,
+    blanda, copiada a este programa), copiada de la suya (su R01-39, del mismo autor y con la misma licencia) con los
+    dos añadidos; con la etiqueta, se quita el módulo y se llama a la común en los mismos sitios. Los `EditorDialog`
+    que el núcleo abre por su cuenta (la distribución de un parámetro del editor de juntas) esperan a esa etiqueta.
+    Lo prueba `tests/test_steady_dialogs.py`: cada diálogo que abre una acción de la ventana, y los que abren una orden
+    o una edición, recorridas sus casillas, opciones, desplegables, pestañas y números (vacíos y fuera de rango), en
+    inglés y en español, al tamaño de apertura y en su mínimo: el mismo tamaño y OK en el mismo sitio. Sin la pieza,
+    fallan. Descartado: esperar a OGR-GUI (prioridad alta); reservar solo el sitio del motivo (no cubre el analizador
+    ni los anchos); abrir con holgura (un motivo de dos líneas la agota).
 
 ## Dudas abiertas
 

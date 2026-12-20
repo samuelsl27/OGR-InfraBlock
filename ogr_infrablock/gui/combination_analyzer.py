@@ -29,12 +29,12 @@ from PySide6.QtWidgets import (
     QTableWidget,
     QTableWidgetItem,
     QVBoxLayout,
+    QWidget,
 )
 
 from ogr_coreblock.ui.stereonet import StereonetData, StereonetWidget, StereoPlane
 from ogr_ui.background import TaskCancelled, run_task
 from ogr_ui.columns import fit_columns
-from ogr_ui.dialog_size import open_at_content_size
 from ogr_ui.i18n import tr
 from ogr_ui.themes import theme_color
 
@@ -51,6 +51,7 @@ from ogr_infrablock.gui.joint_values import joint_colour
 from ogr_infrablock.gui.said import text_of
 from ogr_infrablock.gui.wedge_colours import wedge_colour
 from ogr_infrablock.gui.wedges_panel import swatch
+from ogr_infrablock.gui.steady_dialogs import hold_buttons
 
 #: RF-29: the texts of the criteria of order (English, texts of the interface)
 SORT_TEXTS = {"required_pressure": "Required Pressure", "fs": "Factor of Safety", "weight": "Weight",
@@ -68,7 +69,12 @@ class CombinationAnalyzer(QDialog):
         self.window_ = window
         self.result: dict | None = None
         self.setWindowTitle(tr("Combination Analyzer"))
-        layout = QVBoxLayout(self)
+        # spec 001, decision 53 (R01-27, RF-3): all but the row of buttons in a body that scrolls instead of growing the
+        # dialog when the worst combination or «Out of date» appear (+30 and +20 px before)
+        self.body = QWidget()
+        self.body.setObjectName("combinations_body")
+        layout = QVBoxLayout(self.body)
+        layout.setContentsMargins(0, 0, 0, 0)
         self.count_label = QLabel()
         self.count_label.setObjectName("combinations_count")
         layout.addWidget(self.count_label)
@@ -117,6 +123,8 @@ class CombinationAnalyzer(QDialog):
         self.state.setObjectName("combinations_state")
         self.state.setWordWrap(True)
         layout.addWidget(self.state)
+        outer = QVBoxLayout(self)
+        outer.addWidget(self.body, 1)
         row = QHBoxLayout()
         self.use_button = QPushButton(tr("Use selected combination"))
         self.use_button.setObjectName("use_combination")
@@ -132,13 +140,13 @@ class CombinationAnalyzer(QDialog):
         buttons.button(QDialogButtonBox.StandardButton.Close).setText(tr("Close"))
         buttons.rejected.connect(self.close)
         row.addWidget(buttons)
-        layout.addLayout(row)
+        outer.addLayout(row)
         for box in (self.sort_by, self.sort_order, self.then_by, self.then_order, self.which):
             box.currentIndexChanged.connect(self.show_rows)
         self.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose)
         self.follow_model()
         self.show_rows()
-        open_at_content_size(self, QSize(900, 560))
+        self.scroll = hold_buttons(self, self.body, QSize(900, 560), reserve=(self.worst_label, self.state))
 
     def _order_boxes(self, key: str, descending: bool) -> tuple[QComboBox, QComboBox]:
         by = QComboBox()

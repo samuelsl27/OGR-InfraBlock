@@ -19,9 +19,10 @@ from PySide6.QtWidgets import QCheckBox, QComboBox, QDialog, QDialogButtonBox, Q
 from ogr_coreblock.ui.editors import Units, ValueBox
 from ogr_coreblock.ui.editors.fields import ColourButton
 from ogr_coreblock.units import Quantity
-from ogr_ui.dialog_size import open_at_content_size
 from ogr_ui.i18n import tr
 from ogr_ui.themes import theme_color
+
+from ogr_infrablock.gui.steady_dialogs import hold_buttons
 
 
 class FormDialog(QDialog):
@@ -41,11 +42,18 @@ class FormDialog(QDialog):
         self.buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Ok | QDialogButtonBox.StandardButton.Cancel)
         self.buttons.accepted.connect(self.accept)
         self.buttons.rejected.connect(self.reject)
+        # spec 001, decision 53 (R01-27, RF-3): the form in a body that scrolls instead of growing the dialog; the
+        # reason and the buttons outside, always in view, and the room of one line kept for the reason
+        self.body = QWidget()
+        self.body.setObjectName("form_body")
+        self.body.setLayout(self.form)
+        self.form.setContentsMargins(0, 0, 0, 0)
         layout = QVBoxLayout(self)
-        layout.addLayout(self.form)
+        layout.addWidget(self.body, 1)
         layout.addWidget(self.reason_label)
         layout.addWidget(self.buttons)
-        self._sized = False
+        self.scroll = hold_buttons(self, self.body, QSize(360, 160), reserve=self.reason_label)
+        self._gated = False
 
     def value_box(self, units: Units, value: float, quantity: Quantity = Quantity.LENGTH, **limits) -> ValueBox:
         box = ValueBox(units=units, quantity=quantity, **limits)
@@ -74,12 +82,12 @@ class FormDialog(QDialog):
             return
         super().accept()
 
-    def showEvent(self, event) -> None:  # noqa: N802 (Qt API)
-        if not self._sized:
-            self._sized = True
+    def setVisible(self, visible: bool) -> None:  # noqa: N802 (Qt API)
+        if visible and not self._gated:
+            # before the first show, where ``hold_buttons`` fixes the size: a reason already there is measured
+            self._gated = True
             self.gate()
-            open_at_content_size(self, self.minimumSizeHint().expandedTo(QSize(360, 160)))
-        super().showEvent(event)
+        super().setVisible(visible)
 
 
 # ------------------------------------------------------------ the grid (RF-23)
