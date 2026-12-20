@@ -71,6 +71,26 @@ Cambio del 2026-12-14 (spec, decisiones 41 a 52; plan, «Cambio del 2026-12-14»
 - [x] **T27** Validación del cambio, roadmap y respuesta en el aviso de OGR-CoreBlock — todos
   - Hecho cuando: la suite entera pasa, «Validación» dice el cambio y la demostración manual (R14) queda apuntada.
 
+### Cambio del 2026-12-20 (Revisión 01, R01-29; decisiones 53 a 58)
+
+- [x] **T28** Las marcas de uso y lo que hay que activar (`core/automation/variables.py`, `automation.use.*`) —
+  RF-17, RF-20 (decisiones 53, 55, 56)
+  - Hecho cuando: `test_automation_variables.py` en verde: cada motivo con su acción en los dos idiomas; el
+    coeficiente sísmico local, el peso del agua sin agua y los datos que el modo no usa, bien (en rojo antes).
+- [x] **T29** La ejecución: un valor no aplicado rechaza su fila (`api/ops/automation.py`) — RF-19, RF-20 (decisiones
+  53, 54)
+  - Hecho cuando: el tutorial de automatización con «Sin agua» da tres filas rechazadas y «Errors found: 3»; con agua
+    constante, sin errores y los FS y presiones publicados; un valor igual al del proyecto pasa en silencio.
+- [x] **T30** `automation_variables(all_combinations=)` con `action`, los textos de las herramientas, la guía del MCP y
+  el contrato — RF-17, RF-25 (decisiones 56, 58)
+  - Hecho cuando: el contrato admite solo los dos textos y el argumento nuevos.
+- [x] **T31** El diálogo: leyenda, ayuda, aviso de la plantilla, cursiva de todas las ternas — RF-17, UX (decisión 57)
+  - Hecho cuando: `test_automation_window.py` en verde en inglés y en español.
+- [x] **T32** Spec, roadmap y la evidencia de la revisión — todos
+  - Hecho cuando: el test de la regla 9 en verde.
+- [x] **T33** Validación del cambio — RF-17 a RF-25
+  - Hecho cuando: suite entera `Failed: 0` (o solo tiempos explicados) y la tabla de abajo escrita.
+
 ## Validación (2026-12-12)
 
 Dependencias duras comprobadas: I-001, I-005 e I-014 en `spec/completed/` y «Hecho» en el roadmap; nada de
@@ -167,3 +187,22 @@ Con la `v0.1.7` fijada (`bac9e8c`) y el `.venv` instalado desde la etiqueta, sin
 
 **Veredicto: el cambio cumple RF-24 a RF-27 y conserva RF-1 a RF-23.** La propietaria dio el OK al cambio, a sus
 decisiones y a los cuatro tests de tiempos (commit `2531611`), y a la demostración manual el 2026-12-14.
+
+## Validación del cambio del 2026-12-20 (Revisión 01, R01-29)
+
+Con la `v0.1.19` fijada, sin `--dev-core`. Suite entera en paralelo: **Passed 1171, Failed 3**, los tres de tiempos y
+ajenos al cambio (no toca el cálculo): el tutorial escalado por una traza, la vista 3D tras un cambio y las cuñas de 40
+vértices (104 ms de 100). Sueltos: el tercero pasa; los otros dos fallan igual con el código de antes del cambio en un
+árbol aparte (`e66f090`) en ese mismo momento (2035 ms y 0,43–0,48 s): la carga de la máquina.
+
+| RF / decisión | Test | Resultado |
+|---|---|---|
+| RF-19, RF-20, decisión 53 | `test_api_automation.py::test_r01_29_rf1…` (el tutorial de automatización con «Sin agua»: tres filas rechazadas con lo que hay que activar, «Errors found: 3», en los dos idiomas) y `::test_r01_29_validation…` (con agua constante, los FS y presiones que publica la referencia, y cada fila igual a calcularla a mano) | ✓ |
+| RF-20, decisión 54 | `test_api_automation.py::test_r01_29_rf2…` (un valor no aplicado es siempre un error; el del proyecto pasa en silencio; columna sin clave, nota) y `::test_rf20…` | ✓ |
+| RF-17, decisiones 53, 55, 56 | `test_automation_variables.py::test_decision53…`, `::test_decision55…` (tres), `::test_decision56…`; `test_api_automation.py::test_r01_29_decision56…` | ✓ |
+| Decisión 57 (UX) | `test_automation_window.py::test_r01_29_rf3…`, `::test_r01_29_decision56…`; `test_steady_dialogs.py` | ✓ |
+| RF-25, decisión 58 | `test_automation_adoption.py::test_decision47…` (solo los dos textos y el argumento nuevos), `test_api_automation.py::test_r01_29_decision58…` | ✓ |
+
+Detalle, evidencia externa y guion de antes y después: `Referencias/Revision/2026-12-13_Revision_01/05_specs/Completadas/R01-29_tasks.md`
+(fuera del repositorio).
+

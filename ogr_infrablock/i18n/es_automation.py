@@ -23,6 +23,9 @@ ES: dict[str, str] = {
     "Minor Horizontal Stress Ratio": "Relación de la tensión horizontal menor",
     "No bolt has this property": "Ningún bulón tiene esta propiedad",
     "No joint of the combination in use has this property": "Ninguna junta de la terna en uso tiene esta propiedad",
+    "No joint has this property": "Ninguna junta tiene esta propiedad",
+    "No joint of the combination in use has water that depends on its unit weight":
+        "Ninguna junta de la terna en uso lleva agua que dependa de su peso específico",
     "No shotcrete layer has this property": "Ninguna capa de gunita tiene esta propiedad",
     "Persistence of J{number}": "Persistencia de J{number}",
     "Power Curve a": "Curva potencial a",
@@ -133,5 +136,15 @@ ES: dict[str, str] = {
     "The sheet is not there": "La hoja no está",
     "Choose one result of each wedge at least": "Elige al menos un resultado de cada cuña",
     "Template written: {path}": "Plantilla escrita: {path}",
+    # R01-29 (decision 57): the italics explained
+    "In italics: data the project does not use now (their tip says why and what to change). A row of the sheet that "
+    "gives one of them a value other than the project's is not computed.":
+        "En cursiva: datos que el proyecto no usa ahora (su ayuda dice por qué y qué cambiar). Una fila de la hoja que "
+        "dé a uno de ellos un valor distinto del del proyecto no se calcula.",
+    "To use it, {action}": "Para usarlo, {action}",
+    "Data chosen that the project does not use now: {names}. A row that gives one of them a value other than the "
+    "project's is not computed.":
+        "Datos elegidos que el proyecto no usa ahora: {names}. Una fila que dé a uno de ellos un valor distinto del del "
+        "proyecto no se calcula.",
     "{computed} cases computed; results: {path}": "{computed} casos calculados; resultados: {path}",
 }

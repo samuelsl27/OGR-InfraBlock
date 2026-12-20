@@ -60,6 +60,38 @@ class _LettersInEntry(QObject):
         return False
 
 
+class _TypingToEntry(QObject):
+    """Spec 002, decision 29 (Revision 01, R01-27, RF-2): while a drawing command runs, a character typed with the
+    focus on the drawing goes to the X,Y entry of OGR-GUI, which takes the focus; after a click on the drawing the
+    keys were lost and the command kept waiting (B7: no command depends on the focus).
+
+    Keys without text (Enter finishes, Escape cancels, arrows, Delete) and those with Ctrl or Alt stay with the
+    drawing and the window. The letters of the options are shortcuts of the window while the command takes them: Qt
+    runs them before the key reaches the drawing, so they never come here. Without a command, or with the status bar
+    hidden (no entry), nothing changes."""
+
+    def __init__(self, window) -> None:
+        super().__init__(window)
+        self.window = window
+
+    def eventFilter(self, obj, event) -> bool:  # noqa: N802 (Qt API)
+        if event.type() != QEvent.Type.KeyPress or self.window.command is None:
+            return False
+        text = event.text()
+        modifiers = event.modifiers() & (Qt.KeyboardModifier.ControlModifier | Qt.KeyboardModifier.AltModifier
+                                         | Qt.KeyboardModifier.MetaModifier)
+        entry = self.window.statusBar().coord_input
+        if not text or not text.isprintable() or modifiers or not entry.isVisible():
+            return False
+        from PySide6.QtCore import QCoreApplication
+        from PySide6.QtGui import QKeyEvent
+
+        entry.setFocus(Qt.FocusReason.OtherFocusReason)
+        QCoreApplication.sendEvent(entry, QKeyEvent(QEvent.Type.KeyPress, event.key(), event.modifiers(), text,
+                                                    event.isAutoRepeat(), event.count()))
+        return True
+
+
 class SectionWindow:
     """The section's part of the main window."""
 
@@ -84,6 +116,8 @@ class SectionWindow:
         bar.manual_coords_submitted.connect(self._typed_point)
         self._letters_filter = _LettersInEntry(self)
         bar.coord_input.installEventFilter(self._letters_filter)
+        self._typing_filter = _TypingToEntry(self)
+        self.view.installEventFilter(self._typing_filter)
         self.grid_dialog: GridOptionsDialog | None = None
         # the GRID indicator is the one place its state lives; the menu follows it (RF-23, RF-24)
         self.statusBar().grid.toggled.connect(self._grid_toggled)
@@ -152,6 +186,9 @@ class SectionWindow:
             self.end_command()
         self.command = command
         self.view.markers = []
+        # spec 002, decision 29 (R01-27, RF-2): what is typed after choosing the command goes to the X,Y entry through
+        # the drawing, also when the focus was on another widget (a field of the side panel)
+        self.view.setFocus(Qt.FocusReason.OtherFocusReason)
         self.command_changed()
 
     def end_command(self) -> None:

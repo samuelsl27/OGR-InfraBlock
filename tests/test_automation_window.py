@@ -103,7 +103,8 @@ def test_rf17_to_rf19_the_automation_from_the_window_the_template_the_run_and_wh
         assert dialog.all_combinations.toolTip() == "With three joints there is one combination only"
         tunnel = dialog.tree.topLevelItem(0)
         length = next(tunnel.child(i) for i in range(tunnel.childCount()) if tunnel.child(i).text(0) == "Length")
-        assert length.font(0).italic() and length.toolTip(0) == "The tunnel length is not ticked"
+        assert length.font(0).italic() and length.toolTip(0) == ("The tunnel length is not ticked\nTo use it, tick "
+                                                                 "«Tunnel Length» in «Input Data»")  # R01-29
         dialog.choose(["excavation.trend"])
         assert dialog.template_button.isEnabled()
         sheet = where / "cases.xlsx"
@@ -158,3 +159,80 @@ def _fits(dialog) -> None:
 
     least = dialog.minimumSizeHint()
     assert least.width() <= SCREEN[0] and least.height() <= SCREEN[1], (least.width(), least.height())
+
+
+# ------------------------------------------------------------ Revision 01, R01-29: the italics explained (RF-3)
+
+
+def _tip(item) -> list[str]:
+    return [item.toolTip(column) for column in range(3)]
+
+
+def _item(dialog, key):
+    return dialog.items[key]
+
+
+def test_r01_29_rf3_the_italics_are_explained_and_a_row_that_changes_one_is_not_computed():
+    with program() as app, folder() as where:
+        window = _window(app)
+        window.do_automate()
+        dialog = window.automation_dialog
+        assert dialog.italics_note.text() == (
+            "In italics: data the project does not use now (their tip says why and what to change). A row of the "
+            "sheet that gives one of them a value other than the project's is not computed.")
+        assert dialog.italics_note.isVisible() or not dialog.isVisible()
+        length = _item(dialog, "excavation.length.value")
+        assert length.font(0).italic() and length.font(2).italic()
+        assert _tip(length) == ["The tunnel length is not ticked\nTo use it, tick «Tunnel Length» in «Input Data»"] * 3
+        trend = _item(dialog, "excavation.trend")
+        assert not trend.font(0).italic() and _tip(trend) == ["", "", ""]
+        dialog.choose(["excavation.trend", "excavation.length.value"])
+        sheet = where / "cases.xlsx"
+        with answers(save_sheet_path=lambda window, title, name, parent=None: str(sheet)):
+            dialog.template_button.click()
+        log = [dialog.log.item(i).text() for i in range(dialog.log.count())]
+        assert log[-1] == ("Data chosen that the project does not use now: Tunnel — Length. A row that gives one of "
+                           "them a value other than the project's is not computed.")
+        rows = read_xlsx(sheet)["Cases"]["rows"]
+        length_now = rows[2][2]
+        rows += [["same", 60.0, length_now], ["longer", 60.0, length_now + 10.0]]
+        sheet.write_bytes(xlsx.workbook([("Cases", rows)]))
+        result = dialog.compute()
+        log = [dialog.log.item(i).text() for i in range(dialog.log.count())]
+        assert log[0] == "Errors found: 1"
+        assert log[1] == ("C5: Tunnel — Length: the project does not use this datum (The tunnel length is not ticked): "
+                          "the row is not computed; to use it, tick «Tunnel Length» in «Input Data»")
+        assert result["computed"] == 2
+        dialog.close()
+        # in Spanish
+        app.change_language("es")
+        window = app.windows()[0]
+        window.do_automate()
+        dialog = window.automation_dialog
+        assert dialog.italics_note.text().startswith("En cursiva: datos que el proyecto no usa ahora")
+        assert _tip(_item(dialog, "excavation.length.value"))[1] == (
+            "La longitud del túnel no está marcada\nPara usarlo, marca «Longitud del túnel» en «Datos de entrada»")
+        dialog.sheet.setText(str(sheet))
+        dialog.compute()
+        assert dialog.log.item(1).text().startswith("C5: Túnel — Longitud: el proyecto no usa este dato")
+        _fits(dialog)
+        dialog.close()
+
+
+def test_r01_29_decision56_all_joint_combinations_takes_the_italics_of_every_combination():
+    with program() as app:
+        window = _window(app)
+        call(app.workspace, "input_data_set", project_id=window.project_id, compute=False,
+             joints={"joints": [{"dip": 60.0, "dip_direction": d, "property": "p1"} for d in (30.0, 150.0, 270.0,
+                                                                                              90.0, 210.0)]})
+        window.changed()
+        window.do_automate()
+        dialog = window.automation_dialog
+        fourth = _item(dialog, "joints.joints[3].dip")
+        assert dialog.all_combinations.isEnabled() and fourth.font(0).italic()
+        assert "or tick «All joint combinations»" in fourth.toolTip(0)
+        dialog.all_combinations.setChecked(True)
+        assert not fourth.font(0).italic() and fourth.toolTip(0) == ""
+        dialog.all_combinations.setChecked(False)
+        assert fourth.font(0).italic()
+        dialog.close()

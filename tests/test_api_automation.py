@@ -121,8 +121,9 @@ def test_rf19_rnf_a_sheet_of_the_axis_from_0_to_90_gives_in_each_row_what_that_a
 def test_rf20_each_cell_wrong_is_said_and_its_row_not_computed_and_empty_rows_and_unused_data_are_noted():
     workspace, pid = _open(quick_start())
     keys = ["excavation.trend", "joints.joints[0].dip", "excavation.length.value"]
-    cases = [["good", 30.0, 55.0, 40.0], ["empty", 30.0, None, 40.0], [None, None, None, None],
-             ["word", "north", 55.0, 40.0], ["range", 30.0, 95.0, 40.0], ["last", 60.0, 50.0, 40.0]]
+    # the length is not ticked: its value is that of the project (50 m), so it passes in silence (R01-29)
+    cases = [["good", 30.0, 55.0, 50.0], ["empty", 30.0, None, 50.0], [None, None, None, None],
+             ["word", "north", 55.0, 50.0], ["range", 30.0, 95.0, 50.0], ["last", 60.0, 50.0, 50.0]]
     with _folder() as folder:
         sheet = _sheet(folder, workspace, pid, keys, cases)
         rows = read_xlsx(sheet)["Cases"]["rows"]
@@ -133,7 +134,7 @@ def test_rf20_each_cell_wrong_is_said_and_its_row_not_computed_and_empty_rows_an
                                                            "C8: out of range: must be from 0 to 90"]
         notes = [n["message"] for n in done["notes"]]
         assert "E2: the project has no datum «joints.joints[9].dip»: the column is left out" in notes
-        assert "D2: Tunnel — Length: the project does not use this datum (The tunnel length is not ticked)" in notes
+        assert not any("does not use this datum" in n for n in notes)  # R01-29: the same value, nothing ignored
         assert "Row 6: empty, skipped" in notes
         assert done["cases"] == 6 and done["computed"] == 3  # «Project», «good» and «last»
         log = Path(done["log"]).read_text(encoding="utf-8").splitlines()
@@ -309,3 +310,187 @@ def test_criterion_the_shaft_tutorial_by_a_sheet_of_the_phreatic_surface_from_0_
             for number, wedge in wedges.items():
                 fs = value(row, number, "Factor of Safety")
                 assert fs == wedge_value(wedge, items[0], "metric_mpa"), (distance, number)
+
+
+# ------------------------------------------------------------ Revision 01, R01-29: a value ignored is an error
+
+
+#: the data its sheet varies, in the order of its columns (B to O)
+TUTORIAL_KEYS = ["excavation.trend", "excavation.plunge", "excavation.unit_weight.rock", "joints.joints[0].dip",
+                 "joints.joints[0].dip_direction", "joints.joints[1].dip", "joints.joints[1].dip_direction",
+                 "joints.joints[2].dip", "joints.joints[2].dip_direction",
+                 "joints.properties[0].parameters.mohr_coulomb[0]", "joints.properties[0].parameters.mohr_coulomb[1]",
+                 "joints.properties[0].parameters.mohr_coulomb[2]", "joints.properties[0].waviness",
+                 "joints.properties[0].water.pressure"]
+
+
+def _automation_tutorial(water: str = "none"):
+    """Its tutorial of deterministic automation (``_reference``), with the water of its property «none» (as a new
+    project is born, and as a constant 0 is read) or «constant» (as its base file keeps it), in MPa."""
+
+    from _reference import AUTOMATION_TUTORIAL_JOINTS, AUTOMATION_TUTORIAL_SECTION
+
+    prop = replace(joint_property("p1", 100.0, 35.0), water=WaterPressure(water, pressure=0.0))
+    project = project_with(AUTOMATION_TUTORIAL_SECTION, [(d, dd, "p1") for d, dd in AUTOMATION_TUTORIAL_JOINTS],
+                           properties=(prop,))
+    return project.with_units("metric_mpa")
+
+
+def _tutorial_sheet(folder: Path, workspace: Workspace, pid: str) -> Path:
+    from _reference import AUTOMATION_TUTORIAL_CASES
+
+    return _sheet(folder, workspace, pid, TUTORIAL_KEYS,
+                  [[name, *values] for name, values in AUTOMATION_TUTORIAL_CASES.items()])
+
+
+def test_r01_29_rf1_the_tutorial_with_no_water_rejects_its_three_tunnels_and_says_what_to_turn_on():
+    workspace, pid = _open(_automation_tutorial("none"))
+    with _folder() as folder:
+        sheet = _tutorial_sheet(folder, workspace, pid)
+        done = call(workspace, "automation_run", project_id=pid, sheet=str(sheet), fields=["fs", "required_pressure"])
+        why = ("Joint Property «p1» — Water Pressure: the project does not use this datum (The water pressure of the "
+               "property is of another type): the row is not computed; to use it, choose «Constant» on the page «Water "
+               "Pressure» of the property in «Input Data»")
+        assert [e["message"] for e in done["errors"]] == [f"O{row}: {why}" for row in (4, 5, 6)]
+        assert done["cases"] == 4 and done["computed"] == 1  # «Project» gives the value of the project: in silence
+        assert not [n for n in done["notes"] if n["code"] == "automation.unused"]
+        log = Path(done["log"]).read_text(encoding="utf-8").splitlines()
+        assert log[0] == "Errors found: 3" and log[1] == f"O4: {why}"
+        _, rows = _results(Path(done["output"]))
+        by_case = {r[0]: r for r in rows[2:]}
+        for name in ("Tunnel A", "Tunnel B", "Tunnel C"):
+            assert all(c == "N/A" for c in by_case[name][15:]), name
+        assert isinstance(by_case["Project"][15], (float, str)) and by_case["Project"][15] != "N/A"
+        spanish = call(workspace, "automation_run", project_id=pid, sheet=str(sheet), fields=["fs"],
+                       tr=words("es"), results_folder=str(folder / "es"))
+        text = Path(spanish["log"]).read_text(encoding="utf-8").splitlines()
+        assert text[0] == "Errores encontrados: 3"
+        assert text[1] == ("O4: Propiedad de junta «p1» — Presión de agua: el proyecto no usa este dato (La presión de "
+                           "agua de la propiedad es de otro tipo): la fila no se calcula; para usarlo, elige "
+                           "«Constante» en la página «Presión de agua» de la propiedad en «Datos de entrada»")
+
+
+def test_r01_29_validation_the_tutorial_with_a_constant_water_gives_its_published_results():
+    """Rule 1: with the water of its base file, the three tunnels of its sheet give the factors of safety and the
+    required pressures it publishes, and each row what computing that tunnel by hand gives."""
+
+    from _reference import AUTOMATION_TUTORIAL_CASES, AUTOMATION_TUTORIAL_RESULTS, INF
+
+    project = _automation_tutorial("constant")
+    workspace, pid = _open(project)
+    with _folder() as folder:
+        sheet = _tutorial_sheet(folder, workspace, pid)
+        done = call(workspace, "automation_run", project_id=pid, sheet=str(sheet), fields=["fs", "required_pressure"])
+        assert not done["errors"] and done["computed"] == 4
+        assert Path(done["log"]).read_text(encoding="utf-8").startswith("No errors found\n")
+        header, rows = _results(Path(done["output"]))
+        by_case = {r[0]: r for r in rows[3:]}
+
+        def value(row, number, text):
+            return row[next(i for i, h in enumerate(header) if f"[{number}] — {text}" in h)]
+
+        for name, wedges in AUTOMATION_TUTORIAL_RESULTS.items():
+            for number, (fs, pressure) in wedges.items():
+                # the perimeter wedges to rounding; the end wedges to 1e-3, the difference of the area of their
+                # face triangle seen in every comparison with the reference (Revision 01, R01-17)
+                tolerance = 1e-3 if number in (9, 10) else 1e-9
+                got = value(by_case[name], number, "Factor of Safety")
+                if fs == INF:
+                    assert got == "Stable", (name, number, got)
+                else:
+                    assert math.isclose(got, fs, rel_tol=tolerance, abs_tol=1e-12), (name, number, got, fs)
+                got = value(by_case[name], number, "Required Support Pressure (MPa)")
+                assert math.isclose(got, pressure, rel_tol=tolerance, abs_tol=1e-12), (name, number, got, pressure)
+        # each row: the tunnel computed by hand
+        units = "metric_mpa"
+        for name, values in AUTOMATION_TUTORIAL_CASES.items():
+            given = {key: value for key, value in zip(TUTORIAL_KEYS, values)}
+            from ogr_infrablock.api import units as unit_systems
+            from ogr_infrablock.core.automation.variables import apply, variables
+
+            catalogue = {v.key: v for v in variables(project)}
+            alone = apply(project, {k: unit_systems.from_units(v, catalogue[k].quantity, units)
+                                    if catalogue[k].quantity else v for k, v in given.items()})
+            wedges = {w["number"]: w for w in compute(alone, keys=("wedges",))["wedges"].data["wedges"] if w["valid"]}
+            for number, wedge in wedges.items():
+                assert value(by_case[name], number, "Factor of Safety") == wedge_value(wedge, chosen(("fs",))[0],
+                                                                                      units), (name, number)
+
+
+def test_r01_29_rf2_every_value_not_applied_is_an_error_and_one_equal_to_the_project_passes_in_silence():
+    project = quick_start().with_units("metric_mpa")
+    joints = project.section("joints")
+    damp = replace(joints.properties[0], water=WaterPressure("none", pressure=12.3))  # kPa: 0.0123 MPa in the sheet
+    project = project.with_section("joints", replace(joints, properties=(damp,) + joints.properties[1:]))
+    workspace, pid = _open(project)
+    keys = ["excavation.trend", "excavation.length.value", "joints.properties[0].water.pressure"]
+    length = project.section("excavation").length
+    with _folder() as folder:
+        sheet = _sheet(folder, workspace, pid, keys, [])
+        rows = read_xlsx(sheet)["Cases"]["rows"]
+        rows[0] += ["Unknown", "Notes"]
+        rows[1] += ["joints.joints[9].dip", None]  # a datum the project does not have, and a column without a key
+        rows[2] += [None, None]
+        rows += [["same", 30.0, length, 0.0123, None, "as the project"], ["longer", 30.0, length + 5.0, 0.0123, None,
+                                                                          None],
+                 ["wet", 30.0, length, 0.05, None, None], ["ghost", 30.0, length, 0.0123, 55.0, None]]
+        sheet.write_bytes(xlsx.workbook([("Cases", rows)]))
+        done = call(workspace, "automation_run", project_id=pid, sheet=str(sheet), fields=["fs"])
+        assert [e["message"] for e in done["errors"]] == [
+            "C5: Tunnel — Length: the project does not use this datum (The tunnel length is not ticked): the row is "
+            "not computed; to use it, tick «Tunnel Length» in «Input Data»",
+            "D6: Joint Property «rough» — Water Pressure: the project does not use this datum (The water pressure of "
+            "the property is of another type): the row is not computed; to use it, choose «Constant» on the page "
+            "«Water Pressure» of the property in «Input Data»",
+            "E7: the project has no datum «joints.joints[9].dip»: the row is not computed"]
+        notes = [n["message"] for n in done["notes"]]
+        assert "F2: a column without a key: its values are not read" in notes
+        assert not any("the column is left out" in n for n in notes)  # it has a value: an error, not a note
+        assert done["computed"] == 2  # «Project» and «same»
+        log = Path(done["log"]).read_text(encoding="utf-8")
+        assert log.startswith("Errors found: 3\n") and "No errors found" not in log
+        _, out = _results(Path(done["output"]))
+        by_case = {r[0]: r for r in out[2:]}
+        assert by_case["same"][6] != "N/A" and all(c == "N/A" for c in by_case["ghost"][6:])
+        # the same columns without the rows that change what is not used: nothing is ignored, no error
+        rows = rows[:4]
+        sheet.write_bytes(xlsx.workbook([("Cases", rows)]))
+        done = call(workspace, "automation_run", project_id=pid, sheet=str(sheet), fields=["fs"],
+                    results_folder=str(folder / "clean"))
+        assert not done["errors"] and done["computed"] == 2
+        assert Path(done["log"]).read_text(encoding="utf-8").startswith("No errors found\n")
+
+
+def test_r01_29_decision56_with_every_combination_a_joint_out_of_the_one_in_use_is_used():
+    project = combinations_tutorial()  # five joints, 1-2-3 in use
+    workspace, pid = _open(project)
+    with _folder() as folder:
+        sheet = _sheet(folder, workspace, pid, ["joints.joints[3].dip"], [["steeper", 70.0]])
+        alone = call(workspace, "automation_run", project_id=pid, sheet=str(sheet), fields=["fs"])
+        assert [e["message"] for e in alone["errors"]] == [
+            "B4: Joint 4 — Dip: the project does not use this datum (The joint is not in the combination in use): the "
+            "row is not computed; to use it, put the joint in the combination in use in «Input Data», or tick «All "
+            "joint combinations»"]
+        every = call(workspace, "automation_run", project_id=pid, sheet=str(sheet), fields=["fs"],
+                     all_combinations=True, results_folder=str(folder / "every"))
+        assert not every["errors"] and every["computed"] == 20
+
+
+def test_r01_29_decision58_the_api_gives_what_to_turn_on_and_the_marks_of_every_combination():
+    workspace, pid = _open(combinations_tutorial())
+    found = {v["key"]: v for v in call(workspace, "automation_variables", project_id=pid)["variables"]}
+    length = found["excavation.length.value"]
+    assert not length["used"] and length["action"] == "tick «Tunnel Length» in «Input Data»"
+    assert length["templates"]["action"]["code"] == "automation.use.length"
+    assert found["excavation.trend"]["action"] == "" and found["excavation.trend"]["templates"]["action"] is None
+    assert not found["joints.joints[3].dip"]["used"]
+    every = {v["key"]: v for v in call(workspace, "automation_variables", project_id=pid,
+                                       all_combinations=True)["variables"]}
+    assert every["joints.joints[3].dip"]["used"] and every["joints.joints[3].dip"]["action"] == ""
+    # the Python client in Spanish translates the message (the texts of the API are English, as «reason»)
+    from ogr_infrablock.client import Api
+
+    api = Api(language="es")
+    p = api.project_new()["project_id"]
+    spanish = {v["key"]: v for v in api.automation_variables(p)["variables"]}["excavation.length.value"]
+    assert spanish["templates"]["action"]["message"] == "marca «Longitud del túnel» en «Datos de entrada»"

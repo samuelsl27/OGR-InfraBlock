@@ -195,8 +195,45 @@ ES: dict[str, str] = {
     "{cell}: out of range: {reason}": "{cell}: fuera de rango: {reason}",
     "{cell}: the project has no datum «{key}»: the column is left out":
         "{cell}: el proyecto no tiene el dato «{key}»: la columna no se usa",
-    "{cell}: {title}: the project does not use this datum ({reason})":
-        "{cell}: {title}: el proyecto no usa este dato ({reason})",
+    "{cell}: {title}: the project does not use this datum ({reason}): the row is not computed; to use it, {action}":
+        "{cell}: {title}: el proyecto no usa este dato ({reason}): la fila no se calcula; para usarlo, {action}",
+    "{cell}: the project has no datum «{key}»: the row is not computed":
+        "{cell}: el proyecto no tiene el dato «{key}»: la fila no se calcula",
+    "{cell}: a column without a key: its values are not read": "{cell}: una columna sin clave: sus valores no se leen",
+    "tick «Tunnel Length» in «Input Data»": "marca «Longitud del túnel» en «Datos de entrada»",
+    "tick «Seismic Force» in «Input Data»": "marca «Fuerza sísmica» en «Datos de entrada»",
+    "choose «Sliding direction» or «Trend and plunge» as the direction of «Seismic Force» in «Input Data»":
+        "elige «Dirección de deslizamiento» o «Dirección e inmersión» como dirección de «Fuerza sísmica» en «Datos de "
+        "entrada»",
+    "choose «Trend and plunge» as the direction of «Seismic Force» in «Input Data»":
+        "elige «Dirección e inmersión» como dirección de «Fuerza sísmica» en «Datos de entrada»",
+    "choose «Local X, Y, Z» as the direction of «Seismic Force» in «Input Data»":
+        "elige «X, Y, Z locales» como dirección de «Fuerza sísmica» en «Datos de entrada»",
+    "choose «North, East, Down» as the direction of «Seismic Force» in «Input Data»":
+        "elige «Norte, Este, Abajo» como dirección de «Fuerza sísmica» en «Datos de entrada»",
+    "tick «Minimum Wedge Size» in «Input Data»": "marca «Tamaño mínimo de cuña» en «Datos de entrada»",
+    "put the joint in the combination in use in «Input Data», or tick «All joint combinations»":
+        "pon la junta en la terna en uso en «Datos de entrada», o marca «Todas las ternas de juntas»",
+    "give the property to a joint of the combination in use in «Input Data»":
+        "da la propiedad a una junta de la terna en uso en «Datos de entrada»",
+    "give the property to a joint in «Input Data»": "da la propiedad a una junta en «Datos de entrada»",
+    "choose «{type}» on the page «Water Pressure» of the property in «Input Data»":
+        "elige «{type}» en la página «Presión de agua» de la propiedad en «Datos de entrada»",
+    "give a property of the combination in use a water pressure by a water level or by a grid of heads, in «Input "
+    "Data»":
+        "da a una propiedad de la terna en uso una presión de agua por un nivel freático o por una malla de alturas, "
+        "en «Datos de entrada»",
+    "choose «Persistence» or «Trace Length» on the page «Joint Structure» of the property in «Input Data»":
+        "elige «Persistencia» o «Longitud de traza» en la página «Estructura de la junta» de la propiedad en «Datos de "
+        "entrada»",
+    "tick «Use stresses in analysis» in «Field Stress»": "marca «Usar tensiones en el análisis» en «Tensiones in situ»",
+    "choose «{type}» as the type of field stress in «Field Stress»":
+        "elige «{type}» como tipo de campo en «Tensiones in situ»",
+    "tick the limit in «Scale Wedges» («All Wedges»)": "marca el límite en «Escalar cuñas» («Todas las cuñas»)",
+    "use the property in a bolt pattern or a spot bolt": "usa la propiedad en una malla de bulones o en un bulón suelto",
+    "use the property in a shotcrete layer": "usa la propiedad en una capa de gunita",
+    "tick «Apply a pressure on the ends» in «End Shotcrete and Pressure»":
+        "marca «Aplicar una presión en los frentes» en «Gunita y presión de los frentes»",
     "Row {row}: empty, skipped": "Fila {row}: vacía, se salta",
     "Row {row}: no wedge: {reason}": "Fila {row}: ninguna cuña: {reason}",
     "No combination of joints forms a wedge": "Ninguna combinación de juntas forma cuña",

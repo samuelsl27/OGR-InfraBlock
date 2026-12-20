@@ -16,6 +16,13 @@
 > para lo que lanzó el usuario (RF-26) y sus peticiones esperan a que acabe (RF-27). RF-10 da la carpeta resuelta.
 > Decisiones 41 a 52; tareas T18 a T27. Validado el 2026-12-14 (`tasks.md`), con la demostración manual del
 > diálogo con un agente (decisión 51) dada por buena por la propietaria.
+>
+> **Cambio del 2026-12-20** (tras cerrarla, a petición de la propietaria): defecto de la Revisión 01 (R01-29), del lado
+> inseguro. La hoja del tutorial de automatización determinista, con la propiedad de junta en «Sin agua» (como nace un
+> proyecto nuevo), calculaba los tres túneles en seco y el registro empezaba por «No errors found»: las decisiones 23
+> y 29 y el caso límite del agua lo daban por bueno con una nota. Ahora un valor que la ejecución no aplicaría es
+> siempre un error de su fila, que no se calcula, y el dato dice qué hay que activar; las marcas de uso se corrigen y
+> el diálogo explica la cursiva. Decisiones 53 a 58; tareas T28 a T33.
 
 ## Dependencias
 
@@ -213,7 +220,9 @@ de la plantilla: RF-18), lo que no se hace (ventanas que no se cierran mientras 
 
 - Hoja con filas vacías intercaladas: se saltan y se anota.
 - Fila que deja la sección sin cuñas: resultados «N/A» con el motivo.
-- Columna de un dato que el proyecto no usa (agua con «Sin agua»): se avisa en el registro.
+- Columna de un dato que el proyecto no usa (agua con «Sin agua»): se avisa en el registro. *(Cambiado el
+  2026-12-20, decisión 53: un valor distinto del del proyecto es un error de su fila, que no se calcula, con lo que
+  hay que activar; el valor del proyecto pasa en silencio.)*
 - Dos clientes MCP a la vez sobre la misma ventana: las llamadas se ordenan; ninguna se pierde.
 - Lote con un proyecto de versión de formato posterior: se anota y se salta (spec 001, RF-18).
 - Ruta de escritura con `..` o un enlace que sale de la carpeta de trabajo: se compara la ruta resuelta y se rechaza
@@ -375,7 +384,9 @@ de la plantilla: RF-18), lo que no se hace (ventanas que no se cierran mientras 
     (los parámetros de su tipo) y de gunita, separaciones y longitudes de las mallas, presiones de sostenimiento. No
     son automatizables, como en la referencia, la geometría (sección y superficies), la malla de agua ni las
     elecciones (tipos y casillas): se preparan en el proyecto. Un dato que el proyecto no usa (agua «Sin agua»,
-    longitud sin marcar, límite apagado) se puede elegir y la ejecución lo avisa en el registro.
+    longitud sin marcar, límite apagado) se puede elegir y la ejecución lo avisa en el registro. *(Cambiado el
+    2026-12-20, decisión 53: una fila que le da un valor distinto del del proyecto no se calcula; decisión 55: no se
+    listan los datos que el modo de la excavación nunca usa.)*
 24. **Un valor en el proyecto**: la parte del modelo escrita, con el valor en su ruta, se lee otra vez con el lector
     del fichero: la misma validación que la ventana (RF-3); un valor rechazado da el error de esa celda con su motivo
     («must be from 0 to 90»).
@@ -400,7 +411,9 @@ de la plantilla: RF-18), lo que no se hace (ventanas que no se cierran mientras 
 29. **El registro** (RF-20): `<hoja> errors.txt` en la carpeta de resultados, en el idioma de quien lo pide: «No errors
     found» o el número de errores y una línea por celda («C5: empty», «D7: not a number (abc)», «E4: out of range:
     must be from 0 to 90»); además las filas vacías saltadas, las columnas cuya clave no existe y los datos que el
-    proyecto no usa. Una fila con error no se calcula: sus resultados, «N/A».
+    proyecto no usa. Una fila con error no se calcula: sus resultados, «N/A». *(Cambiado el 2026-12-20, decisiones 53
+    y 54: el valor de un dato que el proyecto no usa, distinto del suyo, y el de una clave que el proyecto no tiene son
+    errores de su celda; las columnas sin clave, una nota.)*
 30. **Casos guardados** (RF-21): `<caso> [n].ogrib` en la carpeta de resultados, con sus valores y sus resultados.
 31. **Probabilístico** (RF-22): con el análisis probabilístico activo, cada fila es un probabilístico completo (con el
     muestreo y la semilla del proyecto); se escriben, además de los datos de cuña del modelo medio, la probabilidad de
@@ -420,7 +433,7 @@ de la plantilla: RF-18), lo que no se hace (ventanas que no se cierran mientras 
 
 35. Filas vacías intercaladas: se saltan y se anotan (decisión 29).
 36. Fila sin cuñas: «N/A» con el motivo (decisión 28).
-37. Dato que el proyecto no usa: aviso en el registro (decisión 23).
+37. Dato que el proyecto no usa: aviso en el registro (decisión 23). *(Cambiado el 2026-12-20: decisión 53.)*
 38. Dos clientes MCP sobre la ventana: en orden (decisión 15).
 39. Proyecto de formato posterior en el lote: «Not opened» con el motivo de la 001 (decisión 20).
 
@@ -521,6 +534,60 @@ de la plantilla: RF-18), lo que no se hace (ventanas que no se cierran mientras 
     `api.internal` con el código recibido y su inglés, no un `KeyError` (C-017, R1; aviso
     `2026_12_13_coreblock_avisa_infrablock_y_suprablock_codigo_desconocido_por_el_canal.md`): llega con el canal del
     núcleo, sin código propio.
+
+## Decisiones del cambio del 2026-12-20 (Revisión 01, R01-29)
+
+Evidencia: la hoja del tutorial de automatización determinista del programa de referencia (tres túneles con presiones
+de agua de 0,1 a 0,3 MPa) y sus resultados instalados. Con la propiedad en «Sin agua», 4 casos calculados, 0 errores,
+«No errors found» y una nota; el FS de la cuña [2] del primer túnel, 26,43 (en seco) en vez de 0,0. Con agua
+constante, los 44 FS y presiones de los tres túneles iguales a los publicados. La referencia no tiene un tipo «sin
+agua» (la constante 0 es su «sin agua»), por eso su tutorial funciona con el modelo base; y su ayuda pide comprobar
+que el registro dice «No errors found»: esa línea es en la que se confía.
+
+53. **Un valor que el proyecto no usaría rechaza su fila, y el dato dice qué activar** (RF-19, RF-20). Un valor de un
+    dato con `used` falso que no es el del proyecto (tolerancia relativa 10⁻⁹: la ida y vuelta de las unidades de la
+    plantilla) es un error de su celda —«O4: Joint Property «p1» — Water Pressure: the project does not use this datum
+    (The water pressure of the property is of another type): the row is not computed; to use it, choose «Constant» on
+    the page «Water Pressure» of the property in «Input Data»»— y la fila no se calcula («N/A»). El valor del proyecto
+    (la fila «Project» de la plantilla) pasa en silencio. Cada motivo tiene su acción, un mensaje del catálogo
+    (`automation.use.*`, `Variable.action`): marcar «Tunnel Length», «Seismic Force», «Minimum Wedge Size», «Use
+    stresses in analysis», «Apply a pressure on the ends» o el límite de «Scale Wedges»; elegir la dirección del sismo,
+    el tipo de agua de la propiedad, una continuidad finita o el tipo de tensiones; poner la junta en la terna o marcar
+    «All joint combinations»; dar la propiedad a una junta; usar la propiedad de bulón o de gunita. Descartado: activar
+    lo que falta (cambia el modelo preparado y no hay una sola respuesta: qué tipo de agua, con o sin presión nula en el
+    contorno); calcular y avisar (lo de antes, del lado inseguro); rechazar la hoja entera (una columna en cursiva con
+    el valor del proyecto no estorba).
+54. **Ningún valor se ignora en silencio** (RF-20). El valor de una columna cuya clave el proyecto no tiene es un error
+    de su celda («E7: the project has no datum «joints.joints[9].dip»: the row is not computed»); sin ningún valor, la
+    nota de antes («the column is left out»). Una columna sin clave no es un dato (sirve para notas): una nota en su
+    celda de la fila de claves («F2: a column without a key: its values are not read»). La ejecución lee todas las
+    columnas de la hoja, también las que pasan de la última clave. Así «No errors found» solo se escribe si se aplicó
+    cada valor de cada columna con clave.
+55. **Las marcas de uso, corregidas** (RF-17; la decisión 53 depende de ellas). El coeficiente sísmico solo cuenta con
+    «Sliding direction» y «Trend and plunge» (con «Local X, Y, Z» y «North, East, Down» actúan sus tres componentes);
+    el peso específico del agua, solo si una propiedad de la terna en uso tiene agua por cota, por superficie, por
+    distancia o por plano, o la malla es de alturas (total o de presión): la constante y la malla de presiones no lo
+    usan (spec 007). No se listan los datos que el modo de la excavación nunca usa, como la inmersión de un pozo (spec
+    003, RF-8): el agua por cota y el campo gravitacional en un pozo, el agua por distancia en un túnel (spec 007,
+    decisión 2; spec 008, RF-22). En un pozo con el campo gravitacional guardado, las tensiones constantes y Poisson
+    salen «del otro tipo» y su acción es elegir «Constant».
+56. **Con «All joint combinations»** (más de tres juntas, RF-23) cada junta está en alguna terna: las marcas se calculan
+    con todas (`variables(project, every_combination=True)`) y una propiedad sin junta dice «No joint has this
+    property». `automation_variables` toma `all_combinations` para dar las mismas marcas, y el diálogo las pide al
+    marcar la casilla.
+57. **El diálogo explica la cursiva** (decisión 33). Bajo la lista de datos, «In italics: data the project does not use
+    now (their tip says why and what to change). A row of the sheet that gives one of them a value other than the
+    project's is not computed.»; la ayuda de las tres columnas de un dato en cursiva da el motivo y «To use it, …»; al
+    escribir la plantilla con datos en cursiva, el registro del diálogo los nombra y lo recuerda. Descartado: impedir
+    elegirlos (una hoja puede llevar el valor del proyecto, y el usuario puede activarlos después).
+58. **API y agentes.** Cada dato de `automation_variables` da `action` (en inglés, como `reason`; su mensaje, traducible,
+    en `templates.action`); el texto de `automation_run` y de `automation_variables` dice la regla, y la guía del
+    servidor MCP también («Read the log: «No errors found» means every value was applied»). El test del contrato
+    (decisión 47) admite esos dos textos y el argumento `all_combinations` de `automation_variables`, como admitió el
+    cambio de la spec 012 del 2026-12-18. Tests que cambian porque comprobaban lo de antes: la nota de la longitud sin
+    marcar de `test_api_automation.py::test_rf20…` (ahora su valor es el del proyecto y pasa en silencio; el rechazo
+    tiene su test), la ayuda de la cursiva de `test_automation_window.py::test_rf17_to_rf19…` y el agua por distancia
+    en un túnel de `test_automation_variables.py`, que ya no se lista.
 
 ## Dudas abiertas
 

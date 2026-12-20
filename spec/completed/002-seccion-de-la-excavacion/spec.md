@@ -8,6 +8,11 @@
 >
 > **Hecha (2026-12-08).** Validada con 266 tests en verde; la propietaria dio por buenas las capturas
 > de la validación y la cerró.
+>
+> **Cambio del 2026-12-20** (tras cerrarla, a petición de la propietaria): defecto de la Revisión 01 (R01-27, RF-2).
+> Tras un clic en el dibujo, lo tecleado se perdía y la orden seguía esperando; ahora va a la entrada X,Y, y empezar
+> una orden da el foco al dibujo (decisión 29; tareas T32 y T33). Con el mismo cambio, la spec 001 (decisiones 52 y
+> 53): las celdas que se abren con una tecla y los diálogos que no cambian de tamaño.
 
 ## Dependencias
 
@@ -401,6 +406,25 @@ la lista de la clarificación.
     de la sección como zona central de la ventana, y la 011 la pondrá en su selector.
 28. **Dependencias.** No faltaba ninguna en la tabla. Se apuntan las piezas de OGR-GUI y OGR-CoreBlock
     que se usan, ya incluidas en las etiquetas fijadas.
+
+## Decisiones del cambio del 2026-12-20 (Revisión 01)
+
+29. **Lo tecleado en el dibujo durante una orden va a la entrada X,Y** (RF-3, y las órdenes de las specs 006 y 011
+    que toman puntos igual). La revisión movió la superficie del terreno con un clic en el punto base y «7,71»
+    tecleado: el clic da el foco a la vista, las teclas llegaban a ella y se perdían, la entrada quedaba vacía y la
+    orden seguía esperando sin que nada lo dijera. La guía de Block lo prohíbe (B7: ninguna orden depende del foco).
+    Ahora, mientras hay una orden en curso, un carácter tecleado con el foco en el dibujo da el foco a la entrada X,Y
+    de OGR-GUI y entra en ella (un filtro de eventos de la ventana sobre la vista, `_TypingToEntry`), y empezar una
+    orden da el foco al dibujo, para que lo tecleado justo después de elegirla en el menú llegue también. No cambia:
+    las teclas sin texto (Intro termina la orden en el dibujo, Escape la cancela), las que llevan Ctrl o Alt, y las
+    letras de opción, que siguen siendo atajos de la ventana mientras la orden las admite (decisión 1): pulsadas en
+    el dibujo ejecutan su opción; escritas en la entrada, son letras que se dan con Intro. Una letra que la orden no
+    admite en ese paso no es atajo: entra en la entrada, y con Intro la entrada dice por qué no la lee. Un campo del
+    panel lateral o de un diálogo conserva sus teclas (llevar a la entrada las de cualquier sitio impediría escribir
+    en ellos con una orden en curso), y con la barra de estado oculta no hay entrada: las teclas no hacen nada, como
+    antes. Descartado: una línea de órdenes propia que tome las teclas de toda la ventana (decisión 1: dos entradas
+    en la suite). Lo prueba `tests/test_typing_to_entry.py` con eventos reales (en rojo sin el filtro: la superficie
+    no se movía).
 
 ## Dudas abiertas
 

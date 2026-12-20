@@ -126,8 +126,10 @@ def test_decision47_rf25_the_tools_are_those_of_before_but_closed_world_and_four
 
 
 #: the tools a later change of a spec altered on purpose after the adoption: spec 012, decision 46 (2026-12-18), the
-#: segment and the datum of «probabilistic_sample» and the text of «location_scaling» of «probabilistic_set»
-LATER = {"probabilistic_sample"}
+#: segment and the datum of «probabilistic_sample» and the text of «location_scaling» of «probabilistic_set»; spec 015,
+#: decision 58 (2026-12-20, R01-29), the texts of «automation_run» and «automation_variables» (a value the project
+#: does not use is an error of its row) and «all_combinations» of «automation_variables»
+LATER = {"probabilistic_sample", "automation_run", "automation_variables"}
 
 
 def _as_before(name: str, schema: dict, before: dict) -> dict:
@@ -140,6 +142,9 @@ def _as_before(name: str, schema: dict, before: dict) -> dict:
         assert added["anyOf"] == [{"type": "integer"}, {"type": "null"}] and added["default"] is None, added
         added = properties.pop("datum")
         assert added["type"] == "string" and added["default"] == "pressure", added
+    if name == "automation_variables":
+        added = properties.pop("all_combinations")
+        assert added["type"] == "boolean" and added["default"] is False, added
     if name == "probabilistic_set":
         told = dict(properties["location_scaling"])
         assert told.pop("description").startswith("Ticked, each segment takes the least favourable")

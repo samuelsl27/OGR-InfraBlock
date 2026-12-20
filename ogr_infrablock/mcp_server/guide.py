@@ -99,6 +99,10 @@ cancelled), the progress and, at the end, the result or the error; `job_cancel` 
   `automation_template(keys, path)` writes a sheet with a column per key (row 1 the names with their units, row 2 the
   keys, row 3 the values of the project); add a row per case; `automation_run(sheet, fields, ...)` computes each row
   as a copy of the project and writes the results and the log of errors in a folder next to the sheet.
+  A datum with `used: false` moves no number (water of another type, a box not ticked…): a row that gives it a
+  value other than the project's is not computed, and the error says what to turn on (`action`). A key the project
+  does not have is an error of each row that gives it a value. Read the log: «No errors found» means every value
+  was applied.
 
 ## Errors
 An error says its code, its message, the field it refers to (`excavation.trend`) and the value refused, when there

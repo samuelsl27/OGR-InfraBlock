@@ -130,6 +130,17 @@ completar la spec).
   - Hecho cuando: cada RF tiene su test en verde, la lista UX de la spec está marcada con capturas en
     los dos idiomas y temas a 1366×768, y la suite entera pasa.
 
+## Cambio del 2026-12-20 (decisión 29; Revisión 01, R01-27)
+
+- [x] **T32** Lo tecleado en el dibujo durante una orden, a la entrada X,Y; el foco al dibujo al empezar una orden —
+  RF-3 (decisión 29)
+  - Hecho cuando: `test_typing_to_entry.py` en verde: la superficie del terreno se mueve con un clic y «7,71» (en
+    rojo antes), una sección se dibuja con un clic y puntos tecleados, las letras de opción siguen siendo atajos, las
+    teclas con Ctrl y sin texto se quedan en el dibujo, y un campo del panel lateral conserva las suyas.
+- [x] **T33** Validación del cambio: suite entera — RF-3 (decisión 29)
+  - Hecho cuando: `Failed: 0` (o solo tiempos con la máquina cargada, explicados); la tabla de evidencias, en la
+    validación de R01-27 de la revisión.
+
 ## Validación (2026-12-08, `/sdd-validate`)
 
 **Paso 0.** La única dependencia dura, I-001, está en `spec/completed/` y «Hecho» en el roadmap, con
