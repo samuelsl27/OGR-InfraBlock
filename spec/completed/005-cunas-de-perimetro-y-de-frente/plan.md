@@ -122,3 +122,17 @@ la cuña es la pirámide de juntas con vértice `apex` cortada por la región ex
   prueba con las 85 del Tutorial 04.
 - La poda del triángulo de frente es exponencial en el peor caso: se limita a 64 ramas; si se agota, se
   da el mejor triángulo válido hallado y se avisa (no ocurre en los casos de contraste).
+
+## Cambio (2) del 2026-12-20 (decisión 17, R01-03 de la Revisión 01)
+
+| Decisión | Alternativa descartada y por qué |
+|---|---|
+| `solid.measures` asienta la cuña (`settle`): el bloque con la tolerancia por defecto; si una parte sale vacía, plana o no acotada, otra vez con `FINE_TOL` (1e-13); si sigue, diagnóstico parte a parte y fuera las finas (`THIN_SHARE`, 1e-3 del área en la sección) o la medida falla | `rel_tol` fino siempre: cambia toda cuña |
+| `Solid.tol`, `part_areas`, `contour`; `Measures.solid`, `dropped`, `failed`; todo lo que vuelve a pedir el bloque usa `solid.tol` (escalado, sostenimiento) | Asentar cada fila de la búsqueda: una llamada más por fila |
+| La traza de cada junta, la mayor entre la del núcleo y la de sus aristas sobre el contorno de la excavación (`_contour_traces`) | Oreja en el vértice de contacto: no siempre existe |
+| Motivos `wedge.unmeasurable`, `wedge.joint_without_face` y la nota `wedge.thin_part`; `_invalid_reason` en `compute.py` | Un motivo para todo: falso |
+| `WEDGE_MEASURE` en la huella de la sección | Marcar solo algunos proyectos: no se sabe cuáles |
+
+Archivos: `core/wedges/solid.py`, `compute.py`, `scaling.py`, `support.py`, `core/section/model.py`, `core/messages.py`,
+`i18n/es_wedges.py`; tests `test_wedges_thin_parts.py` (nuevo), `_reference.py`, `_wedge_projects.py`,
+`test_wedges_reference04.py` (sin la exención de la decisión 6 (c)).

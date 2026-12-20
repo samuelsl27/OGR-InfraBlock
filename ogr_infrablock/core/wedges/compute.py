@@ -34,6 +34,10 @@ moves with the active forces (``sliding_direction``), in every case of the batch
 field stress (RF-30). The data of a wedge are those with support, and the bolts that act are a datum of the result
 (RF-25).
 
+Spec 005, decision 17 (R01-03 of the review): a wedge is measured as ``solid.measures`` settles it (its thin parts with a
+finer tolerance, or left out and said: ``wedge.thin_part``), and every later step takes the wedge as it was measured
+(``size.solid``); a wedge that cannot be measured is not formed with its true reason (``wedge.unmeasurable``).
+
 Spec 010: the largest wedge is scaled to the limits of the project (``core.wedges.scaling``: the limits of «Scale
 Wedges», the continuity of the joints and the length of the tunnel) before it is cut (decision 26 of the spec); its
 factor and what governs it are data of the wedge (RF-8). After the equilibrium, the filters of modes and codes mark
@@ -277,6 +281,7 @@ class _Shape:
     extent_segments: tuple[int, ...] = ()  # spec 012, RF-12: the segments of the largest wedge
     placed_on: tuple[int, ...] = ()  # spec 012, decision 46: the segments where it is the largest scaled wedge
     extra: bool = False  # spec 012, decision 46: a wedge placed on segments, besides those of the deterministic analysis
+    dropped: float = 0.0  # spec 005, decision 17: the share of its area in the section left out (thin parts)
 
 
 def _cut_by(size) -> tuple[str, ...]:
@@ -301,6 +306,9 @@ def _perimeter_cut(section, frame, numbers, code, shape, where, cuts):
         size = measures(solid, frame)
     except ValueError:  # a piece the triangulation cannot cut into triangles (plan, «Riesgos»)
         return say("wedge.cut_failed", number=code + 1)
+    if size.failed:  # decision 17: a part of the cut wedge that is not thin cannot be measured
+        return say("wedge.cut_failed", number=code + 1)
+    solid = size.solid
     by = _cut_by(size)
     if not by:
         return None
@@ -338,9 +346,12 @@ def _perimeter_shapes(section, frame, normals, numbers, cuts=(), context=None, p
             continue
         solid = perimeter_solid(where, shape, frame, numbers)
         size = measures(solid, frame)
-        if size.code != int(Code.OK) and size.code not in (int(Code.FLAT_BLOCK), int(Code.EMPTY_BLOCK)):
-            not_formed.append((perimeter.code_text(code), say("wedge.no_room")))
+        if size.failed or (size.code != int(Code.OK)
+                           and size.code not in (int(Code.FLAT_BLOCK), int(Code.EMPTY_BLOCK))):
+            # decision 17: not «no room» (the region has area): its parts cannot be measured
+            not_formed.append((perimeter.code_text(code), say("wedge.unmeasurable")))
             continue
+        solid = size.solid  # decision 17: as it was measured
         factor, by = 1.0, None
         extent = tuple(where.segments)  # spec 012, RF-12: before it is scaled
         candidates = context.candidates(code + 1, "perimeter") if context is not None else []
@@ -350,9 +361,9 @@ def _perimeter_shapes(section, frame, normals, numbers, cuts=(), context=None, p
             scaled = scaling.scale_perimeter(where, shape, cone, solid, frame, section, candidates, sizes,
                                              context.unit_weight, numbers)
             if scaled is not None:  # spec 010: the wedge of the apex the scaling moved it to (decision 2)
-                scaled_solid = perimeter_solid(scaled.region, shape, frame, numbers)
-                scaled_size = measures(scaled_solid, frame)
-                if scaled_size.code == int(Code.OK):
+                scaled_size = measures(perimeter_solid(scaled.region, shape, frame, numbers), frame)
+                scaled_solid = scaled_size.solid
+                if scaled_size.code == int(Code.OK) and not scaled_size.failed:
                     if placed is not None:  # spec 012, decision 46
                         places = scaling.place(where, shape, cone, solid, frame, section, candidates, sizes,
                                                context.unit_weight, numbers, scaled, varies=varies)
@@ -362,15 +373,17 @@ def _perimeter_shapes(section, frame, normals, numbers, cuts=(), context=None, p
                     notes.append(say("wedge.scale_failed", number=code + 1))
                     scaled = None
         main = _placed_shape(section, frame, numbers, code, shape, where, solid, size, cuts, notes, factor, by, extent)
+        if main.dropped > 0.0:  # decision 17: a thin part left out, said
+            notes.append(say("wedge.thin_part", number=code + 1))
         for place in places:
             if place.scaled is scaled:
                 main = replace(main, placed_on=tuple(s for s in place.segments if s in main.segments))
                 continue
             other_solid, other_size = place.solid, place.size
             if other_solid is None:
-                other_solid = perimeter_solid(place.scaled.region, shape, frame, numbers)
-                other_size = measures(other_solid, frame)
-            if other_size.code != int(Code.OK):
+                other_size = measures(perimeter_solid(place.scaled.region, shape, frame, numbers), frame)
+                other_solid = other_size.solid
+            if other_size.code != int(Code.OK) or other_size.failed:
                 continue
             other = _placed_shape(section, frame, numbers, code, shape, place.scaled.region, other_solid, other_size,
                                   cuts, [], place.scaled.factor, place.scaled.scaled_by(numbers), extent)
@@ -394,7 +407,7 @@ def _placed_shape(section, frame, numbers, code, shape, where, solid, size, cuts
         size, height, segments, pieces, cut_by, solid = cut
     return _Shape(code + 1, "perimeter", None, shape, size, height, (where.apex[0], where.apex[1], 0.0), where.outline,
                   segments, centre, cut_by, pieces, solid=solid, scale_factor=factor, scaled_by=by,
-                  extent_segments=extent if factor != 1.0 else tuple(segments))
+                  extent_segments=extent if factor != 1.0 else tuple(segments), dropped=float(size.dropped))
 
 
 def _end_shapes(section, frame, normals, numbers, planes=None, context=None) -> tuple[list[_Shape], list[Said]]:
@@ -726,7 +739,7 @@ def _equilibrium(project, shapes: list[_Shape], joints, frame, trend, plunge, ce
         if shape.reason is not None:
             reasons.append(shape.reason)
         elif not measurable[i] or not bool(result.valid[i]):
-            reasons.append(say("wedge.too_small"))
+            reasons.append(_invalid_reason(volume[i], areas[i], shape.dropped, joints.numbers))  # decision 17
         else:
             reasons.append(size_problem(excavation, rock_weight(excavation, shape.size.volume),
                                         perimeter.apex_angle(shape.pyramid)))
@@ -779,6 +792,19 @@ def _equilibrium(project, shapes: list[_Shape], joints, frame, trend, plunge, ce
             moving = eq.direction[i] if moves else np.full(3, np.nan)
             bolts += bolt_data(shape.number, loads[i].bolts, moving)
     return wedges, said, bolts
+
+
+def _invalid_reason(volume: float, areas, dropped: float, numbers=(1, 2, 3)) -> Said:
+    """Spec 005, decision 17 (RF-5 of R01-03): why a wedge cannot be used — a joint without a face, said as a numerical
+    failure when a thin part of it was left out (``dropped``, its share), and too small otherwise (its volume, or an
+    equilibrium that could not be made)."""
+
+    areas = np.asarray(areas, dtype=float)
+    if volume >= MIN_VOLUME and not (areas > 0.0).all():
+        if dropped > 0.0:
+            return say("wedge.unmeasurable")
+        return say("wedge.joint_without_face", joint=int(numbers[int(np.argmin(areas > 0.0))]))
+    return say("wedge.too_small")
 
 
 class _Governing:

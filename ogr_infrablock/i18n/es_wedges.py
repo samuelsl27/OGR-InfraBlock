@@ -13,6 +13,14 @@ ES: dict[str, str] = {
                     "(prismática), que no se calcula",
     "The pyramid of its joints touches the section at a single point: no wedge forms":
         "La pirámide de sus juntas toca la sección en un solo punto: no se forma cuña",
+    "Its parts are too thin to be measured with the precision of the calculation: a numerical failure, not a wedge "
+    "that does not form": "Sus partes son demasiado finas para medirlas con la precisión del cálculo: es un fallo "
+                          "numérico, no una cuña que no se forme",
+    "Its joint J{joint} has no face on the wedge: it is not a wedge of the three joints":
+        "Su junta J{joint} no tiene cara en la cuña: no es una cuña de las tres juntas",
+    "A very thin part of wedge [{number}] could not be measured and is left out: its lengths and traces may be a "
+    "little longer": "Una parte muy fina de la cuña [{number}] no se pudo medir y queda fuera: sus longitudes y trazas "
+                     "pueden ser algo mayores",
     "No end wedge [{number}] forms: no code has the three edges of its pyramid towards the face":
         "No se forma la cuña de frente [{number}]: ningún código tiene las tres aristas de su pirámide hacia el "
         "frente",

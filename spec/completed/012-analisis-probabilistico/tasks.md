@@ -253,3 +253,30 @@ cambio: el determinista no hace nada nuevo sin `positions`, y medidos uno tras o
 dan lo mismo (1058 frente a 1029 ms; 8,7 frente a 8,6 ms por cuña homotética). Conviene repetirlos con la máquina libre. Los números de los guiones
 (tutorial de combinaciones avanzadas igual que la referencia; el de sostenimiento probabilístico, +21 % de presión media
 y 53,7 % de FS 0, del lado seguro) están en la decisión 46, punto 14, y con el R01-02 en la carpeta de la revisión.
+
+## Cambio del 2026-12-20 (decisión 47; R01-33 de la Revisión 01)
+
+- [x] **T39** La tabla pasa a Fisher solo si alguna junta importada trae K; `fisher_note` y la nota en `joints_import` —
+  RF-4, decisión 47 (2, 4)
+  - Hecho cuando: `test_joints_import.py::test_decision47_*` y
+    `test_api_probabilistic.py::test_decision47_appending_with_k_to_a_table_of_dip_and_dip_direction_says_what_stops_acting`
+    en verde (en rojo antes) y el de la decisión 8 sin tocar.
+- [x] **T40** El diálogo: la casilla marcada por defecto con su motivo, el resumen con la K, la línea de la nota y
+  `values()` con `fisher`; el español — RF-4, decisión 47 (1, 4, 5)
+  - Hecho cuando: `test_import_joints.py::test_decision47_*` en verde (en rojo antes) y los de la regla 2 en verde.
+- [x] **T41** En el determinista se guarda sin tocar la huella del modelo; el tutorial de importación desde la ventana
+  contra la referencia — RF-4, decisión 47 (3, 6)
+  - Hecho cuando: los dos tests en verde; el del tutorial en rojo sin la casilla marcada (prueba a mano, sin guardar).
+- [x] **T42** Spec (cabecera, decisión 47) y roadmap — decisión 47
+  - Hecho cuando: escrito sin nombres del programa de referencia (test de la regla 9 en verde).
+- [x] **T43** Validación del cambio — decisión 47
+  - Hecho cuando: la suite entera pasa (o solo tiempos con la máquina cargada, explicados).
+
+Validación del cambio del 2026-12-20 (decisión 47): suite entera (sin `--dev-core`, en paralelo, con ~107 procesos de
+Python de otras sesiones): **Passed 1186, Failed 4**, los cuatro de tiempos y ajenos al cambio, que no toca ningún
+cálculo (`test_scaling_timing.py` ×2: 2046 ms con límite de 1000 y 13,0 ms con límite de 10; `test_views_timing.py`:
+0,57–0,58 s con límite de 0,4; `test_wedges_timing.py`, 40 vértices: 103 ms con límite de 100), los mismos que fallaban en
+la validación del R01-31 con la máquina cargada. Once tests nuevos; el de la herramienta `joints_import` del servidor MCP
+registra el cambio de su descripción. El tutorial de importación desde la ventana da K 78,0566055, 50,7020732 y
+68,3341973 frente a 78.0566, 50.7021 y 68.3342 de la referencia (diferencia máxima 2,7e-5). La tabla RF → evidencia y las
+capturas están con el R01-33 en la carpeta de la revisión.

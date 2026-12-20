@@ -261,10 +261,12 @@ def _homothetic(solid: Solid, centre: np.ndarray, candidates: list[Candidate], s
     complies."""
 
     axis = np.asarray(frame, dtype=float)[2]
-    core = block_measures(solid.normals, solid.ds, unit_weight, axis, layout=solid.layout, trace="total")
+    # spec 005, decision 17: with the tolerance the wedge was measured with
+    core = block_measures(solid.normals, solid.ds, unit_weight, axis, layout=solid.layout, trace="total",
+                          rel_tol=solid.tol)
     limits = _core_limits(candidates, sizes, core, len(solid.ds))
     result = scale_block(solid.normals, solid.ds, centre, unit_weight=unit_weight, direction=axis,
-                         layout=solid.layout, trace="total", **limits)
+                         layout=solid.layout, trace="total", rel_tol=solid.tol, **limits)
     factor = float(result.factor[0])
     governing = int(result.governing[0])
     if not bool(result.valid[0]) or not factor < UNSCALED or governing <= 0:
@@ -360,7 +362,8 @@ class _Curved:
 
         solid = self.solid
         moved = scaled_half_spaces(solid.normals, solid.ds, centres, s, layout=solid.layout)
-        result = block(solid.normals, np.asarray(moved.ds), solid.layout)
+        # spec 005, decision 17: the parts and the tolerance of the largest wedge as it was measured
+        result = block(solid.normals, np.asarray(moved.ds), solid.layout, rel_tol=solid.tol)
         n = len(s)
         volume = np.nan_to_num(np.asarray(result.volume, dtype=float))
         traces = trace_lengths(np.nan_to_num(result.edge_length), over=self.free).total[:, :3]
@@ -837,12 +840,12 @@ class _Exact:
         where = perimeter.region_from_apex(self.section, self.cone, apex)
         if where is None:
             return -math.inf, [0.0] * len(self.candidates)
-        solid = perimeter_solid(where, self.pyramid, self.frame, self.numbers)
-        size = measures(solid, self.frame)
-        if size.code in _GONE:
+        size = measures(perimeter_solid(where, self.pyramid, self.frame, self.numbers), self.frame)
+        solid = size.solid  # spec 005, decision 17: as it was measured
+        if size.code in _GONE and not size.failed:
             return -math.inf, [0.0] * len(self.candidates)
-        if size.code != int(Code.OK):  # a block that cannot be made (a side of the cone through a vertex): no
-            return math.inf, [math.inf] * len(self.candidates)
+        if size.code != int(Code.OK) or size.failed:  # a block that cannot be made (a side of the cone through a
+            return math.inf, [math.inf] * len(self.candidates)  # vertex, a thick part that fails): no
         sizes = Sizes(np.nan_to_num(size.trace), np.nan_to_num(size.persistence), float(size.volume),
                       float(size.volume) * self.unit_weight, float(size.exposed_area),
                       perimeter.apex_height(self.section, apex), float(size.z_length))
@@ -1201,11 +1204,10 @@ def _exact(spot: _Spot, scaled: Scaled | None, placing: _Placing, region, pyrami
         if s in check.built:
             solid, size = check.built[s]
             return scaled, float(size.volume), (solid, size)
-    solid = perimeter_solid(scaled.region, pyramid, frame, joint_numbers)
-    size = measures(solid, frame)
-    if size.code != int(Code.OK):
+    size = measures(perimeter_solid(scaled.region, pyramid, frame, joint_numbers), frame)
+    if size.code != int(Code.OK) or size.failed:
         return None
-    return scaled, float(size.volume), (solid, size)
+    return scaled, float(size.volume), (size.solid, size)
 
 
 def _refine(placing: _Placing, others: list[_Spot], segments, middles) -> None:

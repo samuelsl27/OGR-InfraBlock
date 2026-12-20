@@ -192,7 +192,8 @@ def joints_import(workspace: Workspace, project_id: str, path: str | Path, kinds
     «Import joints»: the sets by their mean (with the Terzaghi weights when ``weighted``), replacing the
     joints there are (the combination goes back to 1-2-3) or after them, and leaving out a plane equal to
     another unless ``duplicates``. The joints take the first property. Spec 012, RF-4: with ``fisher``, each set takes its
-    K of Fisher as its dispersion (the table goes to Fisher with K)."""
+    K of Fisher as its dispersion (the table goes to Fisher with K, when a K is brought); decision 47: the ``notes`` say
+    what that changes in the joints there are when appending."""
 
     unknown = [k for k in kinds if k not in importing.KINDS]
     if unknown or not kinds:
@@ -202,7 +203,10 @@ def joints_import(workspace: Workspace, project_id: str, path: str | Path, kinds
     current = workspace.get(project_id).project.section("joints")
     joints, added, left_out = importing.imported_joints(current, found.planes, replace=replace, duplicates=duplicates,
                                                         fisher=found.fisher if fisher else None)
+    notes = list(found.notes)
+    if joints.statistics == "fisher" and current.statistics != "fisher":  # decision 47 (4): it went to Fisher
+        note = importing.fisher_note(current, replace)
+        notes += [note] if note is not None else []
     done = _put(workspace, project_id, STEPS["import"], joints, compute)
-    return {**done, "added": added, "left_out": left_out + found.left_out,
-            "notes": [s.as_dict() for s in found.notes]}
+    return {**done, "added": added, "left_out": left_out + found.left_out, "notes": [s.as_dict() for s in notes]}
 

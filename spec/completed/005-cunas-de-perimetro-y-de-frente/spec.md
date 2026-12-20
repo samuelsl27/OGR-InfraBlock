@@ -29,6 +29,12 @@
 > que el coeficiente del agua de la norma no tenía test en el probabilístico, el barrido de orientaciones, la
 > automatización ni las tensiones in situ, y que los resultados guardados antes de la decisión 13 abrían como al día.
 > Decisión 16, tareas T28 a T31.
+>
+> **Cambio (2) del 2026-12-20** (tras cerrarla, a petición de la propietaria): defecto de la Revisión 01 (R01-03), con
+> un punto del lado inseguro. Las colas finas de una cuña a lo largo de una arista casi paralela al eje se perdían con la
+> tolerancia del núcleo (longitud z, trazas y persistencias mucho menores; la decisión 6 (c) lo atribuyó a la
+> referencia y se equivocó), la traza de una junta paralela al eje que acaba en un vértice salía 0 y no la limitaba su
+> límite, y una cuña con una púa en su región se perdía entera con un motivo falso. Decisión 17, tareas T32 a T37.
 
 ## Dependencias
 
@@ -392,7 +398,9 @@ propietaria del 2026-12-08):
    el Tutorial 04 no forma dos cuñas de 6,5e-5 y 4,6e-6 m³ (un umbral que su ayuda no da). (c) En nueve
    cuñas del Tutorial 04 añade una lámina delgada a lo largo de una arista tangente a la sección: su
    volumen supera al exacto en menos de 5e-4 y sus longitudes z, trazas y persistencias son mucho mayores;
-   la altura de vértice coincide a 1e-15, así que el vértice es el mismo. (d)
+   la altura de vértice coincide a 1e-15, así que el vértice es el mismo. **Corregido el 2026-12-20 (decisión 17): no
+   es una lámina de la referencia; es la cola de la cuña, que este programa perdía por la tolerancia del núcleo, y la
+   referencia da bien las nueve.** (d)
    Su ángulo de vértice en algunas cuñas del Tutorial 04 no es el mínimo que define su ayuda (108,43° =
    180° − 71,57°; 37,76° en vez de 36,46°). (e) Sus resultados por lotes
    escriben 0 en la resistencia al corte de cada junta: se toma la de su visor de información (tres cifras).
@@ -545,6 +553,68 @@ propietaria del 2026-12-08):
       9,5e-7, `N16` a 2,9e-10 (y su presión necesaria de [1] a 4e-14) y los frentes de `Y23` a 5e-13; las diferencias
       que quedan son ajenas al agua (cuñas escaladas con otro método, coeficientes de los anclajes y la posición de las
       cuñas de frente con el agua por cota).
+
+## Decisión del cambio (2) del 2026-12-20 (R01-03 de la Revisión 01)
+
+17. **Las partes finas de una cuña de perímetro: colas, juntas paralelas al eje y púas (R01-03).** Toda parte convexa de
+    una cuña de perímetro tiene volumen (la pirámide sobre un triángulo de área positiva de su región, una pirámide que
+    no contiene el eje), así que una parte que el núcleo da por vacía, plana o no acotada es su tolerancia.
+    - **Las colas (RF-10, RF-11).** `geometry.block` da por plana una parte cuyo volumen no pasa de `rel_tol`·L³ (L, su
+      diámetro). Una cola sigue una arista de la pirámide casi paralela al eje: en el modelo de combinaciones del
+      programa de referencia (eje 088/00), terna 1-2-4, cuña [3], su parte mide L = 718 m y 3e-4 m³, por debajo de
+      1e-9·718³, y la longitud z salía 42,6 m donde es 358,02. Con juntas al azar le pasa al 2 % de las cuñas de
+      perímetro de las secciones pequeñas y al 11–13 % en la de 85 vértices, con longitudes z hasta un 70 % mayores; y
+      cuñas enormes (vértice a kilómetros) cuyo bloque entero salía plano daban «Menor que 1e-9 m³». **Arreglo**: si una
+      parte sale vacía, plana o no acotada, la cuña se mide otra vez con `rel_tol` 1e-13 (`solid.FINE_TOL`, el parámetro
+      público del núcleo; dos órdenes sobre el redondeo de los vértices). La decisión 6 (c) queda corregida.
+    - **Una parte que ni así se mide (RF-17).** Si una parte sigue fallando y su área en la sección no pasa de 1e-3 de
+      la de la cuña (`THIN_SHARE`), se deja fuera y las notas lo dicen (`wedge.thin_part`); si falla una mayor, la cuña
+      no se forma y su motivo es `wedge.unmeasurable` (un fallo numérico, no una cuña que no se forme). Es el caso de una
+      púa de la región: en la muestra 936 del tutorial probabilístico de importar juntas, el vértice siguiente al de
+      contacto queda 6e-6 m dentro del cono y la región va y vuelve por el tramo; su triángulo forma un ángulo por debajo
+      de la tolerancia angular del núcleo (no acotado) y, cerrado con un plano redundante, un volumen de 1e-13 m³ por
+      debajo de 1e-13·L³. Antes la cuña entera «no se formaba» (`wedge.no_room`, falso); ahora mide 0,39542 m³ con FS
+      0,78725, como la referencia, y sus longitudes, sin la púa (0,43 m de largo, 6 µm de ancho), algo menores (z 2,190
+      frente a 2,257). La púa existe solo mientras ese vértice queda dentro del cono: girando una junta 0,001° aparece o
+      desaparece, también en la referencia.
+    - **La traza de una junta paralela al eje (RF-11).** Su cara es una banda vertical sobre un lado del cono que acaba en
+      la vertical del vértice de contacto, sobre la excavación; la partición puede dejar esa arista en una diagonal
+      (ejemplo de la caverna: la hornacina de la viga carril hace que el triángulo del lado no tenga el tramo siguiente),
+      y el núcleo solo cuenta las aristas con caras libres: traza 0 donde es 4,951 m, y su límite no actuaba. **Arreglo**:
+      la traza de cada junta es la mayor entre la del núcleo y la suma de las aristas de su cara que están sobre el
+      contorno de la excavación (los dos extremos y el punto medio sobre un mismo tramo libre). Es el límite de girar la
+      junta (±0,001° y ±1e-6° a 1e-3) y su límite de traza la escala como a la junta girada (spec 010).
+    - **El motivo verdadero (RF-17).** `wedge.no_room` solo cuando la región no tiene área; «Menor que 1e-9 m³» solo por
+      el volumen; una cuña con volumen y una junta sin cara dice `wedge.unmeasurable` si se le dejó fuera una parte y
+      `wedge.joint_without_face` si no (en la caverna con la traza de J3 limitada a 2 m, la [2] decía «Menor que 1e-9 m³»
+      con 0,45 m³: su extremo caía a 8e-8 m de un vértice y la parte en aguja que llevaba la cara de J3 se perdía).
+    - **La misma medida en todos los caminos.** `measures` devuelve la cuña tal como se midió (`Measures.solid`: su
+      tolerancia, `Solid.tol`, y sus partes) y la usan la búsqueda del escalado (spec 010: `_Curved`, `_homothetic`,
+      `_Exact`), la colocación por tramos (spec 012, decisión 46), el sostenimiento (spec 009) y las vistas. **Una cuña
+      que no necesita nada de esto se mide como antes**: la suite y las referencias no cambian. Las cuñas de frente no
+      cambian (`Solid.part_areas` vacío: no tienen longitud z).
+    - **Contra el programa de referencia** (regla 1): los ocho casos de colas de la Revisión 01 (cinco del modelo de
+      combinaciones y tres del Tutorial 04) en longitud z, trazas y persistencias a 1e-3 (medido: 1e-6) y en volumen a
+      1e-6; las 51 cuñas de perímetro del Tutorial 04 a 1e-9 en volumen y 1e-6 en longitud z, sin exenciones; las cuatro
+      cuñas de la caverna con su traza de J3 a 1e-9; la muestra 936, volumen y FS.
+    - **El «salto» de la decisión 31 de la spec 010 era esto.** En el tutorial de inicio con una traza de 6 m de J1, la
+      traza del techo [8] «saltaba» de 5,99973 a 6,00121 m al crecer su factor 1e-10 y se tomaba la cuña de 9,5856 m³
+      de debajo: era una parte fina perdida. Medida, la traza no salta, esa cuña no cumplía su límite y la mayor que
+      cumple está en él, 9,5759 m³; el test que afirmaba el salto pasa a afirmar lo medido.
+    - **Desfasado.** La huella de la sección lleva `wedge_measure` (2) en todo proyecto con sección: no se puede saber qué
+      proyectos cambian sin calcularlos, y un resultado que puede ser del lado inseguro no debe parecer al día. Como
+      `end_face_search` (decisión 14), pero para todos.
+    - **Descartados:** `rel_tol` fino siempre (cambia la última cifra de toda cuña y aprieta la fusión de vértices sin
+      necesidad); 1e-15 (en el límite del redondeo); calcular aquí las colas o medir las partes finas en coordenadas
+      estiradas (duplicar el núcleo); una partición con la oreja en el vértice de contacto (no siempre existe); una regla
+      de traza solo para juntas paralelas al eje (una franja sin traza entre dos tolerancias); dejar fuera cualquier
+      parte que falle (podría quitar media cuña en silencio).
+    - **Petición a OGR-CoreBlock (blanda)**: que una parte se dé por plana por su espesor y no por L³, y que la prueba de
+      no acotado no dé por no acotada una parte que cierran sus planos
+      (`Promps/2026_12_20_infrablock_pide_coreblock_partes_finas.md`). Con las dos este programa mediría también la púa.
+    - **Fuera de este cambio**: la traza de una cuña truncada (la referencia la reduce en el Tutorial 16, [8], aunque la
+      superficie no toca la excavación y sus caras, áreas, persistencias y longitud z son iguales a 1e-9: se mide sobre
+      la excavación y no cambia al truncar).
 
 ## Dudas abiertas
 

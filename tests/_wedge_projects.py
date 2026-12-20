@@ -224,3 +224,38 @@ def orientation_combination(combination):
     return project_with(QUICK_START_SECTION, list(ORIENTATION_TUTORIAL_JOINTS), combination=tuple(combination),
                         properties=(joint_property("rough", 10.0, 35.0), joint_property("smooth", 0.0, 20.0)),
                         trend=45.0)
+
+
+def tail_project(trend: float, combination):
+    """R01-03 (spec 005, decision 17): the five joints of the tutorial of joint combinations on its section, with the axis
+    of trend ``trend`` (060: the tutorial; 088: the model of joint combinations, γ 26.5 kN/m³)."""
+
+    from _reference import TAIL_MODEL_UNIT_WEIGHT
+
+    weight = TAIL_MODEL_UNIT_WEIGHT if trend == 88.0 else 27.0
+    return project_with(COMBINATIONS_SECTION, COMBINATIONS_JOINTS, combination=tuple(combination), trend=float(trend),
+                        unit_weight=weight)
+
+
+def cavern(turn: float = 0.0):
+    """R01-03 (spec 005, decision 17): the cavern example, its third joint (60/270, parallel to the axis 000/00) turned
+    by ``turn`` degrees in dip direction."""
+
+    from _reference import CAVERN_JOINTS, CAVERN_SECTION, CAVERN_UNIT_WEIGHT
+
+    joints = [(dip, direction, "p1") for dip, direction in CAVERN_JOINTS]
+    joints[2] = (joints[2][0], joints[2][1] + turn, "p1")
+    return project_with(CAVERN_SECTION, joints, properties=(joint_property("p1", 0.0, 30.0),),
+                        unit_weight=CAVERN_UNIT_WEIGHT)
+
+
+def spike_sample(turn: tuple[int, int, float] | None = None):
+    """R01-03 (spec 005, decision 17): sample 936 of the probabilistic tutorial of importing joints; ``turn`` = (joint 0 to
+    2, 0 dip or 1 dip direction, degrees) turns one joint."""
+
+    from _reference import SPIKE_SAMPLE
+
+    joints = [list(j) for j in SPIKE_SAMPLE["joints"]]
+    if turn is not None:
+        joints[turn[0]][turn[1]] += turn[2]
+    return project_with(COMBINATIONS_SECTION, [(d, a % 360.0, "p1") for d, a in joints], end_wedges=False)

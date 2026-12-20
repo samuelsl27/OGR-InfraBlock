@@ -211,6 +211,12 @@ MESSAGES: dict[str, str] = {
     "wedge.prismatic": "The pyramid of its joints holds the direction of the axis: an infinitely long (prismatic) "
                        "wedge, which is not computed",
     "wedge.no_room": "The pyramid of its joints touches the section at a single point: no wedge forms",
+    # R01-03 (spec 005, decision 17): a wedge whose thin parts cannot be measured, and a joint without a face
+    "wedge.unmeasurable": "Its parts are too thin to be measured with the precision of the calculation: a numerical "
+                          "failure, not a wedge that does not form",
+    "wedge.joint_without_face": "Its joint J{joint} has no face on the wedge: it is not a wedge of the three joints",
+    "wedge.thin_part": "A very thin part of wedge [{number}] could not be measured and is left out: its lengths and "
+                       "traces may be a little longer",
     "wedge.no_end": "No end wedge [{number}] forms: no code has the three edges of its pyramid towards the face",
     # R01-01 (spec 005, decision 14): the search of the face of an end wedge stopped at its limit
     "wedge.end_search_stopped": "End wedge [{number}]: the search of its largest face stopped after {programmes} "
@@ -247,6 +253,9 @@ MESSAGES: dict[str, str] = {
                                   "dip, or trend and plunge of the pole): its first line is «{found}»",
     "import.set_without_mean": "The set «{name}» has no poles: it has no mean plane",
     "import.nothing": "There is nothing to import",
+    "import.fisher_stops": "The table goes to Fisher: the distributions of dip and dip direction of the joints there "
+                           "are are kept, but stop acting",
+    "import.fisher_starts": "The table goes to Fisher: the dispersions of the joints there are start acting",
     "import.too_few": "With what is imported there would be {count} joints: at least three are needed",
     "import.row": "Line {line}: {reason}",
     "import.code.orientation_not_numeric": "the orientation is not a number",

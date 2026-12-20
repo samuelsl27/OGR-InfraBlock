@@ -425,7 +425,11 @@ revisión.]
       corchete pueda pasar a la mejor dada en más de un 0,1 %, hasta 4; si una sale más de un 0,1 % menor que en la
       búsqueda, se dejan las de su tramo de la rejilla, y si no se puede formar, las de su misma medida. `_Exact` empieza
       con un paso al límite como en una homotecia. Junto a un salto de su medida (una cuña que pasa la esquina de un
-      escalón) la mayor que cumple puede quedar justo debajo del salto: se toma si es la mayor que se rehízo.
+      escalón) la mayor que cumple puede quedar justo debajo del salto: se toma si es la mayor que se rehízo. (2026-12-20,
+      decisión 17 de la spec 005, R01-03: el salto del caso de la traza de 6 m de J1 era una parte fina de la cuña que
+      la tolerancia del núcleo perdía; medida, la traza no salta, la cuña de debajo no cumplía y la mayor que cumple
+      queda en su límite, 9,5759 m³. La regla sigue para los saltos de verdad, como la cuña que toma la roca de una
+      entrante.)
     - **Validación.** El caso de 5 m de longitud z: 17,35 m³ en su límite (el programa de referencia, 17,06). Frente a
       una búsqueda densa de 241 centros rehecha como cuña dada, varios casos del tutorial de inicio y del de escalado a
       0,5 % o mejor (`test_scaling_largest.py`). En la carpeta de la revisión, 200 casos al azar por sección en cuatro
