@@ -175,10 +175,11 @@ def test_decision31_the_wedges_set_at_the_vertices_find_the_peaks_the_centres_mi
 
 
 def test_decision31_next_to_a_jump_of_its_measure_the_wedge_is_within_half_a_percent_of_the_largest():
-    # the quick-start tutorial with a trace of 6 m of J1 (its stepped floor): the largest roof wedge [8] that fits is
-    # 9.5856 m³, with a trace of 5.99973 m that jumps to 6.00121 m within a factor 1e-10 larger (its side reaches past a
-    # corner of the step); on its limit a little further along the face, 9.5759 m³. Either fits; RF-1 of R01-36 asks for
-    # the largest to 0.5 %
+    # the quick-start tutorial with a trace of 6 m of J1 (its stepped floor): R01-36 saw the trace of the roof wedge [8]
+    # jump from 5.99973 to 6.00121 m within a factor 1e-10 (its side reaching past a corner of the step) and took the
+    # 9.5856 m³ below the jump. Spec 005, decision 17 (R01-03 of the review): the jump was a thin part of the wedge lost to
+    # the tolerance of the core; measured, the trace is 6.0012 m on both sides, so that wedge did not fit, and the
+    # largest that fits is on its limit a little further along the face, 9.5759 m³
     project = quick_start()
     joints = project.section("joints")
     rough = replace(joints.properties[0], continuity=Continuity("trace_length", 6.0))
@@ -187,12 +188,13 @@ def test_decision31_next_to_a_jump_of_its_measure_the_wedge_is_within_half_a_per
     where, shape, cone, solid, frame, section, candidates, sizes, unit_weight, numbers = args
     scaled = scaling.scale_perimeter(*args)
     assert _fits(args, scaled)
-    assert _given(args, scaled.region) >= 9.5856 * (1.0 - 0.005)
-    # the jump: just below it the wedge fits, a factor 1e-9 larger it does not
+    assert _given(args, scaled.region) >= 9.5759 * (1.0 - 1e-4)
+    # no jump any more: the wedge that was taken below it does not fit, and a factor 1e-9 larger measures the same
     centre = scaling._Face(where.outline).at(np.array([0.5300925925925926]))[0]
     exact = scaling._Exact(where, shape, cone, frame, section, candidates, unit_weight, centre, numbers)
     s = 0.6401395908786524
-    assert exact.excess(s)[0] <= 0.0 < exact.excess(s * (1.0 + 1e-9))[0]
+    below, above = exact.excess(s)[0], exact.excess(s * (1.0 + 1e-9))[0]
+    assert 0.0 < below and abs(above - below) < 1e-6, (below, above)
 
 
 def test_decision31_a_wedge_the_search_measures_larger_is_kept_only_if_it_is_larger_as_given():

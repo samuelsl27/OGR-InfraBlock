@@ -542,3 +542,74 @@ AUTOMATION_TUTORIAL_RESULTS: dict[str, dict[int, tuple[float, float]]] = {
 #: three sets, as its model of the tutorial stores them after importing the file of the stereonet program of its
 #: examples (four decimals, the option «K»), in the order of the sets
 IMPORT_TUTORIAL_FISHER_K = (78.0566, 50.7021, 68.3342)
+
+#: R01-03 of the review (spec 005, decision 17): wedges with a long thin tail along an edge of their pyramid almost
+#: parallel to the axis, as its batch calculation gives them («Results.xlsx», all their figures): its model of joint
+#: combinations (the section and the five joints of its tutorial of joint combinations, axis 088/00, γ 0.0265 MN/m³) and
+#: that tutorial (axis 060/00). Key: (trend of the axis, combination, wedge); volume (m³), z-length (m) and, per joint of
+#: the combination, persistence and trace length (m)
+TAIL_WEDGES: dict[tuple[float, tuple[int, int, int], int], dict] = {
+    (88.0, (1, 2, 4), 3): {"volume": 2.970231481668624, "z_length": 358.0245630976053,
+                           "persistence": (358.9035486299541, 2.242520249288538, 358.9035486299541),
+                           "trace": (358.2329825627487, 1.840346418004716, 357.6030613312464)},
+    (88.0, (1, 2, 4), 6): {"volume": 24.93526744456221, "z_length": 104.8228977473562,
+                           "persistence": (106.230598863979, 4.914146194885299, 106.230598863979),
+                           "trace": (104.866434438074, 4.094748262858809, 103.6592457699374)},
+    (88.0, (1, 3, 4), 1): {"volume": 2.447091208456559, "z_length": 357.2564014170558,
+                           "persistence": (356.7401105843705, 2.242520249288536, 357.5042546643838),
+                           "trace": (356.743291955185, 1.864217945228114, 357.6030613312464)},
+    (88.0, (1, 4, 5), 2): {"volume": 4.011884906544333, "z_length": 361.7413421567916,
+                           "persistence": (362.5841242498167, 362.5841242498167, 6.104295323466181),
+                           "trace": (361.950954971652, 358.3513900142485, 5.478106182938876)},
+    (88.0, (1, 2, 5), 2): {"volume": 9241.557414076215, "z_length": 31.61762536427742,
+                           "persistence": (232.1513653572147, 232.1513653572151, 230.4090782925005),
+                           "trace": (30.77769252776373, 29.04470253581584, 38.20326942839312)},
+    (60.0, (1, 2, 4), 3): {"volume": 1.114408570972343, "z_length": 22.93324335381267,
+                           "persistence": (27.23619782655, 4.458404743974636, 27.23619782655),
+                           "trace": (26.21627081621178, 3.760061960641415, 27.78013101226151)},
+    (60.0, (1, 4, 5), 2): {"volume": 72.37322029746159, "z_length": 30.79645156735936,
+                           "persistence": (38.92487606256488, 38.92487606256488, 27.16803086999974),
+                           "trace": (34.86072116715965, 40.38328177764912, 21.96938960382925)},
+    (60.0, (2, 4, 5), 6): {"volume": 1.314046288659652, "z_length": 10.76308933794423,
+                           "persistence": (5.199678196383459, 12.53601601902713, 9.219915499017509),
+                           "trace": (5.216695042321544, 12.60315076538762, 7.7383582225812)},
+}
+#: the unit weight of the rock of its model of joint combinations (kN/m³)
+TAIL_MODEL_UNIT_WEIGHT = 26.5
+
+#: R01-03 (spec 005, decision 17): its cavern example — a cavern with a crane-beam recess, 17 vertices in metres as its
+#: file stores them, axis 000/00, joints 60/030, 60/150 and 60/270 (the third parallel to the axis), φ 30°, γ 2.7 t/m³
+#: (26.477955 kN/m³) — and the perimeter wedges whose third joint ends at a vertex of the section, as its batch calculation
+#: gives them (the trace of J3 is the length of its edge on the vertical of that vertex: its z-length)
+CAVERN_SECTION: tuple[tuple[float, float], ...] = (
+    (45.5314, 55.2173), (45.5652, 55.0483), (45.5652, 50.772), (48.4894, 50.772), (48.4894, 51.1777),
+    (48.5908, 51.4988), (49.0133, 51.4988), (49.0133, 54.9638), (49.0471, 55.4202), (48.8274, 55.8596),
+    (48.3879, 56.2484), (47.7964, 56.4512), (47.1372, 56.5526), (46.647, 56.485), (46.1906, 56.316),
+    (45.8019, 55.9949), (45.5652, 55.623))
+CAVERN_JOINTS = ((60.0, 30.0), (60.0, 150.0), (60.0, 270.0))
+CAVERN_UNIT_WEIGHT = 26.477955
+CAVERN_WEDGES: dict[int, dict] = {
+    1: {"volume": 3.970802448978105, "z_length": 4.950589593052181,
+        "persistence": (4.306357646516278, 4.306357646516278, 4.950589593052181),
+        "trace": (4.785274482850539, 4.785274482850539, 4.950589593052181)},
+    2: {"volume": 9.705575549586811, "z_length": 6.467999999999999,
+        "persistence": (5.83017641242527, 5.83017641242527, 6.467999999999999),
+        "trace": (5.835207039873396, 5.835207039873396, 6.467999999999999)},
+    7: {"volume": 6.370486657796649, "z_length": 5.610650283297598,
+        "persistence": (5.551547033968711, 5.551547033968711, 5.610650283297598),
+        "trace": (5.830415381045146, 5.830415381045146, 5.610650283297598)},
+    8: {"volume": 1.216402070318481, "z_length": 4.093239876349799,
+        "persistence": (3.542232858146829, 3.542232858146829, 4.093239876349799),
+        "trace": (3.857226624873599, 3.857226624873599, 4.093239876349799)},
+}
+
+#: R01-03 (spec 005, decision 17): sample 936 of its probabilistic tutorial of importing joints (the section of the
+#: tutorial of joint combinations, axis 000/00, φ 35°, γ 0.027 MN/m³): the joints of the sample (dip, dip direction) and its
+#: wedge [2] (code 001) as its table of samples gives it («Results.csv»). Its region has a spike 6 µm wide and 0.43 m long
+#: along a side of the cone, which this program leaves out (decision 17): the volume and the factor of safety are compared,
+#: the lengths are those of the wedge with the spike
+SPIKE_SAMPLE = {"joints": ((41.65093108599779, 265.0605025525587), (85.24078731980836, 326.6965759938799),
+                           (61.24611594394433, 36.60891929029438)),
+                "wedge": 2, "volume": 0.3954186639829472, "fs": 0.7872521014414541, "z_length": 2.257151226566438,
+                "persistence": (2.37644240477931, 4.126209999433791, 4.075609856880289),
+                "trace": (2.477774474568128, 4.632274394461925, 4.265215289914476)}

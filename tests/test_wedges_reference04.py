@@ -4,11 +4,11 @@
 reference program (85 vertices of a DXF, five joints, trend 60), against its batch results.
 
 Its perimeter wedges carry a support pressure of 0.047 MPa on the whole perimeter (spec 009), so of them only
-the geometry is compared: apex height to 1e-9 and volume to 1e-9, but for nine wedges to which the reference
-adds a thin sliver along an edge tangent to the section (decision 6: a little more volume, up to 5e-4, and much
-longer z-lengths, traces and persistences); its apex angle is not always the smallest either. Its end
-wedges have no support: mode and factor of safety, and a volume at least as large and within 2e-3 (its
-triangle is not the exact largest)."""
+the geometry is compared: apex height to 1e-9, volume to 1e-9 and z-length to 1e-6, all of them. Decision 17
+(R01-03 of the review) corrects decision 6 (c): the thin tails of nine wedges along an edge of their pyramid almost
+parallel to the axis are not a sliver the reference adds — this program lost them to the tolerance of the core. Its
+apex angle is not always the smallest. Its end wedges have no support: mode and factor of safety, and a volume at
+least as large and within 2e-3 (its triangle is not the exact largest)."""
 
 from __future__ import annotations
 
@@ -21,9 +21,6 @@ from ogr_infrablock.core.wedges.compute import compute_wedges
 
 #: decision 6 (b): two wedges the reference does not form (6.5e-5 and 4.6e-6 m³)
 TINY = {((2, 4, 5), 7), ((1, 2, 5), 8)}
-#: decision 6 (c): the wedges with a sliver in the reference
-SLIVER = {((1, 2, 4), 3), ((1, 2, 5), 2), ((1, 2, 5), 7), ((1, 3, 4), 1), ((1, 3, 5), 4), ((1, 4, 5), 2),
-          ((2, 4, 5), 5), ((2, 4, 5), 6), ((3, 4, 5), 2)}
 MODES = {"Stable": "stable", "Falling": "falling", "Sliding on J1": "sliding_one", "Sliding on J2": "sliding_one",
          "Sliding on J3": "sliding_one", "Sliding on J1&J2": "sliding_two", "Sliding on J1&J3": "sliding_two",
          "Sliding on J2&J3": "sliding_two"}
@@ -43,10 +40,9 @@ def test_the_ten_combinations_of_the_tutorial_of_joint_combinations():
             what = (combination, wedge.number)
             if wedge.kind == "perimeter":
                 assert math.isclose(wedge.apex_height, ref["apex_height"], rel_tol=1e-9), what
-                if what in SLIVER:
-                    assert wedge.volume <= ref["volume"] and math.isclose(wedge.volume, ref["volume"], rel_tol=5e-4), what
-                else:
-                    assert math.isclose(wedge.volume, ref["volume"], rel_tol=1e-9), what
+                assert math.isclose(wedge.volume, ref["volume"], rel_tol=1e-9), (what, wedge.volume, ref["volume"])
+                assert math.isclose(wedge.z_length, ref["z_length"], rel_tol=1e-6), (what, wedge.z_length,
+                                                                                      ref["z_length"])
                 continue
             assert ref["volume"] <= wedge.volume * (1 + 1e-12), what
             assert math.isclose(wedge.volume, ref["volume"], rel_tol=2e-3), what

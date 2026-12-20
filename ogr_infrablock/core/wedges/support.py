@@ -409,7 +409,7 @@ def wedge_loads(context: SupportContext, shape, frame) -> WedgeLoads | None:
     solid = shape.solid
     if solid is None:
         return None
-    result = block(solid.normals[None], solid.ds[None], solid.layout)
+    result = block(solid.normals[None], solid.ds[None], solid.layout, rel_tol=solid.tol)  # spec 005, decision 17
     if not result.valid[0]:
         return None
     frame = np.asarray(frame, dtype=float)

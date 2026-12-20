@@ -131,6 +131,24 @@ Cambio del 2026-12-20 (decisión 16):
 - [x] **T31** Validación del cambio — decisión 16
   - Hecho cuando: la suite entera pasa y «Validación» dice el cambio.
 
+Cambio (2) del 2026-12-20 (decisión 17, R01-03 de la Revisión 01):
+
+- [x] **T32** Los casos de la referencia (las colas, la caverna, la muestra 936) y sus tests en rojo
+  (`test_wedges_thin_parts.py`) — decisión 17
+  - Hecho cuando: fallan por lo que dice la revisión (42,6 m, traza 0, `no_room`).
+- [x] **T33** `measures` asienta la cuña (`FINE_TOL`, diagnóstico parte a parte, `THIN_SHARE`) — decisión 17, RF-10,
+  RF-11, RF-17
+  - Hecho cuando: los ocho casos de colas dan la longitud z, las trazas y las persistencias de la referencia a 1e-3.
+- [x] **T34** La traza sobre el contorno de la excavación — decisión 17, RF-11
+  - Hecho cuando: la caverna da 4,951 y 5,611 m, también con la junta girada ±0,001° y ±1e-6°.
+- [x] **T35** Los motivos, la nota y la cuña medida en `compute.py`, `scaling.py` y `support.py` — decisión 17, RF-17
+  - Hecho cuando: la muestra 936 se forma con su volumen, su FS y la nota; el límite de traza escala las cuñas de la
+    caverna como la junta girada; los mensajes en inglés y español.
+- [x] **T36** La huella (`WEDGE_MEASURE`) y el Tutorial 04 sin exenciones — decisión 17
+  - Hecho cuando: las 51 cuñas de perímetro del Tutorial 04 a 1e-9 en volumen y 1e-6 en longitud z.
+- [x] **T37** Validación del cambio — decisión 17
+  - Hecho cuando: la suite entera pasa y «Validación» dice el cambio.
+
 Todos los RF de la spec aparecen en alguna tarea salvo RF-6, que pasa a la spec 010 (decisión 1).
 Desviación del plan: el bloque de OGR-CoreBlock y sus medidas quedaron en `core/wedges/solid.py` (las
 comparten las cuñas de perímetro y de frente), anotado en el plan.
@@ -245,3 +263,17 @@ sesiones): **Passed: 1175  Failed: 4**, los cuatro de tiempos y ajenos al cambio
 con límite de 0,4; `test_wedges_timing.py`, 40 vértices: 110–120 ms con límite de 100). Son los mismos de las
 validaciones del 2026-12-18 y 2026-12-19; conviene repetirlos con la máquina libre. Los tests de la regla 9 y de la
 cabecera SPDX, en verde.
+
+Cambio (2) del 2026-12-20 (T32 a T37; spec, decisión 17), con la `v0.1.19` fijada y sin `--dev-core`:
+`test_wedges_thin_parts.py` da los ocho casos de colas del programa de referencia (longitud z, trazas y persistencias a
+1e-3, medido 1e-12; antes, errores de hasta 0,88), las trazas de J3 de la caverna a 1e-9 (antes 0) y su límite al girar la
+junta, el límite de traza de 2 m de J3 actuando en sus cuatro cuñas como con la junta girada, la muestra 936 formada con el
+volumen y el FS de la referencia y la nota de la parte dejada fuera, y los motivos nuevos en inglés y español. El test del
+Tutorial 04 sin la exención de la decisión 6 (c): las 51 cuñas de perímetro a 1e-9 en volumen y 1e-6 en longitud z.
+`test_scaling_largest.py::test_decision31_next_to_a_jump_…` afirmaba un salto de la traza que era una parte perdida: pasa
+a afirmar lo medido (la cuña de debajo no cumplía; la mayor que cumple, 9,5759 m³, en su límite). Suite entera (en
+paralelo, con ~150 procesos de Python de otras sesiones): **Passed: 1198  Failed: 4**, tres de tiempos por la carga
+(`test_scaling_timing.py` ×2 y `test_views_timing.py`, los de las validaciones anteriores; medidos antes y después en el
+mismo proceso, sin diferencia sistemática) y `test_mcp_server.py::<process>`, que se quedó girando más de 25 min y se paró
+a mano: la anomalía ya avisada el 2026-12-18; sus cinco tests pasan solos y pasaron en la corrida anterior. Los tests de la
+regla 9 y de la cabecera SPDX, en verde. Detalle en `R01-03_tasks.md` de la revisión.
