@@ -37,6 +37,11 @@ Rules that change the number:
   only with its type (none, constant, elevation, distance...); the field stress only with use=true.
 - The required support pressure is the uniform pressure normal to the boundary that brings the wedge
   to the design factor of safety (settings_set design_fs).
+- Bolts (support_add) point from their head into the rock: local trend clockwise seen from +Y from the
+  axis direction (0, towards the far end) to +X (90); local plunge positive towards -Y (down in a
+  tunnel); out_of_plane_angle positive towards +Z (the near end); at the far end the near direction is
+  mirrored in Z. A datum given from the rock to the opening: trend + 180 and the plunge negated
+  (perimeter and near end; the guide gives the far end).
 - Edits do not compute by themselves unless compute=true (or the window's Autocompute); results read
   with wedges_get are computed when out of date. compute(everything=true) computes all.
 - compute, orientation_compute, combinations_compute, batch_run and automation_run may answer a job:
@@ -81,6 +86,16 @@ stable factor of safety is "inf"; a value that does not exist is null.
   (`stress_*`), support (`support_*`), scaling and filters (`scaling_*`, `filter_*`), views (`display_set`,
   `annotation_*`), probabilistic analysis (`probabilistic_*`, `settings_set analyses={'probabilistic': true}`),
   orientation of the tunnel (`orientation_*`), report and exports (`report_*`, `*_export`).
+* Support (`support_add`, `support_edit`): the section has x to the right, y up and z along the axis towards whoever
+  looks at it (the near end); the axis itself, towards the far end, is -z. A bolt goes from its head on the boundary
+  (or a face) into the rock. `orientation.kind` normal (into the rock), angle_x (`angle` anticlockwise from +x),
+  drilling_point (radial from `point`) or trend_plunge (local `trend` clockwise seen from +y, from the axis direction,
+  0, to +x, 90; in a horizontal tunnel the trend of the axis plus it is the trend of the bolt; local `plunge`
+  positive towards -y). `out_of_plane_angle` tilts the first three out of the section towards +z when positive. An
+  end bolt with trend and plunge at the far end takes the mirror image in z of the near one (180 and 0 is normal to
+  both faces). Data from a program that gives the line from the rock to the opening: trend + 180 and the plunge
+  negated at the perimeter and the near end, 180 - trend and the same plunge at the far end; an out-of-plane angle
+  of the opposite convention, negated.
 
 ## Results
 * `wedges_get` (all) and `wedge_get` (one, by its number 1 to 10): factor of safety, weight, volume, required

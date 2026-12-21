@@ -22,6 +22,13 @@
 > cortan las superficies se dibuja recortada, como en 3D (decisión 38); y el dato emergente de un bulón da su longitud en
 > la cuña, su anclaje, su fuerza y su eficiencia (decisión 39). Tareas T16 a T21. Lo de las vistas 3D es de la spec 011
 > (decisiones 59 a 62).
+>
+> **Cambio (3) del 2026-12-21** (tras cerrarla, a petición de la propietaria): compatibilidad y documentación de la
+> Revisión 01 (R01-19). El convenio de los ángulos de un bulón no cambia (decisiones 6 y 7), y otro programa da trend y
+> plunge al revés y el ángulo fuera del plano con el otro signo (decisión 40): los cuatro diálogos de bulón dibujan hacia
+> dónde apunta con lo tecleado (RF-34, decisión 41) y el dato emergente de cada ángulo dice su sentido positivo (RF-35,
+> decisión 42); la guía del servidor MCP lo dice a los agentes. Sin cambio de cálculo, formato, huella ni API. Tareas
+> T22 a T26.
 
 ## Dependencias
 
@@ -249,6 +256,10 @@ OGR-CoreBlock (spec 008), y sus editores, de su spec 016.
   de la versión 8 abre sin sostenimiento y con la casilla de RF-29 marcada.
 - **RF-33** (ubicuo, nuevo): EL SISTEMA dará todo el sostenimiento por la API: leerlo, poner las
   propiedades, añadir, editar y borrar cada elemento, y los bulones que actúan con sus datos.
+- **RF-34** (ubicuo, nuevo; cambio (3) del 2026-12-21): EL SISTEMA dibujará en los diálogos de malla y de bulón suelto,
+  de perímetro y de frente, hacia dónde apuntan sus bulones con los valores tecleados (decisión 41).
+- **RF-35** (ubicuo, nuevo; cambio (3) del 2026-12-21): EL SISTEMA dirá en el dato emergente de cada ángulo de un bulón
+  (trend y plunge locales, ángulo con X, ángulo fuera del plano) cuál es su sentido positivo (decisión 42).
 
 ## Requisitos no funcionales
 
@@ -373,7 +384,8 @@ su revisión.]
    plunge local. En el frente lejano la componente Z se refleja, para que una malla de los dos frentes entre en la
    roca de los dos. *Anomalía de la referencia (regla 6)*: los bulones sueltos del fichero del Tutorial 06 (eje
    vertical) guardan trend y plunge locales que no encajan con ninguna convención simple (dos bulones
-   perpendiculares al eje dan plunge 0 y ~90); no se puede contrastar más.
+   perpendiculares al eje dan plunge 0 y ~90); no se puede contrastar más. *Cambio (3) del 2026-12-21: explicada en
+   parte en la decisión 40 (guarda la recta de la roca a la boca).*
 7. **Ángulo fuera del plano y ángulo con X** (RF-6): b̂ = cos β · b̂ₓᵧ + sin β · Z (la ayuda: «medido en el plano que
    contiene el bulón y el eje z, desde el bulón en el plano x-y»; el signo hacia +Z, hacia quien mira la sección, se
    elige aquí). El ángulo con X se mide en sentido antihorario desde +X; si apunta a la excavación, el bulón no
@@ -551,6 +563,56 @@ RF-27 (decisión 36) y amplía RF-28 (decisiones 34 y 35). La parte de las vista
     cuñas, decisión 12): «Roof [8]: wedge length 0.083 m, anchorage 4.917 m, 0.08754 MN, efficiency 0.8754, Tensile»,
     hasta cuatro y «… and N more»; si no actúa en ninguna, «It acts on no wedge». Es el bulón de la imagen del tutorial
     de sostenimiento (0,08 m, 4,92 m, 0,088 MN y 0,8754 en ella, con dos decimales).
+
+## Decisiones del cambio (3) del 2026-12-21 (Revisión 01, R01-19)
+
+Compatibilidad y documentación. La propietaria pidió el 2026-12-21 reevaluarlo contra el código, la bibliografía y la
+documentación y llevarlo hasta el final (la spec de la revisión, fuera del repositorio, con su plan y sus tareas).
+Dependencias comprobadas (regla 10): 009 y 015 en `spec/completed/` y «Hecho»; de OGR-CoreBlock, nada nuevo (la
+`v0.1.19` fijada). Sin cambio de cálculo, de formato, de huella ni de API. Tareas T22 a T26.
+
+40. **El sentido de los ángulos de un bulón se conserva y se dice** (RF-6, RF-13, RF-15). Este programa da el bulón de su
+    boca hacia la roca (decisiones 6 y 7). El programa de referencia da una sola recta, de la roca al hueco, y el ángulo
+    fuera del plano positivo hacia el sentido del eje (−Z aquí). Evidencia, contra sus resultados (las variantes de la
+    Revisión 01 sobre el tutorial de sostenimiento de perímetro): sus FS se obtienen aquí con trend + 180 y el plunge con
+    el signo cambiado en el perímetro y en el frente cercano (tres variantes de trend y plunge, a 3,3e-13), con 180 − trend
+    y el mismo plunge en el frente lejano (aquí se refleja en Z; a 3,3e-4, como el cercano), y con el ángulo fuera del
+    plano cambiado de signo (tres variantes, a 1,7e-11; sin cambiarlo, hasta 0,31 de diferencia). En el perímetro el
+    signo de Z del trend no lo distingue ningún FS (los bulones de esas variantes no actúan o no tienen Z); en los
+    frentes, sí, y la ayuda define igual los dos. Su tutorial de túneles que se cruzan (un pozo) guarda, junto a cada
+    bulón suelto, su boca, su punto en la roca y un trend y un plunge: en los cuatro no verticales en la sección son los
+    de la recta de la roca a la boca, lo que explica en parte la anomalía de la decisión 6; los dos que bajan en −Y no
+    encajan (una dirección en la que el trend no existe, en datos que el cálculo no usa). **Se conserva el convenio de
+    este programa**: el de trend y plunge es el uso geológico; el del ángulo fuera del plano, el que ya escriben los
+    ficheros, la API y las hojas de automatización. Descartado: adoptar el de la referencia (contrario a ese uso; para
+    el ángulo, que haría coincidir su sentido positivo con el de trend 0, haría falta un formato nuevo que cambie de
+    signo todo ángulo guardado, y una hoja de automatización ya escrita daría otro bulón sin avisar; queda para la
+    propietaria). Los tests de la convención contra la referencia: `tests/test_bolt_orientation_sense.py`.
+41. **El dibujo de los diálogos de bulón** (RF-34). Los diálogos de malla y de bulón suelto, de perímetro y de frente,
+    tienen a la derecha del formulario un dibujo que cambia al teclear (cada caja y cada desplegable):
+    - «En la sección», mirando a lo largo del eje hacia el frente lejano (X a la derecha, Y arriba, Z hacia quien
+      mira): el contorno y cada bulón desde su boca con su longitud; uno paralelo al eje, ⊙ si sale hacia quien mira y ⊗
+      si se aleja.
+    - En el perímetro, «En el plano del bulón y del eje»: el contorno como una línea con la roca a un lado, el eje
+      dibujado y nombrado, los frentes cercano y lejano a sus lados y el bulón de referencia (el primero de la malla) con
+      su inclinación fuera de la sección; en los frentes, «De lado»: las dos caras y el bulón de referencia de cada
+      frente entrando en su roca. En un pozo el eje va vertical, el techo arriba y la solera abajo.
+    - Al añadir, los puntos se picarán después: la malla se dibuja en todo el contorno desde su punto más alto, el
+      bulón suelto en ese punto, el punto de perforación y el de la retícula de frente en el centro de la sección, y lo
+      dice una línea bajo el dibujo. Al editar, con sus puntos tecleados.
+    - Con un valor que no vale, el dibujo se queda con lo último válido, atenuado.
+    La geometría es la del cálculo, sin Qt (`core/support/preview.py`, con `pattern_positions`, `spot_position`,
+    `end_grid` y `end_direction`); una malla de más de 240 bulones dibuja uno de cada k (la misma malla). Descartado: una
+    imagen fija con los ejes (no dice hacia dónde va este bulón); dibujarlo bajo el formulario (la malla al editar no
+    cabría en 768 px de alto).
+42. **El dato emergente de cada ángulo** (RF-35). El trend y el plunge locales, el ángulo con X y el ángulo fuera del
+    plano dicen, en la caja y en su etiqueta, su sentido positivo en los ejes de la sección y entre paréntesis en un
+    túnel y en un pozo; el trend, que en un túnel horizontal el del eje más el local es el del bulón; el trend y el
+    ángulo fuera del plano de perímetro, cómo pasar un dato del convenio contrario (trend + 180° y el plunge con el signo
+    cambiado; el ángulo con el signo cambiado), y el trend de frente, que el lejano es el reflejo del cercano. Con un
+    valor que no vale, el motivo primero y la explicación debajo (la caja de OGR-CoreBlock escribe allí su motivo). La
+    guía del servidor MCP (`INSTRUCTIONS` y `GUIDE`) lo dice a los agentes, con la regla del frente lejano; las
+    descripciones de las herramientas no cambian (el contrato de la spec 015). Descartado: una nota fija en el diálogo.
 
 ## Dudas abiertas
 
