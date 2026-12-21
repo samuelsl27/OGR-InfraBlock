@@ -39,6 +39,7 @@ from ogr_infrablock.gui.wedge_fields import (
     DEFAULT_FIELDS,
     FIELDS,
     angle_limited_text,
+    position_text,
     rows_of,
     stress_text,
     support_text,
@@ -94,22 +95,24 @@ class WedgeInfoWindow(QDialog):
         rows = rows_of(self.window_.wedge_fields(), numbers)
         # spec 006, RF-21: a row with what truncates each wedge, outside the filter, when any is truncated; spec
         # 007, RF-18 (B11): a row with the wedges whose factor of safety the water raises, when there is any
-        cut = any(truncated_text(wedge) for wedge in wedges)
-        raised = any(wedge.get("water_raises_fs") for wedge in wedges)
-        # spec 008, RF-17, RF-18 (B11): a row with the factors of safety with and without the field stress
-        stressed = any(stress_text(wedge, data) for wedge in wedges)
-        # spec 009, RF-26 (B11): a row with the factors of safety with and without the support
-        supported = any(support_text(wedge) for wedge in wedges)
-        # spec 005, change of 2026-12-17 (decision 12, B11): a row with the joints whose angle of Barton-Bandis was
-        # limited, when it was on any
-        limited = any(angle_limited_text(wedge) for wedge in wedges)
-        extra = ([tr("Truncated By")] if cut else []) + ([tr("Water and FS")] if raised else []) + \
-            ([tr("Field Stress")] if stressed else []) + ([tr("Support")] if supported else []) + \
-            ([tr("Barton-Bandis Angle")] if limited else [])
+        # spec 006, RF-21: a row with what truncates each wedge, outside the filter, when any is truncated; spec
+        # 007, RF-18 (B11): a row with the wedges whose factor of safety the water raises, when there is any; spec 008,
+        # RF-17, RF-18 (B11): the factors of safety with and without the field stress; spec 009, RF-26 (B11): with and
+        # without the support; spec 005, change of 2026-12-17 (decision 12, B11): the joints whose angle of
+        # Barton-Bandis was limited; spec 005, decision 20 (R01-06, RF-2, RF-3): where else it is as large. Each only
+        # when some wedge has it
+        water = tr("The water raises its factor of safety")
+        extras = [(tr("Truncated By"), lambda w: truncated_text(w)),
+                  (tr("Water and FS"), lambda w: water if w.get("water_raises_fs") else ""),
+                  (tr("Field Stress"), lambda w: stress_text(w, data, cell=True)),
+                  (tr("Support"), lambda w: support_text(w, cell=True)),
+                  (tr("Barton-Bandis Angle"), lambda w: angle_limited_text(w, cell=True)),
+                  (tr("Position"), lambda w: position_text(w, units, cell=True))]
+        extras = [(label, text) for label, text in extras if any(text(wedge) for wedge in wedges)]
         self.table.clear()
         self.table.setColumnCount(len(wedges))
-        self.table.setRowCount(len(rows) + len(extra))
-        self.table.setVerticalHeaderLabels([label for label, _, _ in rows] + extra)
+        self.table.setRowCount(len(rows) + len(extras))
+        self.table.setVerticalHeaderLabels([label for label, _, _ in rows] + [label for label, _ in extras])
         for column, wedge in enumerate(wedges):
             header = QTableWidgetItem(swatch(wedge_colour(wedge["number"])), wedge_title(wedge))
             if not wedge["valid"]:
@@ -117,20 +120,8 @@ class WedgeInfoWindow(QDialog):
             self.table.setHorizontalHeaderItem(column, header)
             for row, (_, item, joint) in enumerate(rows):
                 self.table.setItem(row, column, QTableWidgetItem(value_text(wedge, item, units, joint)))
-            if cut:
-                self.table.setItem(len(rows), column, QTableWidgetItem(truncated_text(wedge) or "—"))
-            if raised:
-                text = tr("The water raises its factor of safety") if wedge.get("water_raises_fs") else "—"
-                self.table.setItem(len(rows) + (1 if cut else 0), column, QTableWidgetItem(text))
-            if stressed:
-                self.table.setItem(len(rows) + (1 if cut else 0) + (1 if raised else 0), column,
-                                   QTableWidgetItem(stress_text(wedge, data, cell=True) or "—"))
-            if supported:
-                self.table.setItem(len(rows) + len(extra) - 1 - (1 if limited else 0), column,
-                                   QTableWidgetItem(support_text(wedge, cell=True) or "—"))
-            if limited:
-                self.table.setItem(len(rows) + len(extra) - 1, column,
-                                   QTableWidgetItem(angle_limited_text(wedge, cell=True) or "—"))
+            for row, (_, text) in enumerate(extras):
+                self.table.setItem(len(rows) + row, column, QTableWidgetItem(text(wedge) or "—"))
         if data is None:
             self.state.setText(tr("The wedges are not computed: use Compute (F9) or Auto Compute"))
         elif not current:

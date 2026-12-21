@@ -220,6 +220,49 @@ def angle_limited_text(wedge: dict, tr: Words = _same, cell: bool = False) -> st
         angle=f"{BARTON_BANDIS_MAX_ANGLE:g}", joints=", ".join(f"J{number}" for number in joints))
 
 
+#: R01-06 (spec 005, decision 20; spec 010, decision 32): where else a wedge is as large (English texts of the interface;
+#: {length} with its unit, {start} and {end} the centre of its face at the limits, «(x, y)»)
+POSITION_TEXTS = {
+    "line": "Position not unique: as large anywhere along {length}, its centre from {start} to {end}; given in the "
+            "middle",
+    "face": "Position not unique: the same volume, with another shape, along about {length} of its face, its centre "
+            "from {start} to {end}; given nearest the middle of the face",
+    "area": "Position not unique: as large anywhere in the face of the largest wedge, up to {length} from here; given "
+            "at its centre",
+    "bolts": "Its factor of safety depends on where it is: a spot bolt reaches it in that range",
+    "cell_line": "Not unique: along {length}",
+    "cell_face": "Not unique: along about {length} of its face",
+    "cell_area": "Not unique: up to {length} away",
+    "cell_bolts": "{text}; its FS depends on it (spot bolt)",
+}
+
+
+def position_text(wedge: dict, units: str, tr: Words = _same, cell: bool = False) -> str:
+    """R01-06, RF-2 (spec 005, decision 20, B11): that the place of ``wedge`` is not unique and between which limits it
+    may be, in ``units``; with ``cell``, short, and with RF-3 (a spot bolt reaches it in that range) in it. "" when its
+    place is unique (and in a result written before the change, which has no such datum)."""
+
+    room = wedge.get("position_range")
+    if not room or not wedge.get("valid"):
+        return ""
+    length = unit_systems.write(float(room["length"]), "length", units)
+    if cell:
+        text = tr(POSITION_TEXTS["cell_" + room["kind"]]).format(length=length)
+        return tr(POSITION_TEXTS["cell_bolts"]).format(text=text) if wedge.get("position_bolts") else text
+    points = [f"({unit_systems.number(float(x), 'length', units)}, {unit_systems.number(float(y), 'length', units)})"
+              for x, y in room["points"]]
+    return tr(POSITION_TEXTS[room["kind"]]).format(length=length, start=points[0], end=points[-1])
+
+
+def position_bolts_text(wedge: dict, tr: Words = _same) -> str:
+    """R01-06, RF-3 (B11): that the factor of safety of ``wedge`` depends on where it is, a spot bolt reaching it
+    somewhere in its range; "" otherwise."""
+
+    if not wedge.get("position_bolts") or not wedge.get("position_range") or not wedge.get("valid"):
+        return ""
+    return tr(POSITION_TEXTS["bolts"])
+
+
 def rows_of(fields: tuple[Field, ...], numbers=(1, 2, 3), tr: Words = _same) -> list[tuple[str, Field, int | None]]:
     """The rows of the table of the wedges: a field, or a field and each joint of the combination, whose
     ``numbers`` are given («Joint Area — J1»)."""

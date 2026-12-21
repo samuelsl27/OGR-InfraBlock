@@ -149,6 +149,25 @@ ES: dict[str, str] = {
     "Barton-Bandis angle limited to {angle}° on {joints}": "Ángulo de Barton-Bandis limitado a {angle}° en {joints}",
     "Limited to {angle}° on {joints}": "Limitado a {angle}° en {joints}",
     "Barton-Bandis Angle": "Ángulo de Barton-Bandis",
+    # change of 2026-12-21 (decision 20, R01-06): where else a wedge is as large
+    "Position not unique: as large anywhere along {length}, its centre from {start} to {end}; given in the middle":
+        "Posición no única: igual de grande en cualquier punto de {length}, con el centro de su cara de {start} a "
+        "{end}; se da en el medio",
+    "Position not unique: the same volume, with another shape, along about {length} of its face, its centre from "
+    "{start} to {end}; given nearest the middle of the face":
+        "Posición no única: el mismo volumen, con otra forma, a lo largo de unos {length} de su cara, con el centro de "
+        "{start} a {end}; se da lo más cerca del medio de la cara",
+    "Position not unique: as large anywhere in the face of the largest wedge, up to {length} from here; given at its "
+    "centre":
+        "Posición no única: igual de grande en cualquier sitio de la cara de la cuña mayor, hasta a {length} de aquí; "
+        "se da en su centro",
+    "Its factor of safety depends on where it is: a spot bolt reaches it in that range":
+        "Su FS depende de dónde esté: un bulón suelto la alcanza en ese recorrido",
+    "Not unique: along {length}": "No única: a lo largo de {length}",
+    "Not unique: along about {length} of its face": "No única: a lo largo de unos {length} de su cara",
+    "Not unique: up to {length} away": "No única: hasta a {length}",
+    "{text}; its FS depends on it (spot bolt)": "{text}; su FS depende de ella (bulón suelto)",
+    "Position": "Posición",
     # change of 2026-12-20 (decision 18): the panel as a table, and the codes without a wedge folded
     "Its name and its number, in its colour": "Su nombre y su número, en su color",
     "z-Length": "Longitud z",

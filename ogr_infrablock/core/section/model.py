@@ -37,6 +37,10 @@ END_FACE_SEARCH = 2
 #: tolerance, the trace of a joint on the contour), in the fingerprint of every section: results kept before it no longer
 #: belong to the model (spec 001, RF-12); which projects it changes cannot be known without computing them
 WEDGE_MEASURE = 2
+#: R01-06 (spec 005, decision 20; spec 010, decision 32): the revision of where a wedge is when it fits as large in several
+#: places (the middle of its range), in the fingerprint of every section: results kept before it no longer belong to the
+#: model (spec 001, RF-12); which projects it changes cannot be known without computing them
+WEDGE_POSITION = 1
 
 
 @dataclass(frozen=True)
@@ -217,6 +221,7 @@ class SectionPart:
         data = self.write(value)
         if value is not None:
             data["wedge_measure"] = WEDGE_MEASURE  # R01-03 (spec 005, decision 17)
+            data["wedge_position"] = WEDGE_POSITION  # R01-06 (spec 005, decision 20)
         if value is not None and not geometry.is_convex(value.vertices):
             # R01-01 of the first review (spec 005, decision 14): the face of an end wedge in a section that is not
             # convex is searched again; results kept before it no longer belong to the model (spec 001, RF-12). A

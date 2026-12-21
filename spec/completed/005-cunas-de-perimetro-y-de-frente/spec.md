@@ -46,6 +46,13 @@
 > de menos de 1e-4 m³ (astillas que las juntas cortan del contorno, de 0,3 mm de alto) eran válidas y pasaban a ser «la
 > más crítica»; la referencia no las da. Una cuña de menos volumen que la despreciable del modelo (1e-4 m³ por defecto,
 > dato de la spec 003, decisión 20) no es válida y lo dice (RF-17; decisión 19; tareas T41 a T43).
+>
+> **Cambio (2) del 2026-12-21** (tras cerrarla, a petición de la propietaria): mejora de la Revisión 01 (R01-06). Cuando
+> la cara de una cuña de frente cabe igual de grande en varios sitios (desliza entre dos hastiales), el programa lineal
+> daba un extremo, y con un bulón suelto, agua por cota o presión de frente su FS dependía de ese azar. La cara se pone
+> en el medio de su recorrido, y la cuña dice que su posición no es única, entre qué límites y si un bulón suelto la
+> alcanza en él (RF-8; decisión 20; tareas T44 a T48). Lo mismo para las escaladas, decisión 32 de la 010; la fila del
+> informe, decisión 41 de la 014.
 
 ## Dependencias
 
@@ -694,6 +701,41 @@ propietaria del 2026-12-08):
     - **Descartados**: subir `MIN_VOLUME` a 1e-4 (no se podría bajar en un modelo de laboratorio); un umbral relativo
       al tamaño de la sección (en una caverna quitaría cuñas que la referencia conserva); dentro del tamaño mínimo
       (desmarcado por defecto: no actuaría).
+
+## Decisión del cambio (2) del 2026-12-21 (R01-06 de la Revisión 01)
+
+20. **La posición de la cuña cuando cabe igual de grande en varios sitios (RF-8).** El mayor triángulo de la cara de
+    frente tiene una altura de vértice h única, pero los vértices con esa h pueden formar un segmento: un triángulo que
+    ocupa el ancho entre dos hastiales paralelos sube y baja por ellos. El programa lineal de `search_face` da un extremo
+    de ese segmento, el que cae; con un bulón suelto, el agua por cota o la presión de frente, el FS depende de él.
+    - **Evidencia** (regla 1). Tutorial de truncamiento de la referencia (el de inicio con sus bulones): la cara de la
+      [9] puede bajar 4,770 m y la de la [10] subir 2,345 m. Aquí la [10] quedaba abajo, donde su bulón suelto entra
+      corto: FS 0,7231 frente a 0,7367 de la referencia; en el medio, **0,7367** (y 0,8591 con sus planos de truncamiento,
+      como la referencia, donde daba 0,8291; la [9], 0,8017 en las dos). En las tres variantes de la revisión con agua por
+      cota, la presión necesaria de los frentes pasa de −12,8…+9,5 % a +1,6…+5,2 % de la referencia: ella los pone hacia el
+      0,60–0,65 de su recorrido, una regla que no se puede reproducir (su triángulo es hasta 1e-3 menor, decisión 6).
+    - **Lo que hace** (`core/wedges/position.py`): tras la búsqueda, que no cambia, los contactos del triángulo con la
+      sección (sus vértices en lados, vértices de la sección en sus lados, a 1e-6 del tamaño de la sección) y las
+      direcciones en que desliza sin perder ninguno; el alcance, exacto contra el contorno convexo y, con entrantes,
+      comprobado con la prueba de la búsqueda hasta el primer choque. Si el recorrido pasa de 1e-6 del tamaño de la
+      sección, la cara va **al medio** (RF-1 de R01-06). Una cuña de frente escalada se escala sobre el baricentro de esa
+      cara (decisión 4 de la 010).
+    - **Lo que dice** (RF-2 y RF-3 de R01-06). Cada cuña guarda su recorrido (`position_range`: «line», el segmento del
+      baricentro de su cara y su longitud; «area» para la escalada, decisión 32 de la 010) y si un bulón suelto de su
+      frente (o de perímetro, en una de perímetro) la cruza en algún punto de él (`position_bolts`: un programa lineal
+      en el punto del bulón y el del recorrido, exacto para una cuña convexa trasladada). El panel lo dice siempre a la
+      vista («Position not unique: as large anywhere along 4.77 m, its centre from (272.01, 308.83) to (272.01, 313.60);
+      given in the middle» / «Posición no única: …»; y «Its factor of safety depends on where it is: a spot bolt reaches
+      it in that range» / «Su FS depende de dónde esté: …»), «Wedge Information» y el informe en una fila
+      «Position»/«Posición» solo cuando alguna cuña la tiene, y la API en los datos de cada cuña. Las mallas no avisan: se
+      repiten, y el desfase a lo largo del túnel es de la 012.
+    - **Desfasado**: la huella de toda sección lleva `wedge_position` (1), como `wedge_measure`; los resultados guardados
+      antes salen desfasados (spec 001, RF-12), también los del probabilístico y la orientación. El formato no cambia.
+    - **Todo camino** pasa por `compute_wedges`: determinista, probabilístico, barrido, analizador y automatización.
+    - **Descartado**: tomar el punto de la referencia (no se puede reproducir y no es mejor); el peor FS del recorrido
+      (un equilibrio por posición en cada cuña y en cada muestra; arrastrar la cuña por su recorrido para verlo sería una
+      función nueva, que R01-06 deja a la propietaria); cambiar `search_face` (sus tests dicen lo que da el programa
+      lineal, exacto).
 
 ## Dudas abiertas
 

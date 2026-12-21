@@ -633,6 +633,11 @@ def _wedges(c: _Context, fields_keys: Sequence[str]) -> tuple:
         limited = [written.angle_limited_text(w, tr, cell=True) for w in wedges]
         if any(limited):
             rows.append((tr("Barton-Bandis Angle"),) + tuple(t or "—" for t in limited))
+        # decision 41 (R01-06; spec 005, decision 20): where else each wedge is as large and whether its factor of safety
+        # depends on it, a row of its own only when some wedge has it, as in «Wedge Information»
+        placed = [written.position_text(w, c.units, tr, cell=True) for w in wedges]
+        if any(placed):
+            rows.append((tr("Position"),) + tuple(t or "—" for t in placed))
         blocks.append(Grid(header, tuple(rows), colours=colours, strong=strong))
         if strong:
             blocks.append(Note(tr("In bold, the wedges of the least factor of safety and of the largest required "

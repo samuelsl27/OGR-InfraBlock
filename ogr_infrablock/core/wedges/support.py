@@ -203,6 +203,25 @@ def _end_bolts(context: SupportContext, end: str):
     return out
 
 
+def spot_rows(context: SupportContext, end: str | None = None):
+    """Spec 005, decision 20 (R01-06, RF-3): the spot bolts of the perimeter (``end`` None) or of ``end``, as the rows of
+    :func:`_bolt_rows` and :func:`_end_bolts` give them: (head, direction, length, property, source) local. Only those
+    of a surface whose support is installed."""
+
+    value = context.value
+    if end is None:
+        if not value.perimeter_installed():
+            return []
+        out = []
+        for item, bolt in enumerate(value.spot_bolts):
+            p = layout.spot_position(context.contour, bolt)
+            out.append(((p.xy[0], p.xy[1], bolt.offset), p.direction, bolt.length, bolt.property, ("spot", item, 0, 0)))
+        return out
+    if not value.end_installed():
+        return []
+    return [row for row in _end_bolts(context, end) if row[4][0] == "end_spot"]
+
+
 def _crossing_layout(solid) -> tuple[BlockLayout, np.ndarray, np.ndarray]:
     """The layout of ``solid`` for the bolts: a cut by a truncation surface or plane is a face a bolt leaves by
     (decision 13), as a joint; and which half-spaces are such cuts."""

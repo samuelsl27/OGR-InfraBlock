@@ -50,7 +50,9 @@ def test_the_filter_is_shared_by_the_panel_and_the_table():
         dialog.accept()
         qapp().processEvents()
         info = window.wedge_info_window
-        assert [info.table.verticalHeaderItem(r).text() for r in range(info.table.rowCount())] == ["Wedge Volume"]
+        # and «Position», outside the filter (spec 005, decision 20, R01-06: the end wedges of the tutorial slide)
+        assert [info.table.verticalHeaderItem(r).text() for r in range(info.table.rowCount())] == ["Wedge Volume",
+                                                                                                  "Position"]
         # spec 005, decision 18: the panel has a column «Volume» and none of the factor of safety
         assert window.wedges_panel.headers()[1:] == ["Volume\n(m³)"]
         assert "Volume" in window.wedges_panel.row_text(0) and "FS" not in window.wedges_panel.headers()
