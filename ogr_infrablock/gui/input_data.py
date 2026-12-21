@@ -29,6 +29,7 @@ from PySide6.QtWidgets import (
 
 from ogr_coreblock.ui.editors import JointPropertiesEditor, Units, ValueBox
 from ogr_coreblock.units import Quantity
+from ogr_ui.dialog_size import hold_buttons
 from ogr_ui.i18n import tr
 from ogr_ui.themes import theme_color
 
@@ -38,7 +39,6 @@ from ogr_infrablock.gui.joint_values import properties_of, property_data
 from ogr_infrablock.gui.joints_tab import JointsTab
 from ogr_infrablock.gui.continuity_page import ContinuityPage
 from ogr_infrablock.gui.water_page import WaterPage
-from ogr_infrablock.gui.steady_dialogs import hold_buttons
 
 #: the tabs by key, in their order (spec 004, RF-33: «Joint Orientations...» and «Joint Properties...» open theirs)
 TABS = ("general", "joints", "properties")

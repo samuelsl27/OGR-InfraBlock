@@ -46,13 +46,13 @@ from ogr_coreblock.ui.editors import ValueBox
 from ogr_coreblock.ui.editors import Shotcrete
 from ogr_coreblock.ui.editors.fields import ColourButton
 from ogr_coreblock.units import Quantity
+from ogr_ui.dialog_size import hold_buttons
 from ogr_ui.i18n import tr
 
 from ogr_infrablock.core.messages import ProjectError
 from ogr_infrablock.core.support.model import BoltProperty, ShotcreteProperty, read_item
 from ogr_infrablock.core.support.preview import end_preview, perimeter_preview
 from ogr_infrablock.gui.section_dialogs import FormDialog
-from ogr_infrablock.gui.steady_dialogs import hold_buttons, hold_editor
 
 #: the orientations of a bolt by their key (RF-6, RF-13, RF-15), English texts of the interface
 ORIENTATION_TEXTS = {"normal": "Normal to the boundary", "trend_plunge": "Local trend and plunge",
@@ -652,7 +652,8 @@ def bolt_properties_dialog(parent, support, units: Units) -> BoltPropertiesDialo
     # hidden here, and spoke of a method B that cannot be chosen
     dialog = BoltPropertiesDialog([to_editor(p) for p in support.bolt_properties], parent, units=units,
                                   used=support.used_bolts(), application=False)
-    hold_editor(dialog)  # spec 001, decision 53 (R01-27, RF-3): «Grouted dowel» widened it 23 px
+    # spec 001, decisions 53 and 60: the core's ``EditorDialog`` keeps its size and its buttons itself (its spec 016,
+    # RF-38, v0.1.22); «Grouted dowel» widened it 23 px
     return dialog
 
 

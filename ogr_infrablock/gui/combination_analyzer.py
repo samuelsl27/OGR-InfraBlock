@@ -35,6 +35,7 @@ from PySide6.QtWidgets import (
 from ogr_coreblock.ui.stereonet import StereonetData, StereonetWidget, StereoPlane
 from ogr_ui.background import TaskCancelled, run_task
 from ogr_ui.columns import fit_columns
+from ogr_ui.dialog_size import hold_buttons
 from ogr_ui.i18n import tr
 from ogr_ui.themes import theme_color
 
@@ -51,7 +52,6 @@ from ogr_infrablock.gui.joint_values import joint_colour
 from ogr_infrablock.gui.said import text_of
 from ogr_infrablock.gui.wedge_colours import wedge_colour
 from ogr_infrablock.gui.wedges_panel import swatch
-from ogr_infrablock.gui.steady_dialogs import hold_buttons
 
 #: RF-29: the texts of the criteria of order (English, texts of the interface)
 SORT_TEXTS = {"required_pressure": "Required Pressure", "fs": "Factor of Safety", "weight": "Weight",

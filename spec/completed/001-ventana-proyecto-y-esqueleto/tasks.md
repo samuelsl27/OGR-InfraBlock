@@ -327,6 +327,18 @@ tareas se hacen una tras otra, cada una con la suite en verde antes de la siguie
   - Hecho cuando: suite entera `Failed: 0` (o solo tiempos con la máquina cargada, explicados) y escrito sin nombres
     del programa de referencia (test de la regla 9 en verde).
 
+## Cambio (2) del 2026-12-21 (decisión 60; OGR-CoreBlock `v0.1.24`)
+
+- [x] **T53** Fijar OGR-CoreBlock `v0.1.24` y reinstalar el entorno desde la etiqueta — todos (decisión 60)
+  - Hecho cuando: `pyproject.toml` y `test_runner.py` dicen la `0.1.24`; el `.venv` lleva `ogr-coreblock` 0.1.24 y
+    `ogr-gui` 0.2.6, no editables; README y `AGENTS.md` dicen la versión fijada.
+- [x] **T54** Fuera `gui/steady_dialogs.py` (la pieza común de OGR-GUI y `EditorDialog`) y la copia del esquema de color
+  de `gui/theme.py` — UX, RF-33 (decisiones 53, 55 y 60)
+  - Hecho cuando: `test_steady_dialogs.py` en verde sin cambiarlo; `test_theme_r01_28.py` comprueba que el tema dice su
+    esquema a través de OGR-GUI.
+- [x] **T55** Validación del cambio, con los tests de las specs 005 (T49) y 009 (T28): suite entera — decisión 60
+  - Hecho cuando: `Failed: 0` sin `--dev-core` (o solo tiempos con la máquina cargada, explicados).
+
 ## Cobertura
 
 | RF | Tareas |
@@ -382,6 +394,20 @@ tareas se hacen una tras otra, cada una con la suite en verde antes de la siguie
   tema claro, en español con tema oscuro, e historial): falta que la propietaria las vea y que se
   recorra el flujo a mano, también abrir un fichero desde el explorador con el programa abierto.
   La propietaria las aceptó el 2026-12-07; la captura del menú «File» se rehízo con las fuentes.
+
+## Validación del cambio (2) del 2026-12-21 (T53 a T55; OGR-CoreBlock `v0.1.24`)
+
+Antes de tocar nada, con la `v0.1.19`: **Passed: 1362  Failed: 4**, los cuatro de tiempos (escalado ×2, la vista 3D
+redibujada y las cuñas de 40 vértices) con el equipo ocupado. Con la `v0.1.24` instalada desde la etiqueta
+(`ogr-coreblock` 0.1.24, `ogr-gui` 0.2.6, `mcp` 2.3.0; `pip check` sin problemas) y sin `--dev-core`: **Passed: 1367
+Failed: 0**, con los 21 de tiempos. Los tests que cambian con el núcleo, en rojo con la `v0.1.24` antes del cambio y en
+verde después: `test_wedges_thin_parts.py` (las colas, medidas con la tolerancia por defecto; el paso fino sigue en la
+púa de la muestra 936), `test_wedge_measures_batch.py::test_decision48_a_wedge_with_a_part_that_fails_…` (las cuñas que
+aún necesitan el paso fino), `test_probabilistic_engine.py::test_rf12_…` (el techo escalado en los segmentos 8 a 12) y
+`test_bolt_efficiency_axis.py::test_decision33_without_the_efficiency_a_bolt_in_mode_f_…` (12 bulones de [6] en el modo F
+a 0 kN). `test_steady_dialogs.py`, sin cambiarlo, en verde con la pieza común; `test_theme_r01_28.py`, con el esquema de
+OGR-GUI; `test_runner.py` comprueba la `0.1.24`. Sin caso de la referencia para el FS de [6] de `W11` sin eficiencia
+(0,2533).
 
 ## Validación del cambio del 2026-12-21 (T48 a T52; R01-28)
 

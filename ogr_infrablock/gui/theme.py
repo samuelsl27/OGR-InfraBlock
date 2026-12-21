@@ -2,8 +2,8 @@
 # Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
 """The theme of the program in one place (spec 001, decision 55; Revision 01, R01-28).
 
-OGR-GUI gives the themes (``ogr_ui.themes``: palette, sheet, the colours by role). Four things of the look are
-missing there and are asked of it (blanda, ``Promps/2026_12_21_infrablock_pide_ogr_gui_flechas_pestana_y_fila_elegida.md``);
+OGR-GUI gives the themes (``ogr_ui.themes``: palette, sheet, the colours by role, and since 0.2.6 the colour scheme
+of the theme, told to Qt by ``apply_theme``). Three things of the look are missing there and are asked of it (blanda, ``Promps/2026_12_21_infrablock_pide_ogr_gui_flechas_pestana_y_fila_elegida.md``);
 until they come, this module is a local copy, to be removed then:
 
 - **the arrows of a numeric field** (RF-1). The sheet of OGR-GUI gives a box and a fill to ``QSpinBox`` and
@@ -19,11 +19,11 @@ until they come, this module is a local copy, to be removed then:
 - **the active tab** (RF-3): only its background changed (1.24 and 1.27 against the next tab). :func:`window_sheet`
   gives it a line of 2 px at its top, of 4.70 and 3.98 against the next tab, without changing its height. It is the
   sheet of each window of the program, not of the application: ``ogr_ui.themes.current_theme`` tells the theme by
-  comparing the sheet of the application with its own;
-- **the colour scheme of the theme** (RF-3: the box of an unchecked check box, 1.34 in dark). OGR-GUI 0.2.6 does it
-  (its spec 013); it reaches this program with OGR-CoreBlock ``v0.1.22`` or later, not pinned yet. :func:`apply` tells
-  the scheme only while ``ogr_ui.themes`` does not (it has no ``forget_color_scheme``), so the copy turns itself off
-  when the pin goes up.
+  comparing the sheet of the application with its own.
+
+The colour scheme of the theme (RF-3: the box of an unchecked check box, 1.34 in dark) was a fourth copy here until
+OGR-GUI 0.2.6 came with OGR-CoreBlock ``v0.1.24`` (spec 001, decision 60): :func:`apply` and :func:`forget_scheme` are
+now OGR-GUI's.
 
 The labels of the status bar that are off are in ``gui/status_bar.py``; the colour a datum of colour is drawn with,
 in ``gui/wedge_colours.shown_colour``.
@@ -160,37 +160,16 @@ def window_sheet(name: str | None = None) -> str:
     return ("QTabBar::tab:selected { border-top: 2px solid %s; padding-top: 4px; }" % MARK[name])
 
 
-def _scheme_is_ours() -> bool:
-    """Whether this copy still has to tell the colour scheme: OGR-GUI 0.2.6 does it in ``apply_theme``."""
-
-    return not hasattr(themes, "forget_color_scheme")
-
-
-def _tell_scheme(qapp, name: str) -> None:
-    # copy of OGR-GUI 0.2.6 (spec 013, ``_tell_scheme``): before the palette, so that the palette kept the first time
-    # as the light one is the light one also on a dark system
-    tell = getattr(qapp.styleHints(), "setColorScheme", None)
-    if tell is not None:
-        tell(Qt.ColorScheme.Dark if name == "dark" else Qt.ColorScheme.Light)
-
-
 def forget_scheme(qapp) -> None:
-    """Give the colour scheme back to the system (the tests, rule 5)."""
+    """Give the colour scheme back to the system (the tests, rule 5): OGR-GUI's ``forget_color_scheme``."""
 
-    forget = getattr(themes, "forget_color_scheme", None)
-    if forget is not None:
-        forget(qapp)
-        return
-    unset = getattr(qapp.styleHints(), "unsetColorScheme", None)
-    if unset is not None:
-        unset()
+    themes.forget_color_scheme(qapp)
 
 
 def apply(qapp, name: str) -> None:
-    """Apply the theme ``name`` to the application: the scheme (while OGR-GUI does not), then OGR-GUI's theme."""
+    """Apply the theme ``name`` to the application: OGR-GUI's ``apply_theme``, which tells Qt the colour scheme of the
+    theme before its palette (OGR-GUI 0.2.6, its spec 013; spec 001, decision 60)."""
 
-    if _scheme_is_ours():
-        _tell_scheme(qapp, name if name in themes.THEMES else "light")
     themes.apply_theme(qapp, name)
 
 

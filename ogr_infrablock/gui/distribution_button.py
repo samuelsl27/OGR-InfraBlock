@@ -14,8 +14,6 @@ from ogr_coreblock.ui.editors import DistributionDialog, DistributionValue
 from ogr_coreblock.ui.editors.orientations import distribution_summary
 from ogr_ui.i18n import tr
 
-from ogr_infrablock.gui.steady_dialogs import hold_editor
-
 
 class DistributionButton(QToolButton):
     """``mean()`` gives the datum; ``value`` the distribution (None: none); ``changed`` when it is applied."""
@@ -43,7 +41,7 @@ class DistributionButton(QToolButton):
         value = (self.value or DistributionValue()).with_mean(self._mean())
         dialog = DistributionDialog(value, self, quantity=self._quantity, units=self._units, label=tr(self._label),
                                     mean_fixed=True)
-        hold_editor(dialog)  # spec 001, decision 53 (R01-27, RF-3): its size and its buttons stay
+        # spec 001, decisions 53 and 60: the core's ``EditorDialog`` keeps its size and its buttons itself (v0.1.22)
         dialog.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose)
         dialog.applied.connect(self._applied)
         self.dialog = dialog

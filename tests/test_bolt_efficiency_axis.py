@@ -7,7 +7,9 @@
   excavation (the vertical only in a shaft), passed to OGR-CoreBlock 008 (``bolt_forces(..., axis=)``, v0.1.15).
 - Decision 33: a bolt that the wedge shortens (−b̂ · ŝ < 0) and whose efficiency is used gives nothing and fails by
   compression with the three methods, whatever joint it leaves by (OGR-CoreBlock 008, RF-23); without the efficiency
-  it gives its whole tension, as the help says (without the efficiency, e = 1 in every mode of deformation).
+  it gives its whole tension when it leaves by a joint that opens (modes A and C), and nothing, failing by
+  compression, when it leaves by the joint the wedge slides on (mode F; OGR-CoreBlock 008, RF-11 and RF-15, v0.1.24:
+  the change of 2026-12-21 of decision 33).
 
 Validated against the reference program (rule 1): two variants of the Revision 01 on its tutorial of perimeter
 support (the quick-start tutorial, trend 45, with a pattern of mechanically anchored bolts of 0.1 MN, 5 m long, at
@@ -143,12 +145,20 @@ def test_decision33_with_the_linear_efficiency_the_same_as_the_reference_program
     assert any(b["wedge"] == 6 and b["failure"] == "compression" for b in result.bolts)
 
 
-def test_decision33_without_the_efficiency_a_bolt_that_gets_shorter_gives_its_whole_tension():
-    # the help: without the efficiency, e = 1 in every mode; the bolts that the binary one leaves at 0 act whole, and
-    # the factor of safety of [6] rises (rule 7: the box «use the efficiency» moves the number)
+def test_decision33_without_the_efficiency_a_bolt_in_mode_f_gives_nothing_and_the_others_their_whole_tension():
+    # the change of 2026-12-21 (OGR-CoreBlock v0.1.24, decided by the owner on 2026-12-20): without the efficiency, a
+    # bolt the wedge shortens leaving by the joint it slides on (mode F) gives 0 kN and fails by compression; one that
+    # leaves by a joint that opens (A or C) still gives its whole tension. On [6] of W11, 12 of the 17 bolts are in F and
+    # 5 give their 100 kN, which the binary efficiency leaves at 0, so the factor of safety of [6] stays above the
+    # binary one, the reference's (0.2533 against 0.2101; 0.3568 with v0.1.19, every bolt whole; there is no case of
+    # the reference without the efficiency to check the 0.2533 against, rule 1); rule 7: the box «use the efficiency»
+    # moves the number
     binary = compute_wedges(_supported(BoltProperty(method=EfficiencyMethod.BINARY), W11_ORIENTATION))
     whole = compute_wedges(_supported(BoltProperty(use_efficiency=False), W11_ORIENTATION))
     assert whole.wedge(6).fs > binary.wedge(6).fs + 1e-3
     bolts = [b for b in whole.bolts if b["wedge"] == 6]
-    assert bolts and all(b["failure"] != "compression" and b["force"] > 0.0 for b in bolts)
-    assert not math.isnan(whole.wedge(6).fs)
+    shortened = [b for b in bolts if b["failure"] == "compression"]
+    pulling = [b for b in bolts if b["failure"] != "compression"]
+    assert len(bolts) == 17 and len(shortened) == 12 and len(pulling) == 5
+    assert all(b["force"] == 0.0 for b in shortened)
+    assert all(math.isclose(b["force"], 100.0) for b in pulling)

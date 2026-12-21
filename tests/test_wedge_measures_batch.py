@@ -15,7 +15,7 @@ from contextlib import contextmanager
 from dataclasses import fields
 
 import numpy as np
-from _wedge_projects import cavern, ground_tutorial, scaling_tutorial, tail_project
+from _wedge_projects import cavern, ground_tutorial, scaling_tutorial, spike_sample, tail_project
 from test_scaling_positions import _persistence, _roof_bolts
 
 from ogr_infrablock.core.wedges import compute, scaling, solid
@@ -153,15 +153,21 @@ def test_decision48_one_call_to_the_core_per_layout_when_every_wedge_is_measured
 
 
 def test_decision48_a_wedge_with_a_part_that_fails_is_settled_as_when_measured_alone():
-    """The tails of R01-03 (spec 005, decision 17): measured again with the fine tolerance, or without a thin part."""
+    """Spec 005, decision 17 (R01-03): measured again with the fine tolerance, or without a thin part. Since
+    OGR-CoreBlock v0.1.23 the tails are measured with the default tolerance (the change of 2026-12-21 of that decision):
+    the wedges that still need it are the spike of sample 936 (a thin part left out) and the cavern with the trace of
+    its third joint limited (the fine tolerance alone)."""
 
-    from _reference import TAIL_WEDGES
+    from ogr_infrablock.core.wedges.options import Limit, ScaleLimits, Scaling
 
+    limited = Scaling(ScaleLimits(trace=(Limit(), Limit(), Limit(True, 2.0))))
     with _collected() as found:
-        for trend, combination in sorted({(t, c) for t, c, _ in TAIL_WEDGES}):
-            compute_wedges(tail_project(trend, combination))
+        compute_wedges(spike_sample())
+        compute_wedges(cavern().with_section("scaling", limited))
     settled = [(v, f) for v, f in found if measures(v, f).solid is not v]
-    assert len(settled) >= 8
+    kinds = {measures(v, f).dropped > 0.0 for v, f in settled}
+    assert kinds == {True, False}, kinds  # one without a thin part, one with the fine tolerance only
+    assert all(measures(v, f).solid.tol == solid.FINE_TOL for v, f in settled)
     for value, frame in settled:
         twin = [value, value]
         for batch in measures_many(twin, frame):

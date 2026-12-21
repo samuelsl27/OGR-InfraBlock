@@ -58,25 +58,25 @@ def test_decision17_the_tails_of_eight_wedges_are_measured_as_the_reference():
         assert _close([j.trace for j in wedge.joints], ref["trace"], 1e-3), what
 
 
-def test_decision17_the_default_tolerance_lost_those_tails_and_the_fine_one_keeps_them():
-    # rule 7: the fine step moves the number; with the default tolerance of the core a part of each is flat and lost
+def test_decision17_the_core_measures_those_tails_with_its_default_tolerance():
+    # the change of 2026-12-21 (OGR-CoreBlock v0.1.23, its spec 004, RF-15 to RF-17: a part is flat by its thickness,
+    # not by L³): with the default tolerance no part of a tail is lost any more, so the fine step is not needed for them
+    # and the wedge is measured as built; the reference is still met (the test above)
     for trend, combination, number in TAIL_WEDGES:
-        built, size, frame = _largest(tail_project(trend, combination), number)
-        before = block(built.normals[None], built.ds[None], built.layout)
-        dead = np.isnan(np.asarray(before.vertices[0], dtype=float)).all(axis=(1, 2))
-        assert dead.any(), (trend, combination, number)
-        assert size.solid.tol == FINE_TOL and size.dropped == 0.0 and not size.failed
-        assert size.z_length > 1.01 * _old_z_length(before, built, frame), (trend, combination, number)
+        what = (trend, combination, number)
+        built, size, _ = _largest(tail_project(trend, combination), number)
+        first = block(built.normals[None], built.ds[None], built.layout)
+        dead = np.isnan(np.asarray(first.vertices[0], dtype=float)).all(axis=(1, 2))
+        assert bool(first.valid[0]) and not dead.any(), what
+        assert size.solid is built and size.solid.tol == solid_module.REL_TOL, what
+        assert size.dropped == 0.0 and not size.failed, what
 
 
-def _old_z_length(result, built, frame) -> float:
-    points = []
-    for part in range(result.faces.shape[1]):
-        for j in np.flatnonzero(built.free):
-            index = result.faces[0, part, j]
-            points.extend(result.vertices[0, part, index[index >= 0]])
-    z = np.array(points) @ np.asarray(frame)[2]
-    return float(z.max() - z.min())
+def test_decision17_the_fine_step_stays_for_what_the_core_still_cannot_measure():
+    # the spike of sample 936 is still unbounded for the core with its default angular tolerance: the fine step and the
+    # thin part left out are still what form the wedge (the test above: its volume and factor of safety)
+    built, size, _ = _largest(spike_sample(), SPIKE_SAMPLE["wedge"])
+    assert size.solid.tol == FINE_TOL and 0.0 < size.dropped <= THIN_SHARE and not size.failed
 
 
 def test_decision17_a_wedge_that_needs_nothing_is_measured_as_before():

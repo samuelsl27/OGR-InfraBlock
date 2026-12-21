@@ -84,7 +84,9 @@ def test_rf12_a_scaled_wedge_counts_as_the_largest_on_each_segment_or_on_the_who
     project = project.with_section("joints", replace(joints, properties=props))
     wedges = compute_wedges(project, positions=True)
     roof = wedges.wedge(8)
-    assert roof.scale_factor < 1.0 and roof.segments == (7, 8, 9, 10, 11, 12)
+    # the thin parts measured by the core (spec 005, decision 17, change of 2026-12-21; OGR-CoreBlock v0.1.23): the
+    # scaled roof wedge goes from a factor of 0.65279 to 0.65297 and no longer touches segment 7
+    assert roof.scale_factor < 1.0 and roof.segments == (8, 9, 10, 11, 12)
     assert roof.extent_segments == (5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15)
     placed = {s: w for w in wedges.positions if w.number == 8 for s in w.placed_on}
     assert set(placed) == set(roof.extent_segments)
