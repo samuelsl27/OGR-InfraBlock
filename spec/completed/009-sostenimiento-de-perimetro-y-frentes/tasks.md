@@ -105,6 +105,11 @@ verde. Una tarea cada vez (la propietaria pidió el 2026-12-09 seguir hasta comp
   (`gui/support_dialogs.py`, `i18n/es_report.py`) — RF-31 (decisión 43; Revisión 01, R01-28)
   - Hecho cuando: `test_support_window.py::test_decision43_…` (sin la nota, pasivo, «Coseno (tracción/corte)») y
     `test_i18n.py::test_r01_28_…` en verde.
+- [x] **T28** Sin la eficiencia, el bulón en el modo F no da fuerza (OGR-CoreBlock `v0.1.24`, fijada: spec 001, decisión
+  60) — RF-21, RF-25 (decisión 33, corregida)
+  - Hecho cuando: `test_bolt_efficiency_axis.py` comprueba en `W11` sin eficiencia los 12 bulones de [6] en el modo F a
+    0 kN y «compression», los otros 5 a 100 kN, y el FS de [6] (0,2533) por encima del de la binaria; en rojo con la
+    `v0.1.19`.
 
 RF que pasan a otras specs (decisiones 11, 27, 28 de la spec): RF-14 y la parte 3D de RF-27 (011); el resumen en el
 informe de RF-26 (014).

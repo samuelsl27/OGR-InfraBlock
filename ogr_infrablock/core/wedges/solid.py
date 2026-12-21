@@ -15,11 +15,12 @@ persistences are OGR-CoreBlock's (``geometry.block``); here they are read as the
 
 Spec 005, decision 17 (R01-03 of the review): every convex part of a perimeter wedge has volume (the pyramid over a
 triangle of positive area of its region, a pyramid that does not hold the axis), so a part the core gives as empty, flat
-or unbounded is its tolerance: a tail along an edge of the pyramid almost parallel to the axis is hundreds of metres long
-and flat by ``rel_tol``·L³, a spike of the region makes an angle below its angular tolerance. Such a wedge is measured
-again with :data:`FINE_TOL` (the public ``rel_tol`` of ``geometry.block``, OGR-CoreBlock 004, RF-15); a part that still
-fails is left out when it is thin (:data:`THIN_SHARE` of the area in the section) and the wedge cannot be measured when
-it is not. The trace of a joint is the larger of the core's (its edges on the free faces) and the sum of the edges of its
+or unbounded is its tolerance. Since OGR-CoreBlock v0.1.23 (its spec 004, RF-15 to RF-17) a part is flat by its
+thickness, so the tails along an edge of the pyramid almost parallel to the axis, hundreds of metres long, are measured
+with the default tolerance; a spike of the region still makes an angle below its angular tolerance. Such a wedge is
+measured again with :data:`FINE_TOL` (the public ``rel_tol`` of ``geometry.block``), kept as a safety net (spec 005,
+decision 17, change of 2026-12-21); a part that still fails is left out when it is thin (:data:`THIN_SHARE` of the area
+in the section) and the wedge cannot be measured when it is not. The trace of a joint is the larger of the core's (its edges on the free faces) and the sum of the edges of its
 face on the contour of the excavation: a joint parallel to the axis ends at the vertical of a vertex of the section, an
 edge the parts of the wedge may leave on a partition.
 

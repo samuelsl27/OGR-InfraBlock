@@ -33,6 +33,12 @@
 > propiedades en el idioma de la ventana (decisión 57); la barra de estado cabe en 1280 px (decisión 58, ya resuelto);
 > un dato de color se dibuja a 3:1 del lienzo (decisión 59). Tareas T48 a T52. Con el mismo cambio, las specs 006
 > (decisión 17), 009 (43), 011 (63, 64) y 015 (59).
+>
+> **Cambio (2) del 2026-12-21** (tras cerrarla, a petición de la propietaria, por los avisos de OGR-CoreBlock de la
+> `v0.1.23` y la `v0.1.24`): se fija la `v0.1.24` (decisión 60); los diálogos fijos pasan a la pieza común de OGR-GUI
+> 0.2.6 y a `EditorDialog` del núcleo, y se quita la copia local (decisión 53, corregida), y el esquema de color del
+> tema lo dice ya OGR-GUI (decisión 55 (e), quitada). Tareas T53 a T55. Con el mismo cambio, las specs 005 (decisión
+> 17: las colas finas las mide el núcleo) y 009 (decisión 33: sin eficiencia, un bulón en el modo F no da fuerza).
 
 ## Dependencias
 
@@ -555,7 +561,8 @@ Pendientes para la reevaluación de cada spec (no se tocan ahora: están en borr
     o una edición, recorridas sus casillas, opciones, desplegables, pestañas y números (vacíos y fuera de rango), en
     inglés y en español, al tamaño de apertura y en su mínimo: el mismo tamaño y OK en el mismo sitio. Sin la pieza,
     fallan. Descartado: esperar a OGR-GUI (prioridad alta); reservar solo el sitio del motivo (no cubre el analizador
-    ni los anchos); abrir con holgura (un motivo de dos líneas la agota).
+    ni los anchos); abrir con holgura (un motivo de dos líneas la agota). [Cambio (2) del 2026-12-21: la pieza común
+    llegó con la `v0.1.22` del núcleo y se quitó la copia (decisión 60).]
 
 ## Decisiones del cambio (2) del 2026-12-20 (Revisión 01, R01-05)
 
@@ -608,7 +615,8 @@ con el estilo `windows11` y la pantalla al 150 %. Sin cambio de cálculo, de for
     OGR-GUI la compara con las suyas). (d) Los rótulos apagados de la barra (ORTHO, OSNAP) tenían 4,04 y 4,08 y el
     aspecto de un botón deshabilitado: texto de 6,80 y 8,02 con un borde de su color. (e) El esquema de color del
     tema, que dibuja el cuadro de una casilla sin marcar (1,34 en oscuro): copia de OGR-GUI 0.2.6, que solo actúa
-    mientras `ogr_ui.themes` no lo hace; se apaga sola al fijar OGR-CoreBlock `v0.1.22` o posterior. Pedido a OGR-GUI
+    mientras `ogr_ui.themes` no lo hace; se apaga sola al fijar OGR-CoreBlock `v0.1.22` o posterior [cambio (2) del
+    2026-12-21: con la `v0.1.24` fijada se quita (decisión 60)]. Pedido a OGR-GUI
     (`Promps/2026_12_21_infrablock_pide_ogr_gui_flechas_pestana_y_fila_elegida.md`, blanda); cuando llegue, se quitan
     `gui/theme.py` (salvo `apply`) y `gui/status_bar.py`. Descartado: imágenes en la hoja (archivos por color y tema;
     es elección de OGR-GUI); triángulos con bordes en la hoja (Qt los dibuja rectos); cambiar a `Fusion` o
@@ -640,6 +648,38 @@ con el estilo `windows11` y la pantalla al 150 %. Sin cambio de cálculo, de for
     probabilidad (spec 012). El dato no cambia, ni en el fichero ni en el informe. Descartado: otro color por defecto
     (no arregla los del usuario; uno de 3:1 en los dos lienzos es un gris medio). El color de las cuñas y la luz de los
     contornos son de otra spec de la revisión.
+
+## Decisiones del cambio (2) del 2026-12-21 (OGR-CoreBlock `v0.1.24`, OGR-GUI `0.2.6`)
+
+Por los avisos de OGR-CoreBlock de la `v0.1.23` (que sustituye a los de la `v0.1.20` a la `v0.1.22`) y de la `v0.1.24`
+(`Promps/`). Dependencias comprobadas (regla 10): el roadmap de OGR-CoreBlock marca publicadas la `v0.1.22` (spec 016,
+RF-38, con `ogr-gui` 0.2.6), la `v0.1.23` (spec 004, RF-15 a RF-17) y la `v0.1.24` (spec 008, cambio del 2026-12-20,
+RF-11 y RF-15); la etiqueta fijada pasa a ser la `v0.1.24`. Tareas T53 a T55.
+
+60. **Se fija la `v0.1.24` de OGR-CoreBlock** (desde la `v0.1.19`): `pyproject.toml` y la versión que comprueba
+    `test_runner.py`; el entorno, reinstalado desde la etiqueta (`ogr-coreblock` 0.1.24, `ogr-gui` 0.2.6, no editable).
+    El extra `[mcp]` sigue en `mcp>=2.1,<2.4`. Lo que trae y lo que cambia aquí:
+    - **Los diálogos fijos** (decisión 53). OGR-GUI 0.2.6 da `ogr_ui.dialog_size.hold_buttons` y
+      `SteadyScrollArea` con los dos añadidos de este programa (cada página de las pestañas enseñada antes de medir y
+      el sitio de una línea para el motivo, `reserve`), y `EditorDialog` del núcleo ya mete su editor en esa zona
+      (spec 016 del núcleo, RF-38). Se borra `gui/steady_dialogs.py`; `FormDialog`, «Input Data», el analizador de
+      combinaciones y «Shotcrete Properties» llaman a la pieza común en los mismos sitios y con los mismos mínimos;
+      los `hold_editor` sobre «Bolt properties» y el editor de una distribución se quitan (lo hace el núcleo; con la
+      copia encima, OGR-GUI da `ValueError` y el diálogo no se abre). Los `EditorDialog` que el núcleo abre por su
+      cuenta (la distribución de un parámetro del editor de juntas) quedan fijos también. `tests/test_steady_dialogs.py`
+      no cambia: mide lo que se ve.
+    - **El esquema de color del tema** (decisión 55 (e)): `apply_theme` de OGR-GUI 0.2.6 lo dice y
+      `forget_color_scheme` lo devuelve al sistema; `gui/theme.py` deja su copia y `apply` y `forget_scheme` llaman a
+      las de OGR-GUI. Lo demás de la decisión 55 sigue pedido a OGR-GUI.
+    - **Las partes finas** (`v0.1.23`; spec 005, decisión 17, corregida): cambia resultados de cuñas con colas.
+    - **Sin eficiencia, un bulón en el modo F no da fuerza** (`v0.1.24`; spec 009, decisión 33, corregida): cambia
+      resultados, del lado seguro.
+    - Sin efecto aquí: la cara de un bloque delante de una superficie del contexto en su mismo plano (`v0.1.20`: la
+      vista 3D lo hace sola) y la prueba de OpenGL de un programa congelado (`v0.1.21`: este programa no tiene
+      ejecutable; cuando lo tenga, su `__main__` atenderá `PROBE_OPTION` antes que nada).
+    Ni el formato ni el modelo cambian; los resultados guardados con otra versión del núcleo se marcan desfasados y se
+    recalculan al abrir (decisión 3). Descartado: fijar solo la `v0.1.23` (el aviso de la `v0.1.24` pide saltar con lo
+    de los dos en el mismo cambio) y conservar la copia local como red de seguridad (el diálogo no se abre con las dos).
 
 ## Dudas abiertas
 

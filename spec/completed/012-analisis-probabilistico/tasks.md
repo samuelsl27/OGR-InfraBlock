@@ -287,7 +287,9 @@ capturas están con el R01-33 en la carpeta de la revisión.
   también en lote); `Measures.core` — decisión 48 (1, 2)
   - Hecho cuando: `test_wedge_measures_batch.py` compara cada campo de la medida en lote con la de una en una (las formas
     iguales, los números a 1e-9) en las cuñas de seis proyectos, cuenta una llamada por disposición y mide como solas las
-    ocho cuñas con colas de R01-03.
+    ocho cuñas con colas de R01-03. [2026-12-21, OGR-CoreBlock `v0.1.23` fijada con la `v0.1.24` (spec 005, decisión 17,
+    cambio (3) del 2026-12-21): las colas ya no necesitan el paso fino; el test mide como solas las dos cuñas que aún lo
+    necesitan, la púa de la muestra 936 y la caverna con la traza de J3 limitada.]
 - [x] **T45** `_Exact` con memorias y `prime`; `_exact_all` en `place` — decisión 48 (3)
   - Hecho cuando: `test_scaling_positions.py::test_decision48_place_gives_the_same_wedges_…` da lo mismo (lo decidido igual,
     los números a 1e-9) con las dos pasadas y de uno en uno en tres variantes del tutorial de escalado y un túnel circular

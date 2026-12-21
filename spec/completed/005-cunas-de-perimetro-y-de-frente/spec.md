@@ -53,6 +53,11 @@
 > en el medio de su recorrido, y la cuña dice que su posición no es única, entre qué límites y si un bulón suelto la
 > alcanza en él (RF-8; decisión 20; tareas T44 a T48). Lo mismo para las escaladas, decisión 32 de la 010; la fila del
 > informe, decisión 41 de la 014.
+>
+> **Cambio (3) del 2026-12-21** (tras cerrarla, a petición de la propietaria, por el aviso de OGR-CoreBlock de la
+> `v0.1.23`, fijada con la `v0.1.24`: spec 001, decisión 60). El núcleo mide ya las partes finas por su espesor (su spec
+> 004, RF-15 a RF-17, lo que pidió la decisión 17): las colas se miden con su tolerancia por defecto, y el paso fino de
+> este programa se queda como red de seguridad (decisión 17, corregida). Tarea T49.
 
 ## Dependencias
 
@@ -638,6 +643,36 @@ propietaria del 2026-12-08):
     - **Fuera de este cambio**: la traza de una cuña truncada (la referencia la reduce en el Tutorial 16, [8], aunque la
       superficie no toca la excavación y sus caras, áreas, persistencias y longitud z son iguales a 1e-9: se mide sobre
       la excavación y no cambia al truncar).
+    - [Cambio (3) del 2026-12-21: la petición la resolvió el núcleo en su `v0.1.23`; las colas ya no pasan por el paso
+      fino. Abajo.]
+
+## Decisión del cambio (3) del 2026-12-21 (OGR-CoreBlock `v0.1.23`)
+
+Dependencia dura nueva: el cambio del 2026-12-20 de la spec 004 de OGR-CoreBlock (C-004; RF-15 a RF-17: una parte
+convexa es plana cuando no es más gruesa que la tolerancia de un punto sobre un plano, 3V/S ≤ `rel_tol`·L, y una cara
+nula cuando no es más ancha, 2A/P ≤ `rel_tol`·L; `angle_tol` para la prueba de no acotado), publicado en la `v0.1.23`;
+la `v0.1.24` fijada lo trae (spec 001, decisión 60).
+
+17. (corrección) **Las colas, con la tolerancia por defecto; el paso fino, como red de seguridad.**
+    - **Las colas (RF-10, RF-11).** Con la `v0.1.23` la parte de 718 m y 3e-4 m³ de la terna 1-2-4, cuña [3], ya no es
+      plana con `rel_tol` 1e-9: las ocho colas de la Revisión 01 se miden a la primera, sin `FINE_TOL`, y dan lo mismo
+      que con él (volumen a 1e-6 y longitud z, trazas y persistencias a 1e-3 de la referencia; el test de esa
+      comparación no cambia). El test que comprobaba el defecto del núcleo (que con su tolerancia por defecto se perdía
+      una parte de cada una) pasa a comprobar que ya no se pierde: cada cola se mide con `REL_TOL`, sin dejar nada fuera.
+    - **El paso fino y las partes que se dejan fuera se quedan** (`FINE_TOL`, `THIN_SHARE`): siguen actuando en la
+      púa de la muestra 936 (el núcleo la sigue dando por no acotada con `angle_tol` 1e-4°; se deja fuera con 1,3e-6 de
+      su área y la cuña mide 0,39542 m³, como la referencia), en la cuña cuya parte grande falla (`wedge.unmeasurable`) y
+      en una cuña de la caverna con la traza de J3 limitada. Solo entran cuando una parte falla con la tolerancia por
+      defecto: una cuña que el núcleo mide entera no cambia.
+    - **Cambia resultados** donde una parte se perdía o se medía distinto con la tolerancia por defecto: el núcleo mide
+      ahora astillas de una micra de grueso que salen de algunas regiones, que no pesan pero mueven un 1e-4 la
+      persistencia y lo que roza una cuña escalada. En el tutorial de inicio con persistencia 6 m (spec 012, decisión 46),
+      el techo [8] escalado pasa de factor 0,65279 y 10,1513 m³ a 0,65297 y 10,1572 m³ y reposa en los segmentos 8 a 12
+      en lugar de 7 a 12 (sin caso de la referencia con ese dato; el test de la decisión 46 cambia sus segmentos, no lo
+      que comprueba). Los resultados guardados con la `v0.1.19` salen desfasados (spec 001, decisión 3).
+    - **Descartado**: quitar el paso fino (la púa de la muestra 936 volvería a perder la cuña entera con un motivo
+      falso: el núcleo no la mide con su `angle_tol` por defecto) y pasar `angle_tol` 1e-6° en todas las cuñas (cambia
+      la prueba de no acotado de toda cuña para un caso que el paso fino ya resuelve).
 
 ## Decisión del cambio (3) del 2026-12-20 (R01-07 de la Revisión 01)
 

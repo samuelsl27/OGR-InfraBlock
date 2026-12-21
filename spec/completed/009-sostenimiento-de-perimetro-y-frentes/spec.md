@@ -34,6 +34,10 @@
 > propiedades de bulón en su modo de túnel, sin la nota del «método B», y los métodos de eficiencia en español
 > (decisión 43). Tarea T27. Los bulones y la gunita de los diseñadores se dibujan a 3:1 del lienzo (spec 001, decisión
 > 59).
+>
+> **Cambio (5) del 2026-12-21** (tras cerrarla, a petición de la propietaria, por el aviso de OGR-CoreBlock de la
+> `v0.1.24`, fijada: spec 001, decisión 60): sin la eficiencia, un bulón que la cuña acorta en el modo F no da fuerza y
+> falla por compresión (decisión 33, corregida); del lado seguro. Tarea T28.
 
 ## Dependencias
 
@@ -498,7 +502,8 @@ roadmap de OGR-CoreBlock en la `v0.1.15`; la `v0.1.19` fijada lo trae (spec 001,
     el convenio de la referencia), FS 0,253 en [6] frente a 0,210 de la referencia; ahora a 1,6e-14. **Sin la
     eficiencia, el bulón da su tracción entera**, como dice la ayuda (sin la eficiencia, e = 1 en todos los modos de
     deformación) y como hace el núcleo (su RF-11). Descartado: anularlo también sin eficiencia, que contradice esa
-    ayuda sin un caso que lo respalde (ninguna variante tiene bulones que se acorten sin eficiencia).
+    ayuda sin un caso que lo respalde (ninguna variante tiene bulones que se acorten sin eficiencia). [Cambio (5) del
+    2026-12-21: sin eficiencia, el modo F ya no da la tracción entera; abajo.]
 
 Las 25 variantes de bulones de la Revisión 01 (los seis tipos, corte, sin eficiencia, desfase, orientaciones, las tres
 eficiencias, separación y longitud) dan el FS de la referencia a 9e-10 como mucho. Ni el formato ni el modelo cambian;
@@ -631,6 +636,27 @@ Dependencias comprobadas (regla 10): 009 y 015 en `spec/completed/` y «Hecho»;
     (`Promps/2026_12_21_infrablock_pide_coreblock_metodos_de_eficiencia_en_espanol.md`, blanda); un test compara el
     español del programa con el del núcleo en las claves comunes y solo admite las diferencias que dice, con su
     porqué (seis de antes, que la propietaria tiene anotadas).
+
+## Decisiones del cambio (5) del 2026-12-21 (OGR-CoreBlock `v0.1.24`)
+
+Dependencia dura nueva: el cambio del 2026-12-20 de C-008 (spec 008 de OGR-CoreBlock, RF-11 y RF-15), publicado en la
+`v0.1.24` y fijado (spec 001, decisión 60). Lo decidió la propietaria el 2026-12-20, corrigiendo para el modo F su
+decisión del 2026-12-17 (la que siguió esta decisión 33); es el punto 2 de lo que este programa pidió con su R01-18.
+
+33. (corrección) **Sin la eficiencia, un bulón en el modo F no da fuerza** (RF-21, RF-25). Un bulón que no es de fuerza
+    simple, que la cuña acorta saliendo por la junta por la que desliza (el modo F), sin cortante y de una cuña que se
+    mueve, da **fuerza 0 y modo de fallo «compression», se use o no la eficiencia** (`bolt_forces` del núcleo). Sin la
+    eficiencia siguen dando su tracción entera el modo E y el bulón que se acorta por una junta que se abre (modos A y
+    C); no cambian el cortante, la eficiencia, el bulón de fuerza simple ni la cuña que no se mueve. Antes, sin la
+    eficiencia, el modo F daba la tracción entera, que empuja la cuña a favor del deslizamiento (del lado inseguro).
+    En `W11` sin eficiencia (bulones de trend 240 y plunge 30 sobre el tutorial de sostenimiento), de los 17 bulones de
+    la cuña [6], 12 están en el modo F y dan 0 kN y «compression»; los otros 5 siguen con sus 100 kN; el FS de [6] pasa
+    de 0,3568 a 0,2533, por encima del 0,2101 de la eficiencia binaria (el de la referencia, que no cambia). No hay caso
+    de la referencia con bulones que se acorten sin eficiencia (ninguna variante de la Revisión 01 lo tiene); el núcleo
+    lo valida contra la verificación de rotura plana que midió OGR SupraBlock (FS 0,49 con el bulón de 3000 kN a 60°,
+    el del bloque sin bulón). Ni el formato ni el modelo cambian; los resultados guardados con la `v0.1.19` salen
+    desfasados (spec 001, decisión 3). Descartado: mantener aquí la tracción entera del modo F (el cálculo es del
+    núcleo, y la propietaria lo decidió así).
 
 ## Dudas abiertas
 

@@ -135,7 +135,9 @@ class BoltSet:
         the help of the reference program writes ẑ = (0, 0, 1) in the axes of the excavation, whose z is the axis of
         the tunnel (spec 009, decision 32; OGR-CoreBlock 008, RF-12, ``axis``, v0.1.15). A bolt that gets shorter
         (−b̂ · ŝ < 0) whose efficiency is used gives nothing and fails by compression with the three methods; without
-        the efficiency it gives its whole tension (decision 33; OGR-CoreBlock 008, RF-23)."""
+        the efficiency it gives its whole tension when it leaves by a joint that opens (modes A and C) and nothing,
+        failing by compression, when it leaves by the joint the wedge slides on (mode F) (decision 33, changed on
+        2026-12-21; OGR-CoreBlock 008, RF-11, RF-15 and RF-23, v0.1.24)."""
 
         movement = np.asarray(movement, dtype=float).reshape(-1, 3)
         return bolt_forces(self.kind, self.params, self.inside, self.anchored, self.lengths, self.directions,

@@ -192,6 +192,14 @@ del informe de la 014, decisión 41):
 - [x] **T48** Validación del cambio — decisión 20
   - Hecho cuando: la suite entera pasa; ninguna cuña de posición única de los lotes de la revisión cambia.
 
+Cambio (3) del 2026-12-21 (decisión 17, corregida; OGR-CoreBlock `v0.1.23`, fijada la `v0.1.24`: spec 001, decisión 60):
+
+- [x] **T49** Las colas con la tolerancia por defecto; el paso fino como red de seguridad — RF-10, RF-11, RF-17
+  (decisión 17)
+  - Hecho cuando: `test_wedges_thin_parts.py` comprueba que las ocho colas se miden con `REL_TOL` sin dejar nada fuera
+    y siguen dando la referencia; la púa de la muestra 936 sigue fuera con el paso fino; el test de la decisión 46 de
+    la spec 012 da los segmentos 8 a 12 del techo escalado.
+
 Todos los RF de la spec aparecen en alguna tarea salvo RF-6, que pasa a la spec 010 (decisión 1).
 Desviación del plan: el bloque de OGR-CoreBlock y sus medidas quedaron en `core/wedges/solid.py` (las
 comparten las cuñas de perímetro y de frente), anotado en el plan.

@@ -19,10 +19,9 @@ from PySide6.QtWidgets import QCheckBox, QComboBox, QDialog, QDialogButtonBox, Q
 from ogr_coreblock.ui.editors import Units, ValueBox
 from ogr_coreblock.ui.editors.fields import ColourButton
 from ogr_coreblock.units import Quantity
+from ogr_ui.dialog_size import hold_buttons
 from ogr_ui.i18n import tr
 from ogr_ui.themes import theme_color
-
-from ogr_infrablock.gui.steady_dialogs import hold_buttons
 
 
 class FormDialog(QDialog):

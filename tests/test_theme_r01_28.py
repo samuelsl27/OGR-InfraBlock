@@ -202,38 +202,29 @@ def test_decision55_the_active_tab_has_a_mark_at_3_to_1_and_the_same_height():
         assert height == plain_height
 
 
-def test_decision55_the_scheme_is_told_before_the_theme_only_while_ogr_gui_does_not():
-    # RF-3 (the box of a check box): OGR-GUI 0.2.6 tells the scheme itself; the copy turns off then
+def test_decision60_the_scheme_of_the_theme_is_told_by_ogr_gui_and_given_back():
+    # RF-3 (the box of a check box, 1.34 in dark): OGR-GUI 0.2.6 tells Qt the scheme of the theme in ``apply_theme``
+    # and gives it back with ``forget_color_scheme`` (its spec 013, its own tests); the copy of decision 55 (e) is gone
+    # and the program goes through those two (spec 001, decision 60)
     import ogr_ui
     from ogr_ui import themes
 
     from ogr_infrablock.gui import theme
 
-    newer = tuple(int(p) for p in ogr_ui.__version__.split(".")[:3]) >= (0, 2, 6)
-    assert theme._scheme_is_ours() is not newer
+    assert tuple(int(p) for p in ogr_ui.__version__.split(".")[:3]) >= (0, 2, 6)
+    assert not hasattr(theme, "_tell_scheme") and not hasattr(theme, "_scheme_is_ours")
     told = []
-
-    class Hints:
-        def setColorScheme(self, scheme):  # noqa: N802 (Qt API)
-            told.append(("scheme", scheme))
-
-    class App:
-        def styleHints(self):  # noqa: N802 (Qt API)
-            return Hints()
-
-    applied = themes.apply_theme
-    themes.apply_theme = lambda app, name="light": told.append(("theme", name))
+    applied, forget = themes.apply_theme, themes.forget_color_scheme
+    themes.apply_theme = lambda app, name="light": told.append(("theme", app, name))
+    themes.forget_color_scheme = lambda app=None: told.append(("forget", app))
     try:
-        theme.apply(App(), "dark")
-        theme.apply(App(), "light")
-        theme.apply(App(), "nonsense")
+        app = object()
+        theme.apply(app, "dark")
+        theme.apply(app, "nonsense")
+        theme.forget_scheme(app)
     finally:
-        themes.apply_theme = applied
-    if newer:
-        assert told == [("theme", "dark"), ("theme", "light"), ("theme", "nonsense")]
-    else:
-        assert told == [("scheme", Qt.ColorScheme.Dark), ("theme", "dark"), ("scheme", Qt.ColorScheme.Light),
-                        ("theme", "light"), ("scheme", Qt.ColorScheme.Light), ("theme", "nonsense")]
+        themes.apply_theme, themes.forget_color_scheme = applied, forget
+    assert told == [("theme", app, "dark"), ("theme", app, "nonsense"), ("forget", app)]
 
 
 def test_decision55_the_style_is_put_at_start_once_and_the_tests_take_it_away():
