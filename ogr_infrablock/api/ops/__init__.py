@@ -104,6 +104,7 @@ from ogr_infrablock.api.ops.views import (
     views_get,
 )
 from ogr_infrablock.api.ops.water import (
+    water_at,
     water_grid_export,
     water_grid_get,
     water_grid_read,
@@ -170,6 +171,7 @@ OPERATIONS: dict[str, Callable] = {
     "water_grid_set": water_grid_set,
     "water_grid_read": water_grid_read,
     "water_grid_export": water_grid_export,
+    "water_at": water_at,
     # spec 008: the field stress, the stresses at points of the section and on the joint faces of a wedge
     "stress_get": stress_get,
     "stress_set": stress_set,

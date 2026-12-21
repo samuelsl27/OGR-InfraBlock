@@ -167,7 +167,7 @@ def test_rf27_the_sample_of_version_6_opens_and_version_5_opens_with_none():
     # saved as the current one
     loaded = fileformat.from_bytes(_sample("format_v6.ogrib"), UNIT_KEYS)
     assert loaded.converted_from == 6 and loaded.project.section("boundaries") == Boundaries()
-    assert fileformat.to_bytes(loaded.project, loaded.results, "0.0.0", "0.0.0") == _sample("format_v15.ogrib")
+    assert fileformat.to_bytes(loaded.project, loaded.results, "0.0.0", "0.0.0") == _sample("format_v16.ogrib")
     old = fileformat.from_bytes(_sample("format_v5.ogrib"), UNIT_KEYS)
     assert old.converted_from == 5 and old.project.section("boundaries") == Boundaries()
 

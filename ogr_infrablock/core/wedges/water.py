@@ -15,6 +15,10 @@ min(1, d/D), d its distance to the excavation — in the section, to the contour
 wedge; along the axis, to the plane of the face, for an end wedge — and D the largest d of the vertices of the
 faces of that joint in the wedge.
 
+A grid whose excavation drains (RF-23, RF-25): the field of an end wedge is ``PressureField.end`` (``of_wedge``), and
+its subdivision stops at the change of ``PressureField.tolerance`` (decision 27): the faces are integrated in groups
+of one tolerance.
+
 Forces in kN, lengths in m, pressures in kPa.
 """
 
@@ -110,31 +114,44 @@ def wedge_water(polygons, polygon_joint, fields, frame, depth: float, kind: str 
         total += result.total[0]
         for row, f in enumerate(linear):
             per_joint[joint[f]] += float(result.magnitude[0, row])
-    if other:
-        chosen = polygons[other]
-
-        def pressure(points):
-            out = np.full(points.shape[:-1], np.nan)
-            for row, f in enumerate(other):
-                at = points[0, row]
-                asked = np.isfinite(at).all(axis=-1)
-                if not asked.any():
-                    continue
-                field = fields[joint[f]]
-                local = local_of(at[asked])
-                value = field.pressure(local, depth)
-                if field.zero:
-                    span = reach[joint[f]]
-                    d = _distance(local, kind, section)
-                    value = value * (np.minimum(1.0, d / span) if span > 0.0 else 0.0)
-                out[0, row, asked] = value
-            return out
-
-        result = water_force(chosen[None], pressure)
-        total += result.total[0]
-        for row, f in enumerate(other):
-            per_joint[joint[f]] += float(result.magnitude[0, row])
+    # spec 007, decision 27: the faces of a field with its own tolerance of the subdivision apart
+    groups: dict[float, list[int]] = {}
+    for f in other:
+        groups.setdefault(fields[joint[f]].tolerance, []).append(f)
+    for tolerance, faces in groups.items():
+        total += _integrated(polygons, faces, joint, fields, local_of, depth, kind, section, reach, tolerance,
+                             per_joint)
     return WedgeWater(total, (per_joint[0], per_joint[1], per_joint[2]))
+
+
+def _integrated(polygons, other, joint, fields, local_of, depth, kind, section, reach, tolerance,
+                per_joint) -> np.ndarray:
+    """RF-6: the force (3,) of the faces ``other`` whose pressure is a function of the points, integrated by
+    subdivision up to the change ``tolerance`` (OGR-CoreBlock 007, RF-9); their magnitudes added to ``per_joint``."""
+
+    chosen = polygons[other]
+
+    def pressure(points):
+        out = np.full(points.shape[:-1], np.nan)
+        for row, f in enumerate(other):
+            at = points[0, row]
+            asked = np.isfinite(at).all(axis=-1)
+            if not asked.any():
+                continue
+            field = fields[joint[f]]
+            local = local_of(at[asked])
+            value = field.pressure(local, depth)
+            if field.zero:
+                span = reach[joint[f]]
+                d = _distance(local, kind, section)
+                value = value * (np.minimum(1.0, d / span) if span > 0.0 else 0.0)
+            out[0, row, asked] = value
+        return out
+
+    result = water_force(chosen[None], pressure, rel_tol=tolerance)
+    for row, f in enumerate(other):
+        per_joint[joint[f]] += float(result.magnitude[0, row])
+    return result.total[0]
 
 
 def wedge_face_pressures(project, number: int, count: int | None = None) -> list[dict] | None:
@@ -164,6 +181,8 @@ def wedge_face_pressures(project, number: int, count: int | None = None) -> list
         mine = samples.joint == joint
         centroids = samples.centroids[mine]
         field = fields[joint]
+        if field is not None:  # spec 007, RF-25: the field of an end wedge of a draining grid
+            field = field.of_wedge(shape.kind)
         values = np.zeros(len(centroids))
         if field is not None and len(centroids):
             local = np.einsum("...d,ad->...a", centroids, frame)

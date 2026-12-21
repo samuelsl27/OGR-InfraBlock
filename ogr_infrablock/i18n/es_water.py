@@ -125,4 +125,29 @@ ES: dict[str, str] = {
     # the panel and «Wedge Information» (RF-18)
     "The water raises its factor of safety": "El agua sube su factor de seguridad",
     "Water and FS": "Agua y FS",
+    # the excavation that drains, what is interpolated and the pressure in the view (RF-23 to RF-27; R01-20)
+    "The excavation drains": "La excavación drena",
+    "Its boundary goes into the grid with zero pressure, a point every metre at most, for the perimeter wedges; the "
+    "end wedges take zero pressure on their face. The grid is then interpolated by the modified Chugh method":
+        "Su contorno entra en la malla con presión nula, un punto cada metro como mucho, para las cuñas de perímetro; "
+        "las de frente toman presión nula en su cara. La malla se interpola entonces por Chugh modificado",
+    "With the excavation draining, the other methods fall well below the pressure near it":
+        "Con la excavación drenando, los otros métodos se quedan muy por debajo de la presión cerca de ella",
+    "The values are interpolated as they are given and turned into pressure at each point of a joint (γw·(h − y) for "
+    "a total head, γw·hp for a pressure head); a negative pressure is dropped only then.":
+        "Los valores se interpolan tal como se dan y se pasan a presión en cada punto de una junta (γw·(h − y) con "
+        "la altura total, γw·hp con la de presión); solo entonces se descarta una presión negativa.",
+    "With the excavation draining, the pressure is taken linear between it and the nearest points, and near it the "
+    "pressure grows faster than that: with no points near it, the small wedges may take less water than they have.":
+        "Con la excavación drenando, la presión se toma lineal entre ella y los puntos más cercanos, y cerca de ella "
+        "crece más deprisa: sin puntos cerca, las cuñas pequeñas pueden llevar menos agua de la que tienen.",
+    "{path}: with the excavation draining, the grid is interpolated by the modified Chugh method ({allowed}), not by "
+    "«{found}»":
+        "{path}: con la excavación drenando, la malla se interpola por Chugh modificado ({allowed}), no por «{found}»",
+    "The water pressure grid has no points": "La malla de presiones de agua no tiene puntos",
+    "In a vertical shaft the water pressure grid is not used: the water is given by depth":
+        "En un pozo vertical no se usa la malla de presiones de agua: el agua se da por profundidad",
+    "Water Grid Pressure": "Presión de la malla de agua",
+    "Colour the section with the water pressure the grid gives, as the perimeter wedges take it":
+        "Colorear la sección con la presión de agua que da la malla, como la toman las cuñas de perímetro",
 }

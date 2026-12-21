@@ -48,6 +48,30 @@ Cambio del 2026-12-09 (RF-22, decisión 23 de la spec), pedido por la propietari
 - [x] **T14** Los avisos del agua en español en el panel; validación del cambio — RF-22
   - Hecho cuando: `test_water_window.py` (avisos de RF-17 en español) en verde y la suite entera pasa.
 
+Cambio del 2026-12-21 (Revisión 01, R01-20; plan y tareas en la revisión, `05_specs/Completadas/R01-20_*.md`):
+
+- [x] **T15** El modelo: `drained`, solo Chugh modificado, fichero 16 y huella — RF-23, RF-24 (decisiones 24, 25)
+  - Hecho cuando: `test_water_drained.py` (muestra 15 → 16, huella, rechazo por la ruta) y las pruebas de formato con
+    `tests/data/format_v16.ogrib` en verde.
+- [x] **T16** El contorno en la interpolación — RF-23 (decisión 24)
+  - Hecho cuando: `test_water_drained.py` (equiespaciado, igual con 36 y 360 lados, presión nula con los tres tipos,
+    el punto medido se queda, caché) en verde.
+- [x] **T17** El cálculo: el contorno en las de perímetro sin d/D, la malla sin él con d/D en las de frente, la
+  tolerancia — RF-23, RF-25 (decisiones 26, 27)
+  - Hecho cuando: `test_water_drained.py` (presión de las caras, frente igual a «por cota» con presión nula a 1e-9,
+    sin la casilla como antes) en verde.
+- [x] **T18** Validación contra la solución cerrada del túnel circular drenado — RF-23, RF-24 (decisión 28)
+  - Hecho cuando: `test_water_drained.py` (condiciones del campo; < 15 % y ninguna junta < −25 % con la casilla,
+    > +100 % sin ella) en verde.
+- [x] **T19** API (`water_grid_set(drained)`, `water_at`), catálogo, guía MCP e informe — RF-23, RF-24, RF-27
+  (decisiones 29, 30)
+  - Hecho cuando: `test_water_drained.py` (API e informe), `test_api_catalog.py` y `test_mcp_server.py` en verde.
+- [x] **T20** El diálogo de la malla: la casilla, los métodos en gris, la nota — RF-24, RF-26 (decisión 29)
+  - Hecho cuando: `test_water_window.py` (casilla, gris con su motivo, nota en inglés y en español) en verde.
+- [x] **T21** La presión en la vista — RF-27 (decisión 29)
+  - Hecho cuando: `test_water_window.py` (acción en «View», gris con su motivo, imagen y leyenda, nada dentro de la
+    excavación, se apaga) en verde.
+
 RF que pasan a otras specs (decisión 17 de la spec): los contornos 3D de RF-15 (011), las notas en el informe de
 RF-13 (014).
 
@@ -122,3 +146,22 @@ El test de la ventana falla sin el arreglo («… es para a vertical shaft …»
 mensaje con términos que cruza la API (por ejemplo `surface.none`, `compute.failed`); la spec 010 ya había evitado el
 término en su filtro con un mensaje por modo, que se queda así.
 
+
+## Validación del cambio del 2026-12-21 (Revisión 01, R01-20)
+
+Suite entera: **1344 pasados, 2 fallos**, los dos de tiempos sin malla de agua (`test_scaling_timing`, 1602 ms con límite
+de 1000; `test_views_timing`, 0,46 s con 0,4) y con la máquina al 54 % por otras sesiones; contra el árbol de antes,
+alternando, tardan lo mismo. Contra OGR-CoreBlock `v0.1.19`.
+
+| RF | Test que lo cubre | Resultado |
+|---|---|---|
+| RF-23 | `test_water_drained` (contorno equiespaciado a 1 m con 36 y 360 lados, presión nula en él con los tres tipos, el punto medido se queda, caché; fichero 15 → 16 y huella; la solución cerrada de la decisión 28: 9,1 % con la casilla, +1007 % sin ella) | verde |
+| RF-24 | `test_water_drained` (los otros seis métodos rechazados por la ruta del método, modelo, fichero y API), `test_water_window` (al marcar, Chugh modificado y los demás en gris con su motivo) | verde |
+| RF-25 | `test_water_drained` (las de perímetro sin d/D, a 1e-9; las de frente como «por cota» con presión nula en el contorno, a 1e-9; sin la casilla, como antes) | verde |
+| RF-26 | `test_water_window` (la nota y el riesgo, en inglés y en español) | verde |
+| RF-27 | `test_water_drained` (`water_at`, el informe), `test_water_window` (la acción en «View», en gris con su motivo, la imagen, la leyenda, nada dentro de la excavación), `test_api_catalog`, `test_automation_adoption` | verde |
+
+La filtración de la revisión por el camino del programa (fuera del repositorio): 5,2 a 14,0 % con la casilla en las cuatro
+combinaciones de agua y puntos, de 89 a 412 % sin ella. Lista UX con capturas offscreen en inglés y español, claro y
+oscuro, a 1366×768 (el diálogo y la ventana con la presión): todas las casillas cumplen, y marcar la casilla no mueve el
+diálogo (decisión 53 de la 001).

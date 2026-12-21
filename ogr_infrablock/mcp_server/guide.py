@@ -35,6 +35,9 @@ Rules that change the number:
   is 90 and cannot change; the end wedges are computed unless settings_set end_wedges=false.
 - The length of the tunnel acts only with length_on=true; a water pressure of a joint property acts
   only with its type (none, constant, elevation, distance...); the field stress only with use=true.
+- A water pressure grid around a tunnel that drains overestimates the water many times unless
+  water_grid_set drained=true (with method='modified_chugh'): the boundary of the excavation goes into
+  the grid with zero pressure. water_at gives the pressure the grid puts at points of the section.
 - The required support pressure is the uniform pressure normal to the boundary that brings the wedge
   to the design factor of safety (settings_set design_fs).
 - Bolts (support_add) point from their head into the rock: local trend clockwise seen from +Y from the

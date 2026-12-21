@@ -45,6 +45,8 @@ GRID_DEFAULTS = {"visible": True, "style": "lines", "spacing": None, "colour": N
 WEDGE_FIELDS_KEY = "wedge_fields"
 #: spec 007, RF-15: whether the view writes the values of the points of the water pressure grid
 WATER_VALUES_KEY = "water_grid_values"
+#: spec 007, RF-27: whether the view colours the pressure the grid gives
+WATER_PRESSURE_KEY = "water_grid_pressure"
 #: spec 008, RF-1: whether the user hid the warning of the field stress
 STRESS_WARNING_KEY = "field_stress_warning"
 #: spec 009, RF-25, RF-27: the columns of «Bolt Information» and the bolts the designers draw
@@ -123,6 +125,16 @@ class InfraBlockApp:
 
     def set_water_grid_values(self, on: bool) -> None:
         self._set(WATER_VALUES_KEY, "true" if on else "false")
+        for window in self.windows():
+            window.refresh()
+
+    def water_grid_pressure(self) -> bool:
+        """Spec 007, RF-27: whether the view colours the pressure the grid gives (not by default)."""
+
+        return self._get(WATER_PRESSURE_KEY) == "true"
+
+    def set_water_grid_pressure(self, on: bool) -> None:
+        self._set(WATER_PRESSURE_KEY, "true" if on else "false")
         for window in self.windows():
             window.refresh()
 

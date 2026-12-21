@@ -427,6 +427,11 @@ def _water(c: _Context) -> tuple:
                            tuple((str(i + 1), c.w(pt[0], "coordinate"), c.w(pt[1], "coordinate"), c.w(pt[2], quantity))
                                  for i, pt in enumerate(grid["points"])),
                            title=tr("Water Pressure Grid ({count} points)").format(count=len(grid["points"]))))
+        # spec 007, RF-23 (R01-20): how it is interpolated, and whether the excavation drains
+        from ogr_infrablock.core.water.model import METHOD_TEXTS
+
+        blocks.append(Pairs(((tr("Interpolation"), tr(METHOD_TEXTS[grid["method"]])),
+                             (tr("The excavation drains"), tr("Yes") if grid.get("drained") else tr("No")))))
     return tuple(blocks)
 
 

@@ -11,6 +11,13 @@
 >
 > **Cambio del 2026-12-09** (tras cerrarla, a petición de la propietaria, sin spec aparte): los avisos del agua llegaban
 > a la ventana con palabras en inglés dentro del texto en español (RF-22 nuevo, decisión 23; tareas T13 y T14).
+>
+> **Cambio del 2026-12-21** (tras cerrarla, a petición de la propietaria): función nueva de la Revisión 01 (R01-20).
+> Una malla alrededor de una excavación que drena no sabe que la presión es nula en ella y da varias veces la fuerza del
+> agua: «La excavación drena» mete su contorno en la interpolación con presión nula (RF-23), solo con Chugh modificado
+> (RF-24); las cuñas de frente, presión nula en su cara, y nada de d/D en las de perímetro (RF-25); el diálogo dice qué
+> interpola (RF-26) y la vista pinta la presión de la malla, que la API da en cualquier punto (RF-27). Fichero 16.
+> Decisiones 24 a 30; tareas T15 a T21.
 
 ## Dependencias
 
@@ -377,6 +384,93 @@ corriente, y la ventana, al rehacer el mensaje (`gui.said.said_of`), ya no sabe 
     hasta que se recalcula (el de un fichero anterior al formato 10 ya está desfasado al abrirlo). Alternativa
     descartada: un mensaje por cada tipo y modo, como hizo la spec 010 con su filtro (siete tipos por dos modos,
     más las superficies): multiplica las plantillas y deja el fallo en los demás mensajes con términos.
+
+## Cambio del 2026-12-21 (Revisión 01, R01-20)
+
+La revisión comparó, contra una filtración hacia el túnel del tutorial de inicio rápido resuelta aparte (diferencias
+finitas, comprobada contra la fórmula del caudal de un túnel circular), interpolar la carga o la presión recortada en
+los puntos: interpolar lo dado, como hace este programa, es igual o mejor en 77 de 84 casos y se queda. Y halló un
+problema mayor: si la excavación drena, la malla no sabe que la presión es nula en ella, y con ocho piezómetros todos
+los métodos dan de tres a cuatro veces la fuerza del agua (del lado seguro). La casilla «Presión nula en el contorno»
+(RF-5) no se ofrece con la malla (decisión 6), así que el doble descuento que se temía no puede darse.
+
+- **RF-23** (opcional): DONDE el usuario marque «The excavation drains»/«La excavación drena» en la malla, EL SISTEMA
+  añadirá a la interpolación de las cuñas de perímetro el contorno de la sección con presión nula, en puntos
+  equiespaciados a lo largo de él como mucho cada metro (decisión 24).
+- **RF-24** (estado): MIENTRAS esa opción esté marcada, EL SISTEMA interpolará la malla por Chugh modificado y
+  rechazará otro método diciendo por qué (decisión 25).
+- **RF-25** (ubicuo): EL SISTEMA no aplicará el reparto d/D de RF-5 a la malla en las cuñas de perímetro; con la
+  opción marcada, las cuñas de frente tomarán la malla sin el contorno con presión nula en su cara, como RF-5
+  (decisión 26).
+- **RF-26** (ubicuo): EL SISTEMA dirá en el diálogo de la malla qué interpola y cuándo descarta la presión negativa,
+  y que, con la opción, sin puntos cerca de la excavación las cuñas pequeñas pueden llevar menos agua (decisión 29).
+- **RF-27** (opcional): DONDE el usuario marque «View → Water Grid Pressure»/«Ver → Presión de la malla de agua»,
+  EL SISTEMA pintará sobre la sección la presión que da la malla, como la toman las cuñas de perímetro, con su
+  leyenda; y la API la dará en cualquier punto de la sección (`water_at`) (decisión 29).
+
+24. **La opción es de la malla** (RF-23; R01-20). `PressureGrid.drained`, desmarcada por defecto, en el diálogo de la
+    malla y en `water_grid_set(drained=…)`. El contorno lo pone la interpolación (`interpolator(grid, outline)`), no el
+    modelo: puntos equiespaciados a lo largo de la sección desde su primer vértice, los menos que quedan a 1 m como
+    mucho (`boundary_points`), con el valor de presión nula de cada tipo (altura total igual a la cota del punto,
+    presión de poro y altura de presión nulas: `zero_values`); uno en el mismo sitio que un punto de la malla se deja
+    fuera (manda lo medido). Equiespaciados y no por los vértices: con los vértices, un círculo de 72 lados ponía el
+    doble de puntos que uno de 36 y la junta peor de la solución cerrada pasaba de −18 a −45 %; así, 2 a 9 % de error
+    medio con 36, 72 y 180 lados. La interpolación con el contorno se guarda como la otra (decisión 22). **Fichero 16**:
+    la malla lleva `drained`; uno de la 15 o anterior se abre sin drenar (`_add_the_drained_grid`). La huella de la
+    parte lleva `drained` solo marcado: sin la casilla ningún resultado guardado sale desfasado. Descartado: la casilla
+    «Presión nula en el contorno» de cada propiedad (hay una interpolación por proyecto, no por propiedad; y una
+    propiedad guardada con la casilla marcada de otro tipo cambiaría de resultado al abrirse).
+25. **Solo Chugh modificado** (RF-24). Contra la solución cerrada de la decisión 28, Chugh con el contorno da 26 a 35 %
+    de error medio y deja una junta con −98 % (casi sin agua, del lado inseguro), por los planos que extrapolan desde
+    el contorno a cero (la ayuda de la referencia dice que Chugh modificado descarta los planos que extrapolan para
+    evitar valores excesivos); Chugh modificado, 2 a 9 % y como peor −15 %. Las placas delgadas, Delaunay, el inverso
+    de la distancia y el lineal por cota, peor aún con el contorno (en la filtración de la revisión, de −63 a −150 % en
+    alguna junta). `grid_of` rechaza otro método con la casilla (`water.drained_method`, por la ruta del método: la API
+    y el fichero); el diálogo, al marcarla, toma Chugh modificado y pone los demás en gris con su motivo (B6).
+    Descartado: Chugh también (lo pedía el borrador, que solo tenía la filtración del tutorial, donde los dos dan 5 a
+    14 %) y avisar sin impedirlo.
+26. **Las cuñas de frente y el d/D** (RF-25). La malla está en el plano de la sección y nada dice a lo largo del eje; el
+    contorno rodea a la cuña de frente (está dentro de él, en x, y) y con él su presión saldría casi nula. Con la
+    casilla, las cuñas de frente toman la malla sin el contorno por min(1, d/D) desde el plano de su cara, como «Presión
+    nula en el contorno» (decisión 6): `PressureField.end`, que `of_wedge` elige en el cálculo y en las caras de las
+    vistas. Las de perímetro no llevan d/D nunca (la malla ya da la presión de cada punto, decisión 6). Descartado: el
+    contorno también para ellas (casi sin agua) y dejarlas como sin la casilla (la opción no haría nada en ellas).
+27. **La subdivisión de la malla drenada se detiene con un cambio del 1 %** (amplía la decisión 16). Chugh salta donde
+    cambia el punto más cercano de un cuadrante; con el contorno cada metro los saltos son muchos y pegados a las
+    juntas: el cambio entre niveles solo se reduce a la mitad en cada uno y 1e-4 no llega antes del último (en un
+    círculo de 72 lados con Chugh modificado, 19 s por cálculo frente a 0,7 s sin el contorno). Con 1e-2, 1,3 s y la
+    fuerza total cambia un 0,1 %; el error de la interpolación misma es del 5 al 15 %. `PressureField.tolerance` (1e-4, `SUBDIVISION`, o
+    1e-2, `DRAINED_SUBDIVISION`) y `wedge_water` integra por grupos de tolerancia. Descartado: 1e-4 (quince veces el
+    tiempo) y buscar los puntos de los cuadrantes con un árbol k-d (probado: los mismos puntos, pero más lento con
+    menos de 300).
+28. **Validación** (regla 1). (a) Solución cerrada: la filtración alrededor de un túnel circular drenado (presión nula
+    en su contorno) bajo un plano de presión constante γw·H, por el método de las imágenes (Harr 1962):
+    u = γw·H·(1 − ln(ρ₁/ρ₂)/ln k), ρ₁ y ρ₂ las distancias a los polos (0, d − a) y (0, d + a), a = √(d² − r²), k su
+    cociente en el contorno; el test comprueba sus condiciones (nula en el contorno, γw·H en el plano, laplaciano nulo).
+    Con r = 5 m, d = 15 m, H = 10 m, el círculo de 36 lados, las juntas del proyecto por defecto y 8 piezómetros a
+    1,6 r: con la casilla 9,1 % de error medio de la fuerza de las 18 juntas (−4,2 a +22,1 %); sin ella, +1007 %.
+    (b) La filtración de la revisión (fuera del repositorio) por el camino del programa: 5,2 a 14,0 % en las cuatro
+    combinaciones de agua (5 y 25 m sobre la clave) y puntos (8 piezómetros, malla de 10 m), de 89 a 412 % sin ella.
+    La opción no es siempre del lado seguro (−15 % en una junta de la cerrada, −34 % en la de la revisión): entre la
+    excavación y los puntos más cercanos la presión se toma lineal y crece más deprisa que eso. Por eso va desmarcada
+    y el diálogo lo dice (RF-26).
+29. **El diálogo y la vista** (RF-26, RF-27). El diálogo dice, siempre visible, «Los valores se interpolan tal como se
+    dan y se pasan a presión en cada punto de una junta (γw·(h − y) con la altura total, γw·hp con la de presión);
+    solo entonces se descarta una presión negativa» (con la presión de poro no se interpola la carga: decirlo así sería
+    falso), y debajo el riesgo de la decisión 28, en el color de un aviso con la casilla marcada y atenuado sin ella
+    (siempre presente: marcarla no mueve nada, decisión 53 de la 001). «View → Water Grid Pressure» es una preferencia del
+    usuario, como «Water Grid Values» (RF-15), en gris con su motivo en un pozo o sin puntos (B6); colorea, bajo la
+    sección y los puntos y al 55 %, la presión como la toma una cuña de perímetro (con el contorno si drena, en
+    presión, sin lo negativo; nada dentro de la excavación) en el rectángulo de los puntos y la sección, con 160 celdas
+    en el lado largo, en ocho bandas sobre todo su rango en la unidad del proyecto y la leyenda de OGR-GUI arriba a la
+    derecha; se vuelve a calcular solo si cambian la malla, la sección, las unidades o el idioma. Lo da `water_at`
+    (API, lectura: la presión en kPa en puntos de la sección, None dentro de la excavación, cuántos necesitaron el
+    secundario; rechaza un pozo y una malla sin puntos), con `grid_pressure_at` del núcleo. La guía del servidor MCP lo
+    dice a los agentes. Descartado: curvas de nivel (la leyenda por bandas ya da el valor) y un dato del proyecto (es
+    cómo mira el usuario).
+30. **El informe** dice, tras la tabla de la malla, el método de interpolación y si la excavación drena (los dos
+    cambian el resultado y no se decían). Los nombres de los métodos pasan al modelo (`METHOD_TEXTS`): el informe no
+    importa la ventana.
 
 ## Dudas abiertas
 

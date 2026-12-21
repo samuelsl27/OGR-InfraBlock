@@ -199,7 +199,7 @@ def test_rf10_rf11_the_dialog_takes_points_with_the_unit_of_their_kind_and_puts_
         assert dialog.paste_text("x\ty\tu\n0\t0\t10\n5\t0\t20,5\n0\t5\t30")
         dialog.method.setCurrentIndex(dialog.method.findData("delaunay"))
         assert dialog.values() == {"points": [[0.0, 0.0, 10.0], [5.0, 0.0, 20.5], [0.0, 5.0, 30.0]],
-                                   "kind": "pore_pressure", "method": "delaunay"}
+                                   "kind": "pore_pressure", "method": "delaunay", "drained": False}
         # a head is a length: the header says it and the numbers are read in metres as they are written
         dialog.kind.setCurrentIndex(dialog.kind.findData("total_head"))
         assert dialog.table.horizontalHeaderItem(2).text() == "Total head (m)"
@@ -339,3 +339,108 @@ def test_rf15_zoom_all_frames_the_points_of_the_grid_with_the_section():
         window.refresh()
         x0, y0, x1, y1 = window.view.visible_rect()
         assert x0 <= -30 and y0 <= -20 and x1 >= 40 and y1 >= 25
+
+
+# ------------------------------------------------------------ T20, T21 (change of 2026-12-21, R01-20): the excavation
+# that drains in the dialog (RF-23, RF-24, RF-26) and the pressure of the grid in the view (RF-27)
+
+
+def test_rf24_rf26_ticking_the_box_takes_the_modified_chugh_and_greys_the_others_saying_why():
+    from ogr_ui.themes import theme_color
+
+    with program() as app:
+        window = _window(app)
+        dialog = _grid_dialog(window)
+        assert not dialog.drained.isChecked() and dialog.drained.text() == "The excavation drains"
+        assert dialog.note.text().startswith("The values are interpolated as they are given and turned into pressure")
+        assert dialog.risk.styleSheet() == f"color: {theme_color('muted')};"  # there, but not acting
+        model = dialog.method.model()
+        assert all(model.item(row).isEnabled() for row in range(dialog.method.count()))
+        dialog.drained.setChecked(True)
+        assert dialog.method.currentData() == "modified_chugh"
+        for row in range(dialog.method.count()):
+            item = model.item(row)
+            if dialog.method.itemData(row) == "modified_chugh":
+                assert item.isEnabled() and item.toolTip() == ""
+            else:
+                assert not item.isEnabled() and item.toolTip() == ("With the excavation draining, the other methods "
+                                                                   "fall well below the pressure near it")
+        assert dialog.risk.styleSheet() == f"color: {theme_color('warning')};"
+        assert dialog.risk.text().endswith("with no points near it, the small wedges may take less water than they have.")
+        dialog.paste_text("0 -3 30\n10 -3 40\n5 12 20")
+        assert dialog.values()["drained"] is True
+        dialog.accept()
+        grid = window.document.project.section("water").grid
+        assert grid.drained and grid.method == "modified_chugh" and _steps(window) == ["Water pressure grid"]
+        # opened again it shows it; unticked, every method is there again and the method stays
+        dialog = _grid_dialog(window)
+        assert dialog.drained.isChecked() and dialog.method.currentData() == "modified_chugh"
+        dialog.drained.setChecked(False)
+        assert all(dialog.method.model().item(row).isEnabled() for row in range(dialog.method.count()))
+        assert dialog.method.currentData() == "modified_chugh"
+        assert dialog.risk.styleSheet() == f"color: {theme_color('muted')};"
+        dialog.reject()
+
+
+def test_rf26_the_dialog_says_what_it_interpolates_in_spanish():
+    from ogr_ui.i18n import set_language
+
+    with program() as app:
+        set_language("es")
+        window = _window(app)
+        dialog = _grid_dialog(window)
+        dialog.drained.setChecked(True)
+        assert dialog.drained.text() == "La excavación drena"
+        assert dialog.note.text().startswith("Los valores se interpolan tal como se dan y se pasan a presión")
+        assert dialog.risk.text().endswith("sin puntos cerca, las cuñas pequeñas pueden llevar menos agua de la que "
+                                           "tienen.")
+        assert dialog.method.currentText() == "Chugh modificado"
+
+
+def test_rf27_the_view_colours_the_pressure_of_the_grid_with_its_legend_when_asked():
+    with program() as app:
+        window = _window(app)
+        action = window.actions_by_key["water_grid_pressure"]
+        assert window.menus["view"].actions().count(action) == 1 and action.text() == "Water Grid Pressure"
+        # without points it is grey and says why (B6)
+        assert not action.isEnabled()
+        assert action.statusTip() == ("The water pressure grid has no points: give them in Analysis → Water Pressure "
+                                      "Grid...")
+        window.run("water_grid_set", points=[[-8, -8, 30], [8, -8, 40], [8, 8, 20], [-8, 8, 10]], compute=False)
+        window.refresh()
+        assert action.isEnabled() and not action.isChecked() and window.view.water_image is None
+        action.trigger()
+        assert action.isChecked() and app.water_grid_pressure()
+        view = window.view
+        assert view.water_image is not None and view.water_box == (-8.0, -8.0, 8.0, 8.0)
+        assert view.water_legend.isVisible()
+        assert view.water_legend._title == "Water pressure (kPa)"
+        low, high = view.water_legend.value_range()
+        assert 9.0 < low < high <= 40.0
+        # nothing inside the excavation: the pixel at its centre is transparent, one near a corner is not
+        image = view.water_image
+        assert image.pixelColor(image.width() // 2, image.height() // 2).alpha() == 0
+        assert image.pixelColor(1, 1).alpha() == 255
+        view.grab()  # it paints
+        # in a shaft the grid is not used: grey, and the colour goes
+        _shaft(window)
+        assert not action.isEnabled() and view.water_image is None and not view.water_legend.isVisible()
+        assert action.statusTip() == "In a vertical shaft the water pressure grid is not used: the water is given by depth"
+
+
+def test_rf27_the_pressure_follows_the_box_and_goes_when_unticked():
+    with program() as app:
+        window = _window(app)
+        window.run("water_grid_set", points=[[-8, -8, 30], [8, -8, 40], [8, 8, 20], [-8, 8, 10]], compute=False)
+        window.refresh()
+        action = window.actions_by_key["water_grid_pressure"]
+        action.trigger()
+        before = window.view.water_legend.value_range()
+        # ticking the box puts the boundary at zero pressure: the lowest pressure is now near zero
+        window.run("water_grid_set", method="modified_chugh", drained=True, compute=False)
+        window.refresh()
+        after = window.view.water_legend.value_range()
+        assert before[0] > 10.0 and after[0] < 0.1  # at the centre of the cells next to the boundary
+        action.trigger()
+        assert not app.water_grid_pressure() and window.view.water_image is None
+        assert not window.view.water_legend.isVisible()
