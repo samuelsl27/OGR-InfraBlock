@@ -316,6 +316,9 @@ MESSAGES: dict[str, str] = {
     "processes.alone": "The group of processes could not go on ({reason}): the rest was computed in this process",
     "processes.left_seconds": "Computing in this process only ({reason}): about {seconds} s left",
     "processes.left_minutes": "Computing in this process only ({reason}): about {minutes} min left",
+    # spec 012, decision 48 (R01-13, RF-2): the time left while the group computes
+    "probabilistic.left_seconds": "About {seconds} s left",
+    "probabilistic.left_minutes": "About {minutes} min left",
     # spec 012, correction of 2026-12-12 (decisions 41, 42): the notes of a histogram
     "probabilistic.histogram_range": "The range of the values cannot be divided into intervals: no histogram is drawn",
     "probabilistic.constant_values": "All the values are equal: no distribution is fitted",

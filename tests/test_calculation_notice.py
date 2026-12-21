@@ -57,3 +57,42 @@ def test_rf5_the_main_window_hears_what_the_probabilistic_analysis_says_while_it
         qapp().processEvents()
         assert heard and heard[0].code == "processes.left_seconds" and heard[-1] is None
         assert heard[0].fields["reason"] == Term("not enough free memory")
+
+
+def test_decision48_rf2_the_time_left_of_the_group_in_the_dialog_translated():
+    """Spec 012, decision 48 (RF-2 of R01-13): while the group computes, «About N s left», in the language of the
+    interface, under the bar; and the main window hears it from the probabilistic analysis with the group."""
+
+    from ogr_ui.dialogs.progress_dialog import TaskProgressDialog
+    from ogr_ui.i18n import set_language
+    from PySide6.QtWidgets import QLabel
+
+    with program() as app:
+        window = app.new_project()
+        dialog = TaskProgressDialog(window, "Computing", on_cancel=lambda: None)
+        set_language("es")
+        try:
+            noticed(window, lambda: notice(say("probabilistic.left_seconds", seconds=42)))
+            qapp().processEvents()
+            assert dialog.findChild(QLabel, NOTICE_NAME).text() == "Quedan unos 42 s"
+            noticed(window, lambda: notice(say("probabilistic.left_minutes", minutes=7)))
+            qapp().processEvents()
+            assert dialog.findChild(QLabel, NOTICE_NAME).text() == "Quedan unos 7 min"
+        finally:
+            set_language("en")
+            dialog.finish()
+    with program() as app:
+        window = _tutorial(app, samples=40, compute=False)
+        heard = []
+        relay_of(window).said.connect(heard.append)
+        inline, workers = engine.INLINE_SECONDS, engine.default_workers
+        engine.INLINE_SECONDS = 0.0  # a group is asked for, however quick the samples
+        engine.default_workers = lambda: 3
+        try:
+            window.do_compute()
+        finally:
+            engine.INLINE_SECONDS, engine.default_workers = inline, workers
+        qapp().processEvents()
+        assert heard and heard[-1] is None
+        assert {h.code for h in heard[:-1]} <= {"probabilistic.left_seconds", "probabilistic.left_minutes"}
+        assert len(heard) >= 2

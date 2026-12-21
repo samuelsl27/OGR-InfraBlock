@@ -285,18 +285,21 @@ def _first_hit(vertices: np.ndarray, origin: np.ndarray, direction: np.ndarray,
     """The first point where the ray ``origin`` + t ``direction`` (t > 0) meets the contour of the section: the
     index of the side it meets (from vertex i to i + 1), where on it (0 to 1) and the point."""
 
+    # spec 012, decision 48 (R01-13): every side at once, with the same arithmetic as one by one (the same products and
+    # differences of each side, and the first side of least t)
     step = np.roll(vertices, -1, axis=0) - vertices
-    best: tuple[float, int, float, np.ndarray] | None = None
-    for i in range(len(vertices)):
-        denom = _cross(direction, step[i])
-        if abs(denom) <= 1e-15 * float(np.linalg.norm(step[i])):
-            continue  # parallel to the side
-        offset = vertices[i] - origin
-        t = _cross(offset, step[i]) / denom
-        u = _cross(offset, direction) / denom
-        if t > eps and -1e-12 <= u <= 1.0 + 1e-12 and (best is None or t < best[0]):
-            best = (t, i, min(max(u, 0.0), 1.0), origin + t * direction)
-    return None if best is None else best[1:]
+    denom = direction[0] * step[:, 1] - direction[1] * step[:, 0]
+    lengths = np.array([float(np.linalg.norm(side)) for side in step])
+    offset = vertices - origin
+    across = ~(np.abs(denom) <= 1e-15 * lengths)  # not parallel to the side
+    with np.errstate(divide="ignore", invalid="ignore"):
+        t = (offset[:, 0] * step[:, 1] - offset[:, 1] * step[:, 0]) / denom
+        u = (offset[:, 0] * direction[1] - offset[:, 1] * direction[0]) / denom
+    hits = np.flatnonzero(across & (t > eps) & (u >= -1e-12) & (u <= 1.0 + 1e-12))
+    if not len(hits):
+        return None
+    i = int(hits[np.argmin(t[hits])])
+    return i, min(max(float(u[i]), 0.0), 1.0), origin + float(t[i]) * direction
 
 
 def _chain(vertices: np.ndarray, hit_a, hit_b, forwards: bool) -> tuple[list, list]:

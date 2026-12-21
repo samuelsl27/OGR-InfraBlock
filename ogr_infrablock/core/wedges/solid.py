@@ -29,7 +29,7 @@ Lengths in metres, areas in m², volumes in m³; normals without unit.
 from __future__ import annotations
 
 import math
-from dataclasses import dataclass, replace
+from dataclasses import dataclass, field, replace
 
 import numpy as np
 from ogr_coreblock.geometry import REL_TOL, BlockLayout, FaceKind, block, extent, trace_lengths
@@ -250,6 +250,9 @@ class Measures:
     solid: Solid | None = None  # decision 17: the wedge as it was measured (its tolerance and its parts)
     dropped: float = 0.0  # decision 17: the share of its area in the section left out (thin parts)
     failed: bool = False  # decision 17: some part that is not thin could not be measured
+    #: spec 012, decision 48 (R01-13): the result of ``geometry.block`` it was read from (one case), for what needs the
+    #: block of the wedge again (the support, ``wedge_loads``); not part of the measures
+    core: object = field(default=None, compare=False, repr=False)
 
 
 def measures(solid: Solid, frame: np.ndarray) -> Measures:
@@ -258,12 +261,80 @@ def measures(solid: Solid, frame: np.ndarray) -> Measures:
 
     frame = np.asarray(frame, dtype=float)
     solid, result, dropped, failed = settle(solid)
+    return _read(solid, result, dropped, failed, frame)
+
+
+def measures_many(solids, frame: np.ndarray) -> list[Measures]:
+    """Spec 012, decision 48 (R01-13): the measures of each of ``solids``, as :func:`measures` gives them, with the
+    wedges of the same layout (kinds and parts) and tolerance in one call to ``geometry.block``: each call costs some
+    2.6 ms and each case 0.08 ms more. Each wedge comes out with the shapes it has measured alone (:func:`_case`) and
+    with its numbers but for the rounding (the sums of the core change their last figure with the size of the batch);
+    those that the default tolerance does not measure whole are measured again with the fine one, together too, and
+    what :func:`settle` does after that goes one by one, as before."""
+
+    frame = np.asarray(frame, dtype=float)
+    out: list[Measures | None] = [None] * len(solids)
+    firsts = _blocks(solids)
+    # decision 17: those with a part that fails are measured again with the fine tolerance, together too; what is left
+    # (a part that fails even then) is settled one by one
+    failing = [i for i, solid in enumerate(solids) if solid.part_areas and not _whole(firsts[i])]
+    fines = dict(zip(failing, _blocks([replace(solids[i], tol=FINE_TOL) for i in failing])))
+    for i, solid in enumerate(solids):
+        out[i] = _read(*_settle(solid, firsts[i], fines.get(i)), frame)
+    return out
+
+
+def _blocks(solids) -> list:
+    """The result of ``geometry.block`` on each of ``solids`` (one case each, with its shapes alone), those of the same
+    layout and tolerance in one call (decision 48)."""
+
+    out: list = [None] * len(solids)
+    groups: dict[tuple, list[int]] = {}
+    for i, solid in enumerate(solids):
+        # the core computes with the kinds and the parts of the layout only (its sources are the program's)
+        groups.setdefault((solid.layout.kinds, solid.layout.parts, float(solid.tol)), []).append(i)
+    for members in groups.values():
+        if len(members) == 1:
+            out[members[0]] = _block(solids[members[0]])
+            continue
+        first = solids[members[0]]
+        result = block(np.stack([solids[i].normals for i in members]), np.stack([solids[i].ds for i in members]),
+                       first.layout, rel_tol=first.tol)
+        for row, i in enumerate(members):
+            out[i] = _case(result, row, solids[i].layout)
+    return out
+
+
+def _case(result, row: int, layout: BlockLayout):
+    """The case ``row`` of a result of ``geometry.block`` with the shapes it has alone: the slots of the vertices of a
+    part, of the vertices of a face and of the edges that the batch adds for another case (padding: NaN or −1) are taken
+    away, never below the slots the core gives a block of that layout (2k − 4 vertices, m − 1 per face, 3k − 6 edges)."""
+
+    one = type(result)(*(np.asarray(value)[row:row + 1] for value in result))
+    m = len(layout.kinds)
+    counts = [int(np.count_nonzero(np.asarray(part))) for part in layout.parts]
+    vertices = np.asarray(one.vertices)
+    used = np.flatnonzero(~np.isnan(vertices).all(axis=(0, 1, 3)))
+    slots = max([max(2 * k - 4, 4) for k in counts] + [int(used[-1]) + 1 if len(used) else 0])
+    faces = np.asarray(one.faces)
+    filled = np.flatnonzero((faces >= 0).any(axis=(0, 1, 2)))
+    width = max(m - 1, 3, int(filled[-1]) + 1 if len(filled) else 0)
+    edges = np.asarray(one.edges)
+    taken = np.flatnonzero((edges >= 0).any(axis=(0, 1, 3)))
+    edge_slots = max([max(3 * k - 6, 6) for k in counts] + [int(taken[-1]) + 1 if len(taken) else 0])
+    return one._replace(vertices=vertices[:, :, :slots], faces=faces[..., :width], edges=edges[:, :, :edge_slots],
+                        edge_faces=np.asarray(one.edge_faces)[:, :, :edge_slots])
+
+
+def _read(solid: Solid, result, dropped: float, failed: bool, frame: np.ndarray) -> Measures:
+    """The measures of the wedge ``solid`` from the result of ``geometry.block`` on it (one case)."""
+
     code = int(result.code[0])
     free = solid.free
     if not result.valid[0] or failed:
         nothing = np.full(3, np.nan)
         return Measures(float(np.nan_to_num(result.volume[0])), nothing, nothing, nothing, nothing, 0.0,
-                        np.zeros(3), 0.0, {}, code, solid=solid, dropped=dropped, failed=failed)
+                        np.zeros(3), 0.0, {}, code, solid=solid, dropped=dropped, failed=failed, core=result)
     area = np.nan_to_num(result.face_area[0])
     normal = np.nan_to_num(result.face_normal[0])
     traces = trace_lengths(np.nan_to_num(result.edge_length), over=free).total[0]
@@ -291,7 +362,7 @@ def measures(solid: Solid, frame: np.ndarray) -> Measures:
     return Measures(float(result.volume[0]), np.asarray(result.centroid[0]), area[:3].copy(),
                     np.asarray(result.persistence[0][:3]), traces, float(area[free].sum()),
                     (area[free, None] * normal[free]).sum(axis=0), z_length, segment_area, code, clip_area,
-                    polygons.polygons[0][keep], polygons.half_space[0][keep], drawn, solid, dropped, False)
+                    polygons.polygons[0][keep], polygons.half_space[0][keep], drawn, solid, dropped, False, result)
 
 
 def _block(solid: Solid):
@@ -315,11 +386,17 @@ def settle(solid: Solid) -> tuple[Solid, object, float, bool]:
     still fail when they are thin (:data:`THIN_SHARE`). When every part fails flat or empty even then, the wedge is given
     as the core gives it (too small); when a part that is not thin fails, it failed."""
 
-    result = _block(solid)
+    return _settle(solid, _block(solid))
+
+
+def _settle(solid: Solid, result, fine_result=None) -> tuple[Solid, object, float, bool]:
+    """:func:`settle` from the result of ``geometry.block`` on ``solid`` with its tolerance and, when it was computed
+    already (spec 012, decision 48: with others), on the same wedge with :data:`FINE_TOL`."""
+
     if not solid.part_areas or _whole(result):
         return solid, result, 0.0, False
     fine = replace(solid, tol=FINE_TOL)
-    result = _block(fine)
+    result = _block(fine) if fine_result is None else fine_result
     if _whole(result):
         return fine, result, 0.0, False
     codes = _part_codes(fine)

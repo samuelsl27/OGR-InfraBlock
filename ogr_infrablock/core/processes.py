@@ -520,6 +520,43 @@ class Alone:
         notice(None)
 
 
+class Remaining:
+    """Spec 012, decision 48 (R01-13, RF-2): while the group computes ``total`` items, the window is told the time left —
+    the items still to compute by what those done since the first block took (the start of the processes does not count),
+    from the second block on, at most every :data:`NOTICE_SECONDS`; and nothing more at the end (:meth:`end`)."""
+
+    def __init__(self, total: int, clock: Callable[[], float] = time.monotonic) -> None:
+        self.total, self.clock = total, clock
+        self.origin: tuple[float, int] | None = None
+        self.told: float | None = None
+
+    def step(self, done: int) -> None:
+        """A block came back; ``done`` items are computed."""
+
+        from ogr_infrablock.core.messages import say
+        from ogr_infrablock.core.project.compute import notice
+
+        now = self.clock()
+        if self.origin is None:
+            self.origin = (now, done)
+            return
+        since, first = self.origin
+        if done <= first or done >= self.total or (self.told is not None and now - self.told < NOTICE_SECONDS):
+            return
+        self.told = now
+        seconds = (now - since) / (done - first) * (self.total - done)
+        if seconds < 90.0:
+            notice(say("probabilistic.left_seconds", seconds=max(1, round(seconds))))
+        else:
+            notice(say("probabilistic.left_minutes", minutes=round(seconds / 60.0)))
+
+    def end(self) -> None:
+        from ogr_infrablock.core.project.compute import notice
+
+        if self.told is not None:
+            notice(None)
+
+
 def notes_of(group: Group) -> list:
     """Decision 8: what the result says of the group: fewer processes for the memory, processes lost, and this process
     alone."""

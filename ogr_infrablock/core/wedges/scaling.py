@@ -29,7 +29,8 @@ Scaling about a centre c moves the joints so that the apex p goes to q = c + s (
 
 Spec 012, decision 46 (the change of 2026-12-18): for the probabilistic analysis with «location dependent scaling»,
 :func:`place` gives, for each segment the largest wedge rests on, the largest wedge scaled to the limits that rests on
-that segment.
+that segment. Spec 012, decision 48 (R01-13 of the review): the wedges given that :func:`place` measures go to the core
+in batches, one call per layout (:func:`_exact_all`), and ``_Exact`` keeps what it has made and measured at each factor.
 
 Units: lengths in m, areas in m², volumes in m³, weights in kN, unit weights in kN/m³.
 """
@@ -41,14 +42,15 @@ from dataclasses import dataclass, replace
 from typing import Sequence
 
 import numpy as np
-from ogr_coreblock.geometry import ScaleParameter, block, block_measures, scale_block, scaled_half_spaces, trace_lengths
+from ogr_coreblock.geometry import (BlockLayout, ScaleParameter, block, block_measures, scale_block, scaled_half_spaces,
+                                    trace_lengths)
 from ogr_coreblock.orientation import Code
 
 from ogr_infrablock.core.joints.model import Continuity
 from ogr_infrablock.core.wedges import perimeter
 from ogr_infrablock.core.wedges.ends import Triangle
 from ogr_infrablock.core.wedges.options import BLOCK_MEASURES, Scaling
-from ogr_infrablock.core.wedges.solid import Solid, measures, perimeter_solid, to_global
+from ogr_infrablock.core.wedges.solid import Solid, measures, measures_many, perimeter_solid, to_global
 
 #: the parameters a wedge can be scaled by, in the order of the ties (``ScaleParameter`` of OGR-CoreBlock 013, and
 #: the length of the tunnel last), with the power of s each measure grows with in a homothety
@@ -98,6 +100,9 @@ SMALLEST = 1e-3
 _GONE = (int(Code.EMPTY_BLOCK), int(Code.FLAT_BLOCK))
 #: a factor this close to 1 is no scaling
 UNSCALED = 1.0 - 1e-12
+#: spec 012, decision 48 (R01-13): the search leaves out the convex parts of the largest wedge that no wedge of a call
+#: reaches (``_Curved.layout``); False keeps them all, as before (what the tests compare with)
+PRUNE_PARTS = True
 
 
 @dataclass(frozen=True)
@@ -351,6 +356,17 @@ class _Curved:
         self.free_normals = solid.normals[free]
         self.free_ds = solid.ds[free]
         self.size = float(np.ptp(self.section, axis=0).max())
+        # spec 012, decision 48 (R01-13): the triangle of the region of each convex part of the solid, and the sides of
+        # the cone, to leave out the parts a scaled wedge cannot reach (:meth:`layout`); none when the parts of the
+        # solid are not those of the region (a thin part left out: spec 005, decision 17)
+        self.part_points = None
+        if len(region.triangles) == len(solid.layout.parts) and len(region.outline) >= 3:
+            outline = np.asarray(region.outline, dtype=float)
+            sides = np.column_stack([outline[1] - self.apex2, outline[-1] - self.apex2])
+            sides /= np.linalg.norm(sides, axis=0)
+            if abs(float(np.linalg.det(sides))) > 1e-9:
+                self.part_points = np.array([outline[list(t)] for t in region.triangles])
+                self.to_cone = np.linalg.inv(sides)
 
     def centres(self, u: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
         local = self.face.at(u)
@@ -362,13 +378,15 @@ class _Curved:
 
         solid = self.solid
         moved = scaled_half_spaces(solid.normals, solid.ds, centres, s, layout=solid.layout)
-        # spec 005, decision 17: the parts and the tolerance of the largest wedge as it was measured
-        result = block(solid.normals, np.asarray(moved.ds), solid.layout, rel_tol=solid.tol)
+        # spec 005, decision 17: the parts and the tolerance of the largest wedge as it was measured; spec 012, decision
+        # 48: without the parts none of the wedges of the call reaches
+        result = block(solid.normals, np.asarray(moved.ds), self.layout(local, s), rel_tol=solid.tol)
+        free = self.free
         n = len(s)
         volume = np.nan_to_num(np.asarray(result.volume, dtype=float))
-        traces = trace_lengths(np.nan_to_num(result.edge_length), over=self.free).total[:, :3]
+        traces = trace_lengths(np.nan_to_num(result.edge_length), over=free).total[:, :3]
         persistence = np.nan_to_num(np.asarray(result.persistence, dtype=float))[:, :3]
-        exposed = np.where(self.free[None, :], np.nan_to_num(result.face_area), 0.0).sum(axis=1)
+        exposed = np.where(free[None, :], np.nan_to_num(result.face_area), 0.0).sum(axis=1)
         apex = _contour_distance(self.section, local + s[:, None] * (self.apex2 - local))
         vertices = np.asarray(result.vertices, dtype=float).reshape(n, -1, 3)
         there = np.isfinite(vertices).all(axis=2)
@@ -401,6 +419,25 @@ class _Curved:
         values[~gone & ~np.asarray(result.valid, dtype=bool)] = np.inf  # one that cannot be made fits none
         volume[~np.asarray(result.valid, dtype=bool)] = 0.0
         return values, volume
+
+    def layout(self, local: np.ndarray, s: np.ndarray) -> BlockLayout:
+        """Spec 012, decision 48 (R01-13): the layout of the largest wedge without the convex parts that none of the
+        wedges scaled by ``s`` about the centres ``local`` reaches. The scaled wedge is the homothety of the largest one
+        about the centre, so its region is the cone of apex q = c + s (p − c) with the same sides; a part whose triangle
+        is outside that cone (beyond a side, by more than the rounding) is empty, and the core gives the same block
+        without it (an empty part adds nothing). Kept: every part some wedge may reach."""
+
+        layout = self.solid.layout
+        if self.part_points is None or not PRUNE_PARTS or not len(s):
+            return layout
+        q = np.asarray(local, dtype=float) + np.asarray(s, dtype=float)[:, None] * (self.apex2 - local)
+        cone = (self.part_points[None, :, :, :] - q[:, None, None, :]) @ self.to_cone.T  # (N, P, 3, 2): α, β
+        reach = -1e-9 * max(self.size, 1.0)
+        outside = (cone[..., 0].max(axis=2) < reach) | (cone[..., 1].max(axis=2) < reach)
+        used = ~outside.all(axis=0)
+        if used.all() or not used.any():
+            return layout
+        return BlockLayout(layout.kinds, layout.sources, tuple(row for row, on in zip(layout.parts, used) if on))
 
     def excess(self, values: np.ndarray) -> np.ndarray:
         """F = maxᵢ log(mᵢ / Lᵢ): ≤ 0 where every measure fits; −∞ where every measure is 0."""
@@ -810,7 +847,7 @@ def _final(b: int, known: _Known, search: _Curved, corners, region, pyramid, con
     found = exact.refine(s)
     if found is not None:  # a section with recesses: the wedge of its apex is smaller than the one searched
         s, parameter, joint = found
-    where = perimeter.region_from_apex(section, cone, centre + s * (search.apex2 - centre))
+    where = exact.region(s)  # decision 48 of spec 012: the region already made for that factor, if any
     if where is None:
         return None
     built = exact.built.get(s)
@@ -832,15 +869,44 @@ class _Exact:
         self.numbers = joint_numbers
         #: the wedge given at each factor measured: its solid and measures (spec 012, decision 46)
         self.built: dict[float, tuple] = {}
+        #: spec 012, decision 48 (R01-13): the region and what :meth:`excess` gives at each factor, kept: both depend on
+        #: the factor only, and a factor asked again (the check of :func:`_exact`, the wedge chosen) is not built again
+        self.regions: dict[float, perimeter.Region | None] = {}
+        self.known: dict[float, tuple[float, list[float]]] = {}
+
+    def region(self, s: float) -> perimeter.Region | None:
+        """The region of the wedge given with the factor ``s`` (None: there is none)."""
+
+        if s not in self.regions:
+            apex = self.centre + s * (self.apex2 - self.centre)
+            self.regions[s] = perimeter.region_from_apex(self.section, self.cone, apex)
+        return self.regions[s]
+
+    def solid(self, s: float) -> Solid | None:
+        """The solid of the wedge given with the factor ``s``, to be measured (None: there is none)."""
+
+        where = self.region(s)
+        return None if where is None else perimeter_solid(where, self.pyramid, self.frame, self.numbers)
+
+    def prime(self, s: float, size) -> None:
+        """Decision 48: what :meth:`excess` gives at ``s`` from the measures ``size`` of :meth:`solid` taken elsewhere
+        (with others, in one call to the core)."""
+
+        if s not in self.known:
+            self.known[s] = self._read(s, size)
 
     def excess(self, s: float) -> tuple[float, list[float]]:
         """F of the wedge given with the factor ``s``, and the ratio of each measure to its limit."""
 
+        if s not in self.known:
+            if self.region(s) is None:
+                self.known[s] = (-math.inf, [0.0] * len(self.candidates))
+            else:
+                self.known[s] = self._read(s, measures(self.solid(s), self.frame))
+        return self.known[s]
+
+    def _read(self, s: float, size) -> tuple[float, list[float]]:
         apex = self.centre + s * (self.apex2 - self.centre)
-        where = perimeter.region_from_apex(self.section, self.cone, apex)
-        if where is None:
-            return -math.inf, [0.0] * len(self.candidates)
-        size = measures(perimeter_solid(where, self.pyramid, self.frame, self.numbers), self.frame)
         solid = size.solid  # spec 005, decision 17: as it was measured
         if size.code in _GONE and not size.failed:
             return -math.inf, [0.0] * len(self.candidates)
@@ -933,6 +999,12 @@ PLACE_FIT = 1e-6
 #: how far past a vertex of the face the end of a wedge set there reaches (a fraction of the length of the face): into
 #: the segment beyond, so that it rests on it
 OVERLAP = 1e-7
+#: the steps of :func:`_exact` by the power of the measure that governs a wedge given that is not on its limit, a little
+#: short of it, in their order
+PLACE_MARGINS = (1.02, 1.2, 2.0)
+#: spec 012, decision 48 (R01-13): the wedges given of :func:`place` measured in batches (``_exact_all``); False measures
+#: them one by one, as before (what the tests compare with)
+BATCH_EXACT = True
 
 
 @dataclass(frozen=True)
@@ -1146,9 +1218,11 @@ def place(region: perimeter.Region, pyramid, cone, solid: Solid, frame, section,
     placing.finish(pool)
     largest = set(region.segments)
     out, seen = [], set()
-    for spot in pool:
-        found = _exact(spot, scaled if spot is best else None, placing, region, pyramid, cone, frame, section,
-                       candidates, unit_weight, joint_numbers)
+    exact = _exact_all(pool, best, scaled, placing, region, pyramid, cone, frame, section, candidates, unit_weight,
+                       joint_numbers) if BATCH_EXACT else \
+        [_exact(spot, scaled if spot is best else None, placing, region, pyramid, cone, frame, section, candidates,
+                unit_weight, joint_numbers) for spot in pool]
+    for spot, found in zip(pool, exact):
         if found is None:
             continue
         given, volume, built = found
@@ -1166,26 +1240,90 @@ def _middle(region: perimeter.Region) -> np.ndarray:
     return 0.5 * (np.asarray(region.outline[1]) + np.asarray(region.outline[-1]))
 
 
+def _start(spot: _Spot) -> float:
+    """The factor :func:`_exact` starts from for ``spot`` (0: none)."""
+
+    return float(math.exp(spot.low)) if math.isfinite(spot.low) else 0.0
+
+
+def _margins(s: float, f: float, power: int) -> list[float]:
+    """The factors of the steps of :func:`_exact` by the power of the measure that governs, a little short of the limit,
+    in their order."""
+
+    return [s * math.exp(-margin * f / power) if f > 0.0 else s * math.exp(-f / (margin * power))
+            for margin in PLACE_MARGINS]
+
+
+def _exact_all(pool, best, scaled: Scaled, placing: _Placing, region, pyramid, cone, frame, section, candidates,
+               unit_weight, joint_numbers) -> list:
+    """Spec 012, decision 48 (R01-13): :func:`_exact` of every spot of ``pool`` (``best``, the wedge of the deterministic
+    analysis, ``scaled``), with what it measures asked for beforehand, in batches (``measures_many``: one call to the
+    core per layout): first the wedges given at the factors of the search, then, for those not on their limit, the three
+    steps of margin. Then :func:`_exact` of each, which finds them measured and decides as before, in the same order;
+    ``refine`` measures one by one, as before (few need it)."""
+
+    checks: list[_Exact | None] = []
+    asked: list[tuple[_Exact | None, float, Solid]] = []
+    for spot in pool:
+        if spot is best:
+            checks.append(None)
+            asked.append((None, 0.0, perimeter_solid(scaled.region, pyramid, frame, joint_numbers)))
+            continue
+        s = _start(spot)
+        check = _Exact(region, pyramid, cone, frame, section, candidates, unit_weight, spot.centre, joint_numbers)
+        checks.append(check)
+        if 0.0 < s < UNSCALED:
+            built = check.solid(s)
+            if built is not None:
+                asked.append((check, s, built))
+    sizes = measures_many([built for _, _, built in asked], frame)
+    best_size = None
+    for (check, s, _), size in zip(asked, sizes):
+        if check is None:
+            best_size = size
+        else:
+            check.prime(s, size)
+    # the steps of margin of those not on their limit, all at once (the one taken is the first that fits, as before)
+    asked = []
+    for spot, check in zip(pool, checks):
+        s = _start(spot)
+        if check is None or not 0.0 < s < UNSCALED:
+            continue
+        f, ratios = check.excess(s)
+        if -PLACE_FIT < f <= 0.0 or not math.isfinite(f):
+            continue
+        for trial in _margins(s, f, candidates[int(np.argmax(ratios))].power):
+            built = check.solid(trial) if trial not in check.known else None
+            if built is not None:
+                asked.append((check, trial, built))
+    for (check, trial, _), size in zip(asked, measures_many([built for _, _, built in asked], frame)):
+        check.prime(trial, size)
+    return [_exact(spot, scaled if spot is best else None, placing, region, pyramid, cone, frame, section, candidates,
+                   unit_weight, joint_numbers, check=check, size=best_size if spot is best else None)
+            for spot, check in zip(pool, checks)]
+
+
 def _exact(spot: _Spot, scaled: Scaled | None, placing: _Placing, region, pyramid, cone, frame, section, candidates,
-           unit_weight, joint_numbers) -> tuple[Scaled, float, tuple] | None:
+           unit_weight, joint_numbers, check: _Exact | None = None, size=None) -> tuple[Scaled, float, tuple] | None:
     """The wedge of ``spot`` as it is given (``_Exact``: its factor found again on the wedge of its apex when it is not
     on its limit, as :func:`scale_perimeter` does), its volume (m³) and its (solid, measures); ``scaled``, that of the
-    deterministic analysis, is already."""
+    deterministic analysis, is already. Decision 48: ``check``, its ``_Exact`` with what was measured beforehand, and
+    ``size``, the measures of ``scaled`` (None: measured here)."""
 
     if scaled is None:
-        s = float(math.exp(spot.low)) if math.isfinite(spot.low) else 0.0
+        s = _start(spot)
         if not 0.0 < s < UNSCALED:
             return None
         which = int(np.argmax(spot.values / placing.search.limits))
         parameter, joint = candidates[which].parameter, candidates[which].joint
-        check = _Exact(region, pyramid, cone, frame, section, candidates, unit_weight, spot.centre, joint_numbers)
+        if check is None:
+            check = _Exact(region, pyramid, cone, frame, section, candidates, unit_weight, spot.centre, joint_numbers)
         f, ratios = check.excess(s)
         if not -PLACE_FIT < f <= 0.0:  # not on its limit as the wedge given measures it
             # first a step by the power of the measure that governs (as in a homothety), a little short of it; if
             # that does not fit, found again (``refine``)
             power = candidates[int(np.argmax(ratios))].power
-            for margin in (1.02, 1.2, 2.0):
-                trial = s * math.exp(-margin * f / power) if f > 0.0 else s * math.exp(-f / (margin * power))
+            for trial in _margins(s, f, power):
                 g, moved = check.excess(trial)
                 if g <= 0.0:
                     s, f, ratios = trial, g, moved
@@ -1197,13 +1335,17 @@ def _exact(spot: _Spot, scaled: Scaled | None, placing: _Placing, region, pyrami
                 s = found[0]
             which = int(np.argmax(check.excess(s)[1]))
             parameter, joint = candidates[which].parameter, candidates[which].joint
-        where = perimeter.region_from_apex(section, cone, spot.centre + s * (placing.p - spot.centre))
+        where = check.region(s)  # decision 48: the region of that factor, made once
         if where is None:
             return None
         scaled = Scaled(s, parameter, joint, region=where, position=spot.u)
         if s in check.built:
             solid, size = check.built[s]
             return scaled, float(size.volume), (solid, size)
+    elif size is not None:  # decision 48: measured beforehand with the others
+        if size.code != int(Code.OK) or size.failed:
+            return None
+        return scaled, float(size.volume), (size.solid, size)
     size = measures(perimeter_solid(scaled.region, pyramid, frame, joint_numbers), frame)
     if size.code != int(Code.OK) or size.failed:
         return None

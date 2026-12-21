@@ -280,3 +280,67 @@ la validación del R01-31 con la máquina cargada. Once tests nuevos; el de la h
 registra el cambio de su descripción. El tutorial de importación desde la ventana da K 78,0566055, 50,7020732 y
 68,3341973 frente a 78.0566, 50.7021 y 68.3342 de la referencia (diferencia máxima 2,7e-5). La tabla RF → evidencia y las
 capturas están con el R01-33 en la carpeta de la revisión.
+
+## Cambio (2) del 2026-12-20 (decisión 48; R01-13 de la Revisión 01)
+
+- [x] **T44** `measures` partida en llamada y lectura; `measures_many` (una llamada por disposición, la tolerancia fina
+  también en lote); `Measures.core` — decisión 48 (1, 2)
+  - Hecho cuando: `test_wedge_measures_batch.py` compara cada campo de la medida en lote con la de una en una (las formas
+    iguales, los números a 1e-9) en las cuñas de seis proyectos, cuenta una llamada por disposición y mide como solas las
+    ocho cuñas con colas de R01-03.
+- [x] **T45** `_Exact` con memorias y `prime`; `_exact_all` en `place` — decisión 48 (3)
+  - Hecho cuando: `test_scaling_positions.py::test_decision48_place_gives_the_same_wedges_…` da lo mismo (lo decidido igual,
+    los números a 1e-9) con las dos pasadas y de uno en uno en tres variantes del tutorial de escalado y un túnel circular
+    de 40 vértices.
+- [x] **T46** La búsqueda sin las partes que no alcanza (`_Curved.layout`); `_first_hit` de una vez — decisión 48 (4, 5)
+  - Hecho cuando: `test_scaling_positions.py::test_decision48_the_search_without_the_parts_…` (lo mismo a 1e-9, de una en
+    una y muchas a la vez, y quita partes); las cuñas del determinista, bit a bit.
+- [x] **T47** El sostenimiento con el bloque ya medido; las muestras sin caras; los bloques del grupo de ~1 s — decisión
+  48 (6, 7, 8)
+  - Hecho cuando: `test_wedge_measures_batch.py::test_decision48_the_support_reads_…` (las mismas cargas, ninguna llamada
+    más al núcleo); `test_probabilistic_engine.py::test_decision48_the_samples_are_computed_without_the_faces_…` (ninguna
+    cara hecha, el mismo resultado) y `::test_decision48_a_block_of_the_group_…` (4, 3, 2, 1; con 3 procesos y bloques de
+    una muestra, el resultado de uno).
+- [x] **T48** Cuánto falta (`processes.Remaining`), sus mensajes y su español — decisión 48 (9)
+  - Hecho cuando: `test_processes.py::test_decision48_the_time_left_…` (nada antes de dos bloques, segundos o minutos,
+    uno por segundo como mucho, nada más al acabar), `test_probabilistic_engine.py::test_decision48_rf2_…` (el motor lo
+    dice con el grupo) y `test_calculation_notice.py::test_decision48_rf2_…` (en español bajo la barra; la ventana lo
+    oye).
+- [x] **T49** Las llamadas al núcleo de una muestra contadas; la petición a OGR-CoreBlock; spec y roadmap — decisión 48
+  - Hecho cuando: `test_wedge_measures_batch.py::test_decision48_a_sample_makes_a_fifth_fewer_calls_…` (727 → 444 y 463 →
+    341 llamadas, con cota de 0,8 veces las de antes) y la regla 9 en verde.
+- [x] **T50** Validación del cambio — decisión 48
+  - Hecho cuando: la suite entera pasa (o solo tiempos, explicados), los resultados de antes iguales (decisión 48, 1) y
+    los tiempos de antes y después escritos.
+
+Validación del cambio (2) del 2026-12-20 (decisión 48), el 2026-12-21: suite entera (sin `--dev-core`, en paralelo, CPU
+al 1 % antes de empezar): **Passed 1269, Failed 2**, los dos de tiempos y ajenos al cambio: `test_scaling_timing.py`
+(el tutorial de inicio escalado por una traza: 1468 ms con límite de 1000; con el código de antes y el de después en el
+mismo equipo, 1811/1850 frente a 1628/1783 ms) y `test_views_timing.py` (0,40–0,42 s con límite de 0,4; con el código de
+antes falla igual, 0,41–0,44 s, y con el de después pasa solo). Doce tests nuevos.
+
+- **El mismo resultado** (decisión 48, 1): el probabilístico de los tutoriales de la referencia del probabilístico, de
+  importación de juntas, de sostenimiento probabilístico y de combinaciones avanzadas (semilla fija, 3 a 32 muestras) y
+  `compute_wedges(positions=True)` de esos cuatro y de los 21 proyectos de la revisión, guardados antes del cambio: 48 de
+  54 iguales bit a bit (todas las cuñas del determinista); en los otros 6 (posiciones y un probabilístico) la mayor
+  diferencia relativa es 4,4e-16, y nada de lo que se decide cambia.
+- **Tiempo por muestra en un proceso** (alternando el código de antes y el de después, dos veces cada uno, CPU < 7 %):
+
+  | Tutorial de la referencia | Antes | Después | Menos |
+  |---|---|---|---|
+  | Sostenimiento probabilístico (15 tramos) | 3,87 s | 2,67 s | 31 % |
+  | Combinaciones avanzadas (17 tramos, 4 ternas) | 3,89 s | 2,90 s | 25 % |
+  | Importación de juntas (85 tramos) | 18,8 s | 14,0 s | 26 % |
+  | Probabilístico, sin escalado | 72–82 ms | 70 ms | — |
+
+- **Con el grupo de procesos** (31 procesos, las muestras del tutorial, antes y después seguidos):
+
+  | Tutorial de la referencia | Muestras | Antes | Después | Menos |
+  |---|---|---|---|---|
+  | Probabilístico, sin escalado | 1000 | 7,8 s | 7,6 s | — |
+  | Combinaciones avanzadas | 4000 | 708,9 s | 532,9 s | 25 % |
+  | Importación de juntas | 1000 | 958,9 s | 699,2 s | 27 % |
+  | Sostenimiento probabilístico | 10 000 | 1735,7 s | 1189,9 s | 31 % |
+
+  La búsqueda en la cara sigue siendo el 55–65 % de una muestra con escalado, y la mitad de cada una de sus llamadas es
+  el coste fijo del núcleo: lo que queda está pedido a OGR-CoreBlock (decisión 48, 10).

@@ -236,3 +236,60 @@ def test_rf9_the_progress_is_told_and_cancel_stops_at_once():
             raise AssertionError("the calculation was not cancelled")
         assert time.perf_counter() - started < 8.0  # the first sample, the start of the processes and < 1 s
         assert seen == [1]
+
+
+# ------------------------------------------------------------ decision 48 (R01-13): fewer calls, the same result
+
+
+def test_decision48_the_samples_are_computed_without_the_faces_of_the_views_with_the_same_result():
+    from ogr_infrablock.core.wedges import compute
+
+    project = probabilistic_tutorial(6)
+    drawing, made = compute.face_data, []
+    compute.face_data = lambda *args: made.append(args) or drawing(*args)
+    try:
+        without = run(project, workers=1)
+    finally:
+        compute.face_data = drawing
+    assert not made  # no face of the views is made for a sample
+    original = compute.compute_wedges
+    asked = []
+
+    def with_faces(project, positions=False, faces=True):
+        asked.append(faces)
+        return original(project, positions=positions, faces=True)
+
+    compute.compute_wedges = with_faces
+    try:
+        drawn = run(project, workers=1)
+    finally:
+        compute.compute_wedges = original
+    assert asked and not any(asked)  # the engine asks for none
+    assert without == drawn
+
+
+def test_decision48_a_block_of_the_group_is_about_a_second_of_samples():
+    from ogr_infrablock.core.probabilistic import engine
+
+    assert [engine.block_size(each) for each in (0.074, 0.3, 0.5, 0.9, 4.0, 0.0, math.nan)] == [4, 3, 2, 1, 1, 4, 4]
+    project = _phi_only(samples=24)
+    alone = run(project, workers=1)
+    target = engine.BLOCK_SECONDS_TARGET
+    engine.BLOCK_SECONDS_TARGET = 1e-9  # one sample per block
+    try:
+        shared = run(project, workers=3)
+    finally:
+        engine.BLOCK_SECONDS_TARGET = target
+    for key in ("pressure", "depth", "weight", "fs"):
+        assert _same(shared["segments"][key], alone["segments"][key]), key
+
+
+def test_decision48_rf2_the_time_left_is_told_while_the_group_computes():
+    from ogr_infrablock.core.project.compute import notices_to
+
+    told = []
+    with notices_to(told.append):
+        run(_phi_only(samples=40), workers=3)
+    codes = [t.code if t is not None else None for t in told]
+    assert codes and codes[-1] is None
+    assert set(codes[:-1]) <= {"probabilistic.left_seconds", "probabilistic.left_minutes"} and len(codes) >= 2

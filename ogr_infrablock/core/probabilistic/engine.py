@@ -19,7 +19,9 @@ The samples are computed in blocks, in this process or in a group of processes (
 here and every block comes back to its place, so the result does not depend on how many processes compute it. Cancel
 and progress are read between blocks (RF-9). The group is that of ``core.processes`` (decision 45, the change of
 2026-12-18): it cannot stop for ever, uses one thread of BLAS per process, opens only the processes the memory allows,
-and a process lost gives its work back to the others; this process alone says so while it computes.
+and a process lost gives its work back to the others; this process alone says so while it computes. Decision 48 (R01-13 of
+the review): a block has about a second of samples (1 to 4), the window is told the time left while the group computes
+(``processes.Remaining``), and the wedges of a sample are computed without the faces of the views.
 
 Units of the result: kPa (pressure), m (apex height), kN (weight); factors of safety without unit (∞: stable).
 """
@@ -53,9 +55,13 @@ from ogr_infrablock.core.project.compute import CalculationCancelled
 SEGMENT_DATA = ("pressure", "depth", "weight", "fs")
 END_DATA = ("fs", "pressure", "depth", "weight")
 ENDS = ("near", "far")
-#: decision 16: samples per block, and the time below which the samples are computed in this process (s)
+#: decision 16: samples per block (the most: decision 48), and the time below which the samples are computed in this
+#: process (s)
 BLOCK = 4
 INLINE_SECONDS = 2.0
+#: decision 48 (R01-13): the seconds of work a block of the group is made of, by what the first sample took here: with
+#: samples of seconds, blocks of 4 leave most processes idle while the last ones end
+BLOCK_SECONDS_TARGET = 1.0
 #: the most processes of the group
 MAX_WORKERS = 31
 #: the processes asked for by the caller of the host (the API's «compute»: ``workers``), None to decide
@@ -106,7 +112,9 @@ def compute_sample(project, columns, values, combination, count: int, location_s
     from ogr_infrablock.core.wedges.compute import compute_wedges
 
     try:
-        wedges = compute_wedges(sample_project(project, columns, values, combination), positions=location_scaling)
+        # decision 48 (R01-13): without the faces of the views, which the result does not keep
+        wedges = compute_wedges(sample_project(project, columns, values, combination), positions=location_scaling,
+                                faces=False)
     except Exception:  # noqa: BLE001  (a sample that cannot be computed counts as one without wedges: casos límite)
         return (np.full((count, len(SEGMENT_DATA)), np.nan), np.full((len(ENDS), len(END_DATA)), np.nan), True)
     segments, ends = _extract(wedges, count, location_scaling)
@@ -142,6 +150,15 @@ def _work(block):
             for job, values, combination in block]
 
 
+def block_size(each: float) -> int:
+    """Decision 48: the samples of a block of the group, those of about :data:`BLOCK_SECONDS_TARGET` taking ``each``
+    seconds, between 1 and :data:`BLOCK`."""
+
+    if not (math.isfinite(each) and each > 0.0):
+        return BLOCK
+    return max(1, min(BLOCK, int(BLOCK_SECONDS_TARGET / each)))
+
+
 def default_workers() -> int:
     return max(1, min((os.cpu_count() or 2) - 1, MAX_WORKERS))
 
@@ -150,12 +167,14 @@ def _in_processes(project, columns, jobs, count, location_scaling, workers, canc
     """Decision 45: the jobs in the group of ``core.processes``; the group's report (its blocks left for this
     process among them)."""
 
-    from ogr_infrablock.core.processes import block_seconds, run_group
+    from ogr_infrablock.core.processes import Remaining, block_seconds, run_group
     from ogr_infrablock.core.project.sections import SECTIONS
 
     written = {key: SECTIONS[key].write(value) for key, value in project.sections.items()}
-    blocks = [jobs[i:i + BLOCK] for i in range(0, len(jobs), BLOCK)]
+    size = block_size(each)
+    blocks = [jobs[i:i + size] for i in range(0, len(jobs), size)]
     done = 0
+    left = Remaining(len(jobs))  # decision 48 (RF-2 of R01-13): the time left, in the window's progress dialog
 
     def receive(_index, answers) -> None:
         nonlocal done
@@ -164,9 +183,13 @@ def _in_processes(project, columns, jobs, count, location_scaling, workers, canc
             done += 1
         if progress is not None:
             progress(done, len(jobs))
+        left.step(done)
 
-    group = run_group(_start_worker, (written, project.units, list(columns), count, location_scaling), _work, blocks,
-                      workers, receive, cancelled, block_seconds(each, BLOCK))
+    try:
+        group = run_group(_start_worker, (written, project.units, list(columns), count, location_scaling), _work,
+                          blocks, workers, receive, cancelled, block_seconds(each, size))
+    finally:
+        left.end()
     group.left = [job for index in group.left for job in blocks[index]]
     return group
 

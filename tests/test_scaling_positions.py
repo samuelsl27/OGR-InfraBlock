@@ -291,3 +291,85 @@ def test_rf4_the_wedges_on_a_segment_are_those_placed_on_it():
     assert shown.critical["min_fs"] == 8 and 8 in shown.segments[13]["wedges"]
     assert wedges_on_segment(compute_wedges(_persistence(scaling_tutorial(0), 1.5)), 14).wedges == \
         compute_wedges(_persistence(scaling_tutorial(0), 1.5)).wedges  # without positions: nothing to show
+
+
+# ------------------------------------------------------------ decision 48 (R01-13): the wedges given in batches
+
+
+def _placed_alike(a, b, what) -> None:
+    """Two results of ``place`` alike: the same wedges at the same places and the same decisions, the numbers but for
+    the rounding of a batch of the core (decision 48, 1)."""
+
+    from test_wedge_measures_batch import _same
+
+    assert len(a) == len(b), (what, len(a), len(b))
+    for k, (x, y) in enumerate(zip(a, b)):
+        where = (what, k)
+        assert x.segments == y.segments and x.scaled.parameter == y.scaled.parameter, where
+        assert x.scaled.joint == y.scaled.joint and x.scaled.region.segments == y.scaled.region.segments, where
+        assert math.isclose(x.scaled.factor, y.scaled.factor, rel_tol=1e-9), where
+        assert (x.scaled.position is None) == (y.scaled.position is None), where
+        if x.scaled.position is not None:
+            assert math.isclose(x.scaled.position, y.scaled.position, rel_tol=1e-9, abs_tol=1e-12), where
+        assert np.allclose(x.scaled.region.apex, y.scaled.region.apex, rtol=1e-9, atol=1e-12), where
+        assert (math.isnan(x.volume) and math.isnan(y.volume)) or math.isclose(x.volume, y.volume, rel_tol=1e-9), where
+        assert (x.size is None) == (y.size is None), where
+        if x.size is not None:
+            _same(x.size, y.size, str(where))
+
+
+def _circle(count: int, radius: float = 5.0):
+    """A circular tunnel of ``count`` vertices (a face of many segments: many wedges set at its vertices)."""
+
+    angles = np.linspace(0.0, 2.0 * math.pi, count, endpoint=False)
+    return [(50.0 + radius * math.cos(a), 50.0 + radius * math.sin(a)) for a in angles]
+
+
+def test_decision48_place_gives_the_same_wedges_with_the_wedges_given_measured_in_batches():
+    projects = [_persistence(scaling_tutorial(0), value) for value in (3.0, 1.5, 6.0)]
+    projects.append(_persistence(project_with(_circle(40), [(45.0, 0.0, "p1"), (45.0, 120.0, "p1"),
+                                                            (45.0, 240.0, "p1")]), 2.0))
+    compared = 0
+    for p, project in enumerate(projects):
+        for w in _wedges(project):
+            batched = _place(w)
+            try:
+                scaling.BATCH_EXACT = False
+                alone = _place(w)
+            finally:
+                scaling.BATCH_EXACT = True
+            _placed_alike(batched, alone, (p, w["code"]))
+            compared += len(batched)
+    assert compared > 100
+
+
+def test_decision48_the_search_without_the_parts_no_wedge_reaches_measures_the_same():
+    """``_Curved.measures`` leaves out the convex parts of the largest wedge outside the cones of the wedges of a call:
+    the same measures and volumes (but for the rounding) as with every part, for centres along the face and factors from
+    the smallest to almost 1, one at a time and many together; and it does leave parts out."""
+
+    rng = np.random.default_rng(48)
+    projects = [_persistence(scaling_tutorial(0), 3.0),
+                _persistence(project_with(_circle(40), [(45.0, 0.0, "p1"), (45.0, 120.0, "p1"), (45.0, 240.0, "p1")]),
+                             2.0)]
+    pruned = 0
+    for project in projects:
+        for w in _wedges(project):
+            if len(w["where"].outline) == 3:
+                continue
+            search = scaling._Curved(w["where"], w["shape"], w["solid"], w["frame"], w["section"], w["candidates"],
+                                     UNIT_WEIGHT)
+            u = np.concatenate([np.linspace(0.0, 1.0, 25), rng.random(40)])
+            s = np.concatenate([np.full(25, 0.3), np.exp(rng.uniform(math.log(0.002), -1e-6, 40))])
+            local, centres = search.centres(u)
+            for rows in [np.arange(len(u))] + [np.array([k]) for k in range(0, len(u), 7)]:
+                values, volume = search.measures(local[rows], centres[rows], s[rows])
+                pruned += len(search.layout(local[rows], s[rows]).parts) < len(w["solid"].layout.parts)
+                try:
+                    scaling.PRUNE_PARTS = False
+                    every, every_volume = search.measures(local[rows], centres[rows], s[rows])
+                finally:
+                    scaling.PRUNE_PARTS = True
+                assert np.allclose(values, every, rtol=1e-9, atol=1e-12, equal_nan=True), w["code"]
+                assert np.allclose(volume, every_volume, rtol=1e-9, atol=1e-12), w["code"]
+    assert pruned > 10
