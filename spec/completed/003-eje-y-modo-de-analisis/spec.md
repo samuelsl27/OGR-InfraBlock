@@ -8,6 +8,11 @@
 >
 > **Hecha (2026-12-08).** Validada con 318 tests en verde (`tasks.md`, «Validación»); la propietaria
 > dio por buenas las capturas de la validación y la cerró.
+>
+> **Cambio del 2026-12-21** (tras cerrarla, a petición de la propietaria): R01-04 de la Revisión 01. El volumen de una
+> cuña despreciable es un dato del modelo, 1e-4 m³ por defecto, que actúa siempre (la spec 005 deja no válida la cuña de
+> menos volumen, su decisión 19): en «Datos de entrada → General», la API, la automatización, el informe y el fichero
+> (formato 15). RF-29, decisión 20, tareas T15 a T17.
 
 ## Dependencias
 
@@ -206,6 +211,10 @@ Ponerles el nombre a las cuñas calculadas es de la spec 005 (su RF-7).
 - **RF-28** (evento): CUANDO el usuario elija «Hacer de estos los valores por defecto» en los ajustes,
   EL SISTEMA guardará también el modo, las cuñas de frente, el FS de diseño y la norma, nunca el eje ni
   los datos de entrada (spec 001, decisión 8).
+- **RF-29** (ubicuo; cambio del 2026-12-21): EL SISTEMA tendrá el volumen de una cuña despreciable (1e-4 m³ por
+  defecto, 0 o más), que actúa marcado o no el tamaño mínimo, en la pestaña «General» de «Datos de entrada», en
+  `excavation_get`/`excavation_set` (`negligible_volume`), como variable de la automatización, en el informe y en el
+  fichero (versión 15); la spec 005 deja no válida la cuña de menos volumen (decisión 20).
 
 ## Requisitos no funcionales
 
@@ -344,6 +353,28 @@ proyecto), B8 (Escape deshace solo el campo abierto).
 19. **«Bottom» y no «Floor» para la cuña de frente [10] de un pozo.** El programa de referencia dice
     «Floor» para las dos, pero la clave inglesa es la de la traducción: «Floor» es «Solera» (sector) y
     no puede ser además «Fondo». Se cambia solo el inglés de la cuña de frente.
+
+## Decisión del cambio del 2026-12-21 (R01-04 de la Revisión 01)
+
+20. **El volumen de una cuña despreciable, dato del modelo (RF-29).** La spec 005 (decisión 19) deja no válida toda cuña
+    de menos de 1e-4 m³, el umbral medido en los resultados del programa de referencia. Fijo, un modelo a escala de
+    laboratorio (una sección de 0,1 m) no tendría ninguna cuña: el usuario tiene que poder bajarlo.
+    - **El dato**: `Excavation.negligible_volume` (m³, `NEGLIGIBLE_VOLUME` = 1e-4), 0 o más (`field.at_least`; con 0
+      solo queda el suelo de 1e-9 m³ de lo que se puede medir). Actúa siempre, así que está **fuera** del grupo «Minimum
+      Wedge Size», que se desmarca: un grupo propio «Negligible Wedges» / «Cuñas despreciables» con «Smaller than» /
+      «Menores que» y el volumen en la unidad del sistema (m³, ft³), con un consejo que dice qué es y cuándo bajarlo.
+    - **El fichero, versión 15**: la parte `excavation` lleva `negligible_volume`. Un fichero de la 14 o anterior se
+      convierte con 1e-4 m³ (el comportamiento nuevo; el de antes era el defecto) y la muestra de la versión actual pasa
+      a ser `tests/data/format_v15.ogrib`. La huella de la excavación lleva siempre el volumen, así que **los resultados
+      guardados antes salen desfasados** en todo proyecto: no se puede saber sin calcularlos cuáles cambian (como
+      `wedge_measure`, decisión 17 de la 005). El probabilístico y el barrido leen la misma huella.
+    - **La API**: `excavation_set(negligible_volume=…)` (un paso «Input data», recalcula, rechaza un negativo por su ruta)
+      y `input_data_set`; su texto en el catálogo; la guía del MCP lo nombra. **La automatización** (spec 015): la
+      variable `excavation.negligible_volume`, del grupo «Tunnel», siempre en uso. **El informe** (spec 014): una fila de
+      «Datos generales», «Negligible Wedges: Smaller than 0.000100 m³».
+    - **Descartados**: un ajuste del programa (depende de la escala del modelo, no de quien lo usa); dentro del grupo del
+      tamaño mínimo (desmarcado por defecto, no actuaría); una clave opcional sin subir la versión (el formato no admite
+      claves que faltan: decisión 27 de la 001).
 
 ## Dudas abiertas
 

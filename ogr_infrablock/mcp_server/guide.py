@@ -72,7 +72,9 @@ stable factor of safety is "inf"; a value that does not exist is null.
 * Section (`section_*`): the opening in its own plane, x to the right and y up, metres. `section_template` makes
   circular, horseshoe and D-shaped ones; `section_set` takes vertices.
 * Axis and data (`excavation_set`, or `input_data_set` for the dialog «Input Data» in one step): trend, plunge,
-  length (with length_on), unit weights of rock and water, seismic force, minimum wedge size.
+  length (with length_on), unit weights of rock and water, seismic force, minimum wedge size, and the volume below
+  which a wedge is negligible and not valid (negligible_volume, 1e-4 m3; it acts always: lower it for a model at
+  laboratory scale).
 * Joints (`joints_set`): dip and dip direction of each joint, the property it takes, the combination of three that
   forms the wedges, and the joint properties (strength model and its parameters, waviness, water, continuity).
 * Surfaces (`surface_*`, `end_planes_set`, `ground_plane_set`), water grid (`water_grid_*`), field stress

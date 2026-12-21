@@ -12,6 +12,10 @@
 >
 > **Cambio del 2026-12-18** (R01-30 de la Revisión 01): el grupo de procesos del barrido es el de la spec 012, que no se
 > puede quedar parado para siempre cuando falta memoria (decisión 38; tarea T21).
+>
+> **Cambio del 2026-12-21** (R01-04 de la Revisión 01): la anomalía 2 (c) no era de la referencia. Las cuñas de menos de
+> 1e-4 m³ ya no son válidas (spec 005, decisión 19) y las 14 filas de su captura de la presión mínima son las 14
+> primeras de aquí (decisión 39; tarea T22).
 
 ## Dependencias
 
@@ -237,7 +241,9 @@ contornos y barras deshabilitadas si solo varía un ángulo, la burbuja si varí
      **Anomalía de la referencia (regla 6):** las otras seis (10/20, 20/30, 30/0, 30/20, 40/10, 40/20) tienen aquí una
      cuña de techo que cae de menos de 2 N (≤ 5,9e-5 m³) y pide menos de 0,15 kPa: la referencia no cuenta esas cuñas
      diminutas (su fichero no activa el tamaño mínimo), aquí sí, como en todo el programa (el umbral de la 005, RF-17,
-     es 1e-9 m³). Quien quiera descartarlas activa el tamaño mínimo de la 003. No se cambia.
+     es 1e-9 m³). Quien quiera descartarlas activa el tamaño mínimo de la 003. No se cambia. **Corregido el
+     2026-12-21 (decisión 39)**: no era una anomalía; la referencia deja fuera toda cuña de menos de 1e-4 m³ y ahora
+     también este programa.
    - (d) El gráfico de presión máxima con todas las ternas (capturas 103, 104): sus seis máximos (330/50, 310/40,
      300/30, 290/20, 220/40, 240/30 leídos de los contornos) son los máximos locales de aquí con el **valor peor
      (máximo) entre ternas** (0,269, 0,232, 0,207, 0,204, 0,226 y 0,193 MPa), con la mancha de 60–100/0 y el valle de
@@ -421,6 +427,17 @@ contornos y barras deshabilitadas si solo varía un ángulo, la burbuja si varí
     de los 16 como mucho y uno por cada 24 puntos de este barrido), un proceso que falla devuelve su trabajo, «Cancelar»
     también mientras se crean, el aviso en la ventana de progreso de «Computing the orientations» cuando sigue solo
     este proceso, y las mismas notas en el resultado. La estimación de RF-21 no cambia.
+
+## Decisión del cambio del 2026-12-21 (R01-04 de la Revisión 01)
+
+39. **Las 14 filas de la presión mínima del tutorial de orientaciones (decisión 2 (c), corregida).** La spec 005
+    (decisión 19) deja no válida toda cuña de menos volumen que la despreciable del modelo (1e-4 m³ por defecto, spec
+    003, decisión 20), el umbral medido en los resultados de la referencia. Las seis filas que aquí tenían una cuña de
+    techo de menos de 2 N (≤ 5,9e-5 m³) dan ahora 0, y las 14 filas de su captura 102 (terna 5 en 0/0, 0/10, 0/20, 0/90,
+    10/0, 10/10, 10/20, 20/0, 20/20, 20/30, 30/0, 30/20, 40/10 y 40/20) son las 14 primeras de aquí, **en su orden**.
+    El test (`test_orientation_timing.py`) pasa de afirmar la diferencia a afirmar la captura entera: un test de
+    validación que se acerca a la referencia, no uno que se afloja. El barrido no cambia de código: calcula con
+    `compute_wedges`.
 
 ## Dudas abiertas
 

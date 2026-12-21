@@ -47,24 +47,14 @@ def test_the_tutorial_of_the_reference_with_every_combination_against_its_captur
         assert abs(max(pressures) / MEGA - reference) <= 0.0005, (combination, max(pressures) / MEGA)
     # (b) the least FS: the rows of its tutorial are the first ones here, in its order
     assert _rows(result, "min_fs", 14) == list(ORIENTATION_TUTORIAL_MIN_FS_ROWS)
-    # (c) the least of the largest pressure: its first six rows; of the next eight of its capture, two are also 0 here
-    # and six have here one wedge that needs a pressure, a falling one of less than 2 N (the reference leaves such
-    # wedges out: decision 2 (c))
-    assert _rows(result, "max_pressure", 6) == list(ORIENTATION_TUTORIAL_PRESSURE_ROWS)
+    # (c) the least of the largest pressure: the fourteen rows of its capture, in its order. Six of the last eight had
+    # here a falling wedge of less than 2 N that needed a pressure, until the negligible wedges were left out as the
+    # reference does (decision 39, R01-04; decision 2 (c) took it for an anomaly of the reference)
+    assert _rows(result, "max_pressure", 14) == list(ORIENTATION_TUTORIAL_PRESSURE_ROWS + ORIENTATION_TUTORIAL_TINY_ROWS)
     data = arrays(result)
-    tiny = 0
     for combination, trend, plunge in ORIENTATION_TUTORIAL_TINY_ROWS:
         i, j = result["trends"].index(trend), result["plunges"].index(plunge)
-        pressure = data["pressure"][i, j, combination - 1]
-        pressing = np.nan_to_num(pressure) > 0.0
-        if pressing.sum() == 0:
-            continue
-        tiny += 1
-        assert pressing.sum() == 1, (trend, plunge)
-        assert data["mode"][i, j, combination - 1][pressing][0] == 1, (trend, plunge)  # falling
-        assert data["weight"][i, j, combination - 1][pressing][0] < 0.002, (trend, plunge)
-        assert pressure[pressing][0] < 0.15, (trend, plunge)
-    assert tiny == 6
+        assert not (np.nan_to_num(data["pressure"][i, j, combination - 1]) > 0.0).any(), (trend, plunge)
     # (d) the plot with the worst combination: its local maxima above 0.18 MPa (no larger neighbour along the trend or
     # the plunge: the closed contours of its capture along a ridge) are the six peaks of its contours
     worst, _which = combine(base_values(result, "max_pressure", "all"), "worst", False)

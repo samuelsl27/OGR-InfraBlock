@@ -64,6 +64,13 @@ ES: dict[str, str] = {
     "Minimum Wedge Size": "Tamaño mínimo de cuña",
     "Weight": "Peso",
     "Minimum apex angle": "Ángulo de vértice mínimo",
+    # the volume of a negligible wedge (decision 20, R01-04)
+    "Negligible Wedges": "Cuñas despreciables",
+    "Smaller than": "Menores que",
+    "A wedge of less volume is not valid, ticked or not the minimum wedge size: slivers the joints cut off the "
+    "boundary. Lower it for a model at laboratory scale":
+        "Una cuña de menos volumen no es válida, esté marcado o no el tamaño mínimo de cuña: astillas que las juntas "
+        "cortan del contorno. Bájelo en un modelo a escala de laboratorio",
     # the pages «Excavation» and «Design» of the project settings (RF-7, RF-14, RF-16, RF-23, RF-24)
     "Excavation": "Excavación",
     "Analysis mode": "Modo de análisis",

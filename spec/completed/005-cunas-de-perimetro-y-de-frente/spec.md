@@ -41,6 +41,11 @@
 > ella. La lista pasa a ser una tabla (los números en columnas con la unidad en la cabecera, las palabras y los avisos
 > de cada cuña en una línea debajo) y los códigos y frentes que no forman cuña se pliegan en una línea que se abre
 > (RF-22, RF-23; decisión 18; tareas T38 a T40). El alto que recibe el panel es de la spec 011 (decisión 56).
+>
+> **Cambio del 2026-12-21** (tras cerrarla, a petición de la propietaria): mejora de la Revisión 01 (R01-04). Las cuñas
+> de menos de 1e-4 m³ (astillas que las juntas cortan del contorno, de 0,3 mm de alto) eran válidas y pasaban a ser «la
+> más crítica»; la referencia no las da. Una cuña de menos volumen que la despreciable del modelo (1e-4 m³ por defecto,
+> dato de la spec 003, decisión 20) no es válida y lo dice (RF-17; decisión 19; tareas T41 a T43).
 
 ## Dependencias
 
@@ -192,7 +197,8 @@ juntas cuando hay más de tres.
   i y j (i y j, los números de las juntas: J1…).
 - **RF-16** (ubicuo): EL SISTEMA mostrará el FS de una cuña infinitamente estable como «Stable»/
   «Estable», nunca como un número grande, y la dejará fuera de medias y estadísticas.
-- **RF-17** (no deseado): SI una cuña no es válida (de volumen menor que 1e-9 m³, o por debajo del
+- **RF-17** (no deseado): SI una cuña no es válida (de volumen menor que 1e-9 m³, menor que el de una cuña
+  despreciable de la spec 003 —1e-4 m³ por defecto, decisión 19—, o por debajo del
   tamaño mínimo de la spec 003, RF-18), ENTONCES EL SISTEMA la listará en gris con el motivo. El filtro
   de modos y de códigos que la invalida también lo añade la spec 010.
 - **RF-18** (no deseado): SI la terna tiene juntas paralelas (spec 004, RF-29), ENTONCES EL SISTEMA no
@@ -658,6 +664,36 @@ propietaria del 2026-12-08):
     números de los que caben, la tabla se desplaza de lado. Descartado: la tabla de cinco columnas (no cabe);
     párrafos, una línea por dato, como el programa de referencia (cada nombre se repite en cada cuña y no se compara
     de un vistazo); quitar la unidad de los valores sin ponerla en la cabecera (B12); plegar todos los avisos (B11).
+
+## Decisión del cambio del 2026-12-21 (R01-04 de la Revisión 01)
+
+19. **Las cuñas despreciables (RF-17).** Hasta hoy valía toda cuña de más de 1e-9 m³ (`MIN_VOLUME`, lo que se puede
+    medir). Salían astillas de 0,3 mm de alto con FS 0 que pasaban a ser «la más crítica» del proyecto, en el analizador
+    de combinaciones y en el barrido de orientaciones.
+    - **El umbral del programa de referencia es 1e-4 m³, por volumen** (regla 1, contra sus resultados): de las 470 701
+      cuñas con volumen de todos sus resultados de la Revisión 01 (cálculos por lotes, variantes y tablas de los
+      probabilísticos), la menor mide 1,00016e-4 m³, y hay 22 822 entre 1e-4 y 1e-3 (el corte es nítido). Las nueve
+      cuñas que este programa daba en su modelo de combinaciones y en su tutorial de combinaciones y él no, de 2,9e-7 a
+      9,6e-5 m³; ninguna que él da medía aquí menos de 1e-4 (la menor, 1,7626e-4 m³). Con pesos específicos de 26 a 27
+      kN/m³ no se distingue de un umbral de peso; se toma el volumen. Su ayuda no lo dice (habla solo del peso mínimo):
+      es un dato medido. En sus modelos imperiales no hay cuñas pequeñas: aquí es 1e-4 m³ en cualquier sistema.
+    - **Lo que hace**: en `_equilibrium`, una cuña medible de volumen menor que `negligible_volume` del modelo (spec 003,
+      decisión 20) no es válida, con el motivo `wedge.negligible` («Smaller than a negligible wedge (Input Data,
+      General)» / «Menor que una cuña despreciable (Datos de entrada, General)»: dice dónde se cambia). Va después de lo
+      que impide medirla (1e-9 m³, una junta sin cara: su motivo verdadero, decisión 17) y antes del equilibrio y del
+      tamaño mínimo, que se suma (RF-18 de la 003). `MIN_VOLUME` se queda en 1e-9: es lo que no se puede medir.
+    - **Todo camino**: perímetro, frente, truncadas, escaladas (una cuña escalada por debajo del umbral queda no válida
+      con ese motivo), colocadas por tramos, probabilístico, barrido y analizador pasan por `_equilibrium`.
+    - **Contra la referencia, muestra a muestra** (guion de la revisión: cada cuña de sus cálculos por lotes y
+      variantes, 1469 en los dos programas, y 500 muestras de cada uno de sus cinco tutoriales probabilísticos como casos
+      deterministas): antes, 430 cuñas solo aquí y todas de menos de 1e-4 m³ (294 en las 500 muestras del de importar
+      juntas); ahora ninguna, y ninguna de las que da la referencia mide aquí menos de 1e-4. Quedan dos de 1,008e-4 m³
+      (dos cuñas de frente escaladas del tutorial de sostenimiento probabilístico) que la referencia, con su escalado un
+      0,9 % menor (R01-32), deja justo por debajo.
+    - **El barrido del tutorial de orientaciones**: la anomalía 2 (c) de la spec 013 era esto (su decisión 39).
+    - **Descartados**: subir `MIN_VOLUME` a 1e-4 (no se podría bajar en un modelo de laboratorio); un umbral relativo
+      al tamaño de la sección (en una caverna quitaría cuñas que la referencia conserva); dentro del tamaño mínimo
+      (desmarcado por defecto: no actuaría).
 
 ## Dudas abiertas
 

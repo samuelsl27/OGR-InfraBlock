@@ -72,7 +72,7 @@ def test_the_sample_of_version_1_still_opens_and_saves_in_the_current_version():
     assert loaded.converted_from == 1 and loaded.project.units == "metric_kpa"
     assert dict(loaded.written_by) == {"program": "0.0.0", "ogr_coreblock": "0.0.0"}
     again = fileformat.to_bytes(loaded.project, loaded.results, "0.0.0", "0.0.0")
-    assert again == (DATA / "format_v14.ogrib").read_bytes()
+    assert again == (DATA / "format_v15.ogrib").read_bytes()
 
 
 def test_a_project_with_results_goes_and_comes_back_byte_for_byte():
@@ -83,7 +83,7 @@ def test_a_project_with_results_goes_and_comes_back_byte_for_byte():
         loaded = fileformat.from_bytes(first, UNIT_KEYS)
         assert loaded.project == project
         assert fileformat.to_bytes(loaded.project, loaded.results, "0.1.0", "0.1.0") == first
-        assert first.endswith(b"}\n") and first.startswith(b'{\n  "format": "ogrib",\n  "format_version": 14,')
+        assert first.endswith(b"}\n") and first.startswith(b'{\n  "format": "ogrib",\n  "format_version": 15,')
 
 
 def test_an_infinite_result_is_written_as_text_and_read_back_as_the_number():

@@ -99,6 +99,32 @@ def test_the_units_are_those_of_the_project_and_in_a_shaft_the_plunge_is_grey():
         assert window.document.project.section("excavation").trend == 15.0
 
 
+def test_decision20_the_volume_of_a_negligible_wedge_always_acts_in_its_unit_and_in_spanish():
+    # R01-04: its own group, enabled with the minimum size unticked; in the unit of the system; one step
+    from ogr_infrablock.i18n import words
+
+    with program() as app:
+        window = _window(app)
+        dialog = _open(window)
+        box = dialog.negligible_volume
+        assert not dialog.size_group.isChecked() and box.isEnabled() and box.internal_value() == 1e-4
+        assert box.suffix() == " m³" and box.parent().title() == "Negligible Wedges"
+        assert box.toolTip().startswith("A wedge of less volume is not valid, ticked or not the minimum wedge size")
+        box.lineEdit().setText("-1")
+        assert not dialog.ok_button().isEnabled() and dialog.reason_label.text()
+        box.set_internal(2e-6)
+        dialog.accept()
+        assert window.document.project.section("excavation").negligible_volume == 2e-6
+        assert window.document.history.steps() == ["Input data"]
+        window.apply_settings({"units": "imperial_tons"})
+        dialog = _open(window)
+        assert dialog.negligible_volume.suffix() == " ft³"
+        assert abs(dialog.negligible_volume.internal_value() - 2e-6) < 1e-15
+        dialog.reject()
+    es = words("es")
+    assert es("Negligible Wedges") == "Cuñas despreciables" and es("Smaller than") == "Menores que"
+
+
 # ------------------------------------------------------------ spec 004, T9: the tabs of the joints (RF-7, RF-8, RF-33)
 
 

@@ -439,7 +439,8 @@ ORIENTATION_TUTORIAL_PRESSURES = {(1, 2, 4): 0.075, (2, 4, 5): 0.051, (1, 2, 3):
 ORIENTATION_TUTORIAL_MIN_FS_ROWS = tuple((1, 0.0, 10.0 * k) for k in range(10)) + ((1, 10.0, 0.0), (1, 10.0, 10.0),
                                                                                   (1, 10.0, 20.0), (1, 10.0, 30.0))
 #: the rows of its capture 102 for the least of the largest pressure with every combination, 0 MPa (decision 2 (c)):
-#: the first six, then eight more: two also 0 here (20/0, 20/20), six with a falling wedge of less than 2 N here
+#: the first six, then the eight more it shows (six of them had here a falling wedge of less than 2 N until R01-04 left
+#: out the negligible wedges as it does: spec 013, decision 39)
 ORIENTATION_TUTORIAL_PRESSURE_ROWS = ((5, 0.0, 0.0), (5, 0.0, 10.0), (5, 0.0, 20.0), (5, 0.0, 90.0), (5, 10.0, 0.0),
                                       (5, 10.0, 10.0))
 ORIENTATION_TUTORIAL_TINY_ROWS = ((5, 10.0, 20.0), (5, 20.0, 0.0), (5, 20.0, 20.0), (5, 20.0, 30.0), (5, 30.0, 0.0),
@@ -613,3 +614,17 @@ SPIKE_SAMPLE = {"joints": ((41.65093108599779, 265.0605025525587), (85.240787319
                 "wedge": 2, "volume": 0.3954186639829472, "fs": 0.7872521014414541, "z_length": 2.257151226566438,
                 "persistence": (2.37644240477931, 4.126209999433791, 4.075609856880289),
                 "trace": (2.477774474568128, 4.632274394461925, 4.265215289914476)}
+
+# ------------------------------------------------------------ R01-04 (spec 005, decision 19): negligible wedges
+
+#: its least wedge: of the 470 701 wedges with a volume in all its results of the review (batch, variants and
+#: probabilistic tables), the smallest measures 1.00016e-4 m³; none is smaller than 1e-4 m³ (m³)
+NEGLIGIBLE_LEAST_KEPT = 1.000162340420163e-4
+#: the wedges of its model of joint combinations (axis 088) and of its tutorial of joint combinations (axis 060) that
+#: it does not give, (trend, combination, wedge): here of 2.9e-7 to 9.6e-5 m³ (rule 1: they are not in its results)
+NEGLIGIBLE_LEFT_OUT = ((88.0, (1, 2, 3), 7), (88.0, (1, 2, 5), 6), (88.0, (1, 2, 5), 8), (88.0, (1, 3, 5), 6),
+                       (88.0, (2, 3, 4), 4), (88.0, (2, 4, 5), 6), (88.0, (3, 4, 5), 7), (60.0, (1, 2, 5), 8),
+                       (60.0, (2, 4, 5), 7))
+#: the smallest wedges of those two models that it gives, with their volume as its batch calculation gives it (m³)
+NEGLIGIBLE_KEPT = {(60.0, (1, 4, 5), 3): 0.0001762601119912411, (88.0, (3, 4, 5), 2): 0.0002171951311372572,
+                   (60.0, (2, 3, 4), 1): 0.0009105564810992922}

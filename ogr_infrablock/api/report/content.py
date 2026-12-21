@@ -310,6 +310,8 @@ def _general(c: _Context) -> tuple:
     rows.append((tr("Minimum Wedge Size"), tr("Not used") if not size["on"] else tr(
         "Weight {weight}, apex angle {angle}").format(weight=c.w(size["weight"], "force"),
                                                       angle=c.w(size["apex_angle"], "angle"))))
+    # spec 003, decision 20 (R01-04): it always acts
+    rows.append((tr("Negligible Wedges"), tr("Smaller than {volume}").format(volume=c.w(e["negligible_volume"], "volume"))))
     blocks = [Pairs(tuple(rows))]
     if standard["name"] != "none":
         from ogr_coreblock.design import FACTORS

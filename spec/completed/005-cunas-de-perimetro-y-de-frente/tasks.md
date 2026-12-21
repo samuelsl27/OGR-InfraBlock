@@ -162,6 +162,18 @@ Cambio (3) del 2026-12-20 (decisión 18, R01-07 de la Revisión 01):
 - [x] **T40** Validación del cambio — decisión 18
   - Hecho cuando: la suite entera pasa y «Validación» dice el cambio.
 
+Cambio del 2026-12-21 (decisión 19, R01-04 de la Revisión 01; el dato es de la spec 003, decisión 20):
+
+- [x] **T41** El motivo `wedge.negligible` en `_equilibrium`, antes del equilibrio y del tamaño mínimo — RF-17
+  (decisión 19)
+  - Hecho cuando: las nueve cuñas que la referencia no da no son válidas con ese motivo y las tres menores que da
+    siguen con su volumen a 1e-6; el umbral mueve el número (regla 7); el modelo a 1:100 con el umbral bajado da las
+    mismas cuñas; la cuña escalada por debajo; el tamaño mínimo se suma.
+- [x] **T42** El barrido del tutorial de orientaciones con las 14 filas de su captura (spec 013, decisión 39) — RF-17
+  - Hecho cuando: `test_orientation_timing.py` afirma las 14 filas en su orden.
+- [x] **T43** Validación del cambio — decisión 19
+  - Hecho cuando: la suite entera pasa y «Validación» dice el cambio.
+
 Todos los RF de la spec aparecen en alguna tarea salvo RF-6, que pasa a la spec 010 (decisión 1).
 Desviación del plan: el bloque de OGR-CoreBlock y sus medidas quedaron en `core/wedges/solid.py` (las
 comparten las cuñas de perímetro y de frente), anotado en el plan.
@@ -302,3 +314,20 @@ de 56 px y ninguna cuña entera a las seis enteras del Tutorial 01 en todas las 
 011). Suite entera (en paralelo, con ~135 procesos de Python de otras sesiones): **Passed: 1225  Failed: 3**, los tres de
 tiempos y ajenos al cambio (`test_scaling_timing.py` ×2, `test_views_timing.py`), que fallan igual sin el cambio medidos
 a la vez (detalle en `R01-07_tasks.md` de la revisión). Los tests de la regla 9 y de la cabecera SPDX, en verde.
+
+Cambio del 2026-12-21 (T41 a T43; spec, decisión 19; el dato, spec 003, decisión 20), con la `v0.1.19` fijada y sin
+`--dev-core`: `test_negligible_wedges.py` da no válidas con `wedge.negligible` las nueve cuñas de menos de 1e-4 m³ que el
+programa de referencia no da en sus dos modelos de combinaciones y deja las tres menores que da con su volumen a 1e-6;
+el umbral mueve el número (regla 7); el modelo de inicio a 1:100 no tiene cuñas con 1e-4 m³ y con 1e-10 tiene las mismas,
+de volumen × 1e-6 y con el mismo modo y FS; una cuña escalada a 5e-5 m³ queda no válida hasta bajar el umbral; el
+tamaño mínimo se suma. `test_orientation_timing.py` afirma ahora las 14 filas de la captura de la presión mínima del
+tutorial de orientaciones (spec 013, decisión 39). Contra la referencia, cuña a cuña y muestra a muestra: decisión 19.
+Suite entera (en paralelo): **Passed: 1291  Failed: 3**, los tres de tiempos de las validaciones anteriores
+(`test_scaling_timing.py` ×2, `test_views_timing.py`), que fallan igual con el código de antes medidos alternando (detalle
+en `R01-04_tasks.md` de la revisión). Los tests de la regla 9 y de la cabecera SPDX, en verde.
+
+**Anomalía ajena hallada al validar (regla 6), no corregida:** en el tutorial de automatización probabilística del
+programa de referencia, 21 cuñas de 500 muestras calculadas como casos deterministas (agua constante de 300 kPa en las
+juntas; muestra 8, [3] y [6], deslizan sobre J2 con FS 0,861 y 0,867 en la referencia) salen aquí no válidas con el
+motivo falso «Menor que 1e-9 m³»: su fuerza de agua sale NaN, el equilibrio de OGR-CoreBlock da `FORCE_NOT_FINITE` y
+`_invalid_reason` lo toma por una cuña demasiado pequeña. Igual antes y después de este cambio. Pide una spec propia.

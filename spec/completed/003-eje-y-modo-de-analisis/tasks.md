@@ -69,6 +69,18 @@ completar la spec).
 Todos los RF de la spec aparecen en alguna tarea salvo RF-15, RF-21 y RF-22, que pasan a otras specs
 (decisiones 1, 11 y 12).
 
+## Cambio del 2026-12-21 (R01-04 de la Revisión 01; decisión 20)
+
+- [x] **T15** El dato `negligible_volume`, su huella y el formato 15 con su conversión y su muestra — RF-29
+  - Hecho cuando: un fichero 14 abre con 1e-4 m³ y sus resultados desfasados; la muestra `format_v15.ogrib`; los tests
+    de formato de las specs 001 a 014 comparan con ella.
+- [x] **T16** La API, el catálogo, la guía del MCP, la automatización, el informe y el cuadro de «Datos de entrada» —
+  RF-29
+  - Hecho cuando: cada uno lo lee y lo cambia en la unidad del sistema, en inglés y en español; el contrato del MCP lo
+    admite.
+- [x] **T17** Validación del cambio — RF-29
+  - Hecho cuando: la suite entera pasa y «Validación» dice el cambio.
+
 ## Validación (2026-12-08)
 
 Suite entera contra OGR-CoreBlock `v0.1.1` instalado (sin `--dev-core`): **318 pasados, 0 fallos, 0
@@ -110,3 +122,12 @@ Lista UX, mirando capturas offscreen a 1366×768 (`QT_QPA_FONTDIR=C:/Windows/Fon
 español, tema claro y oscuro: ventana con el panel en rampa (45/15) y en pozo, «Datos de entrada» con
 un valor malo, y las páginas «Excavación» y «Diseño». Todas las casillas cumplen. La propietaria dio
 por buenas las capturas el 2026-12-08 y la spec pasó a `spec/completed/`.
+
+Cambio del 2026-12-21 (T15 a T17; decisión 20, R01-04 de la Revisión 01), con la `v0.1.19` fijada y sin `--dev-core`:
+`test_negligible_wedges.py` lee, escribe y rechaza por su ruta el volumen de una cuña despreciable, lo lleva en la huella,
+abre un fichero de la versión 14 con 1e-4 m³ y sus resultados desfasados, y lo cambia por la API (un paso «Input data»),
+la automatización (variable siempre en uso, en inglés y en español) y lo dice en el informe (m³ y ft³);
+`test_input_data.py` el cuadro, activo con el tamaño mínimo desmarcado y en la unidad del sistema;
+`test_automation_adoption.py` el parámetro nuevo de `excavation_set`; los tests de formato de las specs 001 a 014
+comparan con la muestra `format_v15.ogrib`. Suite entera: **Passed: 1291  Failed: 3**, de tiempos y ajenos (spec 005,
+validación del mismo día).

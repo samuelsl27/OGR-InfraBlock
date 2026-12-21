@@ -80,7 +80,8 @@ from ogr_infrablock.core.wedges.stress import stressed_equilibrium
 from ogr_infrablock.core.wedges.support import bolt_data, support_context, wedge_loads
 from ogr_infrablock.core.wedges.water import DRY, wedge_water
 
-#: RF-17: a wedge of less volume than this (m³) is too small to be a wedge
+#: RF-17: a wedge of less volume than this (m³) is too small to be measured; above it, one of less volume than the
+#: negligible one of the model (1e-4 m³ by default: decision 19, R01-04) is not valid either
 MIN_VOLUME = 1e-9
 #: spec 006: a face of a cut with less area than this (m²) is no face: the cut does not touch the wedge
 MIN_CUT_AREA = 1e-12
@@ -757,6 +758,9 @@ def _equilibrium(project, shapes: list[_Shape], joints, frame, trend, plunge, ce
     for i, shape in enumerate(shapes):
         if shape.reason is not None:
             reasons.append(shape.reason)
+        elif measurable[i] and volume[i] < excavation.negligible_volume:
+            # decision 19 (R01-04): a sliver of the boundary, not valid whatever the minimum size and its equilibrium
+            reasons.append(say("wedge.negligible"))
         elif not measurable[i] or not bool(result.valid[i]):
             reasons.append(_invalid_reason(volume[i], areas[i], shape.dropped, joints.numbers))  # decision 17
         else:
