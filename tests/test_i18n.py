@@ -60,7 +60,8 @@ from ogr_infrablock.gui.bolt_info import COLUMNS as BOLT_COLUMNS
 from ogr_infrablock.gui.bolt_info import FAILURE_TEXTS, SOURCE_TEXTS
 from ogr_infrablock.gui.support_window import ITEM_TEXTS
 from ogr_infrablock.gui.support_dialogs import END_ORIENTATION_TEXTS, END_TEXTS, ORIENTATION_TEXTS, SHAFT_END_TEXTS
-from ogr_infrablock.gui.wedge_fields import CUT_TEXTS, FIELDS, LIMITED_TEXTS, STRESS_TEXTS, SUPPORT_TEXTS
+from ogr_infrablock.gui.wedge_fields import (CUT_TEXTS, FIELDS, LIMITED_TEXTS, POSITION_TEXTS, STRESS_TEXTS,
+                                             SUPPORT_TEXTS)
 from ogr_infrablock.gui.import_joints import KIND_TEXTS
 from ogr_infrablock.gui.input_data import DIRECTION_TEXTS
 from ogr_infrablock.gui.section_commands import LETTER_WORDS
@@ -228,6 +229,7 @@ def declared_keys(messages=MESSAGES) -> set[str]:
     keys |= set(ORIENTATION_TEXTS.values()) | set(END_ORIENTATION_TEXTS.values()) | set(END_TEXTS.values())
     keys |= set(SHAFT_END_TEXTS.values()) | {text for _, text, _ in BOLT_COLUMNS} | set(FAILURE_TEXTS.values())
     keys |= set(SOURCE_TEXTS.values()) | set(SUPPORT_TEXTS.values()) | set(LIMITED_TEXTS.values())
+    keys |= set(POSITION_TEXTS.values())  # R01-06 (spec 005, decision 20)
     keys |= {text for pair in ITEM_TEXTS.values() for text in pair}  # spec 009, decision 34 (R01-08)
     # spec 010: the continuities of a joint and the modes of the filter
     keys |= set(CONTINUITY_TEXTS.values()) | set(FILTER_MODES.values()) | set(SCALING_STEPS.values())

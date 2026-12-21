@@ -136,3 +136,12 @@ la cuña es la pirámide de juntas con vértice `apex` cortada por la región ex
 Archivos: `core/wedges/solid.py`, `compute.py`, `scaling.py`, `support.py`, `core/section/model.py`, `core/messages.py`,
 `i18n/es_wedges.py`; tests `test_wedges_thin_parts.py` (nuevo), `_reference.py`, `_wedge_projects.py`,
 `test_wedges_reference04.py` (sin la exención de la decisión 6 (c)).
+
+## Cambio (2) del 2026-12-21: la posición no única (decisión 20, R01-06)
+
+| Decisión | Alternativa descartada y por qué |
+|---|---|
+| Un módulo `core/wedges/position.py`: el recorrido de una cara de frente (`end_slide`: contactos, direcciones que no rompen ninguno, alcance exacto contra el contorno convexo y comprobado con entrantes), el de una huella recta (`straight_slide`, de la 010), el área de una escalada (`end_area`) y el alcance de un bulón (`reaches`, programa lineal en el punto del bulón y el del recorrido) | Dentro de `ends.py`: su búsqueda no cambia, y lo de la posición lo comparten las de frente y las escaladas |
+| `compute._end_shapes` pone la cara en el medio antes de escalarla; `Wedge.position_range` y `position_bolts` en sus datos; `support.spot_rows` | Cambiar `search_face` (sus tests dicen lo que el programa lineal da, exacto) |
+| `WEDGE_POSITION` en la huella de toda sección | Subir el formato: los datos nuevos son del resultado |
+| Los textos en `api/report/fields.py` (`position_text`, `position_bolts_text`) para el panel, «Wedge Information» y el informe | Un texto por sitio |

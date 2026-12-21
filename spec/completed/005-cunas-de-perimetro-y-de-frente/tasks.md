@@ -174,6 +174,24 @@ Cambio del 2026-12-21 (decisión 19, R01-04 de la Revisión 01; el dato es de la
 - [x] **T43** Validación del cambio — decisión 19
   - Hecho cuando: la suite entera pasa y «Validación» dice el cambio.
 
+Cambio (2) del 2026-12-21 (decisión 20, R01-06 de la Revisión 01; la escalada es de la spec 010, decisión 32, y la fila
+del informe de la 014, decisión 41):
+
+- [x] **T44** `core/wedges/position.py`: el recorrido de una cara de frente (`end_slide`, convexa y con entrantes) — RF-8
+  (decisión 20)
+  - Hecho cuando: entre dos hastiales, el de la geometría a mano; en una esquina, ninguno; con entrantes, el medio dentro y
+    fuera pasados los límites.
+- [x] **T45** La cara en el medio y `Wedge.position_range` — RF-8 (decisión 20)
+  - Hecho cuando: en un rectángulo las dos cuñas de frente quedan simétricas respecto de su centro y en el medio de su
+    recorrido; el tutorial de truncamiento da los FS y presiones de la referencia a 1e-3.
+- [x] **T46** El aviso de los bulones sueltos (`position_bolts`) — decisión 20
+  - Hecho cuando: un bulón suelto en el recorrido lo enciende aunque no cruce la cuña donde se da, y fuera no (regla 7).
+- [x] **T47** La huella (`wedge_position`) y los textos del panel y de «Wedge Information», en inglés y español, m y ft —
+  decisión 20
+  - Hecho cuando: un resultado guardado antes sale desfasado; los textos, en `test_wedge_position.py` y `test_i18n.py`.
+- [x] **T48** Validación del cambio — decisión 20
+  - Hecho cuando: la suite entera pasa; ninguna cuña de posición única de los lotes de la revisión cambia.
+
 Todos los RF de la spec aparecen en alguna tarea salvo RF-6, que pasa a la spec 010 (decisión 1).
 Desviación del plan: el bloque de OGR-CoreBlock y sus medidas quedaron en `core/wedges/solid.py` (las
 comparten las cuñas de perímetro y de frente), anotado en el plan.

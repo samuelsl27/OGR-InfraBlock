@@ -292,8 +292,9 @@ def test_rf4_rnf_every_cell_of_the_table_is_the_text_the_list_of_wedges_gives():
 
 def test_rf4_the_default_fields_and_an_empty_choice_say_so():
     table = _table(_report(quick_start()))
+    # and «Position» (decision 41, R01-06): the end wedges of the tutorial slide between its walls
     assert [row[0] for row in table.rows] == ["Factor of Safety", "FS without cohesion", "Wedge Weight (kN)",
-                                              "Required Support Pressure (kPa)", "Failure Mode"]
+                                              "Required Support Pressure (kPa)", "Failure Mode", "Position"]
     report = _report(quick_start(), fields=[])
     assert "No wedge datum is chosen for the report: the default ones are shown" in _texts(report.heading("wedges"))
     assert [row[0] for row in _table(report).rows][0] == "Factor of Safety"
@@ -470,8 +471,9 @@ def test_decision40_the_table_of_the_wedges_says_on_which_joints_the_angle_of_ba
     table = _table(_report(project))
     rows = {row[0]: row[1:] for row in table.rows}
     labels = [row[0] for row in table.rows]
-    # a row of its own after the fields (and after «Truncated by», when there is one), like «Wedge Information»
-    assert labels[-1] == "Barton-Bandis Angle", labels
+    # a row of its own after the fields (and after «Truncated by», when there is one), like «Wedge Information»; the
+    # end wedges of this tutorial slide between its walls, so «Position» (decision 41, R01-06) comes after it
+    assert labels[-2:] == ["Barton-Bandis Angle", "Position"], labels
     cells = dict(zip(table.header[1:], rows["Barton-Bandis Angle"]))
     assert cells["Lower Right [3]"] == "Limited to 70° on J1, J3"
     assert cells["Far End [10]"] == "Limited to 70° on J2, J3"

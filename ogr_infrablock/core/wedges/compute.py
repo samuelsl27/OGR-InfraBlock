@@ -46,6 +46,11 @@ Wedges», the continuity of the joints and the length of the tunnel) before it i
 factor and what governs it are data of the wedge (RF-8). After the equilibrium, the filters of modes and codes mark
 the wedges they exclude as not valid, with their data (``core.wedges.filters``; RF-14, decision 19).
 
+Spec 005, decision 20, and spec 010, decision 32 (R01-06 of the review): a wedge that fits as large in several places is
+given in the middle of them (an end face that slides between two walls, a scaled wedge on a straight stretch of its
+face: ``core.wedges.position``), and says where else it may be (``Wedge.position_range``) and whether a spot bolt reaches
+it somewhere there, its factor of safety depending on where it is (``Wedge.position_bolts``).
+
 Units: forces and weights in kN, pressures and stresses in kPa, lengths in m, areas in m², volumes in m³,
 angles in degrees; directions in the global axes x East, y North, z up.
 """
@@ -74,10 +79,11 @@ from ogr_infrablock.core.stress.field import StressContext, stress_context
 from ogr_infrablock.core.stress.sampling import joint_samples
 from ogr_infrablock.core.water.pressure import PressureField, water_context, water_notes
 from ogr_infrablock.core.wedges import ends, perimeter, scaling, truncation
+from ogr_infrablock.core.wedges import position as ranges
 from ogr_infrablock.core.wedges.filters import apply_filters
 from ogr_infrablock.core.wedges.solid import cut_solid, face_data, measures, perimeter_solid
 from ogr_infrablock.core.wedges.stress import stressed_equilibrium
-from ogr_infrablock.core.wedges.support import bolt_data, support_context, wedge_loads
+from ogr_infrablock.core.wedges.support import bolt_data, spot_rows, support_context, wedge_loads
 from ogr_infrablock.core.wedges.water import DRY, wedge_water
 
 #: RF-17: a wedge of less volume than this (m³) is too small to be measured; above it, one of less volume than the
@@ -146,7 +152,12 @@ class Wedge:
     :meth:`data`).
 
     Spec 008, change of 2026-12-21 (decision 28): ``pressure_with_stress``, its ``required_pressure`` is the one with
-    the field stress, larger than without it (only with «only stressed»; said in the notes, not in :meth:`data`)."""
+    the field stress, larger than without it (only with «only stressed»; said in the notes, not in :meth:`data`).
+
+    Spec 005, decision 20, and spec 010, decision 32 (R01-06): ``position_range``, where else it is as large
+    (``position.Range.data()``: its kind, the centre of its face at the limits and a length), None when that is the only
+    place; ``position_bolts``, a spot bolt reaches it somewhere in that range (its factor of safety depends on where it
+    is)."""
 
     number: int
     kind: str
@@ -191,6 +202,8 @@ class Wedge:
     angle_limited: tuple[int, ...] = ()
     placed_on: tuple[int, ...] = ()
     pressure_with_stress: bool = False
+    position_range: dict | None = None
+    position_bolts: bool = False
 
     @property
     def code_text(self) -> str:
@@ -221,7 +234,9 @@ class Wedge:
                 "stress_governs": self.stress_governs, "fs_unsupported": self.fs_unsupported,
                 "supported": self.supported, "scale_factor": self.scale_factor,
                 "scaled_by": None if self.scaled_by is None else dict(self.scaled_by),
-                "faces": [dict(face) for face in self.faces], "angle_limited": list(self.angle_limited)}
+                "faces": [dict(face) for face in self.faces], "angle_limited": list(self.angle_limited),
+                "position_range": None if self.position_range is None else dict(self.position_range),
+                "position_bolts": self.position_bolts}
 
 
 @dataclass(frozen=True)
@@ -290,6 +305,9 @@ class _Shape:
     placed_on: tuple[int, ...] = ()  # spec 012, decision 46: the segments where it is the largest scaled wedge
     extra: bool = False  # spec 012, decision 46: a wedge placed on segments, besides those of the deterministic analysis
     dropped: float = 0.0  # spec 005, decision 17: the share of its area in the section left out (thin parts)
+    # spec 005, decision 20 (R01-06): where else it is as large (``position.Range``), and the centre of its face given
+    position_range: Any = None
+    position_origin: tuple[float, float] | None = None
 
 
 def _cut_by(size) -> tuple[str, ...]:
@@ -363,7 +381,8 @@ def _perimeter_shapes(section, frame, normals, numbers, cuts=(), context=None, p
         factor, by = 1.0, None
         extent = tuple(where.segments)  # spec 012, RF-12: before it is scaled
         candidates = context.candidates(code + 1, "perimeter") if context is not None else []
-        places = ()
+        places, room = (), None
+        places_of = where  # the largest wedge: where a scaled one may be (decision 32 of spec 010)
         if candidates and size.code == int(Code.OK):
             sizes = _sizes(size, perimeter.apex_height(section, where.apex), context.unit_weight, size.z_length)
             scaled = scaling.scale_perimeter(where, shape, cone, solid, frame, section, candidates, sizes,
@@ -377,10 +396,13 @@ def _perimeter_shapes(section, frame, normals, numbers, cuts=(), context=None, p
                                                context.unit_weight, numbers, scaled, varies=varies)
                     where, factor, by = scaled.region, scaled.factor, scaled.scaled_by(numbers)
                     solid, size = scaled_solid, scaled_size
+                    room = _perimeter_range(section, places_of, scaled)
                 else:  # the block of the scaled wedge cannot be made: the largest one, and it is said
                     notes.append(say("wedge.scale_failed", number=code + 1))
                     scaled = None
         main = _placed_shape(section, frame, numbers, code, shape, where, solid, size, cuts, notes, factor, by, extent)
+        if room is not None:
+            main = replace(main, position_range=room[0], position_origin=room[1])
         if main.dropped > 0.0:  # decision 17: a thin part left out, said
             notes.append(say("wedge.thin_part", number=code + 1))
         for place in places:
@@ -400,6 +422,23 @@ def _perimeter_shapes(section, frame, normals, numbers, cuts=(), context=None, p
                 placed.append(replace(other, placed_on=on, extra=True))
         shapes.append(main)
     return shapes, not_formed, notes
+
+
+def _perimeter_range(section, largest: perimeter.Region, scaled: scaling.Scaled):
+    """Spec 010, decision 32 (R01-06, RF-2): where else the scaled perimeter wedge ``scaled`` is as large, inside the
+    largest wedge ``largest``: along the straight stretch of its face (the same wedge, «line») or, a volume or weight
+    limit on a curved face, the centres that tie with it (the same volume, another shape: «face», when longer); with the
+    middle of its footprint. None when it is the only place."""
+
+    polygon = np.asarray(section, dtype=float)
+    size = float(np.ptp(polygon, axis=0).max())
+    middle = scaling._middle(scaled.region)
+    origin = (float(middle[0]), float(middle[1]))
+    found = ranges.straight_slide(largest.outline[1:], scaled.region.outline, size)
+    line = None if found is None else ranges.line_range(found[1], found[0])
+    if scaled.run is not None and (line is None or scaled.run.length > 1.01 * line.length):
+        return scaled.run, origin
+    return (line, origin) if line is not None else None
 
 
 def _placed_shape(section, frame, numbers, code, shape, where, solid, size, cuts, notes, factor, by, extent) -> _Shape:
@@ -440,6 +479,12 @@ def _end_shapes(section, frame, normals, numbers, planes=None, context=None) -> 
             percent = 100.0 * ((search.bound / face.h) ** 3 - 1.0)
             notes.append(say("wedge.end_search_stopped", number=number, programmes=search.programmes,
                              percent=f"{percent:.3g}"))
+        # spec 005, decision 20 (R01-06, RF-1): a face that can slide keeping its size goes to the middle of its slide
+        slide = ranges.end_slide(section, face)
+        room = None
+        if slide is not None:
+            face = ranges.moved(face, slide, slide.middle)
+            room = ranges.end_line(face, slide)
         factor, scaled_by = 1.0, None
         candidates = context.candidates(number, "end") if context is not None else []
         if candidates:
@@ -448,6 +493,7 @@ def _end_shapes(section, frame, normals, numbers, planes=None, context=None) -> 
             scaled = scaling.scale_end(whole, face, frame, candidates, _sizes(size, face.h, context.unit_weight, 0.0),
                                        context.unit_weight)
             if scaled is not None:
+                room = ranges.end_area(face, scaled.triangle, scaled.factor, slide)  # spec 010, decision 32
                 face, factor, scaled_by = scaled.triangle, scaled.factor, scaled.scaled_by(numbers)
         plane = planes.get(end)
         cut = plane if plane is not None and plane[0] < face.h else None  # beyond the apex it cuts nothing
@@ -458,9 +504,11 @@ def _end_shapes(section, frame, normals, numbers, planes=None, context=None) -> 
             height, by = cut[0], (cut[1],)
             if size.volume < MIN_VOLUME:
                 reason = say("wedge.truncated_away")
+        centroid = np.asarray(face.vertices, dtype=float).mean(axis=0)
         shapes.append(_Shape(number, "end", end, shape, size, height,
                              (face.apex[0], face.apex[1], ends.ENDS[end] * face.h), face.vertices, (), face.apex,
-                             by, (), None if cut is None else float(cut[0]), reason, solid, factor, scaled_by))
+                             by, (), None if cut is None else float(cut[0]), reason, solid, factor, scaled_by,
+                             position_range=room, position_origin=(float(centroid[0]), float(centroid[1]))))
     return shapes, notes
 
 
@@ -517,6 +565,9 @@ def compute_wedges(project, positions: bool = False, faces: bool = True) -> Wedg
                                                views=faces)
             wedges = [replace(w, fs_unsupported=(u.fs if load is not None else None), supported=load is not None)
                       for w, u, load in zip(wedges, unsupported, loads)]
+        wedges = [replace(w, position_bolts=_spot_bolts_reach(support, s, load, frame, section))
+                  if s.position_range is not None and not s.extra and w.valid else w
+                  for w, s, load in zip(wedges, shapes, loads)]
     notes += said
     wedges = apply_filters(wedges, project.section("filter"), combination)  # spec 010, RF-14 (decision 26: last)
     wedges, extra = wedges[:count], wedges[count:]
@@ -526,6 +577,47 @@ def compute_wedges(project, positions: bool = False, faces: bool = True) -> Wedg
     return WedgeSet(combination, tuple(wedges), tuple(not_formed), tuple(notes), seismic,
                     _segments(wedges, len(section_value.vertices)), _critical(wedges), used, tuple(bolts),
                     tuple(sorted(placed_wedges, key=lambda w: (w.number, w.placed_on))))
+
+
+def _spot_bolts_reach(support, shape: _Shape, load, frame, section) -> bool:
+    """Spec 005, decision 20 (R01-06, RF-3): a spot bolt of the surface of ``shape`` (the perimeter, or its end) crosses
+    it somewhere in its range: exactly for one convex wedge along a segment or over an area (``position.reaches``); for
+    the same volume with another shape along the face, a bolt that acts on it where it is given or whose head is near the
+    line of the centres of its range (within half its footprint)."""
+
+    rows = spot_rows(support, shape.end if shape.kind == "end" else None)
+    if not rows:
+        return False
+    if load is not None and load.bolts is not None and any(source[0] in ("spot", "end_spot")
+                                                           for source in load.bolts.sources):
+        return True  # it already crosses it where it is given
+    frame = np.asarray(frame, dtype=float)
+    polygon = np.asarray(section, dtype=float)
+    size = float(np.ptp(polygon, axis=0).max())
+    room, origin = shape.position_range, np.asarray(shape.position_origin, dtype=float)
+    heads = np.array([row[0] for row in rows], dtype=float)
+    ends_ = heads + np.array([row[2] for row in rows], dtype=float)[:, None] * np.array([row[1] for row in rows],
+                                                                                         dtype=float)
+    convex = ranges.convex_half_spaces(shape.solid) if shape.solid is not None else None
+    if room.kind != "face" and convex is not None:
+        offsets = np.asarray(room.points, dtype=float) - origin
+        offsets = offsets[:, :1] * frame[0] + offsets[:, 1:2] * frame[1]
+        return bool(ranges.reaches(*convex, heads @ frame, ends_ @ frame, offsets, size).any())
+    outline = np.asarray(shape.outline, dtype=float)
+    half = 0.5 * float(np.linalg.norm(outline[1] - outline[-1])) if shape.kind == "perimeter" else 0.0
+    line = np.vstack([room.points[0], origin, room.points[-1]])
+    return bool((_polyline_distance(line, heads[:, :2]) <= half + ends.INSIDE_TOL * size).any())
+
+
+def _polyline_distance(line: np.ndarray, points: np.ndarray) -> np.ndarray:
+    """The shortest distance of each point to the polyline ``line``."""
+
+    a, b = line[:-1], line[1:]
+    step = b - a
+    length2 = np.maximum(np.einsum("ij,ij->i", step, step), 1e-300)
+    d = points[:, None, :] - a[None]
+    t = np.clip(np.einsum("nij,ij->ni", d, step) / length2, 0.0, 1.0)
+    return np.linalg.norm(d - t[..., None] * step[None], axis=2).min(axis=1)
 
 
 #: spec 012, decision 46 (14): how the wedge placed on a segment that gives a datum of the probability view is chosen:
@@ -812,7 +904,8 @@ def _equilibrium(project, shapes: list[_Shape], joints, frame, trend, plunge, ce
             extent_segments=shape.extent_segments,
             angle_limited=tuple(joints.numbers[k] for k in range(3) if eq.angle_limited[i, k]) if reason is None
             else (), placed_on=shape.placed_on,
-            pressure_with_stress=reason is None and eq.pressure_with_stress(i, result.required_pressure[i])))
+            pressure_with_stress=reason is None and eq.pressure_with_stress(i, result.required_pressure[i]),
+            position_range=None if shape.position_range is None or shape.extra else shape.position_range.data()))
         if reason is None and loads[i] is not None and loads[i].bolts is not None and not shape.extra:
             moving = eq.direction[i] if moves else np.full(3, np.nan)
             bolts += bolt_data(shape.number, loads[i].bolts, moving)

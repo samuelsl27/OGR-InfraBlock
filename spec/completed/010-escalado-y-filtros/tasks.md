@@ -90,6 +90,15 @@ menú contextual en las vistas 3D pasan a la 011; los límites y filtros en el i
 - [x] **T15** El requisito de rendimiento (1000 ms), la spec, el plan, la 012 (punto 12 de la decisión 46) y el roadmap
 - [x] **T16** Validación del cambio — RF-6, RF-7, rendimiento
 
+## Cambio del 2026-12-21 (decisión 32: la posición de la cuña escalada, R01-06)
+
+- [x] **T17** `straight_slide` y el centrado de la elegida en un tramo recto de una cara curva (`scaling._centred`) — RF-7
+  - Hecho cuando: la [7] del ejemplo de los túneles que se cruzan pasa al medio de su hastial con el mismo volumen; la [2]
+    dice su recorrido de 37,3 m.
+- [x] **T18** El empate de otra forma (`Scaled.run`) y el área de la de frente escalada (`end_area`) — RF-7, RF-8
+  - Hecho cuando: un límite de peso en el tutorial de inicio da «face»; el área de una de frente escalada.
+- [x] **T19** Validación del cambio (con la de la decisión 20 de la 005)
+
 Validación del cambio (2026-12-18), con la `v0.1.14` fijada, sin `--dev-core`: suite entera **Passed 1125, Failed 3**, los
 tres de tiempos con ~100 procesos de Python de otras sesiones (`test_scaling_timing.py` ×2: 2106 ms con el límite nuevo
 de 1000 y 11,7 ms con el de 10, que no cambia; `test_views_timing.py`, 0,42–0,47 s con 0,4). En ese momento la búsqueda

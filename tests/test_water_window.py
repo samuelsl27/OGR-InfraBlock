@@ -313,8 +313,10 @@ def test_rf18_the_panel_and_the_information_say_which_wedge_the_water_raises():
         window.actions_by_key["wedge_info"].trigger()
         info = window.wedge_info_window
         table = info.table
-        last = table.rowCount() - 1
-        assert table.verticalHeaderItem(last).text() == "Water and FS"
+        # the last of the extra rows but «Position» (spec 005, decision 20, R01-06: the end wedges of this section slide)
+        labels = [table.verticalHeaderItem(r).text() for r in range(table.rowCount())]
+        last = labels.index("Water and FS")
+        assert labels[last + 1:] in ([], ["Position"]), labels
         columns = {table.horizontalHeaderItem(c).text(): c for c in range(table.columnCount())}
         roof = next(c for title, c in columns.items() if title.endswith("[8]"))
         assert table.item(last, roof).text() == "The water raises its factor of safety"

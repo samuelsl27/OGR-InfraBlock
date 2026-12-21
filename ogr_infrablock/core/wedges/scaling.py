@@ -32,6 +32,11 @@ Spec 012, decision 46 (the change of 2026-12-18): for the probabilistic analysis
 that segment. Spec 012, decision 48 (R01-13 of the review): the wedges given that :func:`place` measures go to the core
 in batches, one call per layout (:func:`_exact_all`), and ``_Exact`` keeps what it has made and measured at each factor.
 
+Decision 32 (R01-06 of the review): on a curved face, a wedge chosen with its footprint on a straight stretch of the face
+is the same wedge anywhere along it, so it goes to the middle of the stretch (:func:`_centred`); a volume or weight limit,
+which gives the same volume with another shape along the face, keeps decision 4 and says the range of the centres that
+tie with it (``Scaled.run``, :func:`_run`).
+
 Units: lengths in m, areas in m², volumes in m³, weights in kN, unit weights in kN/m³.
 """
 
@@ -47,7 +52,7 @@ from ogr_coreblock.geometry import (BlockLayout, ScaleParameter, block, block_me
 from ogr_coreblock.orientation import Code
 
 from ogr_infrablock.core.joints.model import Continuity
-from ogr_infrablock.core.wedges import perimeter
+from ogr_infrablock.core.wedges import perimeter, position as ranges
 from ogr_infrablock.core.wedges.ends import Triangle
 from ogr_infrablock.core.wedges.options import BLOCK_MEASURES, Scaling
 from ogr_infrablock.core.wedges.solid import Solid, measures, measures_many, perimeter_solid, to_global
@@ -92,6 +97,9 @@ FINAL_TOL = 1e-10
 MAX_STEPS = 80
 #: two volumes within this fraction are the same: the centre nearest the middle of the face is taken
 TIE = 1e-6
+#: spec 010, decision 32 (R01-06): the fewest rays of the search that tie in volume with the wedge chosen for its place
+#: not to be unique (a volume or weight limit)
+RUN_LEAST = 3
 #: how near the ends of the face of the largest wedge a centre may be (a fraction of its length)
 EDGE = 1e-6
 #: a wedge scaled below this factor is gone (its volume is 1e-9 of the largest)
@@ -185,7 +193,9 @@ class Scaled:
     """RF-8: a wedge scaled by ``factor`` (0 < s < 1), governed by ``parameter`` (of ``joint``, its role, for a trace
     or a persistence); ``region`` (a perimeter wedge) or ``triangle`` (an end wedge), where it is now. ``position``: for
     a perimeter wedge, the fraction of the length of the face of the largest wedge where its centre is (spec 012,
-    decision 46)."""
+    decision 46). ``run`` (spec 010, decision 32; R01-06): on a curved face, when the centres of the search on each side
+    of it give the same volume with another shape (a volume or weight limit), the range they span (``position.Range``,
+    «face»); None otherwise."""
 
     factor: float
     parameter: str
@@ -193,6 +203,7 @@ class Scaled:
     region: perimeter.Region | None = None
     triangle: Triangle | None = None
     position: float | None = None
+    run: ranges.Range | None = None
 
     def scaled_by(self, joint_numbers: Sequence[int]) -> dict:
         """What the result says of it: the parameter and the number of the joint (None for the others)."""
@@ -809,15 +820,88 @@ def scale_perimeter(region: perimeter.Region, pyramid, cone, solid: Solid, frame
             if found[0] < searched * (1.0 - VERIFY_TOL):
                 volume[stretch == stretch[b]] = 0.0  # the search measures too much here: so it does next to it
             if chosen is None or found[0] > chosen[0] * (1.0 + TIE):
-                chosen = found
+                chosen, chosen_b = found, b
         if chosen is None:
             return None  # no wedge is left anywhere
-        _, scaled = chosen
-        return scaled
+        volume_given, scaled = chosen
+        # spec 010, decision 32 (R01-06): the same volume with another shape on each side (a volume or weight limit)
+        # keeps decision 4 and says its range; otherwise a straight footprint goes to the middle of its stretch
+        run = _run(known, chosen_b, search, region, cone, section) if scaled.parameter in ("volume", "weight") else None
+        if run is not None:
+            return replace(scaled, run=run)
+        return _centred(scaled, volume_given, region, pyramid, cone, frame, section, search, joint_numbers)
     scaled = perimeter.region_from_apex(section, cone, apex)
     if scaled is None:
         return None
     return Scaled(s, parameter, joint, region=scaled, position=position)
+
+
+def _run(known: _Known, b: int, search: _Curved, region: perimeter.Region, cone, section) -> ranges.Range | None:
+    """Spec 010, decision 32 (R01-06, RF-2): the rays of the search on each side of the wedge ``b`` chosen whose volume
+    ties with it to :data:`PLACE_TIE` (a volume or weight limit gives the same volume with another shape all along the
+    face), contiguous and at least :data:`RUN_LEAST`: the middles of the footprints of the first and the last, and the
+    length of the face their centres span. Known to the resolution of the search. None when there is no such run."""
+
+    rays = np.flatnonzero((known.line < 0) & known.settled & np.isfinite(known.x) & (known.volume > 0.0))
+    if len(rays) < RUN_LEAST:
+        return None
+    order = rays[np.argsort(known.u[rays], kind="stable")]
+    reference = float(known.volume[b])
+    tied = known.volume[order] >= reference * (1.0 - PLACE_TIE)
+    k = int(np.argmin(np.abs(known.u[order] - known.u[b])))
+    if not tied[k]:
+        return None
+    low = high = k
+    while low > 0 and tied[low - 1]:
+        low -= 1
+    while high < len(order) - 1 and tied[high + 1]:
+        high += 1
+    if high - low + 1 < RUN_LEAST:
+        return None
+    ends_ = []
+    apex = np.asarray(region.apex, dtype=float)
+    for row in (order[low], order[high]):
+        local, _ = search.centres(known.u[row:row + 1])
+        s = math.exp(float(known.x[row]))
+        where = perimeter.region_from_apex(section, cone, local[0] + s * (apex - local[0]))
+        if where is None:
+            return None
+        middle = _middle(where)
+        ends_.append((float(middle[0]), float(middle[1])))
+    length = float(known.u[order[high]] - known.u[order[low]]) * float(search.face.reach[-1])
+    return ranges.Range("face", tuple(ends_), length)
+
+
+def _centred(scaled: Scaled, volume: float, region: perimeter.Region, pyramid, cone, frame, section, search: _Curved,
+             joint_numbers) -> Scaled:
+    """Spec 010, decision 32 (R01-06, RF-1): a wedge whose footprint lies on a straight stretch of the face of the largest
+    wedge is the same wedge anywhere along it (a translation): the one in the middle of that stretch, with the same volume
+    (``volume``, m³) and apex height; its ``position``, the fraction of the face of the centre of its ray when that is on
+    the face. ``scaled`` as it is when it cannot move or is already in the middle."""
+
+    polygon = np.asarray(section, dtype=float)
+    size = float(np.ptp(polygon, axis=0).max())
+    found = ranges.straight_slide(region.outline[1:], scaled.region.outline, size)
+    if found is None:
+        return scaled
+    slide, _ = found
+    shift = slide.middle
+    if abs(shift) <= ranges.POSITION_TOL * size:
+        return scaled
+    apex = np.asarray(scaled.region.apex, dtype=float) + shift * np.asarray(slide.direction)
+    where = perimeter.region_from_apex(polygon, cone, apex)
+    if where is None or len(where.outline) != 3:
+        return scaled
+    size_there = measures(perimeter_solid(where, pyramid, frame, joint_numbers), frame)
+    same = (math.isclose(float(size_there.volume), volume, rel_tol=1e-9)
+            and math.isclose(perimeter.apex_height(polygon, where.apex),
+                             perimeter.apex_height(polygon, scaled.region.apex), rel_tol=1e-9, abs_tol=1e-12 * size))
+    if not same:
+        return scaled
+    s = float(scaled.factor)
+    centre = (apex - s * np.asarray(region.apex, dtype=float)) / (1.0 - s)
+    at = _fraction_on(search.face, centre)
+    return replace(scaled, region=where, position=scaled.position if at is None else at)
 
 
 def _final(b: int, known: _Known, search: _Curved, corners, region, pyramid, cone, frame, section, candidates,

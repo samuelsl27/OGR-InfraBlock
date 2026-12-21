@@ -13,6 +13,9 @@
 >
 > **Cambio del 2026-12-19** (R01-17 de la Revisión 01, a petición de la propietaria): la tabla de cuñas dice dónde
 > actuó el tope del ángulo de Barton-Bandis (decisión 40, T30).
+>
+> **Cambio del 2026-12-21** (R01-06 de la Revisión 01, a petición de la propietaria): la tabla de cuñas dice qué cuñas no
+> tienen una posición única (decisión 41, T31).
 
 ## Dependencias
 
@@ -407,6 +410,14 @@ en la tabla), B11 (lo favorable marcado: RF-5), B12 (unidad en cada fila y colum
     `angle_limited_text`). Descartado: un campo nuevo de la lista de campos de la 005, que son números con unidad que se
     eligen; esto es una nota, como el recorte. La hoja de cálculo y el CSV, que exportan campos, no cambian; el dato va
     en los datos de cada cuña de la API (`angle_limited`).
+
+**Cambio del 2026-12-21 (R01-06 de la Revisión 01)**
+
+41. **La posición no única en la tabla de cuñas (spec 005, decisión 20; spec 010, decisión 32).** Como el tope de
+    Barton-Bandis (decisión 40): una fila «Position»/«Posición» al final de la tabla, solo cuando alguna cuña no tiene
+    una posición única, con el texto corto de «Wedge Information» («Not unique: along 4.77 m; its FS depends on it (spot
+    bolt)»; «—» en las demás), de `api/report/fields.py` (`position_text`). El dato, en los datos de cada cuña de la API
+    (`position_range`, `position_bolts`); la hoja de cálculo y el CSV, que exportan campos, no cambian.
 
 ## Dudas abiertas
 

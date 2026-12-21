@@ -12,6 +12,11 @@
 > En una cara curva la cuña escalada podía quedarse por debajo de la mayor que cumple los límites (hasta un 18 % en
 > casos al azar), porque la búsqueda solo afinaba alrededor del mejor de sus 13 centros (R01-36; decisión 31, que cambia
 > la decisión 4 y el requisito de rendimiento). Tareas T11 a T16.
+>
+> **Cambio del 2026-12-21** (tras cerrarla, a petición de la propietaria): mejora de la Revisión 01 (R01-06). Una cuña
+> escalada con la huella en un tramo recto de una cara curva se quedaba donde el ruido de la búsqueda la dejaba: va al
+> medio del tramo; y toda cuña escalada dice dónde más cabe igual (decisión 32, que completa la decisión 4; tareas T17
+> a T19).
 
 ## Dependencias
 
@@ -449,6 +454,29 @@ revisión.]
     - **Resultados guardados antes**: la huella del modelo lleva la revisión de la búsqueda (`SCALE_SEARCH` 2) en lo que
       puede escalar una cuña de perímetro (un límite marcado, una continuidad finita, la longitud del túnel); los de antes
       salen desfasados. Un proyecto que no escala no cambia de huella.
+
+## Decisión del cambio del 2026-12-21 (R01-06 de la Revisión 01)
+
+32. **La cuña escalada que cabe igual en varios sitios (completa la decisión 4).**
+    - **En una cara curva, con la huella en un tramo recto** de la cara de la cuña mayor, toda traslación a lo largo del
+      tramo (con la huella dentro de él) es la misma cuña: es un empate, y la búsqueda se quedaba con la que el ruido de
+      su tolerancia hace un poco mayor (1e-5 en log s, unos 3e-5 en volumen, por encima de `TIE`). Ahora va **al medio**
+      de ese recorrido, con el mismo volumen y altura de vértice (si cambiaran, se queda donde estaba), y su `position` se
+      rehace para el probabilístico «según la posición» (decisión 46 de la 012). Ejemplo de dos túneles que se cruzan con
+      5 m de túnel: la [7], en el hastial recto x = 78 de una cara curva, pasaba de tener el centro de su huella en
+      y = 53,52 a y = 53,00, el medio del hastial, con el mismo volumen (2,9218 m³). En una cara plana nada cambia: ya
+      estaba en el medio.
+    - **Un límite de volumen o de peso en una cara curva** da el mismo volumen con otra forma en casi toda la cara (en el
+      tutorial de inicio, con 10 m³, 54 de 66 centros de la búsqueda; con 200 kN, 58 de 83). Sigue la decisión 4 (la más
+      cercana al medio de la cara) y dice el recorrido de los centros que empatan con ella (a 1e-4, contiguos, al menos
+      tres; a la resolución de la búsqueda): «face».
+    - **Una cuña de frente escalada** es la misma en cualquier sitio de la cara de la cuña mayor (homotecia): su
+      baricentro puede estar en esa cara encogida 1 − s sobre su baricentro (y a lo largo del recorrido de la mayor,
+      decisión 20 de la 005): «area».
+    - Lo que se dice, el aviso de los bulones sueltos y la huella son los de la decisión 20 de la 005 (R01-06). La cara
+      plana: «line», el recorrido del punto medio de la huella (en el ejemplo, la [2] puede ir con él de y = 31,35 a
+      68,65, 37,3 m; la referencia la pone en 52–54,3, donde el tutorial puso sus bulones sueltos, que aquí no la cruzan:
+      lo dice el aviso).
 
 ## Dudas abiertas
 

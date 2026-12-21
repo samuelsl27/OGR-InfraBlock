@@ -30,8 +30,8 @@ from ogr_infrablock.api.report.fields import number_text
 from ogr_infrablock.gui.said import said_of as message_of
 from ogr_infrablock.gui.said import text_of
 from ogr_infrablock.gui.wedge_colours import wedge_colour
-from ogr_infrablock.gui.wedge_fields import (angle_limited_text, stress_text, support_text, truncated_text, value_text,
-                                             wedge_title)
+from ogr_infrablock.gui.wedge_fields import (angle_limited_text, position_bolts_text, position_text, stress_text,
+                                             support_text, truncated_text, value_text, wedge_title)
 
 #: the side of the square of colour of each wedge, in pixels
 SWATCH = 12
@@ -347,6 +347,12 @@ class WedgesPanel(QDockWidget):
         limited = angle_limited_text(wedge)
         if limited:  # spec 005, change of 2026-12-17 (decision 12): always in view (B11)
             lines.append(limited)
+        place = position_text(wedge, units)
+        if place:  # spec 005, decision 20 (R01-06, RF-2, RF-3): always in view (B11)
+            lines.append(place)
+            bolts = position_bolts_text(wedge)
+            if bolts:
+                lines.append(bolts)
         if not wedge["valid"]:
             lines.append(tr("Not valid: {reason}").format(reason=said_of(wedge["reason"])))
         return "\n".join(lines)

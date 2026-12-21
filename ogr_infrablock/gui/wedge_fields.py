@@ -22,6 +22,7 @@ from ogr_infrablock.api.report.fields import (  # noqa: F401 (the names the wind
     FIELD_KEYS,
     FIELDS,
     LIMITED_TEXTS,
+    POSITION_TEXTS,
     SCALED_BY_TEXTS,
     STRESS_TEXTS,
     SUPPORT_TEXTS,
@@ -82,6 +83,18 @@ def angle_limited_text(wedge: dict, words: Callable[[str], str] = tr, cell: bool
     limited."""
 
     return _written.angle_limited_text(wedge, words, cell)
+
+
+def position_text(wedge: dict, units: str, words: Callable[[str], str] = tr, cell: bool = False) -> str:
+    """R01-06, RF-2 (spec 005, decision 20, B11): that the place of ``wedge`` is not unique, and its limits."""
+
+    return _written.position_text(wedge, units, words, cell)
+
+
+def position_bolts_text(wedge: dict, words: Callable[[str], str] = tr) -> str:
+    """R01-06, RF-3 (B11): that the factor of safety of ``wedge`` depends on where it is (a spot bolt reaches it)."""
+
+    return _written.position_bolts_text(wedge, words)
 
 
 def rows_of(fields: tuple[Field, ...], numbers=(1, 2, 3),
