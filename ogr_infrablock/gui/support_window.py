@@ -343,7 +343,8 @@ class SupportWindow:
             return
         support = self.document.project.section("support")
         self._open(PatternDialog(self, support, self.units(), write_item(Pattern(property=support.bolt_properties[0].key)),
-                                 apex=self._apex("perimeter")), lambda d: self._pick_pattern(d.values()))
+                                 apex=self._apex("perimeter"), section=self._vertices(), shaft=self._shaft()),
+                   lambda d: self._pick_pattern(d.values()))
 
     def _pick_pattern(self, values: dict, number: int | None = None) -> None:
         item = read_item("patterns", {**write_item(Pattern()), **values}, "item")
@@ -367,7 +368,8 @@ class SupportWindow:
             return
         support = self.document.project.section("support")
         self._open(SpotBoltDialog(self, support, self.units(), write_item(SpotBolt(property=support.bolt_properties[0].key)),
-                                  apex=self._apex("perimeter")), lambda d: self._pick_spot(d.values()))
+                                  apex=self._apex("perimeter"), section=self._vertices(), shaft=self._shaft()),
+                   lambda d: self._pick_spot(d.values()))
 
     def _pick_spot(self, values: dict, number: int | None = None) -> None:
         def done(point):
@@ -424,7 +426,8 @@ class SupportWindow:
             return
         support = self.document.project.section("support")
         data = write_item(EndPattern(property=support.bolt_properties[0].key))
-        self._open(EndPatternDialog(self, support, self.units(), data, apex=self._apex("end"), shaft=self._shaft()),
+        self._open(EndPatternDialog(self, support, self.units(), data, apex=self._apex("end"), shaft=self._shaft(),
+                                    section=self._vertices()),
                    lambda d: self._pick_inside("end_patterns", d.values()))
 
     def do_add_end_spot_bolt(self) -> None:
@@ -434,7 +437,8 @@ class SupportWindow:
             return
         support = self.document.project.section("support")
         data = write_item(EndSpotBolt(end=self.end_shown[0], property=support.bolt_properties[0].key))
-        self._open(EndSpotBoltDialog(self, support, self.units(), data, apex=self._apex("end"), shaft=self._shaft()),
+        self._open(EndSpotBoltDialog(self, support, self.units(), data, apex=self._apex("end"), shaft=self._shaft(),
+                                     section=self._vertices()),
                    lambda d: self._pick_inside("end_spot_bolts", d.values()))
 
     def _pick_inside(self, kind: str, values: dict, number: int | None = None) -> None:
@@ -451,6 +455,12 @@ class SupportWindow:
 
     def _shaft(self) -> bool:
         return self.document.project.section("analysis").shaft
+
+    def _vertices(self):
+        """The vertices of the section, for the drawing of a dialog of a bolt (spec 009, RF-34); None without one."""
+
+        section = self.document.project.section("section")
+        return None if section is None else [tuple(v) for v in section.vertices]
 
     def do_end_shotcrete_pressure(self) -> None:
         from ogr_infrablock.gui.support_dialogs import EndSupportDialog
@@ -548,12 +558,14 @@ class SupportWindow:
         number = index + 1
         units = self.units()
         if kind == "patterns":
-            dialog = dialogs.PatternDialog(self, support, units, data, edit=True, apex=self._apex("perimeter"))
+            dialog = dialogs.PatternDialog(self, support, units, data, edit=True, apex=self._apex("perimeter"),
+                                           section=self._vertices(), shaft=self._shaft())
             dialog.hide_others.toggled.connect(lambda on: self._only_pattern(index if on else None))
             dialog.finished.connect(lambda *_: self._only_pattern(None))
             repick = lambda values: self._pick_pattern(values, number)  # noqa: E731
         elif kind == "spot_bolts":
-            dialog = dialogs.SpotBoltDialog(self, support, units, data, edit=True, apex=self._apex("perimeter"))
+            dialog = dialogs.SpotBoltDialog(self, support, units, data, edit=True, apex=self._apex("perimeter"),
+                                            section=self._vertices(), shaft=self._shaft())
             repick = lambda values: self._pick_spot(values, number)  # noqa: E731
         elif kind in ("shotcrete_layers", "pressures"):
             dialog = (dialogs.LayerDialog(self, support, units, data, edit=True) if kind == "shotcrete_layers"
@@ -561,11 +573,11 @@ class SupportWindow:
             repick = lambda values: self._pick_stretch(kind, values, number)  # noqa: E731
         elif kind == "end_patterns":
             dialog = dialogs.EndPatternDialog(self, support, units, data, edit=True, apex=self._apex("end"),
-                                              shaft=self._shaft())
+                                              shaft=self._shaft(), section=self._vertices())
             repick = lambda values: self._pick_inside(kind, values, number)  # noqa: E731
         else:
             dialog = dialogs.EndSpotBoltDialog(self, support, units, data, edit=True, apex=self._apex("end"),
-                                               shaft=self._shaft())
+                                               shaft=self._shaft(), section=self._vertices())
             repick = lambda values: self._pick_inside(kind, values, number)  # noqa: E731
 
         # decision 35 (R01-08, RF-5): «Apply» changes the item in one step and leaves the dialog; OK then gives only

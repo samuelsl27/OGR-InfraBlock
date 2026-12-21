@@ -83,6 +83,25 @@ verde. Una tarea cada vez (la propietaria pidió el 2026-12-09 seguir hasta comp
   - Hecho cuando: `test_support_direct.py::test_r01_08_the_support_tutorial_without_the_menu_support_after_the_pattern`
     da los FS de las cuatro imágenes del tutorial y la suite entera pasa.
 
+## Cambio (3) del 2026-12-21 (Revisión 01, R01-19; decisiones 40 a 42)
+
+- [x] **T22** La convención contra la referencia (`tests/test_bolt_orientation_sense.py`) — RF-6, RF-13, RF-15
+  (decisión 40)
+  - Hecho cuando: el tutorial de túneles que se cruzan y las tres variantes, a 1e-4 convertidas y distintas sin
+    convertir.
+- [x] **T23** La geometría del dibujo, sin Qt (`core/support/preview.py`) — RF-34 (decisión 41)
+  - Hecho cuando: lo dibujado es lo calculado (malla, suelto, frentes; al añadir y al editar; la malla densa, parte de la
+    misma).
+- [x] **T24** El dibujo en los cuatro diálogos (`gui/bolt_preview.py`, `support_dialogs.py`, `support_window.py`) —
+  RF-34 (decisión 41)
+  - Hecho cuando: sigue lo tecleado, atenuado con un valor que no vale, techo y solera en un pozo, en español y en tema
+    oscuro.
+- [x] **T25** El dato emergente de cada ángulo y la guía del servidor MCP (`support_dialogs.py`, `es_support.py`,
+  `mcp_server/guide.py`) — RF-35 (decisión 42)
+  - Hecho cuando: cada ángulo dice su sentido, con el motivo delante si no vale; los textos con su español.
+- [x] **T26** Validación del cambio — decisiones 40 a 42
+  - Hecho cuando: la suite entera pasa y «Validación» dice el cambio.
+
 RF que pasan a otras specs (decisiones 11, 27, 28 de la spec): RF-14 y la parte 3D de RF-27 (011); el resumen en el
 informe de RF-26 (014).
 
@@ -169,3 +188,19 @@ cambiados por la decisión 36 (la visibilidad de los diseñadores, todos por def
 | 39 (dato emergente) | `::test_decision39_the_tip_of_a_bolt_in_the_designer_gives_a_line_for_each_wedge_it_acts_on` (0.083 m, 4.917 m, 0.08754 MN, 0.8754, Tensile: el bulón de la imagen del tutorial) | verde |
 | Validación de la revisión | `::test_r01_08_the_support_tutorial_without_the_menu_support_after_the_pattern`: el tutorial de sostenimiento de perímetro sin abrir el menú «Support» después de la malla; los FS de sus cuatro imágenes a 5e-4 | verde |
 
+
+## Validación del cambio (3) del 2026-12-21 (Revisión 01, R01-19)
+
+Con OGR-CoreBlock `v0.1.19`, sin `--dev-core`. Suite entera (en paralelo): **Passed 1327, Failed 0** (antes del cambio,
+1311 y un proceso de `test_mcp_server.py` colgado con la máquina cargada, que pasa solo en 5 s y en esta corrida). Los
+tests de la regla 9, de la cabecera SPDX y de los textos (regla 2), en verde; los archivos nuevos, sin versionar,
+revisados a mano. Tests nuevos: `test_bolt_orientation_sense.py` (6) y `test_support_preview.py` (8).
+
+| Decisión | Test que la cubre | Resultado |
+|---|---|---|
+| 40 (la convención contra la referencia) | `test_bolt_orientation_sense::test_decision40_trend_and_plunge_go_from_the_head_into_the_rock`, `::…in_a_horizontal_tunnel_the_trend_of_the_axis_plus_the_local_one_is_that_of_the_bolt`, `::…the_spot_bolts_of_the_reference_keep_the_line_from_the_rock_to_the_head` (los cuatro no verticales del tutorial de túneles que se cruzan), `::…a_trend_and_plunge_of_the_reference_give_its_factors_of_safety_once_turned` (dos variantes a 1e-4; tal cual, otros FS), `::…the_out_of_plane_angle_of_the_reference_gives_its_factors_of_safety_with_its_sign_changed` | verde |
+| 41 (el dibujo, RF-34) | `test_support_preview::test_decision41_the_pattern_drawn_is_the_one_computed` (cuatro orientaciones, con ángulo fuera del plano), `::…while_adding_the_pattern_goes_round_the_boundary_from_its_top`, `::…a_pattern_too_dense_to_read_draws_part_of_the_same_pattern`, `::…the_bolts_of_the_ends_drawn_are_those_computed_mirrored_at_the_far_end`, `::test_rf34_the_dialog_of_a_pattern_draws_its_bolts_with_what_is_typed` (sigue al trend, al plunge, al ángulo y a la longitud; atenuado con un valor que no vale; al editar, sus puntos), `::test_rf34_the_spot_bolt_and_the_ends_draw_theirs_and_a_shaft_names_its_roof_and_floor` | verde |
+| 42 (el dato emergente, RF-35) | `::test_rf35_each_angle_says_its_positive_sense_and_the_reason_goes_first`, `::test_rf34_rf35_the_dialog_reads_in_spanish_and_paints_in_the_dark_theme`, `test_bolt_orientation_sense::test_decision42_the_agents_read_the_sense_of_the_angles_in_the_guide_of_the_server` | verde |
+
+Capturas offscreen (`QT_QPA_FONTDIR=C:/Windows/Fonts`) de los cuatro diálogos al añadir y al editar, en túnel y en pozo,
+en inglés y español y en los dos temas: el mayor, la malla al editar, 782 × 619 px, cabe en 1366 × 768. Se leen enteros.

@@ -21,6 +21,8 @@ seguir hasta completarla); dependencias duras comprobadas ese día (spec, «Depe
 | **Ventana** (`gui/support_window.py`, mixin): acciones de «Support» y «View», su inventario, la puerta de cada una con su motivo, llevar al diseñador, «Bolt Information» (`gui/bolt_info.py`, no modal, con su filtro de columnas como preferencia) y el FS sin sostenimiento en el panel y en «Wedge Information» (campo nuevo «Unsupported Factor of Safety»). | — | RF-3, RF-4, RF-25–RF-28 |
 | **Rendimiento**: test de tiempos con una malla de 200 bulones (añadir y editar < 400 ms, cálculo y dibujo). | — | RNF |
 
+| **Cambio (3) del 2026-12-21 (R01-19)**: el dibujo de los diálogos de bulón con la geometría del cálculo (`core/support/preview.py`, sin Qt; `gui/bolt_preview.py` lo pinta a la derecha del formulario) y el dato emergente de cada ángulo, repuesto tras el motivo de la `ValueBox`; la guía del servidor MCP. | Cambiar el convenio para parecerse a otro programa: el de trend y plunge es el geológico; el del ángulo fuera del plano pediría un formato nuevo (decisión 40). | RF-34, RF-35 |
+
 ## Capas y archivos
 
 Respetando `core → api → {gui, mcp_server}` (el núcleo no importa Qt):

@@ -10,6 +10,10 @@ again»). The largest apex height of the wedges is written at the foot as a guid
 program writes it so, capture 059). The bolt properties are the common editor of OGR-CoreBlock (C-016b), with its
 choice of active or passive hidden: a bolt is always passive in a tunnel (decision 17); the shotcrete properties, a
 list with the common editor of the shotcrete beside it. Every dialog is opened with ``open()``.
+
+Spec 009, change (3) (R01-19): the four dialogs of a bolt draw where it points with the values typed (RF-34, decision
+41: ``gui/bolt_preview.py`` over ``core/support/preview.py``) and the data tip of each angle says its positive sense
+(RF-35, decision 42).
 """
 
 from __future__ import annotations
@@ -38,12 +42,15 @@ from PySide6.QtWidgets import (
 
 from ogr_coreblock.support import BoltType, EfficiencyMethod
 from ogr_coreblock.ui.editors import BoltPropertiesDialog, BoltProperty as EditorBolt, ShotcreteEditor, Units
+from ogr_coreblock.ui.editors import ValueBox
 from ogr_coreblock.ui.editors import Shotcrete
 from ogr_coreblock.ui.editors.fields import ColourButton
 from ogr_coreblock.units import Quantity
 from ogr_ui.i18n import tr
 
-from ogr_infrablock.core.support.model import BoltProperty, ShotcreteProperty
+from ogr_infrablock.core.messages import ProjectError
+from ogr_infrablock.core.support.model import BoltProperty, ShotcreteProperty, read_item
+from ogr_infrablock.core.support.preview import end_preview, perimeter_preview
 from ogr_infrablock.gui.section_dialogs import FormDialog
 from ogr_infrablock.gui.steady_dialogs import hold_buttons, hold_editor
 
@@ -54,6 +61,8 @@ END_ORIENTATION_TEXTS = {"normal": "Normal to the face", "trend_plunge": "Local 
 #: the ends an end pattern applies to (RF-15), in a tunnel and in a shaft (spec 003: roof and floor)
 END_TEXTS = {"both": "Both ends", "near": "Near end only", "far": "Far end only"}
 SHAFT_END_TEXTS = {"both": "Both ends", "near": "Roof only", "far": "Floor only"}
+#: RF-34: the width of the drawing of a dialog of a bolt, beside its form, in pixels
+PREVIEW_WIDTH = 330
 
 
 def swatch(colour: str) -> QIcon:
@@ -102,6 +111,7 @@ class SupportDialog(FormDialog):
         self.applied.emit(self.values())
 
     def property_combo(self, properties, current: str) -> QComboBox:
+        self._bolt_properties = tuple(properties)
         combo = QComboBox()
         for prop in properties:
             combo.addItem(swatch(prop.colour), prop.name, prop.key)
@@ -188,6 +198,131 @@ class SupportDialog(FormDialog):
         label.setObjectName("apex_note")
         self.form.addRow(label)
 
+    # ---- RF-34 (decision 41): the drawing of the bolts with the values typed
+
+    def preview_rows(self, kind: str, section, shaft: bool, data: dict, placed: bool) -> None:
+        """The drawing of the bolts of ``kind`` beside the form, and a line that says what it puts where a point is
+        still to be picked; it follows every box and list of the dialog. Without a section, nothing."""
+
+        self.preview = None
+        self.preview_note = None
+        if section is None or len(section) < 3:
+            return
+        from ogr_infrablock.gui.bolt_preview import BoltPreview
+
+        self._preview_kind = kind
+        self._preview_section = [tuple(map(float, p)) for p in section]
+        self._preview_data = dict(data)
+        self._preview_placed = placed
+        self.preview = BoltPreview(shaft=shaft)
+        self.preview_note = QLabel()
+        self.preview_note.setObjectName("preview_note")
+        self.preview_note.setWordWrap(True)
+        # beside the form, so the drawing is in view with the values (the dialog would not fit 768 px high below it)
+        side = QWidget()
+        side.setObjectName("preview_side")
+        side.setFixedWidth(PREVIEW_WIDTH)
+        column = QVBoxLayout(side)
+        column.setContentsMargins(0, 0, 0, 0)
+        column.addWidget(self.preview)
+        column.addWidget(self.preview_note)
+        column.addStretch(1)
+        outer = self.layout()
+        index = outer.indexOf(self.scroll)
+        outer.removeWidget(self.scroll)
+        row = QHBoxLayout()
+        row.addWidget(self.scroll, 1)
+        row.addWidget(side)
+        outer.insertLayout(index, row, 1)
+        for box in self.findChildren(ValueBox):
+            box.lineEdit().textChanged.connect(self.refresh_preview)
+            box.valueChanged.connect(self.refresh_preview)
+        for combo in self.findChildren(QComboBox):
+            combo.currentIndexChanged.connect(self.refresh_preview)
+        self.refresh_preview()
+
+    def refresh_preview(self, *_args) -> None:
+        """Draw the bolts with what is typed; with a value that is not valid, the last drawing, faint."""
+
+        if getattr(self, "preview", None) is None:
+            return
+        drawn = None
+        if not self.problem():
+            try:
+                item = read_item(self._preview_kind, {**self._preview_data, **self.values()}, "item")
+                build = perimeter_preview if self._preview_kind in ("patterns", "spot_bolts") else end_preview
+                drawn = build(self._preview_section, item, self._preview_placed)
+            except (ProjectError, ValueError, ArithmeticError):
+                drawn = None
+        colour = next((p.colour for p in self._bolt_properties if p.key == self.prop.currentData()), "#1f4fd8")
+        self.preview.show_preview(drawn, colour, stale=drawn is None)
+        assumed = (self.preview.preview.assumed if self.preview.preview is not None else "").split("+")
+        notes = []
+        if "crown" in assumed:
+            notes.append(tr("The points are picked after OK: the pattern is drawn here around the whole boundary "
+                            "from its top.") if self._preview_kind == "patterns"
+                         else tr("The point is picked after OK: the bolt is drawn here at the top of the boundary."))
+        if "drilling" in assumed:
+            notes.append(tr("The drilling point is picked after OK: drawn here at the centre of the section."))
+        if "centre" in assumed:
+            notes.append(tr("The point is picked after OK: drawn here at the centre of the section."))
+        self.preview_note.setText(" ".join(notes))
+        self.preview_note.setVisible(bool(notes))
+
+    def stale_preview(self) -> bool:
+        """Whether the drawing is the last valid one, faint, because a value typed is not valid."""
+
+        return self.preview is not None and self.preview.stale
+
+    # ---- RF-35 (decision 42): the positive sense of each angle
+
+    def explain(self, box: ValueBox, text: str) -> None:
+        """The data tip of the angle ``box`` and of its label: ``text``, after the reason when its value is not valid
+        (the box of OGR-CoreBlock writes its reason there each time its text changes)."""
+
+        def tip(*_args) -> None:
+            reason = box.invalid_reason()
+            box.setToolTip(f"{reason}\n\n{text}" if reason else text)
+
+        box.lineEdit().textChanged.connect(tip)
+        box.valueChanged.connect(tip)
+        box.reason_changed.connect(tip)
+        tip()
+        label = self.form.labelForField(box)
+        if label is not None:
+            label.setToolTip(text)
+
+    def explain_angles(self, end: bool = False) -> None:
+        """RF-35: the positive sense of the trend, the plunge, the angle with X and the out-of-plane angle."""
+
+        if end:
+            self.explain(self.trend, tr(
+                "Local trend of the bolt, from its head on the face into the rock: clockwise seen from +Y (from above "
+                "in a tunnel), from the direction of the axis (0°, towards the far end, the floor in a shaft) to +X "
+                "(90°). At the near end, 180° with plunge 0° is normal to the face; the far end takes the mirror image "
+                "across the section, so the same values tilt its bolts the same way sideways and up or down, into its "
+                "own rock."))
+        else:
+            self.explain(self.trend, tr(
+                "Local trend of the bolt, from its head on the boundary into the rock: clockwise seen from +Y (from "
+                "above in a tunnel), from the direction of the axis (0°, towards the far end, the floor in a shaft) to "
+                "+X (90°, to the right of the section). In a horizontal tunnel, the trend of the axis plus this one is "
+                "the trend of the bolt.\nA datum given from the rock towards the excavation: add 180° to its trend and "
+                "change the sign of its plunge."))
+        self.explain(self.plunge, tr(
+            "Local plunge of the bolt, from its head into the rock: positive towards −Y (downwards in a tunnel), "
+            "negative towards +Y; −90° points straight along +Y (up into the roof of a tunnel)."))
+        if self.angle is not None:
+            self.explain(self.angle, tr(
+                "Angle of the bolt in the section, anticlockwise from +X: 0° to the right, 90° up (+Y), 180° to the "
+                "left. The bolt leaves its head on the boundary that way; it enters the rock if the angle points to "
+                "it."))
+        if getattr(self, "out_of_plane", None) is not None:
+            self.explain(self.out_of_plane, tr(
+                "Tilts the bolt out of the section, in the plane of the bolt and the axis: positive towards +Z, "
+                "towards whoever looks at the section and the near end (the roof in a shaft); negative towards the far "
+                "end.\nA datum with the opposite sign convention: change its sign."))
+
     def repick_button(self, text: str) -> None:
         """«Pick points again» of a dialog that edits; with it, «Apply» (decision 35: every dialog that edits has
         both)."""
@@ -208,7 +343,8 @@ class SupportDialog(FormDialog):
 class PatternDialog(SupportDialog):
     """RF-5, RF-6, RF-9, RF-27, RF-28: a bolt pattern on the perimeter."""
 
-    def __init__(self, parent, support, units: Units, data: dict, edit: bool = False, apex: float | None = None):
+    def __init__(self, parent, support, units: Units, data: dict, edit: bool = False, apex: float | None = None,
+                 section=None, shaft: bool = False):
         super().__init__(parent, tr("Edit Bolt Pattern") if edit else tr("Add Bolt Pattern"), units)
         self.data = dict(data)
         self.prop = self.property_combo(support.bolt_properties, data["property"])
@@ -234,6 +370,8 @@ class PatternDialog(SupportDialog):
             self.repick_button(tr("Pick points again"))
         self._orientation_changed()
         self.apex_note(apex, "perimeter")
+        self.explain_angles()
+        self.preview_rows("patterns", section, shaft, data, placed=edit)
 
     def values(self) -> dict:
         out = {"property": self.prop.currentData(), "length": self.length.internal_value(),
@@ -249,7 +387,8 @@ class PatternDialog(SupportDialog):
 class SpotBoltDialog(SupportDialog):
     """RF-12, RF-28: a spot bolt on the perimeter."""
 
-    def __init__(self, parent, support, units: Units, data: dict, edit: bool = False, apex: float | None = None):
+    def __init__(self, parent, support, units: Units, data: dict, edit: bool = False, apex: float | None = None,
+                 section=None, shaft: bool = False):
         super().__init__(parent, tr("Edit Spot Bolt") if edit else tr("Add Spot Bolt"), units)
         self.prop = self.property_combo(support.bolt_properties, data["property"])
         self.form.addRow(tr("Bolt property"), self.prop)
@@ -266,6 +405,8 @@ class SpotBoltDialog(SupportDialog):
             self.repick_button(tr("Pick the point again"))
         self._orientation_changed()
         self.apex_note(apex, "perimeter")
+        self.explain_angles()
+        self.preview_rows("spot_bolts", section, shaft, data, placed=edit)
 
     def values(self) -> dict:
         out = {"property": self.prop.currentData(), "length": self.length.internal_value(),
@@ -344,7 +485,7 @@ class EndPatternDialog(SupportDialog):
     """RF-15, RF-28: a bolt pattern at the ends."""
 
     def __init__(self, parent, support, units: Units, data: dict, edit: bool = False, apex: float | None = None,
-                 shaft: bool = False):
+                 shaft: bool = False, section=None):
         super().__init__(parent, tr("Edit End Bolt Pattern") if edit else tr("Add End Bolt Pattern"), units)
         self.prop = self.property_combo(support.bolt_properties, data["property"])
         self.form.addRow(tr("Bolt property"), self.prop)
@@ -364,6 +505,8 @@ class EndPatternDialog(SupportDialog):
             self.point = self.point_row(tr("Point of the grid"), data["point"])
             self.repick_button(tr("Pick the point again"))
         self.apex_note(apex, "end")
+        self.explain_angles(end=True)
+        self.preview_rows("end_patterns", section, shaft, data, placed=edit)
 
     def values(self) -> dict:
         out = {"property": self.prop.currentData(), "length": self.length.internal_value(),
@@ -378,7 +521,7 @@ class EndSpotBoltDialog(SupportDialog):
     """RF-13, RF-28: a spot bolt at one end."""
 
     def __init__(self, parent, support, units: Units, data: dict, edit: bool = False, apex: float | None = None,
-                 shaft: bool = False):
+                 shaft: bool = False, section=None):
         super().__init__(parent, tr("Edit End Spot Bolt") if edit else tr("Add End Spot Bolt"), units)
         self.end = QComboBox()
         names = {"near": tr("Roof") if shaft else tr("Near end"), "far": tr("Floor") if shaft else tr("Far end")}
@@ -395,6 +538,8 @@ class EndSpotBoltDialog(SupportDialog):
             self.point = self.point_row(tr("Point"), data["point"])
             self.repick_button(tr("Pick the point again"))
         self.apex_note(apex, "end")
+        self.explain_angles(end=True)
+        self.preview_rows("end_spot_bolts", section, shaft, data, placed=edit)
 
     def values(self) -> dict:
         out = {"end": self.end.currentData(), "property": self.prop.currentData(),

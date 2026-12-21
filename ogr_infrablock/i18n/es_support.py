@@ -242,4 +242,52 @@ ES: dict[str, str] = {
     "{item} does not act: it does not leave the face of {wedges} (too short, or pointing out)":
         "{item} no actúa: no sale de la cara de {wedges} (corto, o apunta hacia fuera)",
     "{item} does not act: it crosses no wedge": "{item} no actúa: no corta ninguna cuña",
+    # change (3) of 2026-12-21 (R01-19): the drawing of a dialog of a bolt (RF-34) and the sense of its angles (RF-35)
+    "In the section": "En la sección",
+    "In the plane of the bolt and the axis": "En el plano del bulón y del eje",
+    "Side view": "De lado",
+    "Axis": "Eje",
+    "The points are picked after OK: the pattern is drawn here around the whole boundary from its top.":
+        "Los puntos se pican después de pulsar OK: aquí la malla se dibuja en todo el contorno desde su punto más "
+        "alto.",
+    "The point is picked after OK: the bolt is drawn here at the top of the boundary.":
+        "El punto se pica después de pulsar OK: aquí el bulón se dibuja en el punto más alto del contorno.",
+    "The drilling point is picked after OK: drawn here at the centre of the section.":
+        "El punto de perforación se pica después de pulsar OK: aquí se dibuja en el centro de la sección.",
+    "The point is picked after OK: drawn here at the centre of the section.":
+        "El punto se pica después de pulsar OK: aquí se dibuja en el centro de la sección.",
+    "Local trend of the bolt, from its head on the face into the rock: clockwise seen from +Y (from above in a "
+    "tunnel), from the direction of the axis (0°, towards the far end, the floor in a shaft) to +X (90°). At "
+    "the near end, 180° with plunge 0° is normal to the face; the far end takes the mirror image across the "
+    "section, so the same values tilt its bolts the same way sideways and up or down, into its own rock.":
+        "Trend local del bulón, de su boca en la cara hacia la roca: en sentido horario visto desde +Y (desde "
+        "arriba en un túnel), desde el sentido del eje (0°, hacia el frente lejano, la solera en un pozo) hacia "
+        "+X (90°). En el frente cercano, 180° con plunge 0° es normal a la cara; el lejano toma la imagen "
+        "reflejada a través de la sección: los mismos valores inclinan sus bulones igual hacia los lados y "
+        "hacia arriba o abajo, dentro de su roca.",
+    "Local trend of the bolt, from its head on the boundary into the rock: clockwise seen from +Y (from above "
+    "in a tunnel), from the direction of the axis (0°, towards the far end, the floor in a shaft) to +X (90°, "
+    "to the right of the section). In a horizontal tunnel, the trend of the axis plus this one is the trend of "
+    "the bolt.\nA datum given from the rock towards the excavation: add 180° to its trend and change the sign "
+    "of its plunge.":
+        "Trend local del bulón, de su boca en el contorno hacia la roca: en sentido horario visto desde +Y "
+        "(desde arriba en un túnel), desde el sentido del eje (0°, hacia el frente lejano, la solera en un pozo)"
+        " hacia +X (90°, a la derecha de la sección). En un túnel horizontal, el trend del eje más este es el "
+        "trend del bulón.\nUn dato dado de la roca hacia la excavación: súmele 180° al trend y cambie el signo "
+        "del plunge.",
+    "Local plunge of the bolt, from its head into the rock: positive towards −Y (downwards in a tunnel), "
+    "negative towards +Y; −90° points straight along +Y (up into the roof of a tunnel).":
+        "Plunge local del bulón, de su boca hacia la roca: positivo hacia −Y (hacia abajo en un túnel), "
+        "negativo hacia +Y; −90° apunta derecho hacia +Y (arriba, a la clave de un túnel).",
+    "Angle of the bolt in the section, anticlockwise from +X: 0° to the right, 90° up (+Y), 180° to the left. "
+    "The bolt leaves its head on the boundary that way; it enters the rock if the angle points to it.":
+        "Ángulo del bulón en la sección, en sentido antihorario desde +X: 0° a la derecha, 90° arriba (+Y), "
+        "180° a la izquierda. El bulón sale de su boca en el contorno hacia ahí; entra en la roca si el ángulo "
+        "apunta a ella.",
+    "Tilts the bolt out of the section, in the plane of the bolt and the axis: positive towards +Z, towards "
+    "whoever looks at the section and the near end (the roof in a shaft); negative towards the far end.\nA "
+    "datum with the opposite sign convention: change its sign.":
+        "Inclina el bulón fuera de la sección, en el plano del bulón y del eje: positivo hacia +Z, hacia quien "
+        "mira la sección y el frente cercano (el techo en un pozo); negativo hacia el frente lejano.\nUn dato "
+        "con el convenio de signo contrario: cámbiele el signo.",
 }
