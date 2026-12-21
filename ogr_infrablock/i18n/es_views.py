@@ -44,8 +44,11 @@ ES: dict[str, str] = {
     "The view shown: the same as the actions of «View»": "La vista que se muestra: lo mismo que las acciones de «Ver»",
     "Bolts": "Bulones",
     "Measure": "Medida",
+    "Edges": "Aristas",
     "Draw the opening section": "Dibuja la sección",
-    "Vertical shaft: the plan view shows the section": "Pozo vertical: la planta muestra la sección",
+    # decision 64 (R01-28, RF-7): the side views of a steep axis and the plan of a shaft
+    "Side, looking {azimuth}°": "Perfil hacia {azimuth}°",
+    "Plan: section of the shaft": "Planta: sección del pozo",
     "FS": "FS",
     "No wedge to show": "No hay ninguna cuña que mostrar",
     # the panel of the view and the commands of the 3D views (RF-7, RF-10, RF-12 to RF-14, RF-17, RF-18)
@@ -255,7 +258,6 @@ ES: dict[str, str] = {
         "alarga",
     "Edit Spot Bolts...": "Editar bulones sueltos...",
     # the front of a steep axis (decision 47), as the side of OGR-CoreBlock
-    "Side": "Perfil",
     "Measure Snap": "Enganche de la medida",
     "Snap to Wedges": "Enganchar a las cuñas",
     "Snap to Excavation": "Enganchar a la excavación",

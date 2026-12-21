@@ -57,6 +57,34 @@ def test_the_users_defaults_are_used_but_not_the_ones_this_version_does_not_know
         assert odd["units"] == "metric_kpa"
 
 
+def test_decision57_a_new_project_names_its_properties_in_the_language_of_the_translator():
+    # R01-28, RF-6: «Joint Property 1», «Bolt Property 1» and «Shotcrete Property 1» were English in Spanish; the
+    # common editors already name the properties added in the language of the window («Propiedad de junta 2»)
+    from ogr_infrablock.api.ops.project import named_in
+    from ogr_infrablock.core.project.model import default_project
+    from ogr_infrablock.i18n import words
+
+    def names(workspace, project_id):
+        project = workspace.get(project_id).project
+        return [project.section("joints").properties[0].name, project.section("support").bolt_properties[0].name,
+                project.section("support").shotcrete_properties[0].name]
+
+    workspace = Workspace(auto_compute=False)
+    spanish = call(workspace, "project_new", tr=words("es"))
+    assert names(workspace, spanish["project_id"]) == ["Propiedad de junta 1", "Propiedad de bulón 1",
+                                                       "Propiedad de gunita 1"]
+    assert not spanish["modified"] and spanish["undo"] is None  # born so: no step, not modified
+    for given in ({}, {"tr": words("en")}):
+        english = call(workspace, "project_new", **given)
+        assert names(workspace, english["project_id"]) == ["Joint Property 1", "Bolt Property 1",
+                                                           "Shotcrete Property 1"]
+    # a name of the user is never translated
+    project = default_project("metric_kpa")
+    joints = project.section("joints")
+    mine = project.with_section("joints", replace(joints, properties=(replace(joints.properties[0], name="Mine"),)))
+    assert named_in(mine, words("es")).section("joints").properties[0].name == "Mine"
+
+
 def test_settings_save_open_and_a_file_already_open():
     folder = _folder()
     try:

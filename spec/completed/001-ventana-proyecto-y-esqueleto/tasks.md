@@ -308,6 +308,24 @@ tareas se hacen una tras otra, cada una con la suite en verde antes de la siguie
 - [x] **T47** Validación del cambio: suite entera — RF-25 (decisión 54)
   - Hecho cuando: `Failed: 0` (o solo tiempos con la máquina cargada, explicados); la tabla de evidencias, en la
     validación de R01-05 de la revisión.
+- [x] **T48** `gui/theme.py` (estilo intermedio, hoja de la ventana, esquema) y `gui/status_bar.py`; el arranque y el
+  cambio de tema por ellos; `tests/_gui.py` devuelve estilo y esquema — RF-33 (decisión 55)
+  - Hecho cuando: con `windows11` y `Fusion` y en los dos temas, flecha, fila elegida y pestaña a 3:1, rótulos apagados
+    a 4,5:1 con borde (`test_theme_r01_28.py`); sin el estilo, sin flecha.
+- [x] **T49** `MainWindow.apply_theme_colours` en cada cambio de tema — RF-33 (decisión 56)
+  - Hecho cuando: ningún color del tema anterior en una ventana con sus páginas visitadas y una ventana de vistas, y las
+    coordenadas a 4,5:1.
+- [x] **T50** `project_new(tr)` y la ventana que lo pasa — RF-5, RF-33 (decisión 57)
+  - Hecho cuando: en español, «Propiedad de junta 1»… sin modificar; en inglés y sin traductor, como siempre; un nombre
+    del usuario, intacto.
+- [x] **T51** `shown_colour` en diseñadores, bulones 3D y barras; el test del ancho en 1280 px — RF-32, RF-33
+  (decisiones 58 y 59)
+  - Hecho cuando: los colores por defecto a 3:1 en los dos lienzos al dibujarse y el dato intacto; el ancho mínimo con
+    todo largo en español ≤ 1280 (y > 1280 con un rótulo corriente).
+- [x] **T52** Esta spec, las 006, 009, 011 y 015, el roadmap y las peticiones a OGR-GUI y OGR-CoreBlock; validación —
+  decisiones 55 a 59
+  - Hecho cuando: suite entera `Failed: 0` (o solo tiempos con la máquina cargada, explicados) y escrito sin nombres
+    del programa de referencia (test de la regla 9 en verde).
 
 ## Cobertura
 
@@ -317,7 +335,7 @@ tareas se hacen una tras otra, cada una con la suite en verde antes de la siguie
 | RF-2 | T2, T30 |
 | RF-3 | T2, T12, T14, T25 |
 | RF-4 | T3 |
-| RF-5 | T10, T14, T22 |
+| RF-5 | T10, T14, T22, T50 |
 | RF-6 | T4, T5 |
 | RF-7 | T5 |
 | RF-8 | T6 |
@@ -341,8 +359,8 @@ tareas se hacen una tras otra, cada una con la suite en verde antes de la siguie
 | RF-29 | T13, T31 |
 | RF-30 | T14 |
 | RF-31 | T13, T14 |
-| RF-32 | T20 |
-| RF-33 | T24 |
+| RF-32 | T20, T51 |
+| RF-33 | T24, T48–T52 |
 | RF-34 | T13, T23, T31 |
 | RF-35 | T10, T26 |
 
@@ -364,6 +382,17 @@ tareas se hacen una tras otra, cada una con la suite en verde antes de la siguie
   tema claro, en español con tema oscuro, e historial): falta que la propietaria las vea y que se
   recorra el flujo a mano, también abrir un fichero desde el explorador con el programa abierto.
   La propietaria las aceptó el 2026-12-07; la captura del menú «File» se rehízo con las fuentes.
+
+## Validación del cambio del 2026-12-21 (T48 a T52; R01-28)
+
+Con la `v0.1.19` instalada desde la etiqueta y sin `--dev-core`: **Passed: 1364  Failed: 2**, los dos de tiempos
+(`test_scaling_timing.py` y `test_wedges_timing.py`) con unos 96 procesos de otras sesiones en el equipo; fallan igual
+con `HEAD` congelado en la misma máquina, y el cambio no toca el cálculo. Tests nuevos: `test_theme_r01_28.py` (13) y
+los de las specs 006, 009, 011 y 015. Medido en la ventana en Windows con el criterio de WCAG 2.1: flechas de 0 a 25–27
+píxeles a 3:1 con `windows11`, casilla en oscuro de 1,34 a 6,09, marca de la pestaña de 1,53 y 1,27 a 4,70 y 3,98,
+marca de la fila elegida de 2,50 a 6,77 en oscuro, rótulos apagados de 4,04 y 4,08 a 6,80 y 8,02, coordenadas tras
+cambiar de tema de 1,27 a 7,30 y ningún color del tema anterior, bulones de 2,49 a 3,02. La tabla de evidencias, en la
+validación de R01-28 de la revisión.
 
 ## Validación del cambio (2) del 2026-12-20 (T44 a T47; R01-05)
 

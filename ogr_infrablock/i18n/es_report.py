@@ -121,8 +121,10 @@ ES: dict[str, str] = {
     "Split Set": "Split Set",
     "Swellex": "Swellex",
     "User Defined": "Definido por el usuario",
-    "Cosine Tension/Shear": "Cosine Tension/Shear",
-    "Linear Tension/Shear": "Linear Tension/Shear",
+    # spec 009, decision 43 (R01-28, RF-6): in Spanish, also in OGR-CoreBlock's bolt editor of this program (this
+    # catalogue is registered after the core's); asked of OGR-CoreBlock
+    "Cosine Tension/Shear": "Coseno (tracción/corte)",
+    "Linear Tension/Shear": "Lineal (tracción/corte)",
     "Binary (1 in modes A–D, 0 in E and F)": "Binaria (1 en los modos A–D, 0 en E y F)",
     "Normal to the boundary": "Normal al contorno",
     "Angle from the X axis": "Ángulo con el eje X",

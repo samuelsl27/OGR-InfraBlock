@@ -30,7 +30,7 @@ from ogr_ui.i18n import tr
 from ogr_ui.themes import theme_color
 
 from ogr_infrablock.core.support import layout
-from ogr_infrablock.gui.wedge_colours import wedge_colour
+from ogr_infrablock.gui.wedge_colours import shown_colour, wedge_colour
 from ogr_infrablock.gui.wedge_fields import wedge_number
 
 #: RF-27: which bolts a designer draws
@@ -308,7 +308,7 @@ def paint_scene(painter: QPainter, view, scene: Scene) -> None:
         painter.drawText(view.to_screen(*label) + QPointF(4.0, -4.0), scene.numbers.get(number, str(number)))
     for item, path, colour, rank in scene.layers:
         chosen = ("shotcrete_layers", item) in scene.selected
-        strip = QColor(colour)
+        strip = QColor(shown_colour(colour))  # spec 001, decision 59 (R01-28, RF-3): 3:1 on the canvas
         strip.setAlpha(200)
         pen = QPen(accent if chosen else strip, STRIP_PX, Qt.PenStyle.DashLine if chosen else Qt.PenStyle.SolidLine)
         pen.setCapStyle(Qt.PenCapStyle.FlatCap)
@@ -329,7 +329,7 @@ def paint_scene(painter: QPainter, view, scene: Scene) -> None:
             painter.drawText(view.to_screen(*middle) + QPointF(6.0, 14.0), text)
     for kind, item, head, end, colour, crossing, _position in scene.bolts:
         chosen = (kind, item) in scene.selected
-        pen_colour = QColor(colour)
+        pen_colour = QColor(shown_colour(colour))  # decision 59: the blue of the bolts had 2.49 on the dark canvas
         if not crossing:
             pen_colour.setAlpha(110)
         pen = QPen(accent if chosen else pen_colour, 2.2 if chosen else 1.5,
@@ -339,6 +339,7 @@ def paint_scene(painter: QPainter, view, scene: Scene) -> None:
     for kind, item, xy, colour, crossing, _position in scene.points:
         chosen = (kind, item) in scene.selected
         at = view.to_screen(*xy)
+        colour = shown_colour(colour)  # decision 59
         painter.setPen(QPen(accent if chosen else QColor(colour), 1.6))
         painter.setBrush(QColor(colour) if crossing else Qt.BrushStyle.NoBrush)
         painter.drawEllipse(at, 4.0 * scene.point_size, 4.0 * scene.point_size)

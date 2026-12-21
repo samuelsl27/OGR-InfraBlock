@@ -57,6 +57,10 @@ hasta completar la spec).
   - Hecho cuando: `test_boundaries_timing.py` en verde.
 - [x] **T15** Validación final — todos los RF
   - Hecho cuando: cada RF tiene su test en verde, la lista UX de la spec está marcada y la suite entera pasa.
+- [x] **T16** El diálogo de importar un DXF con destino «superficie» sin el mensaje de la sección (`gui/dxf_dialog.py`) —
+  RF-30 (decisión 17; Revisión 01, R01-28)
+  - Hecho cuando: `test_boundaries_window.py::test_decision17_…` en verde: con destino «sección» el mensaje sale; con
+    «superficie del terreno», no.
 
 RF que pasan a otras specs (decisión 12 de la spec): RF-6, RF-7, RF-11, RF-13, RF-19, RF-22 (3D) y la parte de
 sostenimiento de RF-18; sus datos los dan T2 (modelo) y T5 (resultado).

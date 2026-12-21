@@ -46,6 +46,10 @@
 > gunita de perímetro translúcida en su color (decisión 61); y el dato emergente de un bulón con su longitud en la cuña,
 > su anclaje, su fuerza y su eficiencia (RF-18 ampliado; decisión 62). Tareas T39 a T42. Lo de los diseñadores es de la
 > spec 009 (decisiones 34 a 39).
+>
+> **Cambio (4) del 2026-12-21** (tras cerrarla, a petición de la propietaria; Revisión 01, R01-28): las aristas de las
+> cuñas con contornos (decisión 63) y los nombres de las vistas de un eje empinado y de la planta de un pozo, sin rótulo
+> arriba (decisión 64). Tareas T43 y T44. Los bulones en 3D, a 3:1 del lienzo (spec 001, decisión 59).
 
 ## Dependencias
 
@@ -921,6 +925,20 @@ en la spec 009 (decisiones 34 a 39). Tareas T39 a T42.
     suma «Wedge length 0.083 m · anchorage 4.917 m» y «Force 0.08754 MN · efficiency 0.8754» en las unidades del
     proyecto (B12). Los trae el bulón de la escena (`BoltSegment.inside`, `anchored`, `force`, `efficiency`, del
     resultado). «Min» sigue con la propiedad.
+
+## Cambio (4) del 2026-12-21 (Revisión 01, R01-28): contornos y pozo
+
+63. **Una cuña con contornos conserva sus aristas** (RF-17). Con contornos, las caras de junta de cada cuña son una
+    malla de triángulos y la vista dibuja aristas solo con «Mostrar los triángulos»; sin ella no había ninguna, y la
+    cuña perdía su forma donde los tonos bajos de la escala se funden con el fondo. Ahora cada cuña con contornos lleva
+    sus aristas (las de sus caras, sin las que separan trozos coplanares de una cara: `wedge_edges`) como segmentos del
+    color de la tinta del tema, atados a su bloque de contornos (se separan con él). Con «Mostrar los triángulos», como
+    antes. La luz de las caras y el color de la leyenda son de otra spec de la revisión.
+64. **Los nombres de las vistas de un eje empinado y de la planta de un pozo** (RF-2; cambia la decisión 47). Las dos
+    vistas laterales se llamaban «Side» las dos, como en la referencia. Ahora cada una dice hacia dónde mira: «Perfil
+    hacia {azimut}°», el alzado hacia la dirección del eje y el perfil hacia esa dirección menos 90°
+    (`camera.view_direction` de OGR-CoreBlock). La planta de un pozo se llama «Planta: sección del pozo» y la vista ya
+    no pone arriba «Pozo vertical: la planta muestra la sección», que caía sobre la brújula del panel de perspectiva.
 
 ## Dudas abiertas
 

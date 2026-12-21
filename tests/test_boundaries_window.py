@@ -292,6 +292,29 @@ def test_rf30_the_dxf_dialog_imports_a_polyline_as_the_ground_and_a_contour_as_t
         assert truncation.closed and truncation.vertices == tuple(RING)
 
 
+def test_decision17_a_dxf_imported_as_the_ground_does_not_say_what_is_only_for_the_section():
+    # R01-28, RF-8: «No set of entities of the drawing forms a closed contour» stayed with the target «ground surface»,
+    # whose pieces are open polylines
+    from _gui import answers, folder
+
+    from ogr_infrablock.core.section.dxf import save_dxf
+
+    with program() as app, folder() as where:
+        path = where / "ground.dxf"
+        save_dxf(path, {"GROUND": tuple(GROUND_LINE)}, open_layers=("GROUND",))
+        window = _window(app)
+        with answers(open_dxf_path=lambda w: str(path)):
+            window.actions_by_key["import_dxf"].trigger()
+        dialog = window.dxf_dialog
+        assert dialog.target.currentData() == "section"
+        assert "closed contour" in dialog.message.text()  # for the section it is so
+        dialog.target.setCurrentIndex(dialog.target.findData("ground"))
+        assert dialog.message.text() == "" and dialog.problem() == ""
+        dialog.target.setCurrentIndex(dialog.target.findData("truncation"))
+        assert "closed contour" not in dialog.message.text()
+        dialog.reject()
+
+
 # ------------------------------------------------------------ T13: the mark of a cut (RF-21)
 
 

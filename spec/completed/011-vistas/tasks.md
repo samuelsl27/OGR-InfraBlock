@@ -249,6 +249,13 @@ Cambio (3) del 2026-12-20 (Revisión 01, R01-08; decisiones 59 a 62):
     él lo edita y fuera maximiza; el dato emergente con 0.083 m, 4.917 m, 0.08754 MN y 0.8754.
 - [x] **T42** Validación del cambio — RF-13, RF-18
   - Hecho cuando: la suite entera en verde.
+- [x] **T43** Las aristas de las cuñas con contornos (`gui/view3d_pages.py`, `wedge_edges`) — RF-17 (decisión 63;
+  Revisión 01, R01-28)
+  - Hecho cuando: `test_view3d_pages.py::test_decision63_…` (dos) en verde.
+- [x] **T44** Los nombres de las vistas de un eje empinado y de la planta de un pozo, sin rótulo arriba — RF-2
+  (decisión 64)
+  - Hecho cuando: `test_view3d_pages.py::test_change_rf2_from_70_degrees_…` y `::test_the_3d_view_without_a_section_…`
+    en verde, en inglés y en español.
 
 ## Validación del cambio del 2026-12-11 (2)
 

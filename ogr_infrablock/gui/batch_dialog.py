@@ -27,7 +27,7 @@ from ogr_ui.background import TaskCancelled
 from ogr_ui.dialog_size import open_at_content_size
 from ogr_ui.i18n import tr
 
-from ogr_infrablock.api.ops.batch import SUMMARY_NAME
+from ogr_infrablock.api.ops.batch import summary_name
 from ogr_infrablock.core.messages import ProjectError, say
 from ogr_infrablock.gui import questions
 from ogr_infrablock.gui.said import text_of
@@ -71,8 +71,9 @@ class BatchDialog(QDialog):
         grid.addWidget(QLabel(tr("Summary workbook:")), 0, 0)
         self.summary = QLineEdit()
         self.summary.setObjectName("batch_summary")
-        self.summary.setPlaceholderText(SUMMARY_NAME)
-        self.summary.setToolTip(tr("Left empty: «{name}» next to the first project").format(name=SUMMARY_NAME))
+        # spec 015, decision 59 (R01-28, RF-6): the name the run gives it, in the language of the window
+        self.summary.setPlaceholderText(summary_name(tr))
+        self.summary.setToolTip(tr("Left empty: «{name}» next to the first project").format(name=summary_name(tr)))
         grid.addWidget(self.summary, 0, 1)
         browse = QPushButton(tr("Browse..."))
         browse.clicked.connect(self._browse)
@@ -134,7 +135,7 @@ class BatchDialog(QDialog):
         self._check()
 
     def _browse(self) -> None:
-        path = questions.save_sheet_path(self.window_of, tr("Summary Workbook"), SUMMARY_NAME, self)
+        path = questions.save_sheet_path(self.window_of, tr("Summary Workbook"), summary_name(tr), self)
         if path:
             self.summary.setText(path)
 

@@ -58,8 +58,9 @@ KINDS = ("patterns", "spot_bolts", "shotcrete_layers", "pressures", "end_pattern
 PATTERN_LENGTH, SPOT_LENGTH, END_PATTERN_LENGTH = 2.0, 2.0, 1.0
 IN_PLANE, OUT_OF_PLANE, END_SPACING = 1.5, 2.5, 1.0
 PRESSURE = 100.0
-#: a bolt blue and a shotcrete ochre: as the reference colours them (blue bolts, its capture 056), with a
-#: contrast of 3:1 or more on the canvas of both themes
+#: a bolt blue and a shotcrete ochre: as the reference colours them (blue bolts, its capture 056). Not 3:1 on both
+#: canvases (R01-28: the blue has 2.49 on the dark one, the ochre 2.32 on the light one): the window draws a datum of
+#: colour at 3:1 (spec 001, decision 59, ``gui.wedge_colours.shown_colour``) and the datum stays as it is
 BOLT_COLOUR = "#1f4fd8"
 SHOTCRETE_COLOUR = "#c9a227"
 _COLOUR = re.compile(r"^#[0-9a-fA-F]{6}$")

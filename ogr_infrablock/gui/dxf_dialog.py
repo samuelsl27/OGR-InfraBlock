@@ -180,10 +180,12 @@ class DxfImportDialog(QDialog):
             self.preview.chosen = self.entries[0][:2]
         self.contours.blockSignals(blocked)
         said = []
-        if "message" in result:
+        # spec 006, decision 17 (R01-28, RF-8): what the reading says of the closed contours (none, or choose the
+        # section) is for the section; the gap of the longest chain, for a target that takes a closed contour
+        if "message" in result and target == "section":
             said.append(text_of(said_of(result["message"])))
         gap = result["gap"]
-        if gap is not None:
+        if gap is not None and target in ("section", "truncation"):
             ax, ay = (self.units.shown(v, Quantity.LENGTH) for v in gap["a"])
             bx, by = (self.units.shown(v, Quantity.LENGTH) for v in gap["b"])
             places = self.units.places(Quantity.LENGTH)

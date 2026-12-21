@@ -111,7 +111,8 @@ def test_the_3d_view_without_a_section_or_a_result_says_why_and_a_shaft_says_its
         window.run("settings_set", mode="shaft")
         window.recompute()
         window.refresh()
-        assert "Vertical shaft" in widget.data().title
+        # decision 64 (R01-28, RF-7): its plan says it, not a text over the north arrow
+        assert widget.data().title == "" and widget.data().panel_names["plan"] == "Plan: section of the shaft"
         window.run("section_delete")
         window.refresh()
         assert widget.data().surfaces == () and widget.data().title == "Draw the opening section"
@@ -521,6 +522,48 @@ def test_rf17_the_water_pressure_is_drawn_on_the_joint_faces_and_moves_with_its_
         assert not any(k.startswith("c") for k in _blocks(widget)) and widget.data().fields == ()
 
 
+def test_decision63_a_wedge_with_contours_keeps_its_edges_without_the_triangles():
+    # R01-28, RF-5: with contours and without «Show triangles» the view had no edge at all, and a wedge lost its shape
+    # where the low colours of the scale meet the background
+    from ogr_ui.themes import theme_color
+
+    from ogr_infrablock.gui.view3d_pages import wedge_edges
+
+    with program() as app:
+        window = _window(app)
+        window.run("joints_set", properties=[
+            {"key": "rough", "name": "Rough", "model": "mohr_coulomb", "parameters": {"mohr_coulomb": [10.0, 35.0, 0.0]}},
+            {"key": "smooth", "name": "Smooth", "model": "mohr_coulomb",
+             "parameters": {"mohr_coulomb": [0.0, 20.0, 0.0]}, "water": {"type": "constant", "pressure": 25.0}}])
+        window.recompute()
+        widget = _widget(window)
+        assert not any(s.key.startswith("edges") for s in widget.data().segments)
+        window.set_contour("water")
+        scene = window.scene()
+        edges = {s.key: s for s in widget.data().segments if s.key.startswith("edges")}
+        assert sorted(edges) == sorted(f"edges{n}" for n in (1, 3, 6, 8, 9, 10))
+        for key, layer in edges.items():
+            wedge = scene.wedge(int(key[5:]))
+            assert layer.block == f"c{key[5:]}" and set(layer.colours) == {theme_color("ink")}
+            assert len(layer.starts) == len(wedge_edges(wedge.vertices, wedge.faces)[0]) >= 6
+            corners = {tuple(np.round(v, 9)) for v in wedge.vertices}
+            assert all(tuple(np.round(p, 9)) in corners for p in np.vstack([layer.starts, layer.ends]))
+        # with the triangles, the edges of the view are those: no edges of their own
+        window.view_panel.mesh.setChecked(True)
+        assert widget.options().show_edges and not any(s.key.startswith("edges") for s in widget.data().segments)
+
+
+def test_decision63_the_edges_of_a_solid_leave_out_those_between_coplanar_pieces_of_a_face():
+    from ogr_infrablock.gui.view3d_pages import wedge_edges
+
+    cube = [(0, 0, 0), (1, 0, 0), (1, 1, 0), (0, 1, 0), (0, 0, 1), (1, 0, 1), (1, 1, 1), (0, 1, 1)]
+    faces = [(0, 3, 2), (0, 2, 1),  # the bottom, cut into two triangles: their diagonal is no edge
+             (4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)]
+    starts, ends = wedge_edges(cube, faces)
+    assert len(starts) == 12
+    assert not any({tuple(a), tuple(b)} == {(0.0, 0.0, 0.0), (1.0, 1.0, 0.0)} for a, b in zip(starts, ends))
+
+
 def test_rf17_the_stresses_need_the_field_stress_and_act_on_the_perimeter_wedges_only():
     with program() as app:
         window = _window(app)
@@ -848,7 +891,9 @@ def test_change_rf16_rule7_turning_off_the_snap_to_the_wedges_moves_the_point_a_
         window.end_measure()
 
 
-def test_change_rf2_from_70_degrees_of_plunge_the_front_is_named_side_and_the_plan_keeps_its_name():
+def test_change_rf2_from_70_degrees_of_plunge_the_front_is_a_side_view_and_the_plan_keeps_its_name():
+    # decision 64 (R01-28, RF-7): the two side views say where they look (the front towards the trend, the side
+    # towards the trend − 90°), and the plan of a shaft says it is its section
     from ogr_ui.i18n import set_language
 
     with program() as app:
@@ -858,14 +903,15 @@ def test_change_rf2_from_70_degrees_of_plunge_the_front_is_named_side_and_the_pl
         assert widget.data().panel_names == {} and canvas.panel_title("front") == "Front"
         window.run("excavation_set", trend=45.0, plunge=75.0)
         window.recompute()
-        assert widget.data().panel_names == {"front": "Side"}
-        assert canvas.panel_title("front") == "Side" and canvas.panel_title("plan") == "Plan"
+        assert widget.data().panel_names == {"front": "Side, looking 45°", "side": "Side, looking 315°"}
+        assert canvas.panel_title("front") == "Side, looking 45°" and canvas.panel_title("plan") == "Plan"
         camera = canvas.camera("perspective").copy()
         camera.distance *= 2.0
         canvas.set_camera("perspective", camera)
         set_language("es")
         window.refresh()
-        assert canvas.panel_title("front") == "Perfil" and canvas.panel_title("plan") == "Planta"
+        assert canvas.panel_title("front") == "Perfil hacia 45°" and canvas.panel_title("side") == "Perfil hacia 315°"
+        assert canvas.panel_title("plan") == "Planta"
         assert math.isclose(canvas.camera("perspective").distance, camera.distance)  # the language does not frame
         set_language("en")
         window.run("excavation_set", trend=45.0, plunge=69.0)
@@ -873,7 +919,13 @@ def test_change_rf2_from_70_degrees_of_plunge_the_front_is_named_side_and_the_pl
         assert widget.data().panel_names == {}
         window.run("settings_set", mode="shaft")  # a shaft is vertical whatever the plunge says
         window.recompute()
-        assert widget.data().panel_names == {"front": "Side"}
+        assert widget.data().panel_names == {"front": "Side, looking 45°", "side": "Side, looking 315°",
+                                             "plan": "Plan: section of the shaft"}
+        assert widget.data().title == ""  # nothing at the top, over the north arrow of the perspective
+        window.run("excavation_set", trend=0.0, plunge=69.0)
+        window.recompute()
+        assert widget.data().panel_names["front"] == "Side, looking 0°"
+        assert widget.data().panel_names["side"] == "Side, looking 270°"
 
 
 # ------------------------------------------------------------ change of 2026-12-11 (2): the rulers (T28)

@@ -34,6 +34,9 @@ from ogr_infrablock.core.wedges.analysis import KEY as WEDGES
 from ogr_infrablock.core.wedges.fields import FIELD_KEYS, chosen
 
 Words = Callable[[str], str]
+#: decision 59 (R01-28, RF-6): the names of the folder and file of results and of the log of a run, translated
+RESULTS_NAME = "{sheet} results"
+ERRORS_NAME = "{sheet} errors"
 #: RF-19: the data of each wedge the results give unless others are chosen
 DEFAULT_FIELDS = ("fs", "required_pressure", "weight", "mode", "apex_height")
 #: decision 28: where the results go
@@ -202,7 +205,8 @@ def automation_run(workspace: Workspace, project_id: str, sheet: str | Path, fie
     units of the project) computed as a copy of the project with its values; the data ``fields`` of each wedge
     (RF-19: FS, required pressure, weight, mode and apex height by default) to the right of the cases
     (``output`` «right») or in a sheet «Results» («sheet»: a spreadsheet only), in «<sheet> results.xlsx» (or .csv)
-    in ``results_folder`` (by default «<sheet> results» next to the sheet), with the log «<sheet> errors.txt»: each
+    in ``results_folder`` (by default «<sheet> results» next to the sheet), with the log «<sheet> errors.txt» (these
+    names in the language of ``tr``, decision 59): each
     cell empty, not a number, out of range, of a datum the project does not use with a value other than the
     project's (with what to turn on) or of a key the project does not have (its row is not computed: a value is never
     ignored), and the empty rows skipped and the columns without a key. ``save_projects``: each case as
@@ -314,7 +318,9 @@ def automation_run(workspace: Workspace, project_id: str, sheet: str | Path, fie
     computed: list[tuple[int, str, tuple | None, dict]] = []  # (row, name, combination, outcome)
     stopped = False
     saved: list[str] = []
-    folder = Path(results_folder) if results_folder is not None else sheet.parent / f"{sheet.stem} results"
+    # decision 59 (R01-28, RF-6): the names of what a run writes, in the language of the translator
+    results_name = words(RESULTS_NAME).format(sheet=sheet.stem)
+    folder = Path(results_folder) if results_folder is not None else sheet.parent / results_name
     for r, name, case_project in cases:
         if case_project is None:
             computed.append((r, name, None, {"error": True}))
@@ -372,7 +378,7 @@ def automation_run(workspace: Workspace, project_id: str, sheet: str | Path, fie
     input_rows = [list(row) for row in rows]
     header_row = key_row - 1 if key_row > 0 else None
     out_suffix = suffix
-    target = folder / f"{sheet.stem} results{out_suffix}"
+    target = folder / (results_name + out_suffix)
     case_rows = {r for r, _, _ in cases}
     if output == "right":
         out_rows = []
@@ -396,7 +402,7 @@ def automation_run(workspace: Workspace, project_id: str, sheet: str | Path, fie
         sheets = [(words(SHEET_TEXTS["cases"]), input_rows), (words(SHEET_TEXTS["results"]), results_rows)]
     folder.mkdir(parents=True, exist_ok=True)
     _write_rows(target, sheets)
-    log_path = folder / f"{sheet.stem} errors.txt"
+    log_path = folder / (words(ERRORS_NAME).format(sheet=sheet.stem) + ".txt")
     head = say("automation.no_errors") if not errors else say("automation.errors", count=len(errors))
     lines = [m.render(words) for m in [head, *errors, *notes]]
     write_out(log_path, ("\n".join(lines) + "\n").encode("utf-8"))
