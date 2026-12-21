@@ -44,6 +44,11 @@ _CONSTANT_KEYS = ("sigma1", "sigma1_trend", "sigma1_plunge", "sigma2", "sigma3",
 _GRAVITATIONAL_KEYS = ("ground_elevation", "major_trend", "major_ratio", "minor_ratio")
 _KEYS = ("use", "type", "constant", "gravitational", "poisson", "elements", "sample_points", "stressed_only",
          "pressures_as_boundary")
+#: R01-22 of the first review (spec 008, decision 28): the revision of the required pressure with «only stressed» (the
+#: larger of that without the stress and that which brings the stressed factor of safety to the design one, since
+#: 2026-12-21), in the fingerprint of the stress part when the stresses are used and the box is ticked: results kept
+#: before it no longer belong to the model (spec 001, RF-12); unticked, the fingerprint does not change
+STRESSED_PRESSURE = 2
 
 
 def _at(path: str, key: str) -> str:
@@ -260,7 +265,10 @@ class StressPart:
                 "stressed_only": value.stressed_only, "pressures_as_boundary": value.pressures_as_boundary}
 
     def fingerprint_data(self, value: FieldStress) -> dict:
-        return value.acting()
+        data = value.acting()
+        if value.use and value.stressed_only:  # decision 28
+            data["pressure"] = STRESSED_PRESSURE
+        return data
 
 
 STRESS = StressPart()
