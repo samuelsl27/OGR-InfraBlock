@@ -344,3 +344,36 @@ antes falla igual, 0,41–0,44 s, y con el de después pasa solo). Doce tests nu
 
   La búsqueda en la cara sigue siendo el 55–65 % de una muestra con escalado, y la mitad de cada una de sus llamadas es
   el coste fijo del núcleo: lo que queda está pedido a OGR-CoreBlock (decisión 48, 10).
+
+## Cambio del 2026-12-21 (decisión 49; R01-25 de la Revisión 01)
+
+- [x] **T51** La línea bajo «Use Random Bolt Offset» y su español — decisión 49 (2)
+  - Hecho cuando: `test_probabilistic_window.py::test_decision49_rf7_…` (sin mallas, con bulones sueltos y mallas de
+    frente no sale; con una malla de perímetro puesta con el diálogo abierto sale al volver a él; desaparece al marcar y
+    no sale al abrir con la casilla guardada marcada) y `test_i18n.py`.
+- [x] **T52** La descripción de `random_bolt_offset` en el catálogo y el test de contrato del MCP — decisión 49 (3)
+  - Hecho cuando: `test_automation_adoption.py` en verde con el texto nuevo comprobado.
+- [x] **T53** Spec, plan y roadmap — decisión 49
+  - Hecho cuando: la regla 9 en verde.
+- [x] **T54** Validación del cambio — decisión 49 (1)
+  - Hecho cuando: la suite entera pasa (o solo tiempos, explicados) y la comparación con la referencia está escrita.
+
+Validación del cambio del 2026-12-21 (decisión 49): suite entera (sin `--dev-core`, en paralelo): **Passed 1269,
+Failed 3**, los tres de tiempos y ajenos al cambio (`test_scaling_timing.py` ×2 y `test_views_timing.py`, con otra
+suite corriendo en el equipo; corridos solos, alternando el código de antes y el de después, fallan igual: 1697/1763
+frente a 1800/1703 ms, 11,2 frente a 10,3/11,6 ms por cuña, 0,45–0,49 frente a 0,44–0,50 s). Un test nuevo.
+
+- **El desfase, con la referencia** (decisión 49, 1): las 3000 primeras muestras de sus tres corridas del tutorial de
+  sostenimiento probabilístico, con las mismas entradas por muestra. Con su regla de colocación, la corrida con posición
+  y desfase da FS 0 en el 34,9 % frente al 34,8 % (1045 muestras en los dos, 1 solo aquí) y la presión máxima por
+  muestra a −0,005 ± 0,013 kPa (0,4 errores típicos): el desfase es el mismo, muestra a muestra. Solo desfase: −0,6
+  puntos de FS 0 y −0,070 ± 0,020 kPa, la posición de las cuñas más pequeñas respecto a los bulones (ya conocida). Solo
+  posición, con desfase fijo 0: FS 0 en ninguno de los dos y +0,208 ± 0,036 kPa; el ápice de toda cuña de perímetro
+  está en z = 0 y una fila de bulones pasa por ese plano, donde moverla milímetros cambia si sujeta una cuña pequeña (FS
+  50,2 con la fila en z = 0 y 0,210 con 0,05 m en una muestra). Con la regla entregada (decisión 46, punto 14), en
+  ninguna de las 6000 muestras con posición sale menos presión, más FS o un FS 0 perdido: +21,4 % y +16,3 % de presión
+  media.
+- **La línea del diálogo** (decisión 49, 2): `test_probabilistic_window.py::test_decision49_rf7_…`; leída en inglés y
+  español, claro y oscuro (capturas offscreen de la revisión).
+- **Para la propietaria** (regla 6): una malla con su desfase por defecto (0) deja una fila de bulones en el plano del
+  ápice de todas las cuñas de perímetro, donde el resultado depende de milímetros; no se cambia aquí.

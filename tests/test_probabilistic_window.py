@@ -183,6 +183,44 @@ def test_rf6_rf7_rf8_the_dialog_of_the_bolts_adds_a_variable_and_the_random_offs
         dialog.close()
 
 
+def test_decision49_rf7_unticked_with_perimeter_patterns_the_dialog_says_what_the_result_does_not_test():
+    from PySide6.QtCore import QEvent
+
+    with program() as app:
+        window = _tutorial(app, compute=False)
+        workspace, pid = app.workspace, window.project_id
+        window.actions_by_key["statistics_bolts"].trigger()
+        dialog = window.statistics_dialog
+        note = dialog.offset_note
+        assert note.isHidden()  # no pattern: nothing stays still that could be tried elsewhere
+        dialog.close()
+        # the patterns of the ends and the spot bolts are not offset (decision 13): no line for them
+        call(workspace, "support_add", project_id=pid, kind="spot_bolts", item={"point": [0.0, 4.0]}, compute=False)
+        call(workspace, "support_add", project_id=pid, kind="end_patterns", item={}, compute=False)
+        window.changed()
+        window.actions_by_key["statistics_bolts"].trigger()
+        dialog = window.statistics_dialog
+        assert dialog.offset_note.isHidden()
+        # a perimeter pattern while the dialog is open: said when the dialog comes back
+        call(workspace, "support_add", project_id=pid, kind="patterns", compute=False,
+             item={"start": [5.0, 0.0], "end": [-5.0, 0.0]})
+        window.changed()
+        qapp().sendEvent(dialog, QEvent(QEvent.Type.WindowActivate))
+        note = dialog.offset_note
+        assert not note.isHidden() and note.wordWrap() and note.text().startswith(
+            "Unticked, every sample leaves the perimeter patterns where they are along the tunnel")
+        dialog.offset.setChecked(True)
+        assert note.isHidden()
+        assert dialog.apply()
+        dialog.offset.setChecked(False)
+        assert not note.isHidden()
+        dialog.close()
+        # ticked and saved, the line is not there when it opens again
+        window.actions_by_key["statistics_bolts"].trigger()
+        assert window.statistics_dialog.offset.isChecked() and window.statistics_dialog.offset_note.isHidden()
+        window.statistics_dialog.close()
+
+
 def test_rf8_the_dialog_of_the_stress_says_it_is_not_used_and_refuses_what_leaves_the_range():
     with program() as app:
         window = _tutorial(app, compute=False)

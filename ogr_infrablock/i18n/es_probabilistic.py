@@ -215,6 +215,7 @@ ES: dict[str, str] = {
     'This datum is not of the type of field stress chosen': 'Este dato no es del tipo de tensiones elegido',
     'Trace length': 'Longitud de traza',
     'Two data of the samples, one against the other': 'Dos datos de las muestras, uno frente a otro',
+    'Unticked, every sample leaves the perimeter patterns where they are along the tunnel: the result does not show that they hold the small wedges that may fall between their bolts.': 'Sin marcar, cada muestra deja las mallas de perímetro donde están a lo largo del túnel: el resultado no prueba que sujeten las cuñas pequeñas que puedan caer entre sus bulones.',
     'Use Random Bolt Offset': 'Desfase aleatorio de bulones',
     'Valid: {valid} of {samples}; failed: {failed}': 'Válidas: {valid} de {samples}; rotas: {failed}',
     'Value: {value}': 'Valor: {value}',

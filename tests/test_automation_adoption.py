@@ -129,7 +129,8 @@ def test_decision47_rf25_the_tools_are_those_of_before_but_closed_world_and_four
 #: segment and the datum of «probabilistic_sample» and the text of «location_scaling» of «probabilistic_set»; spec 015,
 #: decision 58 (2026-12-20, R01-29), the texts of «automation_run» and «automation_variables» (a value the project
 #: does not use is an error of its row) and «all_combinations» of «automation_variables»; spec 012, decision 47
-#: (2026-12-20, R01-33), the text of «joints_import» (the table goes to Fisher only with a K brought, and its notes)
+#: (2026-12-20, R01-33), the text of «joints_import» (the table goes to Fisher only with a K brought, and its notes);
+#: spec 012, decision 49 (2026-12-21, R01-25), the text of «random_bolt_offset» of «probabilistic_set»
 LATER = {"probabilistic_sample", "automation_run", "automation_variables", "joints_import"}
 
 
@@ -150,6 +151,11 @@ def _as_before(name: str, schema: dict, before: dict) -> dict:
         told = dict(properties["location_scaling"])
         assert told.pop("description").startswith("Ticked, each segment takes the least favourable")
         properties["location_scaling"] = {**told, "description": before["properties"]["location_scaling"]["description"]}
+        # spec 012, decision 49 (2026-12-21, R01-25): what the random offset leaves untested when unticked
+        told = dict(properties["random_bolt_offset"])
+        assert told.pop("description").startswith("Ticked, each sample offsets every perimeter pattern along the tunnel")
+        properties["random_bolt_offset"] = {**told,
+                                            "description": before["properties"]["random_bolt_offset"]["description"]}
     return {**schema, "properties": properties}
 
 
