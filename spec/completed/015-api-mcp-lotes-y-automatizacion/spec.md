@@ -23,6 +23,10 @@
 > y 29 y el caso límite del agua lo daban por bueno con una nota. Ahora un valor que la ejecución no aplicaría es
 > siempre un error de su fila, que no se calcula, y el dato dice qué hay que activar; las marcas de uso se corrigen y
 > el diálogo explica la cursiva. Decisiones 53 a 58; tareas T28 a T33.
+>
+> **Cambio (2) del 2026-12-21** (tras cerrarla, a petición de la propietaria; Revisión 01, R01-28): lo que escriben el
+> lote y la automatización se nombra en el idioma del traductor (decisión 59), y `project_new` lo recibe para los
+> nombres de un proyecto nuevo (spec 001, decisión 57). Tarea T34. Sin cambio del contrato del servidor MCP.
 
 ## Dependencias
 
@@ -588,6 +592,16 @@ que el registro dice «No errors found»: esa línea es en la que se confía.
     marcar de `test_api_automation.py::test_rf20…` (ahora su valor es el del proyecto y pasa en silencio; el rechazo
     tiene su test), la ayuda de la cursiva de `test_automation_window.py::test_rf17_to_rf19…` y el agua por distancia
     en un túnel de `test_automation_variables.py`, que ya no se lista.
+
+## Decisiones del cambio (2) del 2026-12-21 (Revisión 01, R01-28)
+
+59. **Los nombres de lo que escribe una ejecución, por su traductor** (RF-13, RF-19). El lote escribía «batch summary.xlsx»
+    y la automatización «<hoja> results», «<hoja> results.xlsx» y «<hoja> errors.txt» en cualquier idioma, aunque las
+    dos reciben ya el traductor de la ventana. Ahora, con él: «resumen del lote.xlsx», «<hoja> resultados»,
+    «<hoja> resultados.xlsx» y «<hoja> errores.txt»; sin él (el servidor MCP en inglés, el cliente en inglés), los de
+    siempre. El diálogo del lote enseña el nombre traducido. `project_new` recibe el mismo argumento traductor (spec
+    001, decisión 57). El traductor sigue oculto al servidor MCP (`HIDDEN`): el contrato no cambia, tampoco las
+    descripciones de las herramientas.
 
 ## Dudas abiertas
 

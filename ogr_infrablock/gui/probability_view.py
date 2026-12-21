@@ -22,6 +22,7 @@ from ogr_ui.i18n import tr
 from ogr_ui.themes import theme_color
 
 from ogr_infrablock.api import units as unit_systems
+from ogr_infrablock.gui.wedge_colours import shown_colour
 
 #: RF-14: the data of the view, as the panel names them (the names of the reference program)
 DATUM_TEXTS = {"pressure": "Maximum Support Pressure", "depth": "Maximum Wedge Depth", "weight": "Maximum Wedge Weight",
@@ -151,7 +152,8 @@ class ProbabilityCanvas(QWidget):
         painter.end()
 
     def _colour(self) -> QColor:
-        colour = QColor(self.options.colour)
+        # spec 001, decision 59 (R01-28, RF-3): drawn at 3:1 on the canvas (the default blue had 2.49 on the dark one)
+        colour = QColor(shown_colour(self.options.colour))
         if self.grayscale:
             grey = round(0.299 * colour.red() + 0.587 * colour.green() + 0.114 * colour.blue())
             colour = QColor(grey, grey, grey)

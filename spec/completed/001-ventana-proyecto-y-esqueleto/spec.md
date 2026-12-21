@@ -25,6 +25,14 @@
 > decimales de cada número dependen de la unidad del sistema, no solo de la magnitud: en MPa, MN y las unidades
 > imperiales grandes se escriben con los decimales que hacen falta para leer lo que se lee en kPa (decisión 54). RF-25
 > no cambia de texto: lo que se escribe a la vez en el nuevo sistema lleva ahora sus decimales. Tareas T44 a T47.
+>
+> **Cambio del 2026-12-21** (tras cerrarla, a petición de la propietaria): tema oscuro, tema claro y español de la
+> Revisión 01 (R01-28). Las flechas de los campos numéricos, la fila elegida de una lista, la pestaña activa y los
+> rótulos apagados de la barra de estado se leen en los dos temas (copia local de lo que se pide a OGR-GUI, decisión
+> 55); el cambio de tema da sus colores a las ventanas abiertas (decisión 56); un proyecto nuevo nombra sus
+> propiedades en el idioma de la ventana (decisión 57); la barra de estado cabe en 1280 px (decisión 58, ya resuelto);
+> un dato de color se dibuja a 3:1 del lienzo (decisión 59). Tareas T48 a T52. Con el mismo cambio, las specs 006
+> (decisión 17), 009 (43), 011 (63, 64) y 015 (59).
 
 ## Dependencias
 
@@ -578,6 +586,60 @@ Pendientes para la reevaluación de cada spec (no se tocan ahora: están en borr
     `../../Promps/2026_12_20_infrablock_pide_coreblock_decimales_segun_unidad.md`); hasta su etiqueta, se hace aquí con
     su API pública (`Decimals` y el argumento `decimals` de `format` y de `Units`), sin copiar código; con ella,
     `decimals_of` llamará a la del núcleo.
+
+## Decisiones del cambio del 2026-12-21 (Revisión 01, R01-28)
+
+Tema y español. La propietaria pidió el 2026-12-21 reevaluarlo contra el código, la bibliografía y la documentación y
+llevarlo hasta el final (la spec de la revisión, fuera del repositorio, con su plan y sus tareas). Dependencias
+comprobadas (regla 10): las specs que corrige (001, 006, 009, 011, 012, 015) en `spec/completed/` y «Hecho»; de
+OGR-CoreBlock, nada nuevo con la `v0.1.19` fijada (OGR-GUI 0.2.5); de OGR-GUI, lo que se pide es blando. Medido con el
+criterio de WCAG 2.1 (1.4.3: 4,5:1 un texto; 1.4.11: 3:1 un elemento gráfico o un estado) en la ventana en Windows,
+con el estilo `windows11` y la pantalla al 150 %. Sin cambio de cálculo, de formato ni de huella. Tareas T48 a T52.
+
+55. **Lo que falta en la hoja de OGR-GUI, con una copia local** (RF-33; `gui/theme.py`, `gui/status_bar.py`). (a) Las
+    flechas de un campo numérico: la hoja da caja y relleno a `QSpinBox` sin decir nada de sus botones y Qt pide las
+    flechas al estilo de debajo, que con `windows11` no las dibuja y con `Fusion` deja un punto (0 y 3 píxeles a 3:1
+    en el botón). Un estilo intermedio sobre el de la plataforma (`ProgramStyle`, puesto al arrancar en
+    `apply_saved_look`) las dibuja como un triángulo del color del texto, gris si no se puede subir o bajar. (b) La
+    fila elegida de una lista: con `windows11` su fondo es un gris del estilo (1,03 en oscuro y 1,09 en claro contra
+    la lista); el mismo estilo la pinta con el color de selección del tema y una barra de 3 px a la izquierda (6,77 y
+    5,06). (c) La pestaña activa solo cambiaba de fondo (1,24 y 1,27): una línea de 2 px arriba, de 4,70 y 3,98 contra
+    la de al lado, sin cambiar su alto, en la hoja de cada ventana (no en la de la aplicación: `current_theme` de
+    OGR-GUI la compara con las suyas). (d) Los rótulos apagados de la barra (ORTHO, OSNAP) tenían 4,04 y 4,08 y el
+    aspecto de un botón deshabilitado: texto de 6,80 y 8,02 con un borde de su color. (e) El esquema de color del
+    tema, que dibuja el cuadro de una casilla sin marcar (1,34 en oscuro): copia de OGR-GUI 0.2.6, que solo actúa
+    mientras `ogr_ui.themes` no lo hace; se apaga sola al fijar OGR-CoreBlock `v0.1.22` o posterior. Pedido a OGR-GUI
+    (`Promps/2026_12_21_infrablock_pide_ogr_gui_flechas_pestana_y_fila_elegida.md`, blanda); cuando llegue, se quitan
+    `gui/theme.py` (salvo `apply`) y `gui/status_bar.py`. Descartado: imágenes en la hoja (archivos por color y tema;
+    es elección de OGR-GUI); triángulos con bordes en la hoja (Qt los dibuja rectos); cambiar a `Fusion` o
+    `windowsvista` (cambia toda la ventana y `Fusion` tampoco las dibuja). Los tests devuelven el estilo y el esquema
+    (`tests/_gui.py`, regla 5).
+56. **Un cambio de tema da sus colores a las ventanas abiertas** (RF-33). La barra de estado de OGR-GUI tiene
+    `retheme()` y el programa no la llamaba: tras cambiar de tema, las coordenadas quedaban en el color del anterior
+    (1,27 sobre la barra nueva), con el separador y los rótulos apagados. `MainWindow.apply_theme_colours()` pone otra
+    vez la hoja de la ventana, llama a `retheme()` de su barra y vuelve a dar sus datos a la vista de delante (una vista
+    3D lleva colores del tema en sus datos; las demás, al enseñarse, porque el tema está en su clave); las ventanas de
+    vistas heredan la hoja. Un test recorre todos los widgets de una ventana con sus páginas visitadas y una ventana de
+    vistas abierta y no admite ningún color del tema anterior. Descartado: rehacer las ventanas como al cambiar de
+    idioma (pierde las ventanas de vistas, el encuadre y lo desplegado).
+57. **Los nombres con que nace un proyecto, en el idioma de la ventana** (RF-5, RF-33). «Joint Property 1», «Bolt
+    Property 1» y «Shotcrete Property 1» salían en inglés en español, mientras los editores comunes nombran las que se
+    añaden en el idioma de la ventana («Propiedad de junta 2»). `project_new` recibe el traductor de la ventana
+    (`tr`, el argumento traductor de la API, spec 015) y, con él, nombra así esas tres; sin él o en inglés, como
+    siempre. Son datos: un proyecto creado en español los guarda en español; un nombre ya guardado o puesto por el
+    usuario nunca se traduce. El proyecto nace sin modificar y sin paso de deshacer. Descartado: guardar la clave
+    inglesa y traducirla al enseñarla (el informe, la automatización y la API dirían otro nombre que la ventana).
+58. **La barra de estado cabe en 1280 px** (RF-32). Ya resuelto por la decisión 47 (`StatusLabel`): el mínimo medido con
+    una orden en curso es 1089 px en español y 1060 en inglés, y la ventana no se queda ancha al acabar. Un test lo
+    guarda con todos los textos de la barra largos en español, una orden en curso y un mensaje largo.
+59. **Un dato de color se dibuja a 3:1 del lienzo** (RF-33). El azul de los bulones por defecto (`#1f4fd8`) tenía 2,49
+    sobre el lienzo oscuro, y el comentario que decía «3:1 en los dos temas» era falso; el ocre de la gunita, 2,32 sobre
+    el claro. `gui/wedge_colours.shown_colour` dibuja un color dado por el usuario (propiedad de bulón o de gunita,
+    barras de la vista de probabilidad) con el mismo tono mezclado con blanco (lienzo oscuro) o negro (claro) lo justo
+    para 3:1; uno que ya llega se dibuja tal cual. Lo usan los diseñadores, los bulones 3D (spec 011) y la vista de
+    probabilidad (spec 012). El dato no cambia, ni en el fichero ni en el informe. Descartado: otro color por defecto
+    (no arregla los del usuario; uno de 3:1 en los dos lienzos es un gris medio). El color de las cuñas y la luz de los
+    contornos son de otra spec de la revisión.
 
 ## Dudas abiertas
 

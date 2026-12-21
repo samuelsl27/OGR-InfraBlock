@@ -494,3 +494,17 @@ def test_r01_29_decision58_the_api_gives_what_to_turn_on_and_the_marks_of_every_
     p = api.project_new()["project_id"]
     spanish = {v["key"]: v for v in api.automation_variables(p)["variables"]}["excavation.length.value"]
     assert spanish["templates"]["action"]["message"] == "marca «Longitud del túnel» en «Datos de entrada»"
+
+
+def test_decision59_the_results_and_the_log_are_named_in_the_language_of_the_translator():
+    # R01-28, RF-6: «<sheet> results» and «<sheet> errors.txt» in Spanish too; in English, as always
+    project = quick_start()
+    workspace, pid = _open(project)
+    with _folder() as folder:
+        sheet = _sheet(folder, workspace, pid, ["excavation.trend"], [["T0", 0.0]])
+        done = call(workspace, "automation_run", project_id=pid, sheet=str(sheet), tr=words("es"))
+        assert Path(done["output"]) == folder / "cases resultados" / "cases resultados.xlsx"
+        assert Path(done["log"]) == folder / "cases resultados" / "cases errores.txt"
+        done = call(workspace, "automation_run", project_id=pid, sheet=str(sheet))
+        assert Path(done["output"]) == folder / "cases results" / "cases results.xlsx"
+        assert Path(done["log"]) == folder / "cases results" / "cases errors.txt"

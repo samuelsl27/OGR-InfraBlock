@@ -39,4 +39,8 @@ ES: dict[str, str] = {
     "The project as it is now": "El proyecto tal como está ahora",
     "Close": "Cerrar",
     "Project {number}": "Proyecto {number}",
+    # decision 57 (R01-28, RF-6): the properties a new project starts with, as the common editors name those added
+    "Joint Property 1": "Propiedad de junta 1",
+    "Bolt Property 1": "Propiedad de bulón 1",
+    "Shotcrete Property 1": "Propiedad de gunita 1",
 }

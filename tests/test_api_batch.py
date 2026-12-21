@@ -117,3 +117,13 @@ def test_rf13_a_cancelled_batch_writes_its_summary_with_the_rest_not_computed():
                 assert error.said.code == code
             else:
                 assert result["projects"][0]["state"] == "not_opened" and code == "file.cannot_read"
+
+
+def test_decision59_the_summary_is_named_in_the_language_of_the_translator():
+    # R01-28, RF-6: «batch summary.xlsx» in Spanish too; in English, as always
+    with _folder() as folder:
+        path = _save(folder / "a" / "quick start.ogrib", quick_start())
+        done = call(Workspace(), "batch_run", paths=[str(path)], tr=words("es"))
+        assert Path(done["summary"]) == folder / "a" / "resumen del lote.xlsx"
+        done = call(Workspace(), "batch_run", paths=[str(path)], tr=words("en"))
+        assert Path(done["summary"]) == folder / "a" / "batch summary.xlsx"

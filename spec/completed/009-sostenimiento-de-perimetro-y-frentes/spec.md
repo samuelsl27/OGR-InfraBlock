@@ -29,6 +29,11 @@
 > dónde apunta con lo tecleado (RF-34, decisión 41) y el dato emergente de cada ángulo dice su sentido positivo (RF-35,
 > decisión 42); la guía del servidor MCP lo dice a los agentes. Sin cambio de cálculo, formato, huella ni API. Tareas
 > T22 a T26.
+>
+> **Cambio (4) del 2026-12-21** (tras cerrarla, a petición de la propietaria; Revisión 01, R01-28): el editor de
+> propiedades de bulón en su modo de túnel, sin la nota del «método B», y los métodos de eficiencia en español
+> (decisión 43). Tarea T27. Los bulones y la gunita de los diseñadores se dibujan a 3:1 del lienzo (spec 001, decisión
+> 59).
 
 ## Dependencias
 
@@ -613,6 +618,19 @@ Dependencias comprobadas (regla 10): 009 y 015 en `spec/completed/` y «Hecho»;
     valor que no vale, el motivo primero y la explicación debajo (la caja de OGR-CoreBlock escribe allí su motivo). La
     guía del servidor MCP (`INSTRUCTIONS` y `GUIDE`) lo dice a los agentes, con la regla del frente lejano; las
     descripciones de las herramientas no cambian (el contrato de la spec 015). Descartado: una nota fija en el diálogo.
+
+## Decisiones del cambio (4) del 2026-12-21 (Revisión 01, R01-28)
+
+43. **El editor de bulones en su modo de túnel y los métodos de eficiencia en español** (RF-31). La decisión 17 ocultaba
+    a mano la elección «activo/pasivo» del editor común, pero dejaba visible la nota que la acompaña: «Pasivo (método
+    B): la fuerza del bulón cuenta entre las resistentes…», que hablaba de un método B que no se puede elegir. El
+    editor de OGR-CoreBlock tiene un modo para túneles (`application=False`, su RF-25) que oculta la fila y la nota y
+    guarda las propiedades pasivas: es el que se usa ahora. «Cosine Tension/Shear» y «Linear Tension/Shear» se dejaban
+    en inglés como el núcleo; ahora «Coseno (tracción/corte)» y «Lineal (tracción/corte)» en el catálogo del programa,
+    que se registra después del del núcleo y lo sustituye aquí (el editor y el informe). Pedido a OGR-CoreBlock
+    (`Promps/2026_12_21_infrablock_pide_coreblock_metodos_de_eficiencia_en_espanol.md`, blanda); un test compara el
+    español del programa con el del núcleo en las claves comunes y solo admite las diferencias que dice, con su
+    porqué (seis de antes, que la propietaria tiene anotadas).
 
 ## Dudas abiertas
 

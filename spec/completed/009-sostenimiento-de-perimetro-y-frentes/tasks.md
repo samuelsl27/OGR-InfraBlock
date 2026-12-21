@@ -101,6 +101,10 @@ verde. Una tarea cada vez (la propietaria pidió el 2026-12-09 seguir hasta comp
   - Hecho cuando: cada ángulo dice su sentido, con el motivo delante si no vale; los textos con su español.
 - [x] **T26** Validación del cambio — decisiones 40 a 42
   - Hecho cuando: la suite entera pasa y «Validación» dice el cambio.
+- [x] **T27** El editor de bulones con `application=False` y los métodos de eficiencia en español
+  (`gui/support_dialogs.py`, `i18n/es_report.py`) — RF-31 (decisión 43; Revisión 01, R01-28)
+  - Hecho cuando: `test_support_window.py::test_decision43_…` (sin la nota, pasivo, «Coseno (tracción/corte)») y
+    `test_i18n.py::test_r01_28_…` en verde.
 
 RF que pasan a otras specs (decisiones 11, 27, 28 de la spec): RF-14 y la parte 3D de RF-27 (011); el resumen en el
 informe de RF-26 (014).

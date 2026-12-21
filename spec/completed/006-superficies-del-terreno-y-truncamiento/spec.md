@@ -7,6 +7,9 @@
 >
 > **Hecha (2026-12-08).** Validada con 503 tests en verde (`tasks.md`, «Validación»); la propietaria dio por
 > buenas las capturas y las decisiones de la reevaluación (1 a 16) y la cerró.
+>
+> **Cambio del 2026-12-21** (tras cerrarla, a petición de la propietaria; Revisión 01, R01-28): el diálogo de importar
+> un DXF ya no dice lo que solo vale para la sección cuando el destino es una superficie (decisión 17). Tarea T16.
 
 ## Dependencias
 
@@ -325,6 +328,14 @@ RF-21), B12 (cada distancia con su unidad: RF-14, RF-17).
 16. **Rendimiento**: el recorte es una partición plana de la región por las polilíneas, cuadrática en el
     número de lados (unas decenas), y solo se calcula de nuevo la cuña que una superficie corta; se mide con
     una superficie de 100 vértices (400 ms, como el borrador).
+
+## Decisiones del cambio del 2026-12-21 (Revisión 01, R01-28)
+
+17. **El DXF de una superficie no dice lo que es de la sección** (RF-30). El diálogo enseñaba siempre el mensaje de la
+    lectura, que habla de la sección: «Ningún conjunto de entidades del dibujo forma un contorno cerrado» o «elija cuál
+    es la sección»; con el destino «superficie del terreno», cuyas piezas son polilíneas abiertas, sobraba. Ahora ese
+    mensaje sale solo con el destino «sección», y el hueco de la cadena más larga, con los destinos que admiten un
+    contorno cerrado (sección y truncamiento). Los mensajes de la API no cambian: dicen la verdad de la lectura.
 
 ## Dudas abiertas
 

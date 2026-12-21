@@ -30,7 +30,7 @@ from ogr_ui.i18n import tr
 from ogr_ui.themes import theme_color
 
 from ogr_infrablock.gui.joint_values import joint_colour
-from ogr_infrablock.gui.wedge_colours import wedge_colour
+from ogr_infrablock.gui.wedge_colours import shown_colour, wedge_colour
 from ogr_infrablock.core.views.visibility import WEDGE_VISIBILITY, bolt_shown, wedge_shown  # noqa: F401
 from ogr_infrablock.gui.wedge_fields import fs_text, wedge_number, wedge_title
 
@@ -127,6 +127,32 @@ def face_colours(wedge, colour: str, joint_colours: bool, grayscale: bool) -> tu
     return tuple(out)
 
 
+#: decision 63 (R01-28): the width of the edges of a wedge with contours, px (as OGR-CoreBlock draws edges)
+EDGE_WIDTH = 1.5
+
+
+def wedge_edges(vertices, faces, tol: float = 1e-9) -> tuple:
+    """Decision 63 (R01-28, RF-5): (starts, ends) of the edges of a solid given by convex ``faces`` (tuples of indices
+    into ``vertices``): an edge two coplanar faces share (where a face was cut into convex pieces) is not one."""
+
+    points = np.asarray(vertices, dtype=float)
+    normals = []
+    for face in faces:
+        corners = points[list(face)]
+        normal = np.zeros(3)
+        for a, b in zip(corners, np.roll(corners, -1, axis=0)):  # Newell's normal of a polygon
+            normal += np.cross(a, b)
+        size = np.linalg.norm(normal)
+        normals.append(normal / size if size > 0.0 else normal)
+    around: dict = {}
+    for k, face in enumerate(faces):
+        for a, b in zip(face, face[1:] + face[:1]):
+            around.setdefault((min(a, b), max(a, b)), []).append(k)
+    kept = [edge for edge, sides in around.items()
+            if len(sides) != 2 or float(np.dot(normals[sides[0]], normals[sides[1]])) < 1.0 - tol]
+    return points[[a for a, _ in kept]], points[[b for _, b in kept]]
+
+
 def view_data(host, scene, state: ViewState, numbers=None, title: str = "", tip=None, contours=(), layers=None):
     """The ``View3DData`` of ``scene`` for ``host`` (the window: its display options, its bolt visibility) with the
     visibility of ``state``; ``numbers``, the wedges this view draws (None: all); ``tip(wedge)`` the data tip of a
@@ -177,6 +203,15 @@ def view_data(host, scene, state: ViewState, numbers=None, title: str = "", tip=
     for layer in contours:
         if layer["number"] in shown_numbers:
             blocks.append(layer["block"])
+            # decision 63 (R01-28, RF-5): without «Show triangles» a view with contours has no edges at all, and a
+            # wedge lost its shape where the low colours of the scale meet the background: its own edges, tied to it
+            if not state.mesh:
+                wedge = scene.wedge(layer["number"])
+                starts, ends = wedge_edges(wedge.vertices, wedge.faces)
+                if len(starts):
+                    segments.append(Segments3D(f"edges{layer['number']}", tr("Edges"), starts, ends,
+                                               (theme_color("ink"),) * len(starts), EDGE_WIDTH,
+                                               block=layer["block"].key))
     properties = {p.key: p.colour for p in host.document.project.section("support").bolt_properties}
     visibility = host.app.bolt_visibility()
     tied: dict[int, list] = {}
@@ -200,7 +235,8 @@ def view_data(host, scene, state: ViewState, numbers=None, title: str = "", tip=
     def bolt_layer(key: str, bolts: list, block: str | None = None) -> None:
         # change of 2026-12-11: a bolt is chosen with a click (decision 43) and has its data tip (decision 45)
         segments.append(Segments3D(key, tr("Bolts"), [b.start for b in bolts], [b.stop for b in bolts],
-                                   tuple(paint(properties.get(b.property, "#000000")) for b in bolts), BOLT_WIDTH,
+                                   tuple(shown_colour(paint(properties.get(b.property, "#000000"))) for b in bolts),
+                                   BOLT_WIDTH,
                                    block=block, pickable=True,
                                    tips=tuple(bolt_tip(host, b) for b in bolts) if tips_on else None))
         if layers is not None:
@@ -297,12 +333,28 @@ def rulers_reason(project) -> str:
 def panel_names(project) -> dict:
     """Decision 47 (change of 2026-12-11; the help of the reference program, «Naming of Orthogonal Views»: from 70° of
     plunge «the "front" view becomes the "top" view»): the panel that looks along a steep axis is the plan here, which
-    keeps its name; the front looks sideways and is named «Side», as the reference's two «Side»."""
+    keeps its name; the front looks sideways and is a side view. Decision 64 (R01-28, RF-7): the two side views had the
+    same name («Side», as the reference's two): each says where it looks — the front towards the trend of the axis,
+    the side towards the trend − 90° (OGR-CoreBlock, ``camera.view_direction``) — and the plan of a shaft says it is
+    its section (the text at the top of the view said it and covered the north arrow of the perspective)."""
 
     from ogr_infrablock.core.excavation.model import axis_of
 
-    _trend, plunge = axis_of(project)
-    return {"front": tr("Side")} if abs(plunge) >= STEEP_PLUNGE else {}
+    trend, plunge = axis_of(project)
+    if abs(plunge) < STEEP_PLUNGE:
+        return {}
+    looking = tr("Side, looking {azimuth}°")
+    names = {"front": looking.format(azimuth=_azimuth(trend)), "side": looking.format(azimuth=_azimuth(trend - 90.0))}
+    if project.section("analysis").shaft:
+        names["plan"] = tr("Plan: section of the shaft")
+    return names
+
+
+def _azimuth(degrees: float) -> str:
+    """An azimuth from 0 to 359 as the axis gives it («0», «270», «37.5»)."""
+
+    value = round(float(degrees) % 360.0, 1)
+    return f"{0.0 if value == 360.0 else value:g}"
 
 
 def spot_bolts_drawn(project, scene) -> list:
@@ -586,15 +638,14 @@ class Wedges3DPage(View3DPage):
 
 
 def scene_title(host, scene) -> str:
-    """The text at the top of a 3D view: why there are no wedges, or that the plan shows the section of a shaft
-    (decision 12)."""
+    """The text at the top of a 3D view: why there are no wedges (decision 12; that the plan shows the section of a
+    shaft is the name of its plan since decision 64)."""
 
     if scene.excavation is None:
         return tr("Draw the opening section")
     if not scene.computed:
         return tr("The wedges are not computed: use Compute (F9) or Auto Compute")
-    if scene.shaft:
-        return tr("Vertical shaft: the plan view shows the section")
+    # decision 64 (R01-28, RF-7): a shaft says it in the name of its plan (``panel_names``)
     return ""
 
 

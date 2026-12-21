@@ -20,12 +20,12 @@ from ogr_ui import command_search, disabled_reasons
 from ogr_ui.background import TaskCancelled, run_task
 from ogr_ui.i18n import tr
 from ogr_ui.widgets import StatusLabel
-from ogr_ui.widgets.status_bar import OgrStatusBar
 from ogr_infrablock.api.ops import call
 from ogr_infrablock.core.messages import ProjectError, Said, Term, say
 from ogr_infrablock.core.project.compute import ANALYSES
 from ogr_infrablock.core.project.document import State
-from ogr_infrablock.gui import questions
+from ogr_infrablock.gui import questions, theme
+from ogr_infrablock.gui.status_bar import StatusBar
 from ogr_infrablock.gui.actions import ACTIONS, gate, menus_in_use
 from ogr_infrablock.gui.annotations_window import AnnotationsWindow
 from ogr_infrablock.gui.automation_window import AutomationWindow
@@ -65,6 +65,8 @@ class MainWindow(ViewsWindow, AnnotationsWindow, SupportWindow, SectionWindow, B
         self.actions_by_key: dict[str, QAction] = {}
         self.menus: dict[str, QMenu] = {}
         self.history_dialog: HistoryDialog | None = None
+        # spec 001, decision 55 (R01-28, RF-3): the mark of the active tab, for this window and its dialogs
+        self.setStyleSheet(theme.window_sheet())
         self._build_actions()
         self._build_menus()
         self._build_toolbar()
@@ -165,7 +167,7 @@ class MainWindow(ViewsWindow, AnnotationsWindow, SupportWindow, SectionWindow, B
     def _build_status_bar(self) -> None:
         # the drawing status bar of OGR-GUI: an ElidingStatusBar with SNAP, GRID, ORTHO, OSNAP, the
         # coordinates and the X,Y entry (spec 002, RF-24, RF-35; plan, «La ventana usa OgrStatusBar»)
-        bar = OgrStatusBar(self)
+        bar = StatusBar(self)  # decision 55 (R01-28, RF-3): its labels that are off readable
         self.setStatusBar(bar)
         # Change of 2026-12-17 (OGR-GUI 0.2.2, with OGR-CoreBlock v0.1.9): the labels whose text grows are
         # StatusLabel, whose size does not depend on its text, so a long one never widens the window; a cut one
@@ -181,6 +183,18 @@ class MainWindow(ViewsWindow, AnnotationsWindow, SupportWindow, SectionWindow, B
         #: the places other specs fill (the three joints: 004; minimum FS: 005; coordinates: 002, 011)
         self.status_slots: dict[str, StatusLabel] = {}
         self.actions_by_key["show_status_bar"].setChecked(True)
+
+    def apply_theme_colours(self) -> None:
+        """Spec 001, decision 56 (R01-28, RF-4): what this window keeps coloured takes the colours of the theme just
+        applied — its sheet, the coordinates, the separator and the labels of its status bar (OGR-GUI's ``retheme``,
+        which the window never called: the coordinates stayed in the old colour, 1.27 on the new bar), and the view
+        in front given its data again (a 3D view gets colours of the theme with them: its look has the theme, so the
+        others do it when shown). The rest of the window reads the theme when it paints or refreshes; its windows of
+        views have this sheet as theirs."""
+
+        self.setStyleSheet(theme.window_sheet())
+        self.statusBar().retheme()
+        self._show_views()
 
     def status_slot(self, key: str) -> StatusLabel:
         """A permanent place of the status bar, made the first time a spec asks for it (RF-32)."""

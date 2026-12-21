@@ -90,6 +90,10 @@ Cambio del 2026-12-14 (spec, decisiones 41 a 52; plan, «Cambio del 2026-12-14»
   - Hecho cuando: el test de la regla 9 en verde.
 - [x] **T33** Validación del cambio — RF-17 a RF-25
   - Hecho cuando: suite entera `Failed: 0` (o solo tiempos explicados) y la tabla de abajo escrita.
+- [x] **T34** Los nombres del lote y de la automatización por el traductor (`api/ops/batch.py`, `automation.py`,
+  `gui/batch_dialog.py`) — RF-13, RF-19 (decisión 59; Revisión 01, R01-28)
+  - Hecho cuando: `test_api_batch.py::test_decision59_…` y `test_api_automation.py::test_decision59_…` en verde y el
+    contrato del servidor MCP igual (`test_automation_adoption.py`, `test_mcp_server.py`).
 
 ## Validación (2026-12-12)
 

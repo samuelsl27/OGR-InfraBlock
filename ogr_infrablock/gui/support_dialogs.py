@@ -644,17 +644,15 @@ def from_editor(prop: EditorBolt) -> dict:
 
 
 def bolt_properties_dialog(parent, support, units: Units) -> BoltPropertiesDialog:
-    """RF-31: the common editor of bolt properties (C-016b), with the properties in use marked and its choice of
-    active or passive hidden (decision 17)."""
+    """RF-31: the common editor of bolt properties (C-016b), with the properties in use marked and without the choice
+    of active or passive (decision 17: the bolts of a tunnel are passive)."""
 
+    # decision 43 (R01-28, RF-6): the editor's own way for a tunnel (its RF-25, ``application=False``): no row of the
+    # force application and no note of it either; the note «Passive (Method B): …» stayed when only the row was
+    # hidden here, and spoke of a method B that cannot be chosen
     dialog = BoltPropertiesDialog([to_editor(p) for p in support.bolt_properties], parent, units=units,
-                                  used=support.used_bolts())
+                                  used=support.used_bolts(), application=False)
     hold_editor(dialog)  # spec 001, decision 53 (R01-27, RF-3): «Grouted dowel» widened it 23 px
-    editor = dialog.editor
-    # the choice of active or passive of the slopes: hidden, the bolts of a tunnel are passive (decision 17)
-    for widget in (getattr(editor, "application", None), getattr(editor, "_application_label", None)):
-        if widget is not None:
-            widget.setVisible(False)
     return dialog
 
 

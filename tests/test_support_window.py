@@ -12,7 +12,7 @@ from _gui import program, qapp
 from _reference import QUICK_START_SECTION, SUPPORT_TUTORIAL, SUPPORT_TUTORIAL_POINTS
 from PySide6.QtCore import Qt
 from PySide6.QtTest import QTest
-from PySide6.QtWidgets import QPushButton
+from PySide6.QtWidgets import QLabel, QPushButton
 
 
 from ogr_coreblock.support import BoltType
@@ -239,6 +239,28 @@ def test_rf28_editing_and_deleting_by_clicking_in_the_designer():
         assert _support(window).patterns == () and window.document.history.undo_name() == "Delete support"
         window.actions_by_key["undo"].trigger()
         assert len(_support(window).patterns) == 1
+
+
+def test_decision43_the_bolt_editor_is_the_tunnel_one_without_a_method_b_and_says_its_methods_in_spanish():
+    # R01-28, RF-6: the note «Pasivo (método B): …» stayed when only the choice was hidden, and «Cosine Tension/Shear»
+    # was English in Spanish
+    from ogr_coreblock.support.properties import EfficiencyMethod
+    from ogr_ui.i18n import set_language
+
+    with program() as app:
+        set_language("es")
+        window = _window(app)
+        window.actions_by_key["bolt_properties"].trigger()
+        dialog = window.bolt_dialog
+        editor = dialog.editor
+        assert not editor.application_shown()
+        assert not editor.application.isVisibleTo(dialog) and not editor.passive_note.isVisibleTo(dialog)
+        texts = [editor.efficiency.itemText(k) for k in range(editor.efficiency.count())]
+        assert texts[:2] == ["Coseno (tracción/corte)", "Lineal (tracción/corte)"]
+        assert editor.efficiency.itemData(0) == EfficiencyMethod.COSINE
+        assert all("método B" not in label.text() for label in dialog.findChildren(QLabel) if label.isVisibleTo(dialog))
+        assert all(not item.active for item in editor.values())  # the core's: passive (its RF-25)
+        dialog.accept()
 
 
 def test_rf31_the_bolt_and_shotcrete_properties():

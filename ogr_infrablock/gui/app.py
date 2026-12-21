@@ -30,7 +30,7 @@ from ogr_infrablock.api.ops.settings import analysis_data
 from ogr_infrablock.api.workspace import Workspace
 from ogr_infrablock.core.excavation.model import ANALYSIS
 from ogr_infrablock.core.messages import ProjectError, say
-from ogr_infrablock.gui import questions
+from ogr_infrablock.gui import questions, theme
 from ogr_infrablock.gui.main_window import MainWindow, text_of
 
 APPLICATION = "OGR InfraBlock"
@@ -322,7 +322,8 @@ class InfraBlockApp:
             # spec 012: with the default options of the probability view
             defaults = {**(defaults or {}), "views": {"display": display, "annotations": [],
                                                       "probability": write_probability(ProbabilityDisplay())}}
-        summary = call(self.workspace, "project_new", defaults=defaults, compute=False)
+        # spec 001, decision 57 (R01-28, RF-6): the properties it starts with, named in the language of the window
+        summary = call(self.workspace, "project_new", defaults=defaults, compute=False, tr=tr)
         window = self._show(summary["project_id"])
         window.changed()
         return window
@@ -411,9 +412,12 @@ class InfraBlockApp:
         dialog.open()
 
     def change_theme(self, name: str) -> None:
-        themes.apply_theme(self.qapp, name)
+        theme.apply(self.qapp, name)
         # spec 001, decision 51: since OGR-GUI 0.2.4 (OGR-CoreBlock v0.1.15) the icons follow the theme by themselves;
-        # the window no longer makes the one of the command search again
+        # the window no longer makes the one of the command search again. Decision 56 (R01-28, RF-4): what a window
+        # keeps coloured (its status bar, its sheet) takes the colours of the new theme
+        for window in self.windows():
+            window.apply_theme_colours()
         self.prefs.save_theme(name)
 
     def change_language(self, code: str) -> None:
@@ -462,6 +466,9 @@ def apply_saved_look(qapp, prefs: Preferences) -> None:
     if language and language != current_language():
         set_language(language)
     qt_catalog.switch_qt_translator(qapp, current_language())
-    theme = prefs.saved_theme()
-    if theme:
-        themes.apply_theme(qapp, theme)
+    # spec 001, decision 55 (R01-28, RF-1, RF-3): the style that draws the arrows of the numeric fields and the chosen
+    # row of a list, before the theme (the palette the light theme keeps is the style's)
+    theme.install_style(qapp)
+    saved = prefs.saved_theme()
+    if saved:
+        theme.apply(qapp, saved)

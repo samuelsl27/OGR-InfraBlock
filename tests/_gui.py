@@ -36,6 +36,9 @@ def program():
     application = qapp()
     install()
     language, sheet = current_language(), application.styleSheet()
+    from ogr_infrablock.gui import theme
+
+    styled = theme.installed(application)
     prefs = preferences()
     prefs.settings().clear()
     controller = InfraBlockApp(application, prefs)
@@ -53,6 +56,13 @@ def program():
         if application.styleSheet() != sheet:
             themes.apply_theme(application, "light")  # the light palette back
             application.setStyleSheet(sheet)
+        # R01-28 (spec 001, decision 55): the style of the program (``apply_saved_look`` puts it) and the colour
+        # scheme of the theme, as they were
+        from ogr_infrablock.gui import theme
+
+        if theme.installed(application) and not styled:
+            theme.remove_style(application)
+        theme.forget_scheme(application)
 
 
 @contextmanager

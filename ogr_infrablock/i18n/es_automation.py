@@ -132,7 +132,11 @@ ES: dict[str, str] = {
     "All joint combinations (a row per case and combination)": "Todas las ternas de juntas (una fila por caso y terna)",
     "With three joints there is one combination only": "Con tres juntas solo hay una terna",
     "Results folder:": "Carpeta de resultados:",
-    "«<sheet> results» next to the sheet": "«<hoja> results» junto a la hoja",
+    "«<sheet> results» next to the sheet": "«<hoja> resultados» junto a la hoja",
+    # spec 015, decision 59 (R01-28, RF-6): the names of what the batch and the automation write
+    "batch summary": "resumen del lote",
+    "{sheet} results": "{sheet} resultados",
+    "{sheet} errors": "{sheet} errores",
     "Choose the sheet to compute": "Elige la hoja que calcular",
     "The sheet is not there": "La hoja no está",
     "Choose one result of each wedge at least": "Elige al menos un resultado de cada cuña",

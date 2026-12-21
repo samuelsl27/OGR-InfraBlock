@@ -34,8 +34,16 @@ STATES = {"computed": "Computed", "failed": "Calculation failed", "not_opened": 
 COLUMNS = ("Project", "Project File", "State", "Minimum Factor of Safety", "Wedge of the Minimum FS",
            "Maximum Required Pressure", "Unit of Pressure", "Wedge of the Maximum Pressure",
            "Maximum Probability of Failure", "Warnings", "Workbook")
-#: decision 19: the summary written when none is named, next to the first project
-SUMMARY_NAME = "batch summary.xlsx"
+#: decision 19: the summary written when none is named, next to the first project; decision 59 (R01-28, RF-6): its
+#: name in the language of the translator («resumen del lote.xlsx»), this one in English
+SUMMARY_STEM = "batch summary"
+SUMMARY_NAME = SUMMARY_STEM + ".xlsx"
+
+
+def summary_name(words: Words | None = None) -> str:
+    """Decision 59: the name of the summary written when none is named, through ``words``."""
+
+    return (words or _same)(SUMMARY_STEM) + ".xlsx"
 
 
 def _same(text: str) -> str:
@@ -141,7 +149,7 @@ def batch_run(workspace: Workspace, paths: Sequence[str], summary_path: str | No
     files = queue(paths)
     if not files:
         raise ApiError(say("batch.empty"))
-    summary = Path(summary_path) if summary_path else files[0].parent / SUMMARY_NAME
+    summary = Path(summary_path) if summary_path else files[0].parent / summary_name(words)
     if summary.suffix.lower() not in (".xlsx", ".csv"):
         raise ApiError(say("export.suffix", name=summary.name, suffixes=".xlsx, .csv"))
     own = Workspace(auto_compute=False)

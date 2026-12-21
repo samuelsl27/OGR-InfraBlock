@@ -5,16 +5,19 @@ RF-35)."""
 
 from __future__ import annotations
 
+from dataclasses import replace
 from pathlib import Path
-from typing import Any, Mapping
+from typing import Any, Callable, Mapping
 
 from ogr_infrablock.api import units as unit_systems
 from ogr_infrablock.api.workspace import ApiError, Workspace
+from ogr_infrablock.core.joints.model import DEFAULT_PROPERTY_NAME
 from ogr_infrablock.core.messages import ProjectError, Term, say
 from ogr_infrablock.core.project import fileformat
 from ogr_infrablock.core.project.compute import ANALYSES, compute as compute_results, versions
 from ogr_infrablock.core.project.document import Document, State
 from ogr_infrablock.core.project.model import default_project
+from ogr_infrablock.core.support.model import BoltProperty, ShotcreteProperty
 
 
 def project_summary(workspace: Workspace, project_id: str) -> dict:
@@ -85,13 +88,36 @@ def _check_defaults(defaults: Mapping[str, Any] | None) -> Mapping[str, Any] | N
 
 
 def project_new(workspace: Workspace, defaults: Mapping[str, Any] | None = None,
-                compute: bool | None = None) -> dict:
+                compute: bool | None = None, tr: Callable[[str], str] | None = None) -> dict:
     """RF-5: the default project (with the settings the user made the default, RF-26)."""
 
-    project = default_project(unit_systems.DEFAULT_UNITS, _check_defaults(defaults))
+    # spec 001, decision 57 (R01-28, RF-6): with a translator ``tr`` (the window's), the properties the project starts
+    # with are named in its language («Propiedad de junta 1»), as the common editors name those added later; without
+    # it, as always (the description of the tool is the docstring: it stays as the frozen contract has it)
+    project = named_in(default_project(unit_systems.DEFAULT_UNITS, _check_defaults(defaults)), tr)
     project_id = workspace.add(Document(project))
     recompute(workspace, project_id, compute)
     return project_summary(workspace, project_id)
+
+
+#: decision 57 (R01-28): the names the properties of a new project have, the keys of their translation
+DEFAULT_NAMES = (DEFAULT_PROPERTY_NAME, BoltProperty.name, ShotcreteProperty.name)
+
+
+def named_in(project, tr: Callable[[str], str] | None):
+    """Decision 57: ``project`` with the default names of its joint, bolt and shotcrete properties through ``tr``; a
+    name that is not a default one is left as it is (a user's names are never translated)."""
+
+    if tr is None:
+        return project
+
+    def renamed(items):
+        return tuple(replace(item, name=tr(item.name)) if item.name in DEFAULT_NAMES else item for item in items)
+
+    joints, support = project.section("joints"), project.section("support")
+    project = project.with_section("joints", replace(joints, properties=renamed(joints.properties)))
+    return project.with_section("support", replace(support, bolt_properties=renamed(support.bolt_properties),
+                                                   shotcrete_properties=renamed(support.shotcrete_properties)))
 
 
 def project_open(workspace: Workspace, path: str | Path, compute: bool | None = None) -> dict:

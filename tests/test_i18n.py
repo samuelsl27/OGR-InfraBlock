@@ -125,6 +125,8 @@ EXCEPTIONS: dict[tuple[str, str], str] = {
     ("gui/stereonet_page.py", "J{}"): "the name of a joint by its number (J1), the same in every language (spec 004, RF-5)",
     ("gui/view3d_pages.py", "bolts{}"): "the key of the bolts of a wedge in the 3D view, never shown",
     ("gui/view3d_pages.py", "c{}"): "the key of the contours of a wedge in the 3D view, never shown",
+    ("gui/view3d_pages.py", "edges{}"): "the key of the edges of a wedge with contours in the 3D view, never shown "
+                                         "(R01-28)",
     ("gui/contours.py", "c{}"): "the key of the contours of a wedge in the 3D view, never shown",
     ("gui/contours.py", "f{}"): "the key of the field of the contours of a wedge in the 3D view, never shown",
     # spec 014
@@ -140,7 +142,7 @@ EXCEPTIONS: dict[tuple[str, str], str] = {
         "{}t", "{}row", "{}c", "{}v", "{}is", "{}si", "{}Relationship", "{}sheet", "xl/worksheets/sheet{}.xml",
         "{}id", "Sheet{}")},
     **{("api/ops/automation.py", text): "the name of a file a run writes, the same in every language" for text in (
-        "{} results", "{}{} [{}].ogrib", "{} results{}", "{} errors.txt")},
+        "{}{} [{}].ogrib",)},
     ("api/ops/batch.py", "{}.xlsx"): "the name of the workbook of a project, its own name",
     ("client.py", "{}{}\n\n{}\n\nKind: {}"): "the help of the Python client: in English, as the docstrings of the API",
     ("client.py", "\nExample: {}({})"): "the help of the Python client: in English, as the docstrings of the API",
@@ -195,8 +197,6 @@ IDENTICAL = {
     "Gamma": "the same word in Spanish (a distribution, spec 014)",
     "Swellex": "a proper name: a type of bolt (spec 014, as OGR-CoreBlock)",
     "Split Set": "a proper name: a type of bolt (spec 014)",
-    "Cosine Tension/Shear": "the name of a method as OGR-CoreBlock's editor writes it in Spanish too (spec 014)",
-    "Linear Tension/Shear": "the name of a method as OGR-CoreBlock's editor writes it in Spanish too (spec 014)",
 }
 
 
@@ -288,6 +288,12 @@ def declared_keys(messages=MESSAGES) -> set[str]:
 
     keys |= set(automation_api.SHEET_TEXTS.values()) | {"internal units"}
     keys |= set(batch.STATES.values()) | set(batch.COLUMNS) | {"Batch Compute", "Stable"}
+    # R01-28 (spec 015, decision 59; spec 001, decision 57): the names of what a run writes and of a new project's
+    # properties, through a translator as variables
+    from ogr_infrablock.api.ops import project as project_api
+
+    keys |= {batch.SUMMARY_STEM, automation_api.RESULTS_NAME, automation_api.ERRORS_NAME}
+    keys |= set(project_api.DEFAULT_NAMES)
     # spec 012, decision 45: why the group of processes lost a process or could not go on
     from ogr_infrablock.core.processes import REASON_TERMS
 
@@ -350,6 +356,41 @@ def test_decision37_the_three_keys_say_what_the_owner_chose():
 def test_a_message_of_the_core_without_its_spanish_is_named():
     extra = {**MESSAGES, "test.new": "A message nobody translated: {what}"}
     assert texts.missing_translations(declared_keys(extra), _table()) == ["A message nobody translated: {what}"]
+
+
+#: R01-28: the keys whose Spanish here is not OGR-CoreBlock's. This catalogue is registered after the core's and wins in
+#: this program, also in the pieces of the core (its editors, its 3D view); each one with why
+NOT_AS_THE_CORE = {
+    # spec 009, decision 43 (R01-28, RF-6): asked of OGR-CoreBlock
+    # (Promps/2026_12_21_infrablock_pide_coreblock_metodos_de_eficiencia_en_espanol.md); when the core translates
+    # them, its Spanish must be this one or this list says otherwise
+    "Cosine Tension/Shear": "pending in OGR-CoreBlock",
+    "Linear Tension/Shear": "pending in OGR-CoreBlock",
+    # found by this test (R01-28, anomaly for the owner, rule 6): they change the text of a piece of the core here
+    "Bottom": "the bottom of a shaft here; the face of the view cube of the core reads «Fondo» too",
+    "CSV files (*.csv)": "«Ficheros» here, «Archivos» in the core",
+    "Shotcrete properties": "«Propiedades de gunita» here, «… de la gunita» in the core",
+    "Side view": "«De lado» here (the side elevation of a bolt), «Vista de perfil» in the core",
+    "Stripping": "«Desgarro» here, untranslated in the core",
+    "Tensile": "«Tracción» here, «Rotura a tracción» (the failure mode of a bolt) in the core",
+}
+
+
+def test_r01_28_a_key_of_the_core_has_its_spanish_here_or_says_why_not():
+    from ogr_coreblock.ui.i18n import ES as CORE
+
+    mine = spanish()
+    differ = {k for k in set(mine) & set(CORE) if mine[k] != CORE[k]}
+    assert differ == set(NOT_AS_THE_CORE), sorted(differ ^ set(NOT_AS_THE_CORE))
+    # and it is what this program shows, in the core's pieces too
+    from ogr_ui.i18n import set_language, tr
+
+    install()
+    set_language("es")
+    try:
+        assert tr("Cosine Tension/Shear") == "Coseno (tracción/corte)"
+    finally:
+        set_language("en")
 
 
 def test_installing_the_spanish_changes_no_key_of_ogr_gui():

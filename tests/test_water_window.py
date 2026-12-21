@@ -159,8 +159,9 @@ def test_rf22_the_notes_of_the_water_read_whole_in_spanish_in_the_panel():
         window.recompute()
         qapp().processEvents()
         notes = window.wedges_panel.notes.text()
-        assert ("La presión de agua «Distancia sobre el frente de techo» de la propiedad de junta «Joint Property 1» "
-                "es para un pozo vertical: sus juntas no llevan agua") in notes, notes
+        # the name of the property, as a project made in Spanish names it (spec 001, decision 57; R01-28)
+        assert ("La presión de agua «Distancia sobre el frente de techo» de la propiedad de junta «Propiedad de junta "
+                "1» es para un pozo vertical: sus juntas no llevan agua") in notes, notes
         # the API gives the English, with which fields are terms
         data, _ = window.wedges_result()
         note = next(n for n in data["notes"] if n["code"] == "water.mode")
