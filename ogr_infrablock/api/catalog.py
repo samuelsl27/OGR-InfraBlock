@@ -248,6 +248,8 @@ PARAMETERS: dict[str, str] = {
     "length_on": "Whether the length of the tunnel limits the wedges.",
     "rock_unit_weight": "Unit weight of the rock, kN/m3.",
     "water_unit_weight": "Unit weight of the water, kN/m3.",
+    "negligible_volume": "Volume in m3 below which a wedge is negligible and not valid, with the minimum size on or off "
+                         "(1e-4 by default; lower it for a model at laboratory scale).",
     "units": "Unit system of the project: metric_mpa, metric_kpa, metric_tonnes, imperial_tons, imperial_ksf, "
              "imperial_psf (values in the API stay internal).",
     "defaults": "The user's default settings (as the window keeps them); left out: those of the program.",

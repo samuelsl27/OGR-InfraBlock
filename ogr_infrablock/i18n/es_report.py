@@ -54,6 +54,7 @@ ES: dict[str, str] = {
     "Unit Weight of Rock": "Peso específico de la roca",
     "Unit Weight of Water": "Peso específico del agua",
     "Weight {weight}, apex angle {angle}": "Peso {weight}, ángulo de vértice {angle}",
+    "Smaller than {volume}": "Menores que {volume}",
     "Group": "Grupo",
     "Partial Factor": "Coeficiente parcial",
     "Symbol": "Símbolo",

@@ -61,6 +61,11 @@ verde. Una tarea cada vez (la propietaria pidió el 2026-12-11 seguir hasta comp
     muere a mitad del barrido no cambia ni un valor). Validado con la spec 012 (su T31): suite 1099 / 1, el fallo
     es un test de tiempos del escalado, igual sin el cambio.
 
+- [x] **T22** Las 14 filas de la captura de la presión mínima del tutorial de orientaciones, con las cuñas
+  despreciables fuera (spec 005, decisión 19) — decisión 39
+  - Hecho cuando: `test_orientation_timing.py::test_the_tutorial_of_the_reference_with_every_combination_against_its_captures`
+    afirma las 14 filas en su orden y que las seis de la cuña diminuta no piden presión.
+
 ## Validación (2026-12-11)
 
 Dependencias duras comprobadas: I-005 e I-011 en `spec/completed/` y «Hecho» en el roadmap; nada de OGR-CoreBlock más
@@ -123,3 +128,7 @@ Hallado al implementar (regla 6, ya corregido): con 31 procesos a la vez un proc
 (`MemoryError`) y el barrido siguió en uno, más lento; el grupo del barrido usa ahora 16 como mucho y uno por cada 24
 puntos (plan, «Procesos del barrido»). Un método `_open` del mixin chocaba con el del sostenimiento (spec 009): se llama
 `_open_orientation_dialog`.
+
+Cambio del 2026-12-21 (T22; decisión 39, R01-04 de la Revisión 01): `test_orientation_timing.py` da las 14 filas de la
+captura 102 del tutorial de orientaciones del programa de referencia en su orden, y ninguna presión en las seis que
+antes tenían una cuña diminuta (en verde en la suite entera del mismo día; la validación, en la spec 005).

@@ -124,6 +124,7 @@ TEXTS = {
     "ground_elevation": "Ground Surface Elevation", "major_trend": "Major Horizontal Stress Trend",
     "major_ratio": "Major Horizontal Stress Ratio", "minor_ratio": "Minor Horizontal Stress Ratio",
     "poisson": "Poisson's Ratio", "volume": "Wedge Volume", "scaling_weight": "Wedge Weight",
+    "negligible_volume": "Negligible Wedge Volume",
     "exposed_area": "Excavation Face Area", "apex_height": "Apex Height", "z_length": "Wedge z-Length",
     "trace": "Trace Length of J{number}", "persistence": "Persistence of J{number}",
     "thickness": "Thickness", "strength": "Strength", "unit_weight": "Unit Weight", "bolt_length": "Bolt Length",
@@ -220,6 +221,9 @@ def variables(project, every_combination: bool = False) -> list[Variable]:
                   minimum["on"], "minimum"))
     out.append(_v("excavation.minimum_size.apex_angle", "minimum", TEXTS["apex_angle"], "angle", minimum["apex_angle"],
                   minimum["on"], "minimum"))
+    # spec 003, decision 20 (R01-04): it always acts
+    out.append(_v("excavation.negligible_volume", "tunnel", TEXTS["negligible_volume"], "volume",
+                  excavation["negligible_volume"]))
     out += _joints(project, every_combination)
     out += _stress(project)
     out += _scaling(project)

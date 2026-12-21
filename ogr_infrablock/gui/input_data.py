@@ -4,7 +4,7 @@
 «Datos de entrada» and «Pestañas de "Datos de entrada"»).
 
 Tabs, as the reference program has them: «General» (spec 003: the axis, the length of the tunnel, the unit
-weights, the seismic force and the minimum wedge size), «Joint Orientations» (spec 004: the table, the
+weights, the seismic force, the minimum wedge size and the volume of a negligible wedge), «Joint Orientations» (spec 004: the table, the
 combination and the stereonet, ``gui.joints_tab``) and «Joint Properties» (spec 004: the common editor of
 OGR-CoreBlock 016a, which does not delete a property the joints use, with the page «Water Pressure» of spec 007). Each optional group is a box that
 enables its fields when ticked. Opened with ``open()``, never ``exec()``; accepted, the window applies
@@ -194,6 +194,16 @@ class InputDataDialog(QDialog):
         form.addRow(tr("Weight"), self.size_weight)
         form.addRow(tr("Minimum apex angle"), self.size_angle)
         layout.addWidget(self.size_group)
+
+        # spec 003, decision 20 (R01-04): always acts, so it is not in the group that ticks the minimum size
+        negligible = QGroupBox(tr("Negligible Wedges"))
+        form = QFormLayout(negligible)
+        self.negligible_volume = self._box(data["negligible_volume"], Quantity.VOLUME, minimum=0.0)
+        self.negligible_volume.setToolTip(tr("A wedge of less volume is not valid, ticked or not the minimum wedge size: "
+                                             "slivers the joints cut off the boundary. Lower it for a model at "
+                                             "laboratory scale"))
+        form.addRow(tr("Smaller than"), self.negligible_volume)
+        layout.addWidget(negligible)
         layout.addStretch(1)
         return page
 
@@ -284,7 +294,8 @@ class InputDataDialog(QDialog):
                               "trend": self.seismic_trend.internal_value(),
                               "plunge": self.seismic_plunge.internal_value()},
                   "minimum_size": {"on": self.size_group.isChecked(), "weight": self.size_weight.internal_value(),
-                                   "apex_angle": self.size_angle.internal_value()}}
+                                   "apex_angle": self.size_angle.internal_value()},
+                  "negligible_volume": self.negligible_volume.internal_value()}
         if not self._shaft:
             values["plunge"] = self.plunge.internal_value()
         return values

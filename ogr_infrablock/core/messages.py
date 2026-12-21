@@ -119,6 +119,7 @@ MESSAGES: dict[str, str] = {
     "wedge.cut_failed": "The surfaces could not be cut out of wedge [{number}]: it is given whole",
     "wedge.too_light": "Lighter than the minimum wedge size",
     "wedge.too_sharp": "Apex angle smaller than that of the minimum wedge size",
+    "wedge.negligible": "Smaller than a negligible wedge (Input Data, General)",
     # the grid of water pressures (spec 007, RF-10, RF-21)
     "water.points": "{path}: the points of the grid are a list of rows x, y, value",
     "water.point": "{path}: a point of the grid is three finite numbers: x, y and its value",

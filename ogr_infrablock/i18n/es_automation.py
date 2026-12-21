@@ -21,6 +21,7 @@ ES: dict[str, str] = {
     "Major Horizontal Stress Ratio": "Relación de la tensión horizontal mayor",
     "Major Horizontal Stress Trend": "Dirección de la tensión horizontal mayor",
     "Minor Horizontal Stress Ratio": "Relación de la tensión horizontal menor",
+    "Negligible Wedge Volume": "Volumen de cuña despreciable",
     "No bolt has this property": "Ningún bulón tiene esta propiedad",
     "No joint of the combination in use has this property": "Ninguna junta de la terna en uso tiene esta propiedad",
     "No joint has this property": "Ninguna junta tiene esta propiedad",

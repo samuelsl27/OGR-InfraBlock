@@ -7,7 +7,8 @@ RF-16–RF-20, RF-23, RF-27; plan, «Dos partes registradas del modelo»).
   are computed, the design factor of safety and the design standard (with the user's standards).
   They are settings: «Make current settings the default» keeps them (RF-28).
 - ``excavation``: the data of «Input Data»: the axis (trend, plunge), the length of the tunnel, the
-  unit weights, the seismic force and the minimum wedge size. Data of the model, never defaults.
+  unit weights, the seismic force, the minimum wedge size and the volume of a negligible wedge. Data of the model,
+  never defaults.
 
 Values are internal: degrees, metres, kN, kN/m³. Each value is checked when it is read, and a bad one
 is refused by its path (``model.excavation.seismic.coefficient``), whoever gives it: a file or the API.
@@ -63,6 +64,11 @@ SCALE_SEARCH = 2
 #: fingerprint does not change
 WATER_DESIGN = 2
 
+#: R01-04 of the first review (spec 005, decision 19; spec 003, decision 20): a wedge of less volume than this (m³)
+#: is negligible and not valid, whatever the minimum wedge size; the default of the model (format 15), the least
+#: volume the reference program keeps in all its results of the review (1.00016e-4 m³ of 470 701 wedges)
+NEGLIGIBLE_VOLUME = 1e-4
+
 @dataclass(frozen=True)
 class AnalysisOptions:
     """RF-7, RF-14, RF-16, RF-23: ``standard`` is the design standard chosen; ``standards`` those of
@@ -117,8 +123,9 @@ class MinimumSize:
 
 @dataclass(frozen=True)
 class Excavation:
-    """RF-1, RF-12, RF-17–RF-20. The trend is kept normalised to [0°, 360°); the plunge is that of the
-    tunnel, kept while the mode is a shaft (RF-8: the calculation then takes 90°, :func:`axis_of`)."""
+    """RF-1, RF-12, RF-17–RF-20, RF-29. The trend is kept normalised to [0°, 360°); the plunge is that of the
+    tunnel, kept while the mode is a shaft (RF-8: the calculation then takes 90°, :func:`axis_of`).
+    ``negligible_volume`` (m³, decision 20): a wedge of less volume is not valid, ticked or not the minimum size."""
 
     trend: float = 0.0
     plunge: float = 0.0
@@ -128,6 +135,7 @@ class Excavation:
     water_unit_weight: float = 9.81
     seismic: Seismic = field(default_factory=Seismic)
     minimum_size: MinimumSize = field(default_factory=MinimumSize)
+    negligible_volume: float = NEGLIGIBLE_VOLUME
 
     @property
     def finite_length(self) -> float:
@@ -283,7 +291,8 @@ class ExcavationPart:
         return Excavation()
 
     def read(self, data: Any, path: str) -> Excavation:
-        data = expect_object(data, path, ("trend", "plunge", "length", "unit_weight", "seismic", "minimum_size"))
+        data = expect_object(data, path, ("trend", "plunge", "length", "unit_weight", "seismic", "minimum_size",
+                                          "negligible_volume"))
         trend = normalized_trend(expect_number(data["trend"], _at(path, "trend")))
         plunge = between(data["plunge"], _at(path, "plunge"), 0.0, 90.0)
         where = _at(path, "length")
@@ -300,7 +309,8 @@ class ExcavationPart:
         minimum = MinimumSize(expect_bool(size["on"], _at(where, "on")),
                               at_least_zero(size["weight"], _at(where, "weight")),
                               between(size["apex_angle"], _at(where, "apex_angle"), 0.0, 90.0))
-        return Excavation(trend, plunge, length_on, length_value, rock, water, seismic, minimum)
+        negligible = at_least_zero(data["negligible_volume"], _at(path, "negligible_volume"))
+        return Excavation(trend, plunge, length_on, length_value, rock, water, seismic, minimum, negligible)
 
     @staticmethod
     def _seismic(data: Any, path: str) -> Seismic:
@@ -322,7 +332,8 @@ class ExcavationPart:
                 "seismic": {"on": s.on, "direction": s.direction, "coefficient": s.coefficient,
                             "local": list(s.local), "north_east_down": list(s.north_east_down),
                             "trend": s.trend, "plunge": s.plunge},
-                "minimum_size": {"on": m.on, "weight": m.weight, "apex_angle": m.apex_angle}}
+                "minimum_size": {"on": m.on, "weight": m.weight, "apex_angle": m.apex_angle},
+                "negligible_volume": value.negligible_volume}
 
     def fingerprint_data(self, value: Excavation) -> dict:
         s, m = value.seismic, value.minimum_size
@@ -342,7 +353,10 @@ class ExcavationPart:
                 **({"scale_search": SCALE_SEARCH} if value.length_on else {}),
                 "unit_weight": {"rock": value.rock_unit_weight, "water": value.water_unit_weight},
                 "seismic": seismic,
-                "minimum_size": {"weight": m.weight, "apex_angle": m.apex_angle} if m.on else None}
+                "minimum_size": {"weight": m.weight, "apex_angle": m.apex_angle} if m.on else None,
+                # decision 20: it always acts; results kept before it (format 14 and earlier) no longer belong to the
+                # model (spec 001, RF-12): they had no such key
+                "negligible_volume": value.negligible_volume}
 
 
 ANALYSIS = AnalysisPart()

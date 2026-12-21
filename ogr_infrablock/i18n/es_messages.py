@@ -102,6 +102,7 @@ ES: dict[str, str] = {
         "{path}: la norma elegida, «{name}», no está entre las normas del proyecto",
     "There is no design standard «{name}»": "No hay ninguna norma de diseño «{name}»",
     "Lighter than the minimum wedge size": "Más ligera que el tamaño mínimo de cuña",
+    "Smaller than a negligible wedge (Input Data, General)": "Menor que una cuña despreciable (Datos de entrada, General)",
     "Apex angle smaller than that of the minimum wedge size": "Ángulo de vértice menor que el del tamaño mínimo de cuña",
     # the joints and the combination (spec 004)
     "{path}: must be at least {minimum} and less than {maximum}":

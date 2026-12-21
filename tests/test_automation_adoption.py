@@ -131,8 +131,10 @@ def test_decision47_rf25_the_tools_are_those_of_before_but_closed_world_and_four
 #: does not use is an error of its row) and «all_combinations» of «automation_variables»; spec 012, decision 47
 #: (2026-12-20, R01-33), the text of «joints_import» (the table goes to Fisher only with a K brought, and its notes);
 #: spec 012, decision 49 (2026-12-21, R01-25), the text of «random_bolt_offset» of «probabilistic_set»; spec 008,
-#: decision 28 (2026-12-21, R01-22), the text of «stressed_only» of «stress_set»
-LATER = {"probabilistic_sample", "automation_run", "automation_variables", "joints_import"}
+#: decision 28 (2026-12-21, R01-22), the text of «stressed_only» of «stress_set»; spec 003, decision 20 (2026-12-21,
+#: R01-04), «negligible_volume» of «excavation_set» and the texts of «excavation_get» and «excavation_set»
+LATER = {"probabilistic_sample", "automation_run", "automation_variables", "joints_import", "excavation_get",
+         "excavation_set"}
 
 
 def _as_before(name: str, schema: dict, before: dict) -> dict:
@@ -157,6 +159,11 @@ def _as_before(name: str, schema: dict, before: dict) -> dict:
         assert told.pop("description").startswith("Ticked, each sample offsets every perimeter pattern along the tunnel")
         properties["random_bolt_offset"] = {**told,
                                             "description": before["properties"]["random_bolt_offset"]["description"]}
+    if name == "excavation_set":
+        # spec 003, decision 20 (2026-12-21, R01-04): the volume of a negligible wedge
+        added = properties.pop("negligible_volume")
+        assert added["anyOf"] == [{"type": "number"}, {"type": "null"}] and added["default"] is None, added
+        assert added["description"].startswith("Volume in m3 below which a wedge is negligible"), added
     if name == "stress_set":
         # spec 008, decision 28 (2026-12-21, R01-22): what «only stressed» does (the text before described another option)
         told = dict(properties["stressed_only"])

@@ -52,8 +52,8 @@ SUFFIX = ".ogrib"
 #: the joint properties, the limits of the scaling and the filters, spec 010; 11: the display options and the
 #: annotations, spec 011; 12: the probabilistic analysis, its variables and the options of its view, spec 012; 13: the
 #: settings of the sweep of orientations and its result, spec 013; 14: the summary of the project and the settings of the
-#: report, spec 014)
-CURRENT_VERSION = 14
+#: report, spec 014; 15: the volume of a negligible wedge in the data of the excavation, spec 003, decision 20)
+CURRENT_VERSION = 15
 
 
 def _add_the_section(document: dict) -> dict:
@@ -259,12 +259,27 @@ def _add_the_report(document: dict) -> dict:
     return document
 
 
+def _add_the_negligible_volume(document: dict) -> dict:
+    """14 → 15 (R01-04 of the first review; spec 003, decision 20): the data of the excavation of a file of version 14
+    have no volume of a negligible wedge: it takes the default, 1e-4 m³. Its results were computed with 1e-9 m³ and
+    no longer belong to the model (the fingerprint of the excavation carries the volume: spec 001, RF-12)."""
+
+    from ogr_infrablock.core.excavation.model import NEGLIGIBLE_VOLUME
+
+    model = document.get("model")
+    excavation = model.get("excavation") if isinstance(model, dict) else None
+    if isinstance(excavation, dict) and "negligible_volume" not in excavation:
+        document["model"] = {**model, "excavation": {**excavation, "negligible_volume": NEGLIGIBLE_VOLUME}}
+    return document
+
+
 #: version n → the step that turns a file of version n into one of version n + 1
 MIGRATIONS: dict[int, Callable[[dict], dict]] = {1: _add_the_section, 2: _add_the_excavation, 3: _add_the_joints,
                                                  4: _add_the_wedges, 5: _add_the_boundaries, 6: _add_the_water,
                                                  7: _add_the_stress, 8: _add_the_support, 9: _add_the_scaling,
                                                  10: _add_the_views, 11: _add_the_probabilistic,
-                                                 12: _add_the_orientation, 13: _add_the_report}
+                                                 12: _add_the_orientation, 13: _add_the_report,
+                                                 14: _add_the_negligible_volume}
 
 _ENVELOPE = ("format", "format_version", "written_by", "units", "model", "results")
 _RESULT = ("model_fingerprint", "program", "ogr_coreblock", "data")
