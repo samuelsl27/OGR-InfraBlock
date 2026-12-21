@@ -31,6 +31,12 @@
 > que la API ya importaba (decisión 8), se ofrece en el diálogo «Import Joints...», marcada por defecto y también en el
 > determinista, y el resumen la enseña; la tabla pasa a Fisher solo si se trae alguna K, y al añadir a una tabla con otra
 > estadística se dice antes qué cambia (decisión 47; tareas T39 a T43).
+>
+> **Cambio (2) del 2026-12-20** (R01-13 de la Revisión 01, a petición de la propietaria): el probabilístico con escalado
+> hace menos trabajo por muestra — las cuñas colocadas de cada tramo se miden en lotes, la búsqueda deja fuera las
+> partes que ninguna cuña alcanza, el sostenimiento usa el bloque ya medido, las muestras no hacen las caras de las vistas y los bloques del grupo tienen ~1 s de muestras — con
+> el mismo resultado salvo el redondeo; mientras el grupo calcula, el diálogo dice cuánto falta (decisión 48; tareas T44
+> a T50). Lo que cuesta cada llamada al núcleo se le pide a OGR-CoreBlock (blanda).
 
 ## Dependencias
 
@@ -762,6 +768,54 @@ revisión.]
        ventana con las opciones por defecto, da las K que guarda el modelo del tutorial de la referencia (78.0566,
        50.7021 y 68.3342, a cuatro decimales; `_reference.IMPORT_TUTORIAL_FISHER_K`) a 1e-4 (medido 2,7e-5); el test se
        salta sin los ejemplos privados.
+
+## Decisiones del cambio (2) del 2026-12-20 (R01-13 de la Revisión 01)
+
+48. **Menos llamadas al núcleo por muestra, el mismo resultado** (RNF de rendimiento; RF-9). Con la decisión 46, una
+    muestra con escalado según la posición construye cientos de cuñas, cada una con su llamada a `geometry.block` de
+    OGR-CoreBlock, que cuesta ~2,6 ms fijos y 0,08 ms por fila más (medido con la cuña de techo del tutorial de
+    sostenimiento probabilístico de la referencia). En un proceso, una muestra de ese tutorial tardaba 3,9 s, la del
+    tutorial de combinaciones avanzadas 4,1 s y la del de importación de juntas (85 tramos) 19,1 s. Lo que se hace:
+    1. **El mismo resultado, salvo el redondeo.** El núcleo calcula cada fila de un lote por su cuenta, pero sus sumas
+       cambian la última cifra con el tamaño del lote (una misma cuña sola y repetida 2 o 9 veces: otra última cifra del
+       área de una cara en 60 de 210 casos). Lo que junta cuñas en una llamada da cada número a 1e-9 relativo (1e-12
+       absoluto) y lo mismo en todo lo que se decide; lo que solo evita repetir una llamada da lo mismo bit a bit.
+       Comprobado con el resultado completo de antes y después (el probabilístico de cuatro tutoriales con semilla fija
+       y las cuñas con sus posiciones de 25 proyectos). Descartado: menos centros o tolerancias más gruesas, que
+       cambiarían las cuñas de las decisiones 46 y de la 31 de la spec 010.
+    2. **Varias cuñas en una llamada** (`solid.measures_many`): las de la misma disposición (tipos y partes) y tolerancia
+       van juntas; cada una sale con las formas que tendría sola; las que no se miden enteras con la tolerancia por
+       defecto se miden otra vez con la fina, juntas también, y lo que sigue (dejar fuera una parte fina: spec 005,
+       decisión 17) va de una en una.
+    3. **`place` mide sus cuñas en dos pasadas** (`scaling._exact_all`): todas las cuñas dadas en los factores de la
+       búsqueda en lote; después, para las que no quedan en su límite, los tres pasos de margen de todas a la vez; luego
+       cada una decide como antes, en el mismo orden, y `refine` sigue de una en una. `_Exact` guarda la región y la
+       medida de cada factor: lo que antes se medía dos veces se mide una.
+    4. **La búsqueda sin las partes que ninguna cuña de la llamada alcanza** (`_Curved.layout`). La cuña escalada es
+       la homotecia de la mayor respecto a su centro: su región es el cono de vértice q = c + s (p − c) con los mismos
+       lados; una parte convexa de la mayor cuyo triángulo queda fuera de ese cono (más allá de un lado por más que el
+       redondeo, en sus tres vértices) está vacía, y el núcleo da el mismo bloque sin ella. Prueba conservadora: una
+       parte que se queda de más es lo de antes.
+    5. **El primer corte de un rayo con la sección de una vez** (`perimeter._first_hit`): todos los lados a la vez,
+       con las mismas operaciones de cada lado y el primer lado de menor t; bit a bit.
+    6. **El sostenimiento usa el bloque ya medido** (`Measures.core`, leído por `wedge_loads` cuando la cuña es la misma
+       que se midió).
+    7. **Las muestras sin las caras de las vistas** (`compute_wedges(faces=False)`): el resultado no las guarda.
+    8. **Bloques del grupo de ~1 s de muestras** (`engine.block_size`: entre 1 y 4, por lo que tardó la primera): con
+       muestras de segundos, los bloques de 4 dejaban casi todos los procesos parados mientras acababan los últimos.
+       El límite de tiempo de un bloque (decisión 45) se calcula con ese tamaño. Los bloques vuelven a su sitio (decisión
+       16): no cambia el resultado.
+    9. **Cuánto falta** (RF-9: el progreso): mientras el grupo calcula, la línea del aviso del diálogo de progreso
+       (decisión 45) dice «About N s left» / «About N min left», con las muestras que faltan por lo que tardaron las
+       hechas desde el primer bloque (el arranque de los procesos no cuenta), una vez por segundo como mucho, desde el
+       segundo bloque (`processes.Remaining`). Cuando sigue este proceso solo, manda el aviso de la decisión 45.
+    10. **Lo que queda es del núcleo**: el coste fijo de cada llamada. Se le pide (blanda,
+       `Block/Promps/2026_12_20_infrablock_pide_coreblock_block_mas_barato.md`), con el aviso de la última cifra del
+       lote (su spec 004, RF-23, promete los mismos números). Descartado aquí: hacer a la vez las búsquedas de
+       `scale_perimeter` y de `place` de un código (estimado ~15 % más, reescribiendo como generadores las búsquedas de la
+       decisión 46 y de la 31 de la spec 010) y dejar vivos los procesos entre cálculos (4,6 GB ocupados para ahorrar los
+       3,7 s del arranque).
+    11. **Validación**: véase «Cambio (2) del 2026-12-20» en `tasks.md`.
 
 ## Dudas abiertas
 

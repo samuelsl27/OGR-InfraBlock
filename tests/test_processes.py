@@ -354,3 +354,39 @@ def test_rf5_the_time_left_is_told_at_most_every_second_in_seconds_or_minutes():
         processes.Alone("late", 3, 2.0).end()
     assert told[0].code == "processes.left_seconds" and told[0].fields["seconds"] == 6
     assert told[0].fields["reason"] == Term("a process did not answer in time")
+
+
+def test_decision48_the_time_left_while_the_group_computes():
+    """Spec 012, decision 48 (RF-2 of R01-13): nothing until two blocks are back (the first sets the origin: the start of
+    the processes does not count), then the items left by what those since the first took, at most every second, in
+    seconds or minutes; and nothing more at the end."""
+
+    now = [100.0]
+    told = []
+    with notices_to(told.append):
+        left = processes.Remaining(100, clock=lambda: now[0])
+        left.step(4)  # the first block, after the start: nothing yet
+        assert told == []
+        now[0] += 2.0
+        left.step(8)  # 4 items in 2 s: 92 left, 46 s
+        now[0] += 0.5
+        left.step(12)  # within the second: not told again
+        now[0] += 0.6
+        left.step(16)  # 12 items in 3.1 s: 84 left
+        left.end()
+    assert [t.code for t in told[:2]] == ["probabilistic.left_seconds"] * 2 and told[2] is None and len(told) == 3
+    assert told[0].fields["seconds"] == 46 and told[1].fields["seconds"] == round(3.1 / 12 * 84)
+    told.clear()
+    with notices_to(told.append):
+        left = processes.Remaining(10_000, clock=lambda: now[0])
+        left.step(1)
+        now[0] += 10.0
+        left.step(2)
+        left.end()
+    assert told[0].code == "probabilistic.left_minutes" and told[0].fields["minutes"] == round(10.0 * 9998 / 60.0)
+    told.clear()
+    with notices_to(told.append):
+        left = processes.Remaining(10)
+        left.step(5)
+        left.end()  # never told: nothing to take away
+    assert told == []

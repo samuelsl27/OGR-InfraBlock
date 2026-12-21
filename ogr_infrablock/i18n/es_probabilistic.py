@@ -58,6 +58,9 @@ ES: dict[str, str] = {
         "Calculando solo en este proceso ({reason}): quedan unos {seconds} s",
     "Computing in this process only ({reason}): about {minutes} min left":
         "Calculando solo en este proceso ({reason}): quedan unos {minutes} min",
+    # spec 012, decision 48 (R01-13, RF-2): the time left while the group computes
+    "About {seconds} s left": "Quedan unos {seconds} s",
+    "About {minutes} min left": "Quedan unos {minutes} min",
     "not enough free memory": "falta memoria libre",
     "a process did not start": "un proceso no arrancó",
     "a process stopped": "un proceso se detuvo",

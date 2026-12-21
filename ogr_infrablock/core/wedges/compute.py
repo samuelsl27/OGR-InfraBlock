@@ -459,10 +459,11 @@ def _end_shapes(section, frame, normals, numbers, planes=None, context=None) -> 
 # ------------------------------------------------------------ the wedges of a project
 
 
-def compute_wedges(project, positions: bool = False) -> WedgeSet:
+def compute_wedges(project, positions: bool = False, faces: bool = True) -> WedgeSet:
     """RF-1 to RF-20, RF-23: the wedges of the combination of ``project``. Spec 012, decision 46: with ``positions``,
     also the largest scaled wedge of each code on each segment (``WedgeSet.positions``), in the same batch as the others
-    (water, field stress, support, filters)."""
+    (water, field stress, support, filters). Spec 012, decision 48 (R01-13): ``faces`` False leaves out the faces the
+    views draw (``Wedge.faces`` empty), which the probabilistic analysis does not keep."""
 
     joints_part = project.section("joints")
     combination = tuple(joints_part.combination)
@@ -498,13 +499,14 @@ def compute_wedges(project, positions: bool = False) -> WedgeSet:
     stress = stress_context(project)
     count = len(shapes)
     shapes = shapes + (placed or [])  # spec 012, decision 46: the placed ones in the same batch, after the others
-    wedges, said, bolts = _equilibrium(project, shapes, joints, frame, trend, plunge, centre, stress)
+    wedges, said, bolts = _equilibrium(project, shapes, joints, frame, trend, plunge, centre, stress, views=faces)
     support = support_context(project)
     if support is not None:
         loads = [wedge_loads(support, s, frame) if s.reason is None else None for s in shapes]
         if any(load is not None for load in loads):
             unsupported = wedges
-            wedges, said, bolts = _equilibrium(project, shapes, joints, frame, trend, plunge, centre, stress, loads)
+            wedges, said, bolts = _equilibrium(project, shapes, joints, frame, trend, plunge, centre, stress, loads,
+                                               views=faces)
             wedges = [replace(w, fs_unsupported=(u.fs if load is not None else None), supported=load is not None)
                       for w, u, load in zip(wedges, unsupported, loads)]
     notes += said
@@ -683,11 +685,13 @@ def _rows(result, rows: slice):
 
 
 def _equilibrium(project, shapes: list[_Shape], joints, frame, trend, plunge, centre,
-                 stress: StressContext | None = None, loads=None) -> tuple[list[Wedge], list[Said], list[dict]]:
+                 stress: StressContext | None = None, loads=None,
+                 views: bool = True) -> tuple[list[Wedge], list[Said], list[dict]]:
     """RF-13 to RF-17: the equilibrium of every wedge in one batch, and its data; spec 007: with the water of its
     joints, and dry in the same batch when there is water (RF-18); spec 008: the perimeter wedges again with the
     field stress when it acts (RF-13 to RF-16); spec 009: with the support ``loads`` of each wedge (None: none),
-    and the data of the bolts that act (RF-25, RF-30)."""
+    and the data of the bolts that act (RF-25, RF-30); ``views`` False, without the faces of the views (spec 012,
+    decision 48)."""
 
     if not shapes:
         return [], [], []
@@ -784,7 +788,7 @@ def _equilibrium(project, shapes: list[_Shape], joints, frame, trend, plunge, ce
             water_raises_fs=raises, fs_without_stress=without_stress, fs_with_stress=with_stress,
             stress_governs=bool(eq.governs[i]), scale_factor=float(shape.scale_factor),
             scaled_by=None if shape.scaled_by is None else dict(shape.scaled_by),
-            faces=face_data(shape.solid, shape.size, joints.numbers) if shape.solid is not None else (),
+            faces=face_data(shape.solid, shape.size, joints.numbers) if views and shape.solid is not None else (),
             extent_segments=shape.extent_segments,
             angle_limited=tuple(joints.numbers[k] for k in range(3) if eq.angle_limited[i, k]) if reason is None
             else (), placed_on=shape.placed_on))
