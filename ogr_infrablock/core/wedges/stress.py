@@ -23,6 +23,14 @@ joints are those of the stresses, not those of the equilibrium of its §4, and e
   passive force P (bolts, shotcrete, passive pressures) adds the supported factor of safety
   (−P·ŝ + Σ (Jⱼ + Tⱼ)) / (A·ŝ), with the same Jⱼ of the stresses, and the falling one becomes
   (−P·ŝ₀ + Σ Tⱼ(ŝ₀)) / |A|; the largest of the three is given.
+- The required support pressure with the stresses (spec 008, change of 2026-12-21, decision 28; R01-22 of the
+  Revision 01): the pressure p of OGR-CoreBlock 006 (its RF-17, RF-18; the theory manual, §2.2.1), uniform and normal to
+  each polygon of the exposed face, towards the rock, as passive support −p·e (e = Σ aₖ n̂ₖ, outward normals), that
+  brings the factor of safety with the stresses to the design one. Neither ŝ (of the active forces) nor the normal
+  forces of the joints (of the stresses) depend on P, so the three factors of safety are straight lines in p: the
+  unsupported one stays, the supported one rises p·(e·ŝ)/(A·ŝ) and the falling one p·(e·ŝ₀)/|A|. The pressure is the
+  least p that brings a rising line to the design factor of safety, 0 when it is already reached, NaN when no line
+  rises — what the bisection of OGR-CoreBlock gives, to the precision of a double.
 
 Forces in kN, stresses in kPa, areas in m²; directions in the global axes x East, y North, z up.
 """
@@ -45,7 +53,8 @@ class Stressed:
     Σ σn·a, the ``shear_resistance`` J and the ``tensile_resistance`` T of the factor of safety that governs,
     ``driving_force`` and ``resisting_force`` (N,), ``governing`` (:class:`FsDefinition`) and ``valid``; spec 005,
     change of 2026-12-17 (decision 12): ``angle_limited`` (N, 3), a triangle of the joint had its angle of
-    Barton-Bandis limited."""
+    Barton-Bandis limited; spec 008, change of 2026-12-21 (decision 28): ``required_pressure`` (N,), kPa, the support
+    pressure that brings ``fs`` to the design factor of safety, None when it was not asked."""
 
     fs: np.ndarray
     mode: np.ndarray
@@ -63,6 +72,7 @@ class Stressed:
     governing: np.ndarray
     valid: np.ndarray
     angle_limited: np.ndarray
+    required_pressure: np.ndarray | None = None
 
 
 def tensile_capacity(model, params, waviness, strength_factor) -> np.ndarray:
@@ -87,14 +97,17 @@ def joint_stresses(samples, tensors: np.ndarray, inward: np.ndarray, capacity: n
 
 
 def stressed_equilibrium(normals, areas, samples, tensors, model, params, waviness, strength_factor, weight,
-                         active, *, seismic=0.0, seismic_direction=None, passive=None) -> Stressed:
+                         active, *, seismic=0.0, seismic_direction=None, passive=None, exposed=None,
+                         design_fs=None) -> Stressed:
     """RF-12 to RF-14: the equilibrium of N wedges of outward joint ``normals`` (N, 3, 3) and face ``areas``
     (N, 3), whose joint faces are ``samples`` (N ``FaceSamples``) with the stress ``tensors`` (N arrays (Q, 3, 3),
     global, compression positive) at their centroids. The three joints as ``design_wedge_joints`` gives them
     (``model`` (3,), ``params`` (3, 4), ``waviness`` (3,), ``strength_factor`` (3,)); ``weight`` (N,) the design
     weight, ``active`` (N, 3) the other active forces (the water), and the seismic force as OGR-CoreBlock 006;
     ``passive`` (spec 009), the passive force (N, 3) or a function of the directions of movement (N, 3) that gives
-    it (the bolts), None without support."""
+    it (the bolts), None without support. Spec 008, change of 2026-12-21 (decision 28): with ``exposed`` (N, 3), Σ aₖ n̂ₖ
+    of the exposed face of each wedge (m², outward normals), and ``design_fs`` (N,), also the required support pressure
+    (:func:`required_pressure`)."""
 
     normals = np.asarray(normals, dtype=float)
     n = len(normals)
@@ -150,6 +163,14 @@ def stressed_equilibrium(normals, areas, samples, tensors, model, params, wavine
         falling = (-np.einsum("nk,nk->n", support, s0) + tensile_0.sum(axis=1)) / size
     # the largest of the three; a tie goes to the unsupported one, then the supported (OGR-CoreBlock 006, RF-13)
     best = np.maximum(np.maximum(unsupported, supported), falling)
+    # decision 28: the pressure with the lines of A·ŝ and |A| before ``driving`` becomes the one that governs
+    pressure = None
+    if exposed is not None:
+        e = np.asarray(exposed, dtype=float).reshape(n, 3)
+        with np.errstate(invalid="ignore", divide="ignore"):
+            pressure = required_pressure(best, np.asarray(design_fs, dtype=float).reshape(n), moves,
+                                         (supported, np.einsum("nk,nk->n", e, s) / driving),
+                                         (falling, np.einsum("nk,nk->n", e, s0) / size))
     falls = (falling > np.maximum(unsupported, supported))
     holds = ~falls & (supported > unsupported)
     fs = best
@@ -169,7 +190,26 @@ def stressed_equilibrium(normals, areas, samples, tensors, model, params, wavine
     resisting = np.where(still, 0.0, resisting)
     return Stressed(fs, mode, np.asarray(move.faces), np.asarray(move.direction), np.asarray(move.trend),
                     np.asarray(move.plunge), force, resultant, normal_force, shear, tensile, driving, resisting,
-                    governing, np.asarray(move.valid, dtype=bool), limited)
+                    governing, np.asarray(move.valid, dtype=bool), limited, pressure)
+
+
+def required_pressure(fs, design_fs, moves, *lines) -> np.ndarray:
+    """Spec 008, change of 2026-12-21 (decision 28): the support pressure (N,), kPa, that brings the factor of safety
+    ``fs`` (N,), the largest of three straight lines in the pressure p, to ``design_fs`` (N,): 0 where it does not move
+    or already reaches it; else the least p over the ``lines`` (value at p = 0, slope per kPa; the unsupported one,
+    which does not rise, needs none) that rise, (design − value)/slope; NaN where none rises (no pressure reaches it,
+    as OGR-CoreBlock 006, ``PRESSURE_UNREACHABLE``)."""
+
+    n = len(fs)
+    least = np.full(n, np.inf)
+    for value, slope in lines:
+        value, slope = np.asarray(value, dtype=float), np.asarray(slope, dtype=float)
+        rises = np.isfinite(value) & np.isfinite(slope) & (slope > 0.0)
+        with np.errstate(invalid="ignore", divide="ignore"):
+            needed = np.where(rises, (design_fs - value) / np.where(rises, slope, 1.0), np.inf)
+        least = np.minimum(least, np.clip(needed, 0.0, None))
+    met = ~np.asarray(moves, dtype=bool) | (np.asarray(fs, dtype=float) >= design_fs)
+    return np.where(met, 0.0, np.where(np.isfinite(least), least, np.nan))
 
 
 # ------------------------------------------------------------ the stresses on the faces (RF-24; decision 16)

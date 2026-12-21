@@ -130,7 +130,8 @@ def test_decision47_rf25_the_tools_are_those_of_before_but_closed_world_and_four
 #: decision 58 (2026-12-20, R01-29), the texts of «automation_run» and «automation_variables» (a value the project
 #: does not use is an error of its row) and «all_combinations» of «automation_variables»; spec 012, decision 47
 #: (2026-12-20, R01-33), the text of «joints_import» (the table goes to Fisher only with a K brought, and its notes);
-#: spec 012, decision 49 (2026-12-21, R01-25), the text of «random_bolt_offset» of «probabilistic_set»
+#: spec 012, decision 49 (2026-12-21, R01-25), the text of «random_bolt_offset» of «probabilistic_set»; spec 008,
+#: decision 28 (2026-12-21, R01-22), the text of «stressed_only» of «stress_set»
 LATER = {"probabilistic_sample", "automation_run", "automation_variables", "joints_import"}
 
 
@@ -156,6 +157,11 @@ def _as_before(name: str, schema: dict, before: dict) -> dict:
         assert told.pop("description").startswith("Ticked, each sample offsets every perimeter pattern along the tunnel")
         properties["random_bolt_offset"] = {**told,
                                             "description": before["properties"]["random_bolt_offset"]["description"]}
+    if name == "stress_set":
+        # spec 008, decision 28 (2026-12-21, R01-22): what «only stressed» does (the text before described another option)
+        told = dict(properties["stressed_only"])
+        assert told.pop("description").startswith("Give the factor of safety with the field stress even where it is lower")
+        properties["stressed_only"] = {**told, "description": before["properties"]["stressed_only"]["description"]}
     return {**schema, "properties": properties}
 
 

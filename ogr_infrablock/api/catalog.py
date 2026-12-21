@@ -272,7 +272,10 @@ PARAMETERS: dict[str, str] = {
     "poisson": "Poisson's ratio of the rock mass.",
     "elements": "Number of boundary elements of the section.",
     "sample_points": "Number of points sampled on each joint face.",
-    "stressed_only": "Compute the stresses only for the wedges of the support (faster).",
+    # spec 008, decision 28 (2026-12-21, R01-22): what the box does (the text before described another option)
+    "stressed_only": "Give the factor of safety with the field stress even where it is lower than without it (not for "
+                     "design); the required pressure is then the larger of that without the field stress and that "
+                     "which brings it to the design factor of safety.",
     "pressures_as_boundary": "Apply the support pressures as a boundary load of the stress calculation.",
     "bolt_properties": "The bolt properties, each as support_get writes them; the whole list.",
     "shotcrete_properties": "The shotcrete properties, each as support_get writes them; the whole list.",

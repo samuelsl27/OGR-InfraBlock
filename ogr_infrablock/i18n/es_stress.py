@@ -23,6 +23,14 @@ ES: dict[str, str] = {
         "si la excavación fuera infinitamente larga",
     "The required support pressure is computed without the field stress":
         "La presión de sostenimiento necesaria se calcula sin las tensiones in situ",
+    "Only the stressed factor of safety is given: the required support pressure is the larger of that without the "
+    "field stress and that which brings the stressed factor of safety to the design one":
+        "Se da solo el FS con tensiones: la presión de sostenimiento necesaria es la mayor de la de sin tensiones in situ "
+        "y la que lleva el FS con tensiones al de diseño",
+    "The required support pressure of wedges {wedges} is that with the field stress: the stresses do not clamp a "
+    "wedge harder as the pressure grows, so the pressure holds their push by itself":
+        "La presión de sostenimiento necesaria de las cuñas {wedges} es la de con tensiones in situ: las tensiones no "
+        "aprietan más la cuña al crecer la presión, así que la presión sujeta por sí sola su empuje",
     "The axis plunges {plunge}°: the depth of the gravitational field stress is taken in the section as in a "
     "horizontal excavation; its change along the axis is not represented":
         "El eje tiene {plunge}° de inmersión: la profundidad del campo gravitacional se toma en la sección como en una "

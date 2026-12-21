@@ -7,6 +7,11 @@
 >
 > **Hecha (2026-12-09).** Validada con 632 tests en verde (`tasks.md`, «Validación»); la propietaria dio por buenas
 > las decisiones de la reevaluación (1 a 27) y las capturas, y la cerró.
+>
+> **Cambio del 2026-12-21** (R01-22 de la Revisión 01, a petición de la propietaria): con «Dar solo el FS con
+> tensiones», la presión necesaria es la mayor de la de sin tensiones y la que lleva el FS con tensiones al de diseño, y
+> las notas dicen en qué cuñas manda la segunda; los resultados guardados antes con la casilla salen desfasados y la API
+> dice qué hace la casilla (decisión 28; tareas T11 a T15).
 
 ## Dependencias
 
@@ -161,7 +166,9 @@ la fuerza normal de cada junta que sale de las tensiones en lugar de la del equi
   estado que el FS incluye tensiones in situ, con el FS sin tensiones al lado (B11). El informe lo repetirá con la
   spec 014.
 - **RF-23** (ubicuo): EL SISTEMA calculará la presión de sostenimiento necesaria sin tensiones y lo dirá en las
-  notas del resultado (decisión 9).
+  notas del resultado (decisión 9). MIENTRAS se dé solo el FS con tensiones (RF-16), dará la mayor de esa y la que
+  lleva el FS con tensiones al de diseño con sus mismas fuerzas, y dirá en las notas en qué cuñas manda la segunda; un
+  FS que se da menor que el de diseño nunca enseñará una presión necesaria nula (cambio del 2026-12-21, decisión 28).
 
 **Presentación y API**
 
@@ -362,6 +369,56 @@ su revisión.]
     τxy). Compresión positiva, kPa.
 27. **Rendimiento** (RF-11): la matriz del contorno se factoriza una vez por sección, ν y elementos, y la solución
     se guarda por el campo y el eje (cachés en memoria); muestrear es una multiplicación por bloques de puntos.
+
+## Decisiones del cambio del 2026-12-21 (R01-22 de la Revisión 01)
+
+28. **La presión necesaria con «Dar solo el FS con tensiones»** (RF-23, RF-16; completa la decisión 9). Con la
+    casilla, el FS que se da puede ser menor que sin tensiones, y la presión sin tensiones podía ser 0 con un FS menor
+    que 1 (en dos variantes de la revisión, cuñas con FS 0,59 y 0,87 y presión 0). Lo que se hace:
+    1. **Sin la casilla, nada cambia** (decisión 9): la presión sin tensiones lleva el FS sin tensiones al de diseño, y
+       con él el mayor de los dos, que es el que se da. El programa de referencia da en ese caso la menor de las dos
+       presiones (la del FS que enseña, el mayor): en su tutorial de tensiones, el techo con FS 1,20 con tensiones, 0;
+       aquí, la de sin tensiones, del lado de la seguridad.
+    2. **Con la casilla, la mayor de la de sin tensiones y la de con tensiones**: el FS que se enseña llega al de
+       diseño y la presión nunca es menor que la de la decisión 9. La de con tensiones es la de OGR-CoreBlock 006 (sus
+       RF-17 y RF-18: uniforme y normal a cada polígono de la cara expuesta, hacia la roca, como sostenimiento pasivo
+       −p·Σaₖn̂ₖ) en el mismo equilibrio con tensiones del FS (decisión 6): las mismas tensiones, peso, agua de cálculo,
+       sismo y sostenimiento. NaN si una de las dos no llega con ninguna presión (como RF-14 de la 005). Descartado:
+       solo la de con tensiones, como el programa de referencia (0 donde sin tensiones hace falta, apoyando el diseño en
+       las tensiones), y dejarla vacía (el FS que se enseña pide sostenimiento).
+    3. **En forma cerrada** (`stressed_equilibrium`, con la cara expuesta y el FS de diseño): ni la dirección (de las
+       fuerzas activas) ni las fuerzas normales de las juntas (de las tensiones) dependen de la presión, así que los
+       tres FS de la decisión 6 son rectas en p (el sin sostenimiento no cambia, el con sostenimiento sube p·(e·ŝ)/(A·ŝ)
+       y el de caída p·(e·ŝ₀)/|A|); la presión es la menor p que lleva al de diseño una recta que sube, 0 si ya llega y
+       NaN si ninguna sube. Da lo mismo que la bisección del núcleo a la precisión de un double. Descartado: la
+       bisección sobre el equilibrio completo (~60 llamadas por cuña en cada muestra del probabilístico) y pedirla al
+       núcleo (el FS con tensiones es de este programa, decisión 6).
+    4. **Validación externa** (regla 1): el programa de referencia calcula así la presión con tensiones con la casilla,
+       pero deja fuera del equilibrio con tensiones el peso y el agua (la revisión lo halló: sus FS con tensiones salen
+       de este programa sin ellos; el de este programa es el bueno y no se copia). Con el peso y el agua quitados, la
+       presión con tensiones de dos variantes de la revisión (campo constante con agua, y con bulones; en
+       `tests/data/stress_pressure_*.ogrib`) coincide con la suya en las cuñas [1], [3], [6] y [8] a 1,1e-3 como mucho
+       (la precisión de sus FS; tolerancia 5e-3), y en otras tres variantes de campo constante a 2,3e-3. Con la presión
+       dada como sostenimiento pasivo en todo el perímetro (sin ser contorno del campo), el FS con tensiones es el de
+       diseño a 1e-6.
+    5. **Las notas**: sin la casilla, la de siempre; con ella, «Only the stressed factor of safety is given: the
+       required support pressure is the larger of that without the field stress and that which brings the stressed
+       factor of safety to the design one» y, si en alguna cuña manda la de con tensiones, cuáles, con por qué puede ser
+       grande (0,05 a 1,2 MPa en las variantes): las tensiones no aprietan más la cuña al crecer la presión, así que la
+       presión sujeta por sí sola su empuje. La ayuda de la casilla ya dice «no para el diseño». Descartado: una marca
+       por cuña guardada en el resultado (cambiaría su formato; `Wedge.pressure_with_stress` queda en memoria).
+    6. **La huella**: la parte de tensiones lleva la revisión de la presión (`STRESSED_PRESSURE = 2`) cuando se usan y
+       la casilla está marcada: los resultados guardados antes (el determinista, el probabilístico y el barrido) salen
+       desfasados. Sin la casilla no cambia. Como la decisión 16 de la 005 y la 31 de la 010.
+    7. **La API** (encontrado al revisar, regla 6): la descripción de `stressed_only` en el catálogo decía «Compute the
+       stresses only for the wedges of the support (faster)», que no es lo que hace, desde la spec 015. Ahora: «Give the
+       factor of safety with the field stress even where it is lower than without it (not for design); the required
+       pressure is then the larger of that without the field stress and that which brings it to the design factor of
+       safety.» El test de contrato del servidor MCP admite ese texto.
+    8. **Fuera**: la presión con «Apply pressures as boundary conditions» no se itera con la presión necesaria (sería
+       otro campo; la referencia coincide sin iterar con esa casilla marcada); las cuñas de frente no tienen tensiones
+       (RF-17), su presión no cambia.
+    9. **Validación**: véase «Cambio del 2026-12-21» en `tasks.md`.
 
 ## Dudas abiertas
 

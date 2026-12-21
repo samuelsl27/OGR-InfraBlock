@@ -151,6 +151,13 @@ MESSAGES: dict[str, str] = {
     "stress.ends": "The field stress does not act on the end wedges: the stress analysis is that of the section, "
                    "as if the excavation were infinitely long",
     "stress.pressure": "The required support pressure is computed without the field stress",
+    # spec 008, change of 2026-12-21 (decision 28): with «only stressed», the pressure of the factor of safety given
+    "stress.pressure_only": "Only the stressed factor of safety is given: the required support pressure is the larger "
+                            "of that without the field stress and that which brings the stressed factor of safety to "
+                            "the design one",
+    "stress.pressure_stressed": "The required support pressure of wedges {wedges} is that with the field stress: the "
+                                "stresses do not clamp a wedge harder as the pressure grows, so the pressure holds "
+                                "their push by itself",
     "stress.plunge": "The axis plunges {plunge}°: the depth of the gravitational field stress is taken in the "
                      "section as in a horizontal excavation; its change along the axis is not represented",
     "stress.shaft": "The gravitational field stress does not apply to a vertical shaft, whose section gives no "

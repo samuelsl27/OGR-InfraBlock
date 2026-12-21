@@ -25,7 +25,10 @@ Spec 008: with the field stress used, the perimeter wedges are computed again wi
 (``core.wedges.stress``); a wedge gives the larger factor of safety, with or without stresses (or the one with
 them, if the user asks), with the data of the calculation that governs, and both are data of the wedge (RF-15,
 RF-16, RF-18). The end wedges have no field stress (RF-17) and the required support pressure is that without it
-(RF-23); both are said in the notes, with those of the field (RF-7, RF-22; decision 20).
+(RF-23); both are said in the notes, with those of the field (RF-7, RF-22; decision 20). Change of 2026-12-21
+(decision 28; R01-22 of the Revision 01): when the user asks for the factor of safety with the stresses only, the
+required pressure is the larger of that without them and that which brings the stressed factor of safety to the design
+one, and the notes say which wedges take the second.
 
 Spec 009: with support installed, the wedges are computed first without it (their factor of safety without support,
 RF-26) and then with it (``core.wedges.support``): the weight of the shotcrete and the active pressures in the active
@@ -139,7 +142,10 @@ class Wedge:
 
     Spec 012, change of 2026-12-18 (decision 46): ``placed_on``, the segments where it is the largest scaled wedge of
     its code that rests on them (only among the ``positions`` of a ``WedgeSet`` computed with them; not in
-    :meth:`data`)."""
+    :meth:`data`).
+
+    Spec 008, change of 2026-12-21 (decision 28): ``pressure_with_stress``, its ``required_pressure`` is the one with
+    the field stress, larger than without it (only with «only stressed»; said in the notes, not in :meth:`data`)."""
 
     number: int
     kind: str
@@ -183,6 +189,7 @@ class Wedge:
     extent_segments: tuple[int, ...] = ()
     angle_limited: tuple[int, ...] = ()
     placed_on: tuple[int, ...] = ()
+    pressure_with_stress: bool = False
 
     @property
     def code_text(self) -> str:
@@ -607,13 +614,21 @@ def all_shapes(project) -> list[_Shape]:
 
 def _stress_notes(stress: StressContext, wedges: list[Wedge]) -> list[Said]:
     """Spec 008, decision 20: what the field says (RF-7, RF-22, the cover, a short excavation, the elements) and,
-    when it acts, that the end wedges have none (RF-17) and that the required pressure is without it (RF-23)."""
+    when it acts, that the end wedges have none (RF-17) and that the required pressure is without it (RF-23); with
+    «only stressed», the larger of that and the one with it, and the wedges that take the second (change of 2026-12-21,
+    decision 28)."""
 
     notes = list(stress.notes)
     if stress.acts:
         if any(w.kind == "end" for w in wedges):
             notes.append(say("stress.ends"))
-        notes.append(say("stress.pressure"))
+        if not stress.value.stressed_only:
+            notes.append(say("stress.pressure"))
+        else:
+            notes.append(say("stress.pressure_only"))
+            numbers = sorted(w.number for w in wedges if w.valid and w.pressure_with_stress)
+            if numbers:
+                notes.append(say("stress.pressure_stressed", wedges=", ".join(str(n) for n in numbers)))
     return notes
 
 
@@ -749,7 +764,8 @@ def _equilibrium(project, shapes: list[_Shape], joints, frame, trend, plunge, ce
                                         perimeter.apex_angle(shape.pyramid)))
     eq = _Governing(result, dry, angle_limited(joints.model, design, result.normal_stress))
     if stress is not None and stress.acts:
-        eq.add_stress(stress, shapes, reasons, normals, areas, joints, design, weights, water, wet, load, loads)
+        eq.add_stress(stress, shapes, reasons, normals, areas, joints, design, weights, water, wet, load, loads,
+                      exposed)
     wedges, bolts = [], []
     for i, shape in enumerate(shapes):
         weight = rock_weight(excavation, shape.size.volume)
@@ -777,7 +793,7 @@ def _equilibrium(project, shapes: list[_Shape], joints, frame, trend, plunge, ce
             fs=float(eq.fs[i]) if reason is None else math.nan, mode=int(mode), sliding_joints=sliding,
             volume=shape.size.volume, weight=weight, z_length=0.0 if shape.kind == "end" else shape.size.z_length,
             exposed_area=shape.size.exposed_area,
-            required_pressure=float(result.required_pressure[i]) if reason is None else math.nan,
+            required_pressure=eq.pressure(i, result.required_pressure[i]) if reason is None else math.nan,
             resisting_force=_value(eq.resisting_force[i], reason), driving_force=driving,
             shear_force=driving if mode in SLIDING else (0.0 if reason is None else math.nan),
             apex_height=shape.apex_height, apex_angle=angle,
@@ -791,7 +807,8 @@ def _equilibrium(project, shapes: list[_Shape], joints, frame, trend, plunge, ce
             faces=face_data(shape.solid, shape.size, joints.numbers) if views and shape.solid is not None else (),
             extent_segments=shape.extent_segments,
             angle_limited=tuple(joints.numbers[k] for k in range(3) if eq.angle_limited[i, k]) if reason is None
-            else (), placed_on=shape.placed_on))
+            else (), placed_on=shape.placed_on,
+            pressure_with_stress=reason is None and eq.pressure_with_stress(i, result.required_pressure[i])))
         if reason is None and loads[i] is not None and loads[i].bolts is not None and not shape.extra:
             moving = eq.direction[i] if moves else np.full(3, np.nan)
             bolts += bolt_data(shape.number, loads[i].bolts, moving)
@@ -828,11 +845,16 @@ class _Governing:
         self.stressed = np.full(n, np.nan)
         self.governs = np.zeros(n, dtype=bool)
         self.dry_fs = np.array(dry.fs, dtype=float) if dry is not None else self.fs.copy()
+        #: change of 2026-12-21 (decision 28): the required pressure with the field stress, given with «only stressed»
+        self.stressed_pressure = np.full(n, np.nan)
+        self.asked = np.zeros(n, dtype=bool)
+        self.only = False
 
     def add_stress(self, stress: StressContext, shapes, reasons, normals, areas, joints, design, weights, water,
-                   wet: bool, load, loads=None) -> None:
+                   wet: bool, load, loads=None, exposed=None) -> None:
         """RF-12 to RF-16: the valid perimeter wedges with the field stress on their joints (and dry, with water);
-        spec 009, RF-30: with their support."""
+        spec 009, RF-30: with their support; change of 2026-12-21 (decision 28): with Σ aₖ n̂ₖ of their ``exposed``
+        faces, the required pressure with the stress too (of the wet case, the one given)."""
 
         rows = [i for i, s in enumerate(shapes) if s.kind == "perimeter" and reasons[i] is None
                 and s.size.joint_polygons is not None]
@@ -853,15 +875,22 @@ class _Governing:
             return out
 
         cases = [water[rows] + extra] + ([extra] if wet else [])
+        asked = exposed is not None
         runs = [stressed_equilibrium(normals[rows], areas[rows], samples, tensors, joints.model, design.params,
                                      design.waviness, design.strength_factor, weights[rows], active,
                                      seismic=load["seismic"], seismic_direction=load["seismic_direction"],
-                                     passive=passive if any(s is not None for s in supports) else None)
-                for active in cases]
+                                     passive=passive if any(s is not None for s in supports) else None,
+                                     exposed=exposed[rows] if asked and c == 0 else None,
+                                     design_fs=np.full(len(rows), float(load["design_fs"])) if asked else None)
+                for c, active in enumerate(cases)]
         only = stress.value.stressed_only
+        self.only = bool(only)
         for k, i in enumerate(rows):
             stressed = float(runs[0].fs[k])
             self.stressed[i] = stressed
+            if asked:
+                self.stressed_pressure[i] = float(runs[0].required_pressure[k])
+                self.asked[i] = True
             if only or _higher(stressed, self.unstressed[i]):
                 self.governs[i] = True
                 for name in self.FIELDS:
@@ -873,6 +902,30 @@ class _Governing:
                     self.dry_fs[i] = dry_stressed
             elif self.governs[i]:
                 self.dry_fs[i] = self.fs[i]
+
+    def pressure(self, i: int, without) -> float:
+        """RF-23 and the change of 2026-12-21 (decision 28): the required pressure of wedge ``i`` given its pressure
+        without the field stress: that one, or with «only stressed» the larger of it and the one with the stress (NaN,
+        no pressure reaches it, when either is)."""
+
+        without = float(without)
+        if not self.only or not self.asked[i]:
+            return without
+        with_stress = float(self.stressed_pressure[i])
+        if math.isnan(without) or math.isnan(with_stress):
+            return math.nan
+        return max(without, with_stress)
+
+    def pressure_with_stress(self, i: int, without) -> bool:
+        """Decision 28: the required pressure given for wedge ``i`` is the one with the field stress (larger than
+        ``without``, or NaN where that one is not)."""
+
+        if not self.only or not self.asked[i]:
+            return False
+        with_stress, without = float(self.stressed_pressure[i]), float(without)
+        if math.isnan(with_stress):
+            return not math.isnan(without)
+        return not math.isnan(without) and with_stress > without
 
     def stress_values(self, i: int, reason, stress: StressContext | None) -> tuple[float | None, float | None]:
         """RF-15, RF-18: the factors of safety with and without the field stress of wedge ``i`` (None without it;

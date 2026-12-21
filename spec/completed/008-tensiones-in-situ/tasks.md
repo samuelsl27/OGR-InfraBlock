@@ -33,6 +33,24 @@ verde. Una tarea cada vez (la propietaria pidió el 2026-12-09 seguir hasta comp
 - [x] **T10** Validación final — todos los RF
   - Hecho cuando: cada RF tiene su test en verde, la lista UX de la spec está marcada y la suite entera pasa.
 
+**Cambio del 2026-12-21** (R01-22 de la Revisión 01; decisión 28):
+
+- [x] **T11** La presión con tensiones en forma cerrada en `stressed_equilibrium` (`exposed`, `design_fs`,
+  `required_pressure`) — RF-23 (decisión 28.3)
+  - Hecho cuando: con la presión dada como pasivo el FS es el de diseño a 1e-9 (con y sin bulones, y con el FS de
+    caída gobernando), NaN si ninguna llega, 0 si ya llega (`test_stress_pressure.py`).
+- [x] **T12** La presión dada con la casilla y sus notas (`_Governing`, `_equilibrium`, `_stress_notes`) — RF-23, RF-16
+  (decisiones 28.1, 28.2, 28.5)
+  - Hecho cuando: las dos variantes sin peso ni agua a 5e-3 del programa de referencia; con peso, la mayor de las dos y
+    el FS con esa presión el de diseño; FS < diseño ⇒ presión > 0 con y sin la casilla; sin la casilla ninguna presión
+    cambia; las notas en inglés y en español.
+- [x] **T13** La huella: `STRESSED_PRESSURE` en la parte `stress` con la casilla — RF-21 (decisión 28.6)
+  - Hecho cuando: un resultado con la huella de antes sale desfasado; sin la casilla, la huella de antes.
+- [x] **T14** La descripción de `stressed_only` en el catálogo de la API y el test de contrato — RF-24 (decisión 28.7)
+  - Hecho cuando: `test_stress_pressure.py` y `test_automation_adoption.py` en verde.
+- [x] **T15** Validación del cambio — todos
+  - Hecho cuando: la suite entera pasa y la tabla del cambio está escrita abajo.
+
 RF que pasan a otras specs (decisiones 15 a 17 de la spec): RF-10 (009), RF-19 y RF-20 (011), la variabilidad
 (012); la marca en el informe de RF-18 (014).
 
@@ -86,3 +104,24 @@ tema oscuro, a 1366×768: la ventana con el Tutorial 05 (panel con la línea de 
 
 **Veredicto: completa.** La propietaria dio por buenas las decisiones de la reevaluación (1 a 27) y las capturas el
 2026-12-09 y la spec pasó a `spec/completed/`.
+
+## Cambio del 2026-12-21 (R01-22 de la Revisión 01; decisión 28)
+
+Dependencias: las specs 001, 005, 009 y 015 en `spec/completed/` y «Hecho»; C-006 de OGR-CoreBlock en la `v0.1.19`
+fijada. Nada nuevo del núcleo.
+
+**Suite entera** (dos corridas en paralelo con la máquina ocupada): Passed 1280, Failed 1 y Passed 1279, Failed 3, todos
+de tiempos (`test_scaling_timing.py` ×2, `test_views_timing.py`) y ajenos al cambio: en un árbol aparte sin él fallan
+igual y con los mismos tiempos (los de las validaciones anteriores).
+
+| RF | Evidencia | Resultado |
+|---|---|---|
+| RF-23 (con la casilla) | `test_stress_pressure.py`: dos variantes de la revisión sin peso ni agua contra el programa de referencia a 5e-3 (medido ≤ 1,1e-3); con peso y agua, la mayor de las dos, y con esa presión como sostenimiento pasivo el FS dado es el de diseño a 1e-6; la forma cerrada contra el equilibrio completo a 1e-9 (con bulones y con el FS de caída gobernando), 0 y NaN; las notas en inglés y en español | verde |
+| RF-23 (sin la casilla) y RF-2 del cambio | `test_stress_pressure.py`: la presión de antes en las dos variantes y el tutorial de tensiones; FS < diseño ⇒ presión > 0 con y sin la casilla | verde |
+| RF-21 (huella) | `test_stress_pressure.py`: un resultado guardado con la huella de antes y la casilla sale desfasado (determinista, probabilístico, barrido); sin la casilla, la huella de antes | verde |
+| RF-24 (API) | `test_stress_pressure.py` (catálogo), `test_automation_adoption.py` (contrato con el texto nuevo) | verde |
+
+Contra el programa de referencia, en la revisión (fuera del repositorio): cinco variantes de campo constante con la
+casilla, la presión con tensiones sin peso ni agua a 2,3e-3 como mucho, y la forma cerrada igual que una bisección a
+3,4e-13 kPa en las diez variantes con tensiones. Las otras dos con la casilla difieren por la resistencia a tracción y por
+Barton-Bandis (otras specs de la revisión).
