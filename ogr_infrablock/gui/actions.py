@@ -117,6 +117,10 @@ ACTIONS: tuple[ActionSpec, ...] = (
     # spec 007: the values of the points of the grid of water pressures in the view (RF-15)
     ActionSpec("water_grid_values", "Water Grid Values", "view", "",
                "Write the value of each point of the water pressure grid in the view", checkable=True),
+    # spec 007, RF-27: the pressure the grid gives, in colour (R01-20)
+    ActionSpec("water_grid_pressure", "Water Grid Pressure", "view", "",
+               "Colour the section with the water pressure the grid gives, as the perimeter wedges take it",
+               checkable=True),
     # spec 009: the two support designers as modes of the view (RF-1, RF-2; the shortcuts of the reference program),
     # the end wedge shown and the bolts drawn (RF-27)
     ActionSpec("opening_section_view", "Opening Section", "view", "Ctrl+1", "Show the section, to draw and edit it",

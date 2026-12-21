@@ -134,7 +134,7 @@ def test_the_sample_of_version_2_opens_and_saves_as_the_sample_of_the_current_ve
     assert loaded.converted_from == 2
     assert loaded.project.section("section") == default_section()
     again = fileformat.to_bytes(loaded.project, loaded.results, "0.0.0", "0.0.0")
-    assert again == (DATA / "format_v15.ogrib").read_bytes()
+    assert again == (DATA / "format_v16.ogrib").read_bytes()
     assert b'"format_version": 2' in data
 
 

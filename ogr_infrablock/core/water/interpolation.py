@@ -24,6 +24,13 @@ Where the method chosen gives no value (out of the convex hull, a quadrant witho
 the point, a spline that cannot be formed), the local thin plate spline, and if it cannot either, the inverse
 distance (RF-13; the help of the reference program, «Secondary Interpolation Methods»). Lengths in m; the values
 in the unit of the grid.
+
+When the excavation drains (RF-23, decision 24 of the spec), the interpolation of the perimeter wedges takes, besides
+the points of the grid, the boundary of the section with zero pressure: points evenly spaced along it, at most
+:data:`BOUNDARY_SPACING` apart (:func:`boundary_points`); one at the same place as a point of the grid is left out
+(the measured value stays). Without it a grid of a few piezometers around a draining tunnel
+gives three to four times the force of the seepage on the joints, as the pressure falls to zero only at the
+excavation (R01-20 of the first review: a finite-difference seepage solution of the quick-start tutorial).
 """
 
 from __future__ import annotations
@@ -41,6 +48,8 @@ CHUNK = 2000
 INSIDE_TOL = 1e-9
 #: three points whose doubled area is below this part of the square of their size are on a line
 LINE_TOL = 1e-12
+#: RF-23, decision 24: the boundary of a draining excavation goes into the grid with a point every metre at most
+BOUNDARY_SPACING = 1.0
 
 
 @dataclass(frozen=True)
@@ -250,14 +259,61 @@ class Interpolator:
         return Values(out, secondary)
 
 
+def boundary_points(outline, spacing: float = BOUNDARY_SPACING) -> np.ndarray:
+    """RF-23: points (M, 2) along the closed polyline ``outline`` (the section, m), evenly spaced along it from its
+    first vertex, as few as keep them at most ``spacing`` apart: as many for a circle of 36 sides as for one of 360,
+    which the interpolation would otherwise take as a different boundary (and the more points, the longer it takes)."""
+
+    a = np.asarray(outline, dtype=float).reshape(-1, 2)
+    if len(a) < 2:
+        return a.copy()
+    closed = np.vstack([a, a[:1]])
+    lengths = np.hypot(*np.diff(closed, axis=0).T)
+    along = np.concatenate([[0.0], np.cumsum(lengths)])
+    perimeter = float(along[-1])
+    if perimeter <= 0.0:
+        return a[:1].copy()
+    count = max(3, int(np.ceil(perimeter / spacing - 1e-9)))
+    at = np.arange(count) * (perimeter / count)
+    return np.column_stack([np.interp(at, along, closed[:, 0]), np.interp(at, along, closed[:, 1])])
+
+
+def _away_from(ring: np.ndarray, points: np.ndarray) -> np.ndarray:
+    """The points of ``ring`` that are not at the same place as one of ``points`` (``SAME_PLACE`` of the model,
+    relative to the size of both)."""
+
+    from scipy.spatial import cKDTree
+
+    from ogr_infrablock.core.water.model import SAME_PLACE
+
+    if not len(points) or not len(ring):
+        return ring
+    every = np.vstack([ring, points])
+    size = float(np.hypot(*(every.max(axis=0) - every.min(axis=0))))
+    distance, _ = cKDTree(points).query(ring)
+    return ring[distance > SAME_PLACE * max(size, 1.0)]
+
+
 @lru_cache(maxsize=8)
-def _cached(points: tuple, method: str) -> Interpolator:
+def _cached(points: tuple, method: str, kind: str = "", ring: tuple = ()) -> Interpolator:
+    from ogr_infrablock.core.water.model import zero_values
+
     array = np.array(points, dtype=float).reshape(-1, 3)
-    return Interpolator(array[:, :2], array[:, 2], method)
+    xy, values = array[:, :2], array[:, 2]
+    if ring:
+        around = _away_from(np.array(ring, dtype=float).reshape(-1, 2), xy)
+        xy = np.vstack([xy, around])
+        values = np.concatenate([values, zero_values(kind, around[:, 1])])
+    return Interpolator(xy, values, method)
 
 
-def interpolator(grid) -> Interpolator:
+def interpolator(grid, outline=None) -> Interpolator:
     """The interpolator of a :class:`~ogr_infrablock.core.water.model.PressureGrid`, built once for its points
-    and method (decision 22 of the spec): the calculations that follow an edit of something else reuse it."""
+    and method (decision 22 of the spec): the calculations that follow an edit of something else reuse it. With
+    ``outline`` (the section) and a grid whose excavation drains, its boundary with zero pressure is in it too
+    (RF-23)."""
 
-    return _cached(tuple(grid.points), grid.method)
+    if outline is None or not grid.drained or not grid.points:
+        return _cached(tuple(grid.points), grid.method)
+    ring = tuple(map(tuple, boundary_points(outline).tolist()))
+    return _cached(tuple(grid.points), grid.method, grid.kind, ring)

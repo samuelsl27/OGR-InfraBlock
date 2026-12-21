@@ -4,10 +4,12 @@
 RF-20, RF-21; plan, «API»).
 
 The grid is the part ``water`` of the model: the kind of its values (``pore_pressure`` in kPa, ``total_head`` or
-``pressure_head`` in m), the method of interpolation and its points ``[x, y, value]`` (x, y in m). ``water_grid_set``
-is one step «Water pressure grid» and recomputes as every operation does; two points at the same place with
-different values are refused by their rows and the project does not change. The water of each joint property goes
-with the joints (``joints_set``, ``input_data_set``: the key ``water`` of a property).
+``pressure_head`` in m), the method of interpolation, its points ``[x, y, value]`` (x, y in m) and whether the excavation
+drains (``drained``: its boundary goes into the grid with zero pressure, interpolated by ``chugh`` or
+``modified_chugh``; RF-23, RF-24). ``water_grid_set`` is one step «Water pressure grid» and recomputes as every
+operation does; two points at the same place with different values are refused by their rows and the project does
+not change. ``water_at`` gives the pressure the grid puts at points of the section (RF-27). The water of each joint
+property goes with the joints (``joints_set``, ``input_data_set``: the key ``water`` of a property).
 """
 
 from __future__ import annotations
@@ -15,6 +17,8 @@ from __future__ import annotations
 from dataclasses import replace
 from pathlib import Path
 from typing import Sequence
+
+import numpy as np
 
 from ogr_infrablock.api.ops.project import project_summary, recompute
 from ogr_infrablock.api.workspace import Workspace
@@ -45,15 +49,19 @@ def water_grid_get(workspace: Workspace, project_id: str) -> dict:
 
 
 def water_grid_set(workspace: Workspace, project_id: str, points: Sequence[Sequence[float]] | None = None,
-                   kind: str | None = None, method: str | None = None, compute: bool | None = None) -> dict:
-    """RF-10, RF-21: change the points, the kind of value or the method of the grid, any of them, in one step
-    «Water pressure grid». A point that repeats another with its value is left out; two at the same place with
-    different values are refused."""
+                   kind: str | None = None, method: str | None = None, drained: bool | None = None,
+                   compute: bool | None = None) -> dict:
+    """RF-10, RF-21, RF-23, RF-24: change the points, the kind of value, the method of the grid or whether the
+    excavation drains, any of them, in one step «Water pressure grid». A point that repeats another with its value
+    is left out; two at the same place with different values are refused. ``drained`` true puts the boundary of the
+    excavation in the grid with zero pressure, a point every metre at most, for the perimeter wedges (the end wedges
+    take zero pressure on their face); it needs the method ``chugh`` or ``modified_chugh``."""
 
     document = workspace.get(project_id)
     current = document.project.section("water").grid
     grid = grid_of(current.kind if kind is None else kind, current.method if method is None else method,
-                   [list(p) for p in current.points] if points is None else points)
+                   [list(p) for p in current.points] if points is None else points,
+                   drained=current.drained if drained is None else drained)
     document.edit(STEP, document.project.with_section("water", replace(document.project.section("water"),
                                                                        grid=grid)))
     recompute(workspace, project_id, compute)
@@ -82,6 +90,21 @@ def water_grid_export(workspace: Workspace, project_id: str, path: str | Path) -
     except OSError as exc:
         raise ProjectError(say("file.cannot_write", name=Path(path).name, reason=exc.strerror or str(exc))) from exc
     return {"path": str(path), "count": grid.count}
+
+
+def water_at(workspace: Workspace, project_id: str, points: Sequence[Sequence[float]]) -> dict:
+    """RF-27: the water pressure (kPa) the grid puts at points ``[x, y]`` of the section (m), as a perimeter wedge
+    takes it (with the boundary of a draining excavation, turned into pressure from the kind of the grid and with
+    its negative part dropped); None for a point inside the excavation. ``secondary`` says at how many the method
+    chosen gave no value and the secondary methods were used. Refused in a vertical shaft and with a grid without
+    points."""
+
+    from ogr_infrablock.core.water.pressure import grid_pressure_at
+
+    project = workspace.get(project_id).project
+    values, secondary = grid_pressure_at(project, np.asarray(points, dtype=float).reshape(-1, 2))
+    return {"project_id": project_id, "pressures": [float(v) if np.isfinite(v) else None for v in values],
+            "secondary": int(secondary), "drained": project.section("water").grid.drained}
 
 
 def wedge_water_get(workspace: Workspace, project_id: str, number: int) -> dict:

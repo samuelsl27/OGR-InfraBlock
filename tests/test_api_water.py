@@ -57,7 +57,8 @@ def test_rf20_a_property_has_no_water_until_it_is_given_and_a_partial_one_takes_
 def test_rf10_rf20_the_grid_is_read_and_set_in_one_step_that_undoes():
     workspace, pid = _new()
     got = call(workspace, "water_grid_get", project_id=pid)
-    assert got["grid"] == {"kind": "pore_pressure", "method": "local_thin_plate_spline", "points": []}
+    assert got["grid"] == {"kind": "pore_pressure", "method": "local_thin_plate_spline", "points": [],
+                           "drained": False}
     assert got["count"] == 0 and got["quantity"] == "stress"
     done = call(workspace, "water_grid_set", project_id=pid, points=[[0, 0, 10], [5, 0, 20], [0, 5, 30]],
                 kind="total_head", method="delaunay")

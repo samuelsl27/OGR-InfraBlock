@@ -758,9 +758,12 @@ def _waters(project, shapes: list[_Shape], frame, measurable) -> tuple[list, lis
         if not measurable[i] or shape.size.joint_polygons is None:
             waters.append(DRY)
             continue
-        waters.append(wedge_water(shape.size.joint_polygons, shape.size.polygon_joint, fields, frame,
+        # spec 007, RF-25: an end wedge takes the field of the end wedges of a grid whose excavation drains
+        of_wedge = [f.of_wedge(shape.kind) if isinstance(f, PressureField) else f for f in fields]
+        waters.append(wedge_water(shape.size.joint_polygons, shape.size.polygon_joint, of_wedge, frame,
                                   context.depth_of_section(shape.kind, shape.end), shape.kind, section))
-    grids = {id(f): f for f in fields if isinstance(f, PressureField) and f.evaluated}
+    every = [g for f in fields if isinstance(f, PressureField) for g in (f, f.end) if g is not None]
+    grids = {id(f): f for f in every if f.evaluated}
     secondary = sum(f.secondary for f in grids.values())
     if secondary:
         notes.append(say("water.secondary", count=secondary, total=sum(f.evaluated for f in grids.values())))

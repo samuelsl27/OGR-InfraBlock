@@ -13,6 +13,8 @@ are in the fingerprint.
 The grid of pressures is one for the project (decision 10): the kind of its values (pore pressure in kPa, total
 or pressure head in m), the method of interpolation and its points (x, y in the section, m; value). Two points
 at the same place with different values are refused naming their rows (RF-21); with the same value they are one.
+Whether the excavation drains (RF-23, decision 24): its boundary goes into the grid with zero pressure, and only the
+methods of Chugh interpolate it (RF-24, decision 25).
 """
 
 from __future__ import annotations
@@ -20,6 +22,8 @@ from __future__ import annotations
 import math
 from dataclasses import dataclass
 from typing import Any
+
+import numpy as np
 
 from ogr_infrablock.core.messages import FieldError
 from ogr_infrablock.core.project.sections import expect_bool, expect_choice, expect_number, expect_object
@@ -43,9 +47,18 @@ KIND_QUANTITIES = {PORE_PRESSURE: "stress", TOTAL_HEAD: "length", PRESSURE_HEAD:
 #: RF-12: the methods of interpolation, in the order of the interface
 METHODS = ("thin_plate_spline", "local_thin_plate_spline", "chugh", "modified_chugh", "delaunay",
            "inverse_distance", "linear_by_elevation")
+#: the name of each method, as the interface and the report write it (English texts of ``tr()``)
+METHOD_TEXTS = {"thin_plate_spline": "Thin plate spline", "local_thin_plate_spline": "Local thin plate spline",
+                "chugh": "Chugh", "modified_chugh": "Modified Chugh", "delaunay": "Delaunay triangulation (linear)",
+                "inverse_distance": "Inverse distance", "linear_by_elevation": "Linear by elevation"}
 #: decision 10: what a new grid uses
 DEFAULT_KIND = PORE_PRESSURE
 DEFAULT_METHOD = "local_thin_plate_spline"
+#: RF-24, decision 25: the methods that interpolate a grid with the boundary of a draining excavation. Only the
+#: modified Chugh: the others, through the boundary at zero pressure, fall well below the pressure near it — Chugh's
+#: own by its planes that extrapolate (down to the whole force of a joint less, against a closed form), the splines,
+#: the inverse distance and the linear by elevation by more (R01-20)
+DRAINED_METHODS = ("modified_chugh",)
 #: as many points as a grid may have
 MAX_POINTS = 20000
 #: two points of the grid closer than this fraction of its size are at the same place
@@ -115,11 +128,13 @@ def write_water(value: WaterPressure) -> dict:
 @dataclass(frozen=True)
 class PressureGrid:
     """The grid of pressures: ``kind`` of its values (:data:`KINDS`), ``method`` of interpolation
-    (:data:`METHODS`) and ``points``, (x, y, value) in m and kPa or m (as the kind says)."""
+    (:data:`METHODS`), ``points``, (x, y, value) in m and kPa or m (as the kind says), and ``drained``: the
+    excavation drains, its boundary is in the grid with zero pressure (RF-23)."""
 
     kind: str = DEFAULT_KIND
     method: str = DEFAULT_METHOD
     points: tuple[tuple[float, float, float], ...] = ()
+    drained: bool = False
 
     @property
     def count(self) -> int:
@@ -162,10 +177,10 @@ def same_places(points) -> tuple[list[tuple[int, int]], list[int]]:
     return clashes, repeats
 
 
-def grid_of(kind: str, method: str, points, path: str = "water.grid") -> PressureGrid:
+def grid_of(kind: str, method: str, points, path: str = "water.grid", drained: bool = False) -> PressureGrid:
     """A grid from what a file or the API gives: the points are checked (three finite numbers each), two at the
     same place with different values are refused by their rows (RF-21), and one that repeats another with its
-    value is left out."""
+    value is left out; a draining excavation takes a method of :data:`DRAINED_METHODS` (RF-24)."""
 
     where = _at(path, "points")
     if not isinstance(points, (list, tuple)):
@@ -184,8 +199,21 @@ def grid_of(kind: str, method: str, points, path: str = "water.grid") -> Pressur
         raise FieldError("water.same_place", _item(where, second), first=first + 1, second=second + 1)
     left_out = set(repeats)
     kept = tuple(p for row, p in enumerate(read) if row not in left_out)
-    return PressureGrid(expect_choice(kind, _at(path, "kind"), KINDS), expect_choice(method, _at(path, "method"),
-                                                                                   METHODS), kept)
+    kind = expect_choice(kind, _at(path, "kind"), KINDS)
+    method = expect_choice(method, _at(path, "method"), METHODS)
+    drained = expect_bool(drained, _at(path, "drained"))
+    if drained and method not in DRAINED_METHODS:
+        raise FieldError("water.drained_method", _at(path, "method"), found=method,
+                         allowed=", ".join(DRAINED_METHODS))
+    return PressureGrid(kind, method, kept, drained)
+
+
+def zero_values(kind: str, y) -> np.ndarray:
+    """RF-23: the value of the kind ``kind`` that is zero pressure at the elevations ``y`` (m): the elevation itself
+    for a total head (h = y: u = γw·(h − y) = 0), 0 for a pore pressure or a pressure head."""
+
+    y = np.asarray(y, dtype=float)
+    return y.copy() if kind == TOTAL_HEAD else np.zeros_like(y)
 
 
 @dataclass(frozen=True)
@@ -196,11 +224,14 @@ class Water:
 
 
 class WaterPart:
-    """The grid as a registered part of the project model (version 7 of the format), internal units::
+    """The grid as a registered part of the project model (version 7 of the format; ``drained`` since version 16,
+    decision 24), internal units::
 
-        {"grid": {"kind": "pore_pressure", "method": "local_thin_plate_spline", "points": [[x, y, v], …]}}
+        {"grid": {"kind": "pore_pressure", "method": "local_thin_plate_spline", "points": [[x, y, v], …],
+                  "drained": false}}
 
-    An older file takes the default: a grid without points (RF-19)."""
+    An older file takes the default: a grid without points (RF-19), and one of a version before 16 a grid whose
+    excavation does not drain (``fileformat``)."""
 
     key = "water"
     since = 7
@@ -211,15 +242,22 @@ class WaterPart:
     def read(self, data: Any, path: str) -> Water:
         data = expect_object(data, path, ("grid",))
         where = _at(path, "grid")
-        grid = expect_object(data["grid"], where, ("kind", "method", "points"))
-        return Water(grid_of(grid["kind"], grid["method"], grid["points"], where))
+        grid = expect_object(data["grid"], where, ("kind", "method", "points", "drained"))
+        return Water(grid_of(grid["kind"], grid["method"], grid["points"], where, grid["drained"]))
 
     def write(self, value: Water) -> dict:
         grid = value.grid
-        return {"grid": {"kind": grid.kind, "method": grid.method, "points": [list(p) for p in grid.points]}}
+        return {"grid": {"kind": grid.kind, "method": grid.method, "points": [list(p) for p in grid.points],
+                         "drained": grid.drained}}
 
     def fingerprint_data(self, value: Water) -> dict:
-        return self.write(value)
+        """The grid as written; ``drained`` only when ticked, so that a grid of before keeps its fingerprint and its
+        results (decision 24)."""
+
+        data = self.write(value)
+        if not value.grid.drained:
+            del data["grid"]["drained"]
+        return data
 
 
 WATER = WaterPart()

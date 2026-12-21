@@ -4,7 +4,8 @@
 un QWidget pintado con QPainter»).
 
 It draws what the window gives it — the section, the ground and the truncation surfaces (spec 006, RF-25), the
-points of the water pressure grid (spec 007, RF-15), the
+points of the water pressure grid (spec 007, RF-15) and the pressure it gives, in colour under the rest with its
+legend at the right (spec 007, RF-27), the
 polyline being drawn, the vertices chosen, the points where a refused section or surface crosses — over a grid,
 with Y up. The wheel zooms about the
 cursor, the middle button drags the drawing, «Zoom All» frames the section and «View Limits...» a
@@ -21,7 +22,7 @@ from __future__ import annotations
 import math
 
 from PySide6.QtCore import QPointF, QRectF, Qt, Signal
-from PySide6.QtGui import QColor, QPainter, QPainterPath, QPen, QPolygonF
+from PySide6.QtGui import QColor, QImage, QPainter, QPainterPath, QPen, QPolygonF
 from PySide6.QtWidgets import QWidget
 
 from ogr_ui.canvas import SnapEngine, SnapKind, SnapSettings, SnapShape
@@ -32,6 +33,10 @@ from ogr_ui.themes import current_theme, theme_color
 EMPTY_FRAME = (-10.0, -10.0, 10.0, 10.0)
 #: the room left around what is framed, as a fraction of its size
 MARGIN = 0.1
+#: spec 007, RF-27: the opacity of the colour of the water pressure, so that the grid below and the points above show
+WATER_OPACITY = 0.55
+#: and the room its legend takes at the right of the view (pixels)
+WATER_LEGEND = (112, 240, 8)
 #: one notch of the wheel zooms by this factor
 WHEEL_STEP = 1.2
 #: a press that moves more than this (pixels) draws a window instead of picking a point
@@ -90,6 +95,10 @@ class SectionView(QWidget):
         #: spec 007, RF-15: the points of the water pressure grid and, when the user wants them, their values
         self.water_points: tuple = ()
         self.water_labels: tuple = ()
+        #: spec 007, RF-27: the pressure of the grid as an image over a rectangle of the section, None when not shown
+        self.water_image: QImage | None = None
+        self.water_box: tuple | None = None
+        self.water_legend = None
         self.preview: list = []
         #: spec 009, RF-1, RF-2: what the view is — the section, or one of the two support designers — and what the
         #: designer draws (``support_drawing.Scene``), None in the section
@@ -171,6 +180,50 @@ class SectionView(QWidget):
                 self.fit()
             self.update()
 
+    def set_water_pressure(self, field: dict | None) -> None:
+        """Spec 007, RF-27: the pressure of the grid to colour, or None. ``field``: ``box`` (x0, y0, x1, y1) in m,
+        ``colours`` (rows, columns) of ``#rrggbb`` strings from the top row down, "" where there is nothing (inside
+        the excavation), and the legend: ``vmin``, ``vmax``, ``colour`` (value → colour), ``bands``, ``labels``
+        and ``title``."""
+
+        if field is None:
+            self.water_image, self.water_box = None, None
+            if self.water_legend is not None:
+                self.water_legend.hide()
+            self.update()
+            return
+        colours = field["colours"]
+        rows, columns = len(colours), len(colours[0]) if colours else 0
+        image = QImage(max(columns, 1), max(rows, 1), QImage.Format.Format_ARGB32)
+        image.fill(Qt.GlobalColor.transparent)
+        cache: dict[str, int] = {}
+        for row, line in enumerate(colours):
+            for column, colour in enumerate(line):
+                if colour:
+                    rgba = cache.get(colour)
+                    if rgba is None:
+                        rgba = cache[colour] = QColor(colour).rgba()
+                    image.setPixel(column, row, rgba)
+        self.water_image, self.water_box = image, tuple(field["box"])
+        if self.water_legend is None:
+            from ogr_ui.widgets.legend import ColourScaleLegend
+
+            self.water_legend = ColourScaleLegend(self)
+            self.water_legend.setObjectName("water_pressure_legend")
+        self.water_legend.configure(field["vmin"], field["vmax"], field["colour"], title=field["title"],
+                                    bands=field["bands"], labels=field["labels"])
+        self._place_legend()
+        self.water_legend.show()
+        self.update()
+
+    def _place_legend(self) -> None:
+        if self.water_legend is None:
+            return
+        width, height, gap = WATER_LEGEND
+        top = gap + (int(RULER_PX) if self.rulers else 0)  # below the ruler at the top (spec 011, RF-3)
+        height = max(120, min(height, self.height() - top - gap))
+        self.water_legend.setGeometry(self.width() - width - gap, top, width, height)
+
     # -------------------------------------------------------- the transform
 
     def to_screen(self, x: float, y: float) -> QPointF:
@@ -239,6 +292,7 @@ class SectionView(QWidget):
 
     def resizeEvent(self, event) -> None:  # noqa: N802 (Qt API)
         super().resizeEvent(event)
+        self._place_legend()
         if self._auto_frame:
             self._apply_frame()  # what was framed stays framed in the new size
         self.update()
@@ -415,6 +469,7 @@ class SectionView(QWidget):
         painter.fillRect(self.rect(), QColor(theme_color("canvas_bg")))
         if self.grid_shown():
             self._paint_grid(painter)
+        self._paint_water_pressure(painter)
         ink = QColor(theme_color("ink"))
         accent = QColor(theme_color("accent"))
         if self.section:
@@ -590,6 +645,19 @@ class SectionView(QWidget):
             for x, y in points:
                 at = self.to_screen(x, y)
                 painter.drawEllipse(at, 2.5, 2.5)
+
+    def _paint_water_pressure(self, painter: QPainter) -> None:
+        """Spec 007, RF-27: the pressure of the grid in colour over its rectangle, under the section and the points."""
+
+        if self.water_image is None or self.water_box is None:
+            return
+        x0, y0, x1, y1 = self.water_box
+        target = QRectF(self.to_screen(x0, y1), self.to_screen(x1, y0))
+        painter.save()
+        painter.setOpacity(WATER_OPACITY)
+        painter.setRenderHint(QPainter.RenderHint.SmoothPixmapTransform, False)
+        painter.drawImage(target, self.water_image)
+        painter.restore()
 
     def _paint_water_grid(self, painter: QPainter) -> None:
         """Spec 007, RF-15: a triangle at each point of the water pressure grid, in the accent colour of the

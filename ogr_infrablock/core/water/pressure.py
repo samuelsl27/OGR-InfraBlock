@@ -24,6 +24,12 @@ The first four in a tunnel and the last two in a shaft are linear in the points 
 the vertices of a polygon is integrated exactly by OGR-CoreBlock; by surface and by grid are functions of the
 points (integrated by subdivision). «Zero pressure on the boundary» (RF-5) is applied by the calculation of the
 wedges, which knows the distance of each point to the excavation.
+
+A grid whose excavation drains (RF-23, RF-25; decisions 24 and 26) gives a perimeter wedge the interpolation with the
+boundary of the section at zero pressure, and an end wedge the one without it, times min(1, d/D) from the plane of the
+face (as «zero pressure on the boundary», RF-5): the field of the end wedges is :attr:`PressureField.end`. The grid
+is in the plane of the section and says nothing along the axis, so the face is drained only by d/D; and the
+boundary of the section around an end wedge, inside it, would leave it with no water at all.
 """
 
 from __future__ import annotations
@@ -52,6 +58,13 @@ from ogr_infrablock.core.water.model import (
 
 #: RF-7, decision 7: above this plunge (degrees) the result says the pressure is taken as in a horizontal tunnel
 PLUNGE_NOTE = 5.0
+#: decision 16: the change of the force between two levels of the subdivision at which it stops (OGR-CoreBlock's)
+SUBDIVISION = 1e-4
+#: decision 27: the same with the boundary of a draining excavation in the grid. Chugh's methods jump where the
+#: nearest point of a quadrant changes, and with the boundary every metre the jumps are many and near the joints: the
+#: change halves at each level and 1e-4 is not reached before the last one (fifteen times the time). Stopping at 1 %
+#: leaves an error of that order, against the 5 to 15 % of the interpolation itself (R01-20)
+DRAINED_SUBDIVISION = 1e-2
 #: the types taken in the plane of the section (RF-7)
 SECTION_TYPES = (ELEVATION, SURFACE, GRID)
 #: the words of the modes in the messages (texts of the interface)
@@ -102,6 +115,13 @@ class PressureField:
     interpolation: object = None
     secondary: int = 0
     evaluated: int = 0
+    end: "PressureField | None" = None  # RF-25: that of the end wedges, when it is another one
+    tolerance: float = SUBDIVISION  # decision 27: the change at which its integration by subdivision stops
+
+    def of_wedge(self, kind: str) -> "PressureField":
+        """The field of a wedge of ``kind`` («perimeter» or «end»): :attr:`end` for an end wedge if there is one."""
+
+        return self.end if kind == "end" and self.end is not None else self
 
     def pressure(self, local, z0: float = 0.0) -> np.ndarray:
         """The nominal pressure (kPa) at the points ``local`` (..., 3) in the local axes (m), for a wedge whose
@@ -144,6 +164,7 @@ class WaterContext:
     misfit: str | None  # the kind of the surface that does not fit the section (no piezometric line), or None
     plane: float | None  # the distance of the plane at the roof end of a shaft, or None
     grid: object
+    section: tuple = ()  # the vertices of the section: the boundary of a draining excavation (RF-23)
 
     def field(self, prop) -> PressureField | Said | None:
         """The pressure field of the joint property ``prop``, None when it has no water, or why its type cannot
@@ -171,10 +192,7 @@ class WaterContext:
         if kind == GRID:
             if not self.grid.points:
                 return say("water.empty_grid", name=name)
-            from ogr_infrablock.core.water.interpolation import interpolator
-
-            return PressureField(kind, False, False, gw, grid_kind=self.grid.kind,
-                                 interpolation=interpolator(self.grid))
+            return self.grid_field()
         if not math.isfinite(self.length):
             return say("water.no_length", name=name)
         if kind == DISTANCE:
@@ -182,6 +200,21 @@ class WaterContext:
         if self.plane is None:  # PLANE
             return say("water.no_plane", name=name)
         return PressureField(kind, not water.zero, water.zero, gw, level=self.plane)
+
+    def grid_field(self) -> PressureField:
+        """RF-12 to RF-14, RF-23, RF-25: the field of the grid (which has points). When the excavation drains, the
+        interpolation takes the boundary of the section with zero pressure, and the end wedges take the one without
+        it with zero pressure on their face (decision 26)."""
+
+        from ogr_infrablock.core.water.interpolation import interpolator
+
+        grid, gw = self.grid, self.unit_weight
+        plain = interpolator(grid)
+        if not (grid.drained and len(self.section) >= 3):
+            return PressureField(GRID, False, False, gw, grid_kind=grid.kind, interpolation=plain)
+        end = PressureField(GRID, False, True, gw, grid_kind=grid.kind, interpolation=plain)
+        return PressureField(GRID, False, False, gw, grid_kind=grid.kind,
+                             interpolation=interpolator(grid, self.section), end=end, tolerance=DRAINED_SUBDIVISION)
 
     def depth_of_section(self, kind: str, end: str | None) -> float:
         """RF-8, decision 8: the depth below the roof end of a shaft of the plane Z = 0 of a wedge (m): half the
@@ -229,8 +262,40 @@ def water_context(project) -> WaterContext:
             plane = float(boundaries.ground_plane.distance)
         elif boundaries.near_end.on:
             plane = float(boundaries.near_end.distance)
+    section = project.section("section")
+    vertices = tuple(map(tuple, section.vertices)) if section is not None else ()
     return WaterContext(options.shaft, float(plunge), float(excavation.finite_length),
-                        float(excavation.water_unit_weight), surface, misfit, plane, project.section("water").grid)
+                        float(excavation.water_unit_weight), surface, misfit, plane, project.section("water").grid,
+                        vertices)
+
+
+def grid_pressure_at(project, xy) -> tuple[np.ndarray, int]:
+    """RF-27: the water pressure (kPa) of the grid of ``project`` at the points ``xy`` (P, 2) of the section (m), as a
+    perimeter wedge takes it: interpolated with the boundary of a draining excavation (RF-23), turned into pressure
+    from the kind of the grid (RF-14) and with its negative part dropped (RF-6); NaN inside the excavation and at a
+    point not given. And at how many of the points the method chosen gave no value (RF-13). The grid must have
+    points, in a tunnel: :class:`~ogr_infrablock.core.messages.ProjectError` otherwise."""
+
+    from ogr_infrablock.core.messages import ProjectError
+    from ogr_infrablock.core.support.layout import inside_section
+
+    context = water_context(project)
+    if context.shaft:
+        raise ProjectError(say("water.grid_in_shaft"))
+    if not context.grid.points:
+        raise ProjectError(say("water.no_grid"))
+    xy = np.asarray(xy, dtype=float).reshape(-1, 2)
+    asked = np.isfinite(xy).all(axis=1)
+    if len(context.section) >= 3:
+        for start in range(0, len(xy), 4096):
+            block = slice(start, start + 4096)
+            asked[block] &= ~inside_section(context.section, xy[block])
+    out = np.full(len(xy), np.nan)
+    field = context.grid_field()
+    if asked.any():
+        local = np.column_stack([xy[asked], np.zeros(int(asked.sum()))])
+        out[asked] = np.maximum(field.pressure(local), 0.0)
+    return out, field.secondary
 
 
 def water_notes(project, context: WaterContext, properties) -> list[Said]:

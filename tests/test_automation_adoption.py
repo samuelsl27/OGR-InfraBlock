@@ -109,9 +109,14 @@ def test_decision47_rf25_the_tools_are_those_of_before_but_closed_world_and_four
     assert now["resources"] == saved["resources"]
     before = {tool["name"]: tool for tool in saved["tools"]}
     after = {tool["name"]: tool for tool in now["tools"]}
-    assert set(after) == set(before) and len(after) == 108
+    assert set(after) == set(before) | ADDED and len(after) == 109
     retold = {"server_info", "job_get", "job_cancel", "job_list"}
+    # spec 007, decision 29 (2026-12-21, R01-20): «water_at», a tool of reading of the pressure of the grid
+    assert after["water_at"]["annotations"]["readOnlyHint"] is True
+    assert after["water_at"]["description"].startswith("RF-27: the water pressure (kPa) the grid puts at points")
     for name, tool in after.items():
+        if name in ADDED:
+            continue
         schema = _as_before(name, tool["inputSchema"], before[name]["inputSchema"])
         assert schema == before[name]["inputSchema"], name
         # RF-25 (decision 45): every tool says it is of a closed world; nothing else of its hints changes
@@ -132,9 +137,12 @@ def test_decision47_rf25_the_tools_are_those_of_before_but_closed_world_and_four
 #: (2026-12-20, R01-33), the text of «joints_import» (the table goes to Fisher only with a K brought, and its notes);
 #: spec 012, decision 49 (2026-12-21, R01-25), the text of «random_bolt_offset» of «probabilistic_set»; spec 008,
 #: decision 28 (2026-12-21, R01-22), the text of «stressed_only» of «stress_set»; spec 003, decision 20 (2026-12-21,
-#: R01-04), «negligible_volume» of «excavation_set» and the texts of «excavation_get» and «excavation_set»
+#: R01-04), «negligible_volume» of «excavation_set» and the texts of «excavation_get» and «excavation_set»; spec 007,
+#: decision 24 (2026-12-21, R01-20), «drained» of «water_grid_set» and its text
 LATER = {"probabilistic_sample", "automation_run", "automation_variables", "joints_import", "excavation_get",
-         "excavation_set"}
+         "excavation_set", "water_grid_set"}
+#: the tools a later change added: spec 007, decision 29 (2026-12-21, R01-20)
+ADDED = {"water_at"}
 
 
 def _as_before(name: str, schema: dict, before: dict) -> dict:
@@ -164,6 +172,11 @@ def _as_before(name: str, schema: dict, before: dict) -> dict:
         added = properties.pop("negligible_volume")
         assert added["anyOf"] == [{"type": "number"}, {"type": "null"}] and added["default"] is None, added
         assert added["description"].startswith("Volume in m3 below which a wedge is negligible"), added
+    if name == "water_grid_set":
+        # spec 007, decision 24 (2026-12-21, R01-20): whether the excavation drains
+        added = properties.pop("drained")
+        assert added["anyOf"] == [{"type": "boolean"}, {"type": "null"}] and added["default"] is None, added
+        assert added["description"].startswith("water_grid_set: the excavation drains"), added
     if name == "stress_set":
         # spec 008, decision 28 (2026-12-21, R01-22): what «only stressed» does (the text before described another option)
         told = dict(properties["stressed_only"])

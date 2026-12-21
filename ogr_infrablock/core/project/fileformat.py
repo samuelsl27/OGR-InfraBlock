@@ -52,8 +52,9 @@ SUFFIX = ".ogrib"
 #: the joint properties, the limits of the scaling and the filters, spec 010; 11: the display options and the
 #: annotations, spec 011; 12: the probabilistic analysis, its variables and the options of its view, spec 012; 13: the
 #: settings of the sweep of orientations and its result, spec 013; 14: the summary of the project and the settings of the
-#: report, spec 014; 15: the volume of a negligible wedge in the data of the excavation, spec 003, decision 20)
-CURRENT_VERSION = 15
+#: report, spec 014; 15: the volume of a negligible wedge in the data of the excavation, spec 003, decision 20; 16: whether
+#: the excavation drains in the grid of water pressures, spec 007, decision 24)
+CURRENT_VERSION = 16
 
 
 def _add_the_section(document: dict) -> dict:
@@ -273,13 +274,26 @@ def _add_the_negligible_volume(document: dict) -> dict:
     return document
 
 
+def _add_the_drained_grid(document: dict) -> dict:
+    """15 → 16 (R01-20 of the first review; spec 007, decision 24): the grid of water pressures of a file of version 15
+    does not say whether the excavation drains: it does not, as it was taken until then. Its fingerprint and its results
+    do not change (only a ticked box is in the fingerprint)."""
+
+    model = document.get("model")
+    water = model.get("water") if isinstance(model, dict) else None
+    grid = water.get("grid") if isinstance(water, dict) else None
+    if isinstance(grid, dict) and "drained" not in grid:
+        document["model"] = {**model, "water": {**water, "grid": {**grid, "drained": False}}}
+    return document
+
+
 #: version n → the step that turns a file of version n into one of version n + 1
 MIGRATIONS: dict[int, Callable[[dict], dict]] = {1: _add_the_section, 2: _add_the_excavation, 3: _add_the_joints,
                                                  4: _add_the_wedges, 5: _add_the_boundaries, 6: _add_the_water,
                                                  7: _add_the_stress, 8: _add_the_support, 9: _add_the_scaling,
                                                  10: _add_the_views, 11: _add_the_probabilistic,
                                                  12: _add_the_orientation, 13: _add_the_report,
-                                                 14: _add_the_negligible_volume}
+                                                 14: _add_the_negligible_volume, 15: _add_the_drained_grid}
 
 _ENVELOPE = ("format", "format_version", "written_by", "units", "model", "results")
 _RESULT = ("model_fingerprint", "program", "ogr_coreblock", "data")

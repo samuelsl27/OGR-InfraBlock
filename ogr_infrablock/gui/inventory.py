@@ -56,6 +56,7 @@ INVENTORY: dict[str, Entry] = {
     "water_grid_values": Entry(interface_only="the values written in the view are a preference of the user; "
                                               "water_grid_get gives them"),
     "water_grid": Entry(("water_grid_set",)),
+    "water_grid_pressure": Entry(("water_at",)),
     "field_stress": Entry(("stress_get", "stress_set")),
     # spec 013: the orientation of the tunnel
     "tunnel_axis_plot": Entry(("orientation_plot",)),

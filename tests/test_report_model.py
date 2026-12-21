@@ -68,6 +68,6 @@ def test_rf4_rf15_a_file_of_version_13_opens_with_the_default_parts():
     assert loaded.converted_from == 13 and fileformat.CURRENT_VERSION >= 14  # R01-04 raised it to 15 (spec 003, decision 20)
     assert loaded.project.section("summary") == Summary() and loaded.project.section("report") == ReportSettings()
     again = fileformat.to_bytes(loaded.project, loaded.results, "0.0.0", "0.0.0")
-    assert again == (DATA / "format_v15.ogrib").read_bytes()
+    assert again == (DATA / "format_v16.ogrib").read_bytes()
     document = json.loads(again)
     assert list(document["model"])[-2:] == ["summary", "report"]

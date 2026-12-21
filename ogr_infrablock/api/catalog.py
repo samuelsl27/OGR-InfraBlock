@@ -40,6 +40,7 @@ KINDS: dict[str, str] = {
     "boundaries_get": "read", "surface_check": "read", "surface_set": "edit", "surface_move": "edit",
     "surface_delete": "edit", "end_planes_set": "edit", "ground_plane_set": "edit",
     "water_grid_get": "read", "water_grid_set": "edit", "water_grid_read": "read", "water_grid_export": "file",
+    "water_at": "read",
     "stress_get": "read", "stress_set": "edit", "stress_at": "read", "wedge_stress_get": "read",
     "support_get": "read", "support_properties_set": "edit", "support_add": "edit", "support_edit": "edit",
     "support_delete": "edit", "end_support_set": "edit", "support_bolts": "read",
@@ -133,6 +134,7 @@ EXAMPLES: tuple[tuple[str, dict], ...] = (
     ("water_grid_read", {"path": "{folder}/water.txt"}),
     ("water_grid_set", {"points": [[265.0, 300.0, 10.0], [278.0, 300.0, 20.0], [271.0, 322.0, 5.0]]}),
     ("water_grid_get", {}),
+    ("water_at", {"points": [[271.0, 296.0], [271.0, 302.0]]}),
     ("water_grid_export", {"path": "{folder}/water out.txt"}),
     # spec 008: the field stress
     ("stress_get", {}),
@@ -250,6 +252,8 @@ PARAMETERS: dict[str, str] = {
     "water_unit_weight": "Unit weight of the water, kN/m3.",
     "negligible_volume": "Volume in m3 below which a wedge is negligible and not valid, with the minimum size on or off "
                          "(1e-4 by default; lower it for a model at laboratory scale).",
+    "drained": "water_grid_set: the excavation drains — its boundary goes into the grid with zero pressure for the "
+               "perimeter wedges, and the end wedges take zero pressure on their face; needs method modified_chugh.",
     "units": "Unit system of the project: metric_mpa, metric_kpa, metric_tonnes, imperial_tons, imperial_ksf, "
              "imperial_psf (values in the API stay internal).",
     "defaults": "The user's default settings (as the window keeps them); left out: those of the program.",

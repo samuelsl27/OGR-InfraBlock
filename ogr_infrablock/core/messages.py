@@ -125,6 +125,11 @@ MESSAGES: dict[str, str] = {
     "water.point": "{path}: a point of the grid is three finite numbers: x, y and its value",
     "water.too_many": "{path}: the grid has {count} points: at most {limit} are allowed",
     "water.same_place": "{path}: rows {first} and {second} of the grid are at the same place with different values",
+    "water.drained_method": "{path}: with the excavation draining, the grid is interpolated by the modified Chugh "
+                            "method ({allowed}), not by «{found}»",
+    # the pressure of the grid at points of the section (spec 007, RF-27)
+    "water.no_grid": "The water pressure grid has no points",
+    "water.grid_in_shaft": "In a vertical shaft the water pressure grid is not used: the water is given by depth",
     "table.line_n": "Line {line}: write {count} numbers separated by a comma, a semicolon, a tab or spaces",
     # the water of the wedges (spec 007, RF-7, RF-13, RF-17)
     "water.mode": "The water pressure «{type}» of the joint property «{name}» is for {mode}: its joints have no water",

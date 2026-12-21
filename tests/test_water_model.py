@@ -114,7 +114,7 @@ def test_rf10_the_grid_is_a_part_of_the_model_with_no_points_by_default():
 
 def test_a_grid_goes_and_comes_back_and_its_fingerprint_is_all_of_it():
     written = {"grid": {"kind": "total_head", "method": "chugh", "points": [[0.0, 0.0, 10.0], [5.0, 0.0, 12.0],
-                                                                         [0.0, 5.0, 11.0]]}}
+                                                                         [0.0, 5.0, 11.0]], "drained": False}}
     value = WATER.read(written, "model.water")
     assert value.grid.count == 3 and value.grid.kind == "total_head" and value.grid.points[1] == (5.0, 0.0, 12.0)
     assert WATER.write(value) == written
@@ -133,7 +133,7 @@ def test_rf21_two_points_at_the_same_place_with_different_values_are_refused_by_
 
 
 def test_a_bad_grid_is_refused_by_its_path():
-    good = {"grid": {"kind": "pore_pressure", "method": "chugh", "points": [[0.0, 0.0, 1.0]]}}
+    good = {"grid": {"kind": "pore_pressure", "method": "chugh", "points": [[0.0, 0.0, 1.0]], "drained": False}}
     for change, path in ((lambda g: g.update(kind="height"), "model.water.grid.kind"),
                          (lambda g: g.update(method="kriging"), "model.water.grid.method"),
                          (lambda g: g.update(points=[[0, 0]]), "model.water.grid.points[0]"),
@@ -152,7 +152,7 @@ def test_rf19_the_sample_of_version_7_opens_and_version_6_opens_without_water():
     # spec 008 raised the format to version 8: the sample of version 7 opens converted and saves as the current one
     loaded = fileformat.from_bytes((DATA / "format_v7.ogrib").read_bytes(), UNIT_KEYS)
     assert loaded.converted_from == 7 and loaded.project.section("water") == Water()
-    current = (DATA / "format_v15.ogrib").read_bytes()
+    current = (DATA / "format_v16.ogrib").read_bytes()
     assert fileformat.to_bytes(loaded.project, loaded.results, "0.0.0", "0.0.0") == current
     old = fileformat.from_bytes((DATA / "format_v6.ogrib").read_bytes(), UNIT_KEYS)
     assert old.converted_from == 6 and old.project.section("water") == Water()
