@@ -5,7 +5,8 @@
 As the dialogs of the reference program (its captures 098, 099): the properties on the left («Show only used» leaves
 those some installed support uses), the table of the variables of the one chosen (datum, distribution, mean, standard
 deviation, relative limits) with «Add» and «Delete», and the editor of a distribution of OGR-CoreBlock 016c under it for
-the row chosen. With the bolts, «Use random bolt offset» (RF-7). The mean of a variable is its datum (decision 6): the
+the row chosen. With the bolts, «Use random bolt offset» (RF-7) and, while it is unticked and there are perimeter
+patterns, the line under it that says what is not tested (decision 49, R01-25 of the review). The mean of a variable is its datum (decision 6): the
 editor shows it fixed. Not modal; «Apply» and «OK» send everything in one step «Probabilistic settings»
 (``probabilistic_set``); what does not act, or leaves the range of its datum, is said and nothing changes (RF-8).
 """
@@ -14,7 +15,7 @@ from __future__ import annotations
 
 import math
 
-from PySide6.QtCore import Qt
+from PySide6.QtCore import QEvent, Qt
 from PySide6.QtWidgets import (
     QAbstractItemView,
     QCheckBox,
@@ -108,6 +109,15 @@ class StatisticsDialog(QDialog):
                                   "out-of-plane spacing"))
         self.offset.setChecked(bool(data["probabilistic"].get("random_bolt_offset")))
         self.offset.setVisible(area == "bolts")
+        # decision 49 (R01-25): without the offset every sample leaves the patterns where they are along the tunnel, so
+        # a small wedge that could fall between two rows of bolts is never tried there; said in the colour of what is
+        # not on the side of safety (guía de interfaz)
+        self.offset_note = QLabel(tr("Unticked, every sample leaves the perimeter patterns where they are along the "
+                                     "tunnel: the result does not show that they hold the small wedges that may fall "
+                                     "between their bolts."))
+        self.offset_note.setObjectName("random_bolt_offset_note")
+        self.offset_note.setWordWrap(True)
+        self.offset_note.setStyleSheet(f"color: {theme_color('warning')};")
         self.problem = QLabel()
         self.problem.setObjectName("statistics_problem")
         self.problem.setWordWrap(True)
@@ -138,6 +148,7 @@ class StatisticsDialog(QDialog):
         layout = QVBoxLayout(self)
         layout.addLayout(body, 1)
         layout.addWidget(self.offset)
+        layout.addWidget(self.offset_note)
         layout.addWidget(self.problem)
         layout.addWidget(self.buttons)
         self.items.currentRowChanged.connect(lambda *_: self._show_table())
@@ -146,9 +157,25 @@ class StatisticsDialog(QDialog):
         self.add.clicked.connect(self.add_variable)
         self.delete.clicked.connect(self.delete_variable)
         self.editor.changed.connect(self._edited)
+        self.offset.toggled.connect(lambda *_: self.show_offset_note())
         self._filling = False
+        self.show_offset_note()
         self._fill_items()
         self.resize(820, 560)
+
+    # -------------------------------------------------------- the random offset (decision 49)
+    def show_offset_note(self) -> None:
+        """The line under «Use random bolt offset»: shown while it is unticked and the project has perimeter patterns
+        (the only ones it offsets: spot bolts and the patterns of the ends stay, decision 13)."""
+
+        patterns = bool(self.window_.document.project.section("support").patterns)
+        self.offset_note.setVisible(self.area == "bolts" and patterns and not self.offset.isChecked())
+
+    def event(self, event) -> bool:
+        # not modal: the support may change in the window while it is open; looked at again each time it comes back
+        if event.type() == QEvent.Type.WindowActivate:
+            self.show_offset_note()
+        return super().event(event)
 
     # -------------------------------------------------------- the properties
     def _properties(self) -> list[tuple[str, str]]:

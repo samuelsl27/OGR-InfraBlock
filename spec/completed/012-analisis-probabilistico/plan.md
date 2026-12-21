@@ -156,6 +156,16 @@ mayores, una rejilla de 481 centros que no halla nada mayor, los límites, una c
 igual, los bulones de cada colocada, `wedges_on_segment`), `test_probabilistic_engine.py` (RF-12 reescrito, la huella),
 `test_api_probabilistic.py` y `test_probabilistic_window.py` (el tramo elegido; la línea del diálogo).
 
+## Cambio del 2026-12-21 (decisión 49 de la spec; R01-25 de la Revisión 01)
+
+| Decisión | Alternativa descartada y por qué | RF |
+|---|---|---|
+| **El desfase no se toca** (`variables.py`); lo comprueba la revisión con las mismas entradas que la referencia, muestra a muestra, en sus tres corridas del tutorial de sostenimiento probabilístico | Medir solo la media con muestras propias: no separa el desfase de la colocación | RF-7 |
+| **`StatisticsDialog.offset_note`**: `QLabel` con ajuste de línea y el color `warning` del tema bajo la casilla; `show_offset_note` la enseña con la casilla desmarcada y `support.patterns` no vacío, al abrir, al cambiar la casilla y con `QEvent.WindowActivate` | En el *tooltip* (no se lee) o siempre visible (falsa sin mallas de perímetro); escuchar cada cambio del proyecto (el diálogo no escucha a la ventana) | RF-7 |
+| **`random_bolt_offset` en `api/catalog.py`** con lo mismo; `test_automation_adoption._as_before` lo admite comprobando el principio | Dejar el texto: un agente no vería el aviso | RF-7 |
+
+Tests: `test_probabilistic_window.py::test_decision49_rf7_…`, `test_automation_adoption.py`, `test_i18n.py`.
+
 ## Riesgos
 
 - **Tiempo de cálculo**: ~150 ms por muestra del Tutorial 07; con varios procesos, 1000 muestras en ~20 s aquí, más en

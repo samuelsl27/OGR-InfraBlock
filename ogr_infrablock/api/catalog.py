@@ -292,7 +292,9 @@ PARAMETERS: dict[str, str] = {
                         "wherever they lie; unticked, every scaled wedge counts on all the segments of the wedge before "
                         "it was scaled.",
     "all_combinations": "Use every combination of three joints, not only the one in use.",
-    "random_bolt_offset": "Offset the bolt pattern at random in each sample.",
+    "random_bolt_offset": "Ticked, each sample offsets every perimeter pattern along the tunnel at random, between 0 "
+                          "and its out-of-plane spacing; unticked, the patterns stay where they are and the result does "
+                          "not show that they hold the small wedges that may fall between their bolts.",
     "axis": "What the sweep varies: trend_plunge, trend or plunge.",
     "combine": "How the combinations of joints are combined: worst, best or mean.",
     "critical": "minimum or maximum.",

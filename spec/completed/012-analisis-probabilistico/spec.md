@@ -37,6 +37,11 @@
 > partes que ninguna cuña alcanza, el sostenimiento usa el bloque ya medido, las muestras no hacen las caras de las vistas y los bloques del grupo tienen ~1 s de muestras — con
 > el mismo resultado salvo el redondeo; mientras el grupo calcula, el diálogo dice cuánto falta (decisión 48; tareas T44
 > a T50). Lo que cuesta cada llamada al núcleo se le pide a OGR-CoreBlock (blanda).
+>
+> **Cambio del 2026-12-21** (R01-25 de la Revisión 01, a petición de la propietaria): el desfase aleatorio de los
+> bulones se queda como está, comprobado con las mismas entradas que la referencia; con la casilla desmarcada y mallas
+> de perímetro, el diálogo de bulones dice que el resultado no prueba que la malla sujete las cuñas pequeñas, y la API
+> lo dice en la descripción de la opción (decisión 49; tareas T51 a T54).
 
 ## Dependencias
 
@@ -176,7 +181,9 @@ rotura y el ajuste son de OGR-CoreBlock (spec 010), y las cuñas de cada muestra
   Stress...» (decisiones 11 y 12).
 - **RF-7** (opcional): DONDE el usuario marque «Use random bolt offset»/«Desfase aleatorio de bulones» (diálogo de
   bulones), EL SISTEMA tomará en cada muestra el desfase fuera del plano de cada malla de perímetro uniforme en
-  [0, su separación fuera del plano), como una variable más («Bolt offset (pattern n)») (decisión 13).
+  [0, su separación fuera del plano), como una variable más («Bolt offset (pattern n)») (decisión 13). MIENTRAS esté
+  desmarcada y haya mallas de perímetro, EL SISTEMA dirá junto a la casilla que el resultado no prueba que la malla
+  sujete las cuñas pequeñas (cambio del 2026-12-21, decisión 49).
 - **RF-8** (ubicuo): EL SISTEMA tendrá «Show only used»/«Ver solo las usadas» en cada diálogo de variables, y no
   dejará dar distribución a algo que no actúa (tensiones sin usar, continuidad infinita, presión de agua que no es
   constante, un parámetro que no es del tipo de bulón), diciendo por qué; una distribución cuyos límites salen del
@@ -816,6 +823,35 @@ revisión.]
        decisión 46 y de la 31 de la spec 010) y dejar vivos los procesos entre cálculos (4,6 GB ocupados para ahorrar los
        3,7 s del arranque).
     11. **Validación**: véase «Cambio (2) del 2026-12-20» en `tasks.md`.
+
+## Decisiones del cambio del 2026-12-21 (R01-25 de la Revisión 01)
+
+49. **El desfase aleatorio: comprobado, y lo que deja sin probar desmarcado** (RF-7; completa la decisión 13). La
+    revisión atribuyó primero al desfase la diferencia del tutorial de sostenimiento probabilístico de la referencia; era
+    la colocación de la cuña (decisión 46). Lo que se hace:
+    1. **El desfase no cambia**: una variable uniforme por malla de perímetro en [0, su separación fuera del plano]. Se
+       comprueba con las tres corridas de ese tutorial que guarda la referencia con la misma semilla (posición y
+       desfase, solo desfase, solo posición): las mismas entradas de cada muestra (persistencias y desfase) en este
+       programa, con la regla de colocación de la referencia (los 30 centros fijos y, en cada tramo, el dato de la mayor
+       cuña que se apoya en él, calculada fuera del programa con las colocadas de `compute_wedges(positions=True)`) y con
+       la entregada (decisión 46, punto 14). La validación anterior de la revisión («FS 0 entre el 30 y el 40 %») era
+       para la regla de la referencia; con la más desfavorable sale más, del lado seguro, y se reescribe así: con la regla
+       de la referencia, el porcentaje de FS 0 a ±1 punto y la media de la presión máxima a menos de 3 errores típicos
+       de la diferencia muestra a muestra (o cada diferencia explicada); con la entregada, nunca menos.
+    2. **La línea bajo la casilla** «Use Random Bolt Offset» del diálogo de bulones, en el color de aviso (lo que no está
+       del lado de la seguridad se avisa: guía de interfaz), **mientras esté desmarcada y el proyecto tenga mallas de
+       perímetro**, las únicas que se desfasan: «Unticked, every sample leaves the perimeter patterns where they are
+       along the tunnel: the result does not show that they hold the small wedges that may fall between their bolts.»
+       Sin mallas de perímetro (solo bulones sueltos o mallas de frente) no sale: la casilla no movería nada. Se mira al
+       abrir el diálogo, al cambiar la casilla y cada vez que vuelve a ser la ventana activa (no es modal). Se dice qué
+       queda sin probar, sin mandar marcarla. Descartado: el *tooltip* (no se lee sin el ratón) y una línea siempre
+       visible (falsa sin mallas de perímetro).
+    3. **La API** dice lo mismo en la descripción de `random_bolt_offset` de `probabilistic_set`, para quien la usa sin
+       ventana; el test de contrato del servidor MCP admite ese texto (`test_automation_adoption.py`, `_as_before`).
+    4. **Nada numérico cambia**: ni el cálculo, ni la huella, ni el formato.
+    5. **Fuera** (para la propietaria): decirlo también en las notas del resultado, que vería quien no abre el diálogo
+       de bulones (la casilla está desmarcada por defecto).
+    6. **Validación**: véase «Cambio del 2026-12-21» en `tasks.md`.
 
 ## Dudas abiertas
 
