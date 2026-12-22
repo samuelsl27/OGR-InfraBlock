@@ -68,7 +68,7 @@ def test_the_wrapper_says_what_this_repository_is():
     assert _runner.CONFIG["own"] == ("ogr_infrablock",)
     assert _runner.CONFIG["shared"] == ("ogr_coreblock",)
     # the pin is read from pyproject.toml, not written twice; this line moves with it, on purpose
-    assert _runner.CONFIG["pinned"] == {"ogr_coreblock": "0.1.24"}
+    assert _runner.CONFIG["pinned"] == {"ogr_coreblock": "0.1.25"}
     assert _runner.CONFIG["label"] == "ogr-infrablock"
 
 

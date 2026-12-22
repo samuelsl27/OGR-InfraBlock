@@ -339,6 +339,16 @@ tareas se hacen una tras otra, cada una con la suite en verde antes de la siguie
 - [x] **T55** Validación del cambio, con los tests de las specs 005 (T49) y 009 (T28): suite entera — decisión 60
   - Hecho cuando: `Failed: 0` sin `--dev-core` (o solo tiempos con la máquina cargada, explicados).
 
+## Cambio del 2026-12-22 (decisión 61; OGR-CoreBlock `v0.1.25`, OGR-GUI 0.2.7)
+
+- [x] **T56** Fijar OGR-CoreBlock `v0.1.25`, reinstalar el entorno desde la etiqueta y quitar las copias locales de
+  OGR-GUI (`gui/point_entry.py`, `gui/status_bar.py`, el estilo y la hoja de `gui/theme.py`, las dos claves de
+  `i18n/es_section.py`); `apply_saved_look` llama a `ogr_ui.themes.install_style` y los tests a `remove_style` — UX,
+  RF-33; spec 002, RF-3, RF-35 (decisión 61; decisión 55; spec 002, decisiones 30, 31 y 33)
+  - Hecho cuando: `pyproject.toml`, `test_runner.py`, `AGENTS.md` y los README dicen la `0.1.25`; el `.venv` lleva
+    `ogr-coreblock` 0.1.25 y `ogr-gui` 0.2.7, no editables; `test_typed_points.py` y `test_theme_r01_28.py` en verde
+    sobre lo de OGR-GUI; suite entera `Failed: 0` sin `--dev-core` (o solo tiempos con la máquina cargada, explicados).
+
 ## Cobertura
 
 | RF | Tareas |
@@ -394,6 +404,22 @@ tareas se hacen una tras otra, cada una con la suite en verde antes de la siguie
   tema claro, en español con tema oscuro, e historial): falta que la propietaria las vea y que se
   recorra el flujo a mano, también abrir un fichero desde el explorador con el programa abierto.
   La propietaria las aceptó el 2026-12-07; la captura del menú «File» se rehízo con las fuentes.
+
+## Validación del cambio del 2026-12-22 (T56; OGR-CoreBlock `v0.1.25`, OGR-GUI 0.2.7)
+
+Antes de tocar nada, la suite con el árbol de OGR-GUI 0.2.7 por delante: **Passed: 1390  Failed: 3**, los tres
+centinelas que avisaban de que había llegado (el espacio de la entrada, el sitio del mensaje y la marca de la pestaña
+sin la hoja propia). Con la `v0.1.25` instalada desde la etiqueta (`ogr-coreblock` 0.1.25, `ogr-gui` 0.2.7; `pip check`
+sin problemas), las copias quitadas y sin `--dev-core`: **Passed: 1393  Failed: 0**, con los 21 de tiempos. Una corrida
+anterior, con unos 90 procesos de Python de otras sesiones, dio 4 de tiempos (escalado ×2, la vista 3D redibujada y las
+cuñas de 40 vértices: los de siempre con el equipo cargado) y `test_runner.py` con la versión de antes, corregida. Los
+tests de R01-09 (`test_typed_points.py`) y de R01-28 (`test_theme_r01_28.py`) miden lo mismo sobre OGR-GUI: el punto
+con espacio y su motivo en los dos idiomas, lo rechazado seleccionado con eventos reales, el mensaje recortado cuando
+crece o se va la petición de la orden, las flechas y la fila elegida a 3:1 con `windows11` y `Fusion`, la marca de la
+pestaña a 3:1 (y la de al lado sin ella, con el mismo alto), los rótulos apagados a 4,5:1 con borde y ningún color del
+tema anterior tras cambiarlo. Visto de paso (regla 6): `test_decision55_a_numeric_field_…` falla si antes, en el mismo
+proceso, se abrió una ventana del programa (el botón de `windows11` sin pantalla mide 0 px); igual con la copia de
+antes; es el primero de su archivo y en la suite no ha fallado.
 
 ## Validación del cambio (2) del 2026-12-21 (T53 a T55; OGR-CoreBlock `v0.1.24`)
 

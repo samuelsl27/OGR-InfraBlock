@@ -19,7 +19,8 @@
 > sigue a lo que se dibuja (32), el mensaje de la barra no queda debajo de la petición de la orden (33) y el botón
 > derecho da las opciones de la orden o las órdenes de la sección (34). Tareas T34 a T39. Lo que es de la entrada X,Y y
 > de la barra, con una copia local hasta que llegue de OGR-GUI (blanda). Con el mismo cambio, la spec 006
-> (decisiones 18 y 19): las superficies en ese menú y el destino del DXF propuesto por su capa.
+> (decisiones 18 y 19): las superficies en ese menú y el destino del DXF propuesto por su capa. [2026-12-22: llegó con
+> OGR-GUI 0.2.7 y la `v0.1.25` del núcleo, y la copia local se quitó (spec 001, decisión 61).]
 
 ## Dependencias
 
@@ -451,10 +452,13 @@ vértices (a 270 m del círculo inicial) y el aviso anterior quedaba pegado a la
     número), uno o tres números. El motivo dice las dos formas: «Escribe un punto como x, y o x y con punto decimal
     (1.5, 2.5 o 1.5 2.5), @dx, dy o @distancia<ángulo.»; la ayuda de la entrada, también. `StatusBar` toma el Intro
     de la entrada en lugar del de OGR-GUI y emite sus mismas señales. Lo prueba `tests/test_typed_points.py` (con el
-    lector de OGR-GUI solo, «264.5 303» se rechazaba).
+    lector de OGR-GUI solo, «264.5 303» se rechazaba). [Cambio del 2026-12-22: OGR-GUI 0.2.7 lo hace igual, con el
+    mismo motivo y la misma ayuda, y llega con la `v0.1.25` del núcleo; se quitan `gui/point_entry.py` y
+    `gui/status_bar.py` (spec 001, decisión 61). Los tests siguen, sobre la entrada de OGR-GUI.]
 31. **Lo rechazado queda seleccionado** (RF-3). Al rechazar, la entrada conserva el texto (D-14 de OGR-GUI), lo
     selecciona entero y se queda con el foco: lo siguiente que se teclea lo sustituye; una flecha o un clic quitan la
-    selección para corregirlo. Copia local, pedida a OGR-GUI con la anterior.
+    selección para corregirlo. Copia local, pedida a OGR-GUI con la anterior. [Cambio del 2026-12-22: en OGR-GUI 0.2.7;
+    la copia se quitó (spec 001, decisión 61).]
 32. **La vista sigue a lo que se dibuja** (RF-35). Cuando el último punto de lo que dibuja la orden (sus vértices, los
     del arco, la base de un movimiento) queda fuera de la vista, la vista se centra en el rectángulo de lo dibujado en
     la orden, a la misma escala si cabe con el margen de «Encuadrar todo» y alejándose si no; nunca acerca, y no cuenta
@@ -469,6 +473,8 @@ vértices (a 270 m del círculo inicial) y el aviso anterior quedaba pegado a la
     recortaba al sitio de la izquierda de SNAP y Qt lo cortaba a ras de la petición de la orden, sin «…»
     («…@distance<angEnter a vertex [u=undo…»). Aquí (`gui/status_bar.py`, copia local): el sitio cuenta todos los
     hijos, y un filtro de eventos en cada uno vuelve a recortar el mensaje cuando cambia, con el tiempo que le queda.
+    [Cambio del 2026-12-22: OGR-GUI 0.2.7 corrige los dos defectos (`message_room` cuenta todos los widgets y
+    `fit_message` recorta otra vez); la copia se quitó (spec 001, decisión 61) y los tests siguen, sobre su barra.]
 34. **El botón derecho en la vista de la sección** (RF-3–RF-17). Atajos de las acciones del menú «Geometría» (regla 3),
     con su estado y el motivo de lo gris: con una orden de dibujo en curso, sus opciones de ese paso (deshacer
     vértice, cerrar, tabla, círculo, arco), «Terminar orden» y «Cancelar orden» (el texto del tutorial de inicio rápido
