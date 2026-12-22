@@ -301,7 +301,8 @@ def test_decision17_a_dxf_imported_as_the_ground_does_not_say_what_is_only_for_t
 
     with program() as app, folder() as where:
         path = where / "ground.dxf"
-        save_dxf(path, {"GROUND": tuple(GROUND_LINE)}, open_layers=("GROUND",))
+        # a layer that proposes no target (decision 19): the dialog opens as the section, as this test needs
+        save_dxf(path, {"LINES": tuple(GROUND_LINE)}, open_layers=("LINES",))
         window = _window(app)
         with answers(open_dxf_path=lambda w: str(path)):
             window.actions_by_key["import_dxf"].trigger()

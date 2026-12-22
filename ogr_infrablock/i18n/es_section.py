@@ -40,6 +40,13 @@ ES: dict[str, str] = {
     "Not at this step of the command": "No en este paso de la orden",
     "No drawing command is running": "No hay ninguna orden de dibujo en curso",
     "Start a drawing command to give it points": "Empieza una orden de dibujo para darle puntos",
+    # the X,Y entry (decisions 30 and 31; Revision 01, R01-09): a space separates x and y as a comma does
+    "Write a point as x, y or x y with a decimal point (1.5, 2.5 or 1.5 2.5), @dx, dy or @distance<angle.":
+        "Escribe un punto como x, y o x y con punto decimal (1.5, 2.5 o 1.5 2.5), @dx, dy o @distancia<ángulo.",
+    "Type a point and press Enter: x, y or x y with a decimal point, @dx, dy from the last point, or @distance<angle "
+    "in degrees.":
+        "Escribe un punto y pulsa Intro: x, y o x y con punto decimal, @dx, dy desde el último punto, o "
+        "@distancia<ángulo en grados.",
     "The section was replaced: Ctrl+Z brings back the previous one":
         "Se ha sustituido la sección: Ctrl+Z recupera la anterior",
     # the table of coordinates (RF-6, RF-7)

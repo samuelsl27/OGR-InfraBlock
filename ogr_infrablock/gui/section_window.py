@@ -36,6 +36,10 @@ NEEDS_A_SECTION = ("delete_section", "add_vertices", "move_vertices", "delete_ve
                    "export_dxf")
 #: the actions of the option letters of the drawing commands (spec 002, RF-4 to RF-9)
 LETTER_ACTIONS = {"u": "draw_undo", "c": "draw_close", "t": "draw_table", "i": "draw_circle", "a": "draw_arc"}
+#: spec 002, decision 34 (R01-09, RF-5): the commands of the section in the menu of the right button (None: a line)
+SECTION_MENU = ("add_vertices", "move_vertices", "delete_vertices", None, "simplify", "cleanup", None, "delete_section")
+#: and those that end the command running, after its options
+COMMAND_MENU = (None, "finish_command", "cancel_command")
 
 
 class _LettersInEntry(QObject):
@@ -205,6 +209,7 @@ class SectionWindow:
         slot.setText(command.prompt() if command is not None else "")
         slot.setVisible(command is not None)
         view.preview = command.preview() if command is not None else []
+        view.follow(view.preview)  # decision 32 (R01-09, RF-3): what is drawn out of the view brings the view to it
         view.rubber = command is not None and command.rubber()
         view.windows_enabled = command is not None and command.picks_windows()
         view.selected = set(getattr(command, "selected", ()))
@@ -227,6 +232,49 @@ class SectionWindow:
         gate(self.actions_by_key["cancel_command"], command is not None, tr("No drawing command is running"))
         gate(self.actions_by_key["finish_command"], command is not None and command.can_finish(),
              tr("No drawing command is running") if command is None else tr("Not at this step of the command"))
+
+    # -------------------------------------------------------- the menu of the right button (decision 34; R01-09, RF-5)
+
+    def fill_menu(self, menu, keys) -> None:
+        """The actions ``keys`` of the menus in ``menu`` (they keep their state and the reason when grey, rule 3); None
+        is a line, never first nor two together."""
+
+        for key in keys:
+            if key is None:
+                actions = menu.actions()
+                if actions and not actions[-1].isSeparator():
+                    menu.addSeparator()
+            elif key in self.actions_by_key:
+                menu.addAction(self.actions_by_key[key])
+
+    def geometry_menu(self, x: float, y: float):
+        """The menu of the right button at (x, y) of the view of the section: the options of the drawing command
+        running (the letters it takes now, «Finish Command» and «Cancel Command»), or else the commands of the surface
+        under the cursor (spec 006, decision 18), or else those of the section, when (x, y) is in it or on its contour;
+        None elsewhere and in a designer (its own menu)."""
+
+        from PySide6.QtWidgets import QMenu
+
+        from ogr_infrablock.gui.section_view import distance_to_polyline, inside_polygon
+
+        if getattr(self, "view_mode", "section") != "section":
+            return None
+        menu = QMenu(self)
+        if self.command is not None:
+            letters = self.command.letters()
+            options = [key for letter, key in LETTER_ACTIONS.items() if letter in letters]
+            self.fill_menu(menu, options + list(COMMAND_MENU))
+        else:
+            kind = self.surface_at(x, y)
+            section = self.view.section
+            if kind is not None:
+                self.fill_surface_menu(menu, kind)
+            elif section and (inside_polygon(section, x, y)
+                              or distance_to_polyline(section, x, y, closed=True) <= self.view.pick_tolerance()):
+                self.fill_menu(menu, SECTION_MENU)
+        if menu.actions() and menu.actions()[-1].isSeparator():
+            menu.removeAction(menu.actions()[-1])
+        return menu if [a for a in menu.actions() if not a.isSeparator()] else None
 
     def _typed_point(self, x: float, y: float) -> None:
         """A point of the X,Y entry, in the length unit of the project, to the command (RF-3)."""

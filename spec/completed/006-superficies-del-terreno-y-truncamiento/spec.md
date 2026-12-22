@@ -10,6 +10,10 @@
 >
 > **Cambio del 2026-12-21** (tras cerrarla, a petición de la propietaria; Revisión 01, R01-28): el diálogo de importar
 > un DXF ya no dice lo que solo vale para la sección cuando el destino es una superficie (decisión 17). Tarea T16.
+>
+> **Cambio (2) del 2026-12-21** (Revisión 01, R01-09, con la spec 002, decisiones 30 a 34): las órdenes de una
+> superficie en el menú del botón derecho (decisión 18) y el destino de un DXF propuesto por el nombre de su capa
+> (decisión 19). Tareas T17 y T18.
 
 ## Dependencias
 
@@ -184,7 +188,8 @@ de la sección es geometría propia de la excavación, como la región de la cu�
   dejará «Add Ground Surface» deshabilitada con su motivo; la superficie se conserva.
 - **RF-30** (evento): CUANDO el usuario importe un DXF, EL SISTEMA permitirá elegir qué es lo importado
   —la sección (un contorno cerrado), la superficie del terreno (una polilínea abierta) o la de
-  truncamiento (abierta o cerrada)— y lo comprobará como al dibujarlo.
+  truncamiento (abierta o cerrada)— y lo comprobará como al dibujarlo; propondrá el destino que diga el nombre de la
+  capa (decisión 19).
 
 ## Requisitos no funcionales
 
@@ -336,6 +341,31 @@ RF-21), B12 (cada distancia con su unidad: RF-14, RF-17).
     es la sección»; con el destino «superficie del terreno», cuyas piezas son polilíneas abiertas, sobraba. Ahora ese
     mensaje sale solo con el destino «sección», y el hueco de la cadena más larga, con los destinos que admiten un
     contorno cerrado (sección y truncamiento). Los mensajes de la API no cambian: dicen la verdad de la lectura.
+
+## Decisiones del cambio (2) del 2026-12-21 (Revisión 01, R01-09)
+
+18. **Las órdenes de una superficie en el menú del botón derecho** (RF-24). El tutorial de la superficie del terreno
+    del programa de referencia la borra y la mueve con el botón derecho sobre ella, en el diseñador de perímetro; aquí
+    solo estaban en el menú «Geometría». Ahora, sin orden en curso, el botón derecho a 8 píxeles o menos de la línea de
+    una superficie (la más cercana, si son las dos) da «Editar…», «Mover» y «Borrar» de esa superficie: las acciones
+    del menú «Geometría», con su estado (regla 3). En la vista de la sección (spec 002, decisión 34) y en los
+    diseñadores, cuando no hay un elemento del sostenimiento debajo. «Mover» sigue pidiendo el punto base y el
+    destino, que se puede teclear (spec 002, decisión 29). Lo prueba `tests/test_geometry_menu.py`.
+19. **El destino de un DXF, propuesto por su capa** (RF-30). El DXF de ese tutorial tiene una polilínea abierta en la
+    capa `GROUNDSURFACE` y la referencia la toma como la superficie del terreno; aquí el diálogo empezaba siempre en
+    «Sección». Ahora la lectura conserva las capas de cada contorno y de cada polilínea (las de sus piezas, si se
+    unieron varias), y un nombre de capa, sin mayúsculas, acentos ni separadores, que contiene `GROUND`, `TERRENO` o
+    `TOPO` dice superficie del terreno; `TRUNCA`, de truncamiento; `SECTION`, `SECCION`, `EXCAVA`, `OPENING`,
+    `TUNNEL` o `TUNEL`, sección (los DXF de secciones del programa de referencia usan `EXCAVATIONS`; los de este
+    programa, `SECTION`, `GROUND_SURFACE` y `TRUNCATION_SURFACE`). Una capa que diga un destino que no admite su pieza
+    (una línea abierta en una capa de sección) no cuenta. Si las capas del dibujo dicen **un solo** destino, el
+    diálogo se abre con él; si ninguno o varios (un DXF exportado aquí con la sección y el terreno), con «Sección»,
+    como antes. Con una superficie de destino, la única pieza de la lista cuya capa la dice queda elegida; la sección
+    entre varios contornos la sigue eligiendo el usuario (spec 002, RF-28). Todo se puede cambiar. `dxf_read` de la
+    API da `layers` en cada contorno, `open_layers` y `target_proposed`; `dxf_import` sigue tomando el destino que se
+    le da (por defecto la sección): una llamada no cambia según la capa. Lo prueba `tests/test_dxf_layers.py` (con el
+    DXF del tutorial, si las referencias privadas están). El test de la decisión 17 dibujaba su polilínea en una capa
+    `GROUND`, que ahora propone el terreno: pasa a una capa `LINES`, que no dice nada, y prueba lo mismo.
 
 ## Dudas abiertas
 

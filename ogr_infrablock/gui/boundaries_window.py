@@ -85,6 +85,26 @@ class BoundariesWindow:
             self.statusBar().showMessage(" · ".join(said), 10000)
         return True
 
+    # -------------------------------------------------------- the menu of the right button (decision 18; R01-09, RF-5)
+
+    def surface_at(self, x: float, y: float) -> str | None:
+        """The surface drawn under (x, y) — within the pick distance of the view of its line —, the nearer if both
+        are; None if none."""
+
+        from ogr_infrablock.gui.section_view import distance_to_polyline
+
+        view = self.view
+        found = [(distance_to_polyline(points, x, y, closed), kind)
+                 for kind, points, closed in (("ground", view.ground, False),
+                                              ("truncation", view.truncation, view.truncation_closed)) if points]
+        found = [(d, kind) for d, kind in found if d <= view.pick_tolerance()]
+        return min(found)[1] if found else None
+
+    def fill_surface_menu(self, menu, kind: str) -> None:
+        """«Edit…», «Move» and «Delete» of the surface ``kind``: the actions of the menu «Geometry»."""
+
+        self.fill_menu(menu, SURFACE_ACTIONS[kind])
+
     def do_add_ground_surface(self) -> None:
         self.start_command(DrawSurface(self, "ground"))
 

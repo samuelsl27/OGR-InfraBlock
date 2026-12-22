@@ -41,18 +41,26 @@ def dxf_read(workspace: Workspace, path: str, unit: str = "m", tolerance: float 
     whether it makes a valid section and why not), the chains left open, the gap when nothing closed,
     what was not read, the unit its header proposes and the tolerance used to join ends."""
 
+    # spec 006, decision 19 (R01-09, RF-6): also the layers of each contour and polyline and the target they propose
+    # (``target_proposed``, None when they say none or several); importing still takes its target as given. Said here
+    # and not in the docstring, which is the description of the tool of the MCP server (spec 015, decision 47)
+
     drawing, found = _contours(path, unit, tolerance)
     contours = []
-    for points in found.closed:
+    for index, points in enumerate(found.closed):
         checked = check(points)
-        entry = {"vertices": [[x, y] for x, y in points], "count": len(points), "valid": checked.section is not None}
+        entry = {"vertices": [[x, y] for x, y in points], "count": len(points), "valid": checked.section is not None,
+                 "layers": list(found.closed_layers[index])}
         if checked.section is None:
             entry["message"] = checked.said.as_dict()
         contours.append(entry)
     result = {"unit": unit, "units_proposed": drawing.units, "tolerance": found.tolerance, "contours": contours,
               "open": [[[x, y] for x, y in chain] for chain in found.open], "skipped": dict(drawing.skipped),
               "gap": None if found.gap is None else {"distance": found.gap.distance, "a": list(found.gap.a),
-                                                     "b": list(found.gap.b)}}
+                                                     "b": list(found.gap.b)},
+              # spec 006, decision 19 (R01-09, RF-6): the layers of each open polyline and the target they propose
+              "open_layers": [list(layers) for layers in found.open_layers],
+              "target_proposed": dxf.proposed_target(found)}
     if not found.closed:
         result["message"] = say("dxf.no_closed").as_dict()
     elif len(found.closed) > 1:
