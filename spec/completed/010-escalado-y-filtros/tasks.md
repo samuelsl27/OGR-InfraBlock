@@ -38,6 +38,12 @@ verde. Una tarea cada vez (la propietaria pidió el 2026-12-09 seguir hasta comp
 - [x] **T10** Tiempos: el Tutorial 01 escalado por una traza; una cuña homotética — RNF
   - Hecho cuando: `test_scaling_timing.py` en verde.
 
+## Cambio del 2026-12-22 (R01-11 de la Revisión 01; decisión 33)
+
+- [x] **T20** El valor actual en un límite sin marcar (`tests/test_scale_current_value.py`) — RF-4
+  - Hecho cuando: sin marcar enseña el valor actual (antes 0); marcado, el mismo; aplicar sin marcar no cambia el
+    modelo.
+
 ## Validación
 
 2026-12-09, suite entera en verde: **754 tests, 0 fallos** (`QT_QPA_PLATFORM=offscreen .venv\Scripts\python

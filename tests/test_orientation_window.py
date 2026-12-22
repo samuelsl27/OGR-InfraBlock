@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import csv
 
-from _gui import folder, program, qapp
+from _gui import folder, menu_tree, program, qapp
 
 from ogr_infrablock.api.ops import call
 
@@ -55,7 +55,7 @@ def test_rf10_the_actions_are_in_their_menus_and_grey_with_their_reasons():
         for key in ("tunnel_orientation_analyzer", "axis_plot_settings", "axis_plot_user_data", "compute_orientations",
                     "export_axis_plot"):
             assert key in analysis, key
-        view = [a.data() for a in window.menus["view"].actions() if a.data()]
+        view = [a.data() for a in menu_tree(window.menus["view"]) if a.data()]
         for key in ("tunnel_axis_plot", "axis_plot_contours", "axis_plot_bars", "axis_plot_minimum",
                     "axis_plot_maximum"):
             assert key in view, key

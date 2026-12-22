@@ -36,6 +36,10 @@ from ogr_infrablock.core.project.sections import (
 PROJECTIONS = ("equal_angle", "equal_area")
 #: the 2D views an annotation belongs to (decision 27)
 VIEWS = ("section", "perimeter", "end")
+#: spec 001, decision 63 (R01-11, RF-2): the views of the window a file says it was saved in (``window.view``), those
+#: of the selector of the window (spec 011, RF-1) in its order
+VIEW_KEYS = ("section", "stereonet", "wedges3d", "multi", "ends", "front_perspective", "perimeter", "end", "axis_plot",
+             "probability", "report")
 LINES = ("solid", "dash", "dot")
 #: kind → (least points, most points; None: no most) (decision 27)
 KINDS: dict[str, tuple[int, int | None]] = {

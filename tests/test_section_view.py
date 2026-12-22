@@ -6,7 +6,7 @@ from __future__ import annotations
 
 import math
 
-from _gui import program, qapp
+from _gui import menu_tree, program, qapp
 from PySide6.QtCore import QPoint, QPointF, Qt
 from PySide6.QtGui import QWheelEvent
 from PySide6.QtTest import QTest
@@ -58,7 +58,7 @@ def test_the_view_frames_the_section_when_it_opens_and_with_zoom_all():
         view.zoom_at(QPointF(10.0, 10.0), 8.0)
         window.actions_by_key["zoom_all"].trigger()
         assert _close(view.visible_rect(), (x0, y0, x1, y1), 1e-9)
-        assert window.actions_by_key["zoom_all"] in window.menus["view"].actions()
+        assert window.actions_by_key["zoom_all"] in menu_tree(window.menus["view"])
 
 
 def test_the_wheel_zooms_about_the_cursor():
@@ -257,7 +257,7 @@ def test_the_keys_and_the_menu_move_the_indicators_and_f9_still_computes():
         actions = window.actions_by_key
         assert [actions[k].shortcut().toString() for k in ("snap", "ortho", "osnap", "compute")] == \
             ["Shift+F9", "F8", "F3", "F9"]
-        assert all(actions[k] in window.menus["view"].actions() for k in ("snap", "ortho", "osnap", "grid"))
+        assert all(actions[k] in menu_tree(window.menus["view"]) for k in ("snap", "ortho", "osnap", "grid"))
         assert bar.snap.isChecked() and not bar.ortho.isChecked() and not bar.osnap.isChecked()
         actions["snap"].trigger()
         actions["ortho"].trigger()

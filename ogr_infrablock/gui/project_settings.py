@@ -157,14 +157,20 @@ class _ProbabilisticPage(QWidget):
         self.reason.setObjectName("probabilistic_reason")
         self.reason.setWordWrap(True)
         self.reason.setStyleSheet(f"color: {theme_color('muted')};")
+        # spec 012, decision 50 (R01-11, RF-8): hidden, the reason keeps its place, so the fields do not move when the
+        # type of analysis changes
+        policy = self.reason.sizePolicy()
+        policy.setRetainSizeWhenHidden(True)
+        self.reason.setSizePolicy(policy)
         self.fields = QWidget()
 
     def follow_type(self, probabilistic: bool) -> None:
         self.fields.setEnabled(probabilistic)
-        why = "" if probabilistic else tr("The analysis is deterministic: choose Probabilistic in Analysis")
+        why = tr("The analysis is deterministic: choose Probabilistic in Analysis")
+        # decision 50: the text stays, hidden, so that its place is the same in the two types
         self.reason.setText(why)
-        self.reason.setVisible(bool(why))
-        self.fields.setToolTip(why)
+        self.reason.setVisible(not probabilistic)
+        self.fields.setToolTip("" if probabilistic else why)
 
     def problem(self) -> str:
         return ""

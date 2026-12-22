@@ -31,8 +31,12 @@ class State(str, Enum):
 
 class Document:
     def __init__(self, project: Project, path: Path | None = None,
-                 results: Mapping[str, Result] | None = None, disk_digest: str | None = None) -> None:
+                 results: Mapping[str, Result] | None = None, disk_digest: str | None = None,
+                 window: Mapping[str, str] | None = None) -> None:
         self.history = History(project)
+        #: spec 001, decision 63 (R01-11, RF-2): what the file keeps of the window — the view it was saved in. No part
+        #: of the model: it is not in the fingerprint nor in the history, and changing it does not make it modified
+        self.window: dict = dict(window) if window else {"view": "section"}
         self.path = Path(path) if path is not None else None
         self.results: dict[str, Result] = dict(results or {})
         #: the SHA-256 of the file as it was read or written last (RF-11)

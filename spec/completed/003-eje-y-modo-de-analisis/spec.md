@@ -13,6 +13,10 @@
 > cuña despreciable es un dato del modelo, 1e-4 m³ por defecto, que actúa siempre (la spec 005 deja no válida la cuña de
 > menos volumen, su decisión 19): en «Datos de entrada → General», la API, la automatización, el informe y el fichero
 > (formato 15). RF-29, decisión 20, tareas T15 a T17.
+>
+> **Cambio del 2026-12-22** (tras cerrarla, a petición de la propietaria): R01-11 de la Revisión 01. «Datos de entrada»
+> deja de ser modal y gana «Apply», sigue al modelo mientras está abierto y enseña el FS de diseño, el mismo dato que
+> «Ajustes del proyecto» (`input_data_set` lo toma). RF-25 precisado, decisión 21, tareas T18 a T20.
 
 ## Dependencias
 
@@ -198,7 +202,8 @@ Ponerles el nombre a las cuñas calculadas es de la spec 005 (su RF-7).
   entrada...» (Ctrl+D), EL SISTEMA abrirá un diálogo con la pestaña «General» (eje, longitud, pesos
   específicos, sismo y tamaño mínimo; las de juntas las trae la spec 004) que al aceptarse hace un
   paso del historial «Input data»/«Datos de entrada», con Aceptar en gris y el motivo mientras un
-  valor no vale.
+  valor no vale. *(Precisado el 2026-12-22, decisión 21: el diálogo no es modal, «Apply» hace el paso y recalcula con
+  él abierto, sigue al modelo mientras está abierto y enseña también el FS de diseño.)*
 - **RF-26** (ubicuo): EL SISTEMA dará en la API leer y fijar el eje, la longitud, los pesos, el sismo y
   el tamaño mínimo (`excavation_get`, `excavation_set`), y el modo, las cuñas de frente, el FS de
   diseño y la norma con los ajustes (`settings_get`, `settings_set`); cada cambio es un paso, recalcula
@@ -375,6 +380,29 @@ proyecto), B8 (Escape deshace solo el campo abierto).
     - **Descartados**: un ajuste del programa (depende de la escala del modelo, no de quien lo usa); dentro del grupo del
       tamaño mínimo (desmarcado por defecto, no actuaría); una clave opcional sin subir la versión (el formato no admite
       claves que faltan: decisión 27 de la 001).
+
+## Decisión del cambio del 2026-12-22 (R01-11 de la Revisión 01)
+
+21. **«Datos de entrada» sin modal, con «Apply», y el FS de diseño (RF-25).** Se abría con `open()`, modal para la
+    ventana, con Aceptar y Cancelar; las vistas no se podían tocar, y el tutorial del pozo del programa de referencia
+    cambia diez veces la distancia del nivel freático mirando el resultado. El FS de diseño estaba solo en «Ajustes del
+    proyecto», y la referencia lo tiene en la pestaña «General» de este diálogo.
+    - **No modal, con «Apply»**: `show()`; botones Aplicar, Aceptar y Cancelar. «Apply» pone los datos en un paso «Input
+      data» (si algo cambia) y recalcula lo rápido con el diálogo abierto; Aceptar pone lo que falte y cierra. Las
+      vistas se giran y se cambian con él abierto. Pedirlo otra vez lo trae delante en la pestaña pedida.
+    - **Sigue al modelo**: si el modelo cambia por otro camino con el diálogo abierto (deshacer, el panel del eje, otro
+      diálogo), el diálogo se rehace con el modelo en la misma pestaña y el mismo sitio, y la barra de estado dice que lo
+      no aplicado se ha perdido; su propio «Apply» no lo rehace. Si no, «Apply» escribiría encima, sin decirlo, el cambio
+      hecho fuera.
+    - **El FS de diseño** en una fila de «General», tras el eje (sin grupo propio: el diálogo cabe en 1366 × 768): el mismo dato que «Ajustes del proyecto → Diseño»
+      (`analysis.design_fs`, > 0), en el mismo paso «Input data»; con una norma de diseño, una nota a su lado dice que
+      es un factor de sobrediseño. La norma se queda en «Ajustes del proyecto». `input_data_set(design_fs=…)` lo toma en el mismo
+      paso; la guía del MCP lo dice y el contrato del MCP lo admite.
+    - **Comprobado contra la referencia** (regla 1): el tutorial del pozo hecho como lo cuenta, la longitud a 10 m y la
+      distancia del nivel freático de 0 a 90 m con «Apply» cada vez sin cerrar el diálogo; a 0 y 10 m, el FS de sus
+      capturas (tres decimales); a 90 m, el de su fichero terminado (cuatro).
+    - **Descartados**: modal con «Apply» (las vistas seguirían sin poder tocarse); no seguir al modelo (pérdida
+      silenciosa); mover el FS de diseño fuera de «Ajustes del proyecto» (rompe sus valores por defecto, RF-28).
 
 ## Dudas abiertas
 

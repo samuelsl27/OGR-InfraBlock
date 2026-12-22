@@ -163,6 +163,7 @@ EXCEPTIONS: dict[tuple[str, str], str] = {
 #: Spanish entries equal to their English key, with the reason
 IDENTICAL = {
     "{quantity}: {unit}": "only fields and a colon",
+    "{name} ({shortcut})": "only fields and brackets (spec 001, decision 65: the tip of a button of the bar)",
     "Circular": "the same word in Spanish (a template of section, spec 002)",
     "X: {x}   Y: {y} {unit}": "the coordinates of the cursor: letters of the axes and fields",
     "{path}: {reason}": "only fields and a colon (spec 002: a section in a file refused by its path)",
@@ -239,6 +240,12 @@ def declared_keys(messages=MESSAGES) -> set[str]:
     # spec 011: the kinds of annotation
     keys |= set(KIND_NAMES.values()) | set(VIEWS_STEPS.values()) | set(WEDGE_VISIBILITY_TEXTS.values())
     keys |= set(PANEL_FAILURES.values()) | set(CONTOUR_TEXTS.values()) | set(SUBMENU_TITLES.values())
+    from ogr_infrablock.gui.actions import VIEW_SUBMENUS
+
+    keys |= set(VIEW_SUBMENUS.values())  # spec 001, decision 64 (R01-11): the submenus of «View»
+    from ogr_infrablock.gui.support_window import DESIGNER_TOOLBAR_TITLES
+
+    keys |= set(DESIGNER_TOOLBAR_TITLES.values())  # spec 009, decision 44 (R01-11): the bars of the designers
     keys |= set(ANNOTATION_PROMPTS.values()) | set(LINE_TEXTS.values())
     # spec 012: the probabilistic analysis
     from ogr_infrablock.api.ops.probabilistic import STEP as PROBABILISTIC_STEP

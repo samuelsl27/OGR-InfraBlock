@@ -33,6 +33,15 @@ MENUS: tuple[tuple[str, str], ...] = (
 DYNAMIC_MENUS = ("window",)
 
 
+#: spec 001, decision 64 (R01-11, RF-5): the submenus of «View», by key, with their title, in the order the table makes
+#: them; those after a separator in the first level
+VIEW_SUBMENUS: dict[str, str] = {"select": "Select View", "grid": "Grid and Snap", "panels": "Toolbars and Panels",
+                                 "tips": "Data Tips", "view3d": "3D View", "measure": "Measure", "bolts": "Bolts",
+                                 "contours": "Contours", "water": "Water Grid", "ends": "End Wedge Visibility",
+                                 "axis_plot": "Tunnel Axis Plot", "probability": "Probability"}
+SEPARATED_SUBMENUS = ("select", "grid", "view3d")
+
+
 @dataclass(frozen=True)
 class ActionSpec:
     key: str
@@ -43,6 +52,8 @@ class ActionSpec:
     toolbar: bool = False
     checkable: bool = False
     separator_before: bool = False
+    #: spec 001, decision 64 (R01-11, RF-5): the submenu of «View» it is in (a key of VIEW_SUBMENUS), "" for its first level
+    submenu: str = ""
 
 
 ACTIONS: tuple[ActionSpec, ...] = (
@@ -88,148 +99,147 @@ ACTIONS: tuple[ActionSpec, ...] = (
                separator_before=True),
     # spec 014, RF-9: the report to the clipboard, for a word processor
     ActionSpec("copy_report", "Copy Report", "edit", "", "Copy the report to the clipboard, with its tables"),
+    # spec 001, decision 64 (R01-11, RF-5): «View» in submenus («submenu», VIEW_SUBMENUS), at most 20 a level
     # OGR-GUI's command search (RF-28): the window takes its action, with this text, Ctrl+K and this
     # tip; the three dots are OGR-GUI's
     ActionSpec("find_command", "Find Command...", "view", "Ctrl+K", "Find a menu command by its name and run it.",
                toolbar=True),
-    # spec 002: the view of the section (RF-35)
-    ActionSpec("zoom_all", "Zoom All", "view", "", "Frame the whole section in the view", separator_before=True),
-    ActionSpec("view_limits", "View Limits...", "view", "", "Frame a rectangle given by its corners"),
-    ActionSpec("grid", "Grid", "view", "", "Show or hide the grid of the view", checkable=True, separator_before=True),
-    ActionSpec("grid_options", "Grid Options...", "view", "", "Style, spacing and colour of the grid"),
-    # the snaps of OGR-GUI (RF-24): F9 stays «Compute» (the owner's decision of 2026-12-08)
-    ActionSpec("snap", "Snap", "view", "Shift+F9", "Snap to vertices, segments, the grid and extension lines",
-               checkable=True, separator_before=True),
-    ActionSpec("ortho", "Ortho", "view", "F8", "Draw only horizontal and vertical segments", checkable=True),
-    ActionSpec("osnap", "Object Snap", "view", "F3", "Extension lines from the vertices near the cursor",
-               checkable=True),
-    ActionSpec("show_toolbar", "Toolbar", "view", "", "Show or hide the toolbar", checkable=True,
-               separator_before=True),
-    ActionSpec("show_status_bar", "Status Bar", "view", "", "Show or hide the status bar", checkable=True),
-    # spec 003: the panel of the axis (RF-4, RF-5), until spec 011 brings the side panel
-    ActionSpec("show_axis_panel", "Axis Panel", "view", "", "Show or hide the panel of the tunnel axis",
-               checkable=True),
-    # spec 005: the panel of the wedges (RF-22), until spec 011 brings the side panel, and its data
-    ActionSpec("show_wedges_panel", "Wedges Panel", "view", "", "Show or hide the panel of the wedges",
-               checkable=True),
-    ActionSpec("filter_wedge_info", "Filter Wedge Info...", "view", "",
-               "Choose the data the panel and the table of the wedges show"),
-    # spec 007: the values of the points of the grid of water pressures in the view (RF-15)
-    ActionSpec("water_grid_values", "Water Grid Values", "view", "",
-               "Write the value of each point of the water pressure grid in the view", checkable=True),
-    # spec 007, RF-27: the pressure the grid gives, in colour (R01-20)
-    ActionSpec("water_grid_pressure", "Water Grid Pressure", "view", "",
-               "Colour the section with the water pressure the grid gives, as the perimeter wedges take it",
-               checkable=True),
     # spec 009: the two support designers as modes of the view (RF-1, RF-2; the shortcuts of the reference program),
     # the end wedge shown and the bolts drawn (RF-27)
     ActionSpec("opening_section_view", "Opening Section", "view", "Ctrl+1", "Show the section, to draw and edit it",
-               checkable=True, separator_before=True),
+               checkable=True, submenu="select"),
     # spec 011: the views of the selector (RF-1; the shortcuts of the reference program)
     ActionSpec("stereonet_view", "Stereonet", "view", "Ctrl+2",
                "The joints and the axis of the tunnel on a stereonet; the joints of the combination can be edited",
-               checkable=True),
+               checkable=True, submenu="select"),
     ActionSpec("wedge_view_3d", "3D Wedge View", "view", "Ctrl+3",
-               "The excavation and its wedges in 3D: plan, perspective, front and side", checkable=True),
+               "The excavation and its wedges in 3D: plan, perspective, front and side", checkable=True, submenu="select"),
     ActionSpec("multi_perspective", "Multi Perspective", "view", "Ctrl+4",
-               "One perspective of each wedge, with its data", checkable=True),
+               "One perspective of each wedge, with its data", checkable=True, submenu="select"),
     ActionSpec("end_wedges_view", "End Wedges", "view", "Ctrl+5", "The two end wedges in perspective, with their data",
-               checkable=True),
+               checkable=True, submenu="select"),
     ActionSpec("front_perspective", "Front, Perspective", "view", "Ctrl+6",
-               "The front of the excavation beside a perspective", checkable=True),
+               "The front of the excavation beside a perspective", checkable=True, submenu="select"),
     ActionSpec("perimeter_designer", "Perimeter Support Designer", "view", "Ctrl+7",
-               "The section with the perimeter wedges, to put their support", checkable=True),
+               "The section with the perimeter wedges, to put their support", checkable=True, submenu="select", separator_before=True),
     ActionSpec("end_designer", "End Support Designer", "view", "Ctrl+8",
-               "The face of the end wedges, to put their support", checkable=True),
-    # spec 012, RF-14: the probability view (Ctrl+0, the shortcut of the reference program)
-    ActionSpec("probability_view", "Probability View", "view", "Ctrl+0",
-               "The section with a bar on each segment: the support pressure, depth, weight, factor of safety or "
-               "probability of failure of the probabilistic analysis", checkable=True),
-    # spec 014, RF-1: the report as a view (Ctrl+I, the shortcut of the reference program) and in the browser (RF-9)
-    ActionSpec("info_viewer", "Info Viewer", "view", "Ctrl+I",
-               "The report of the project: its data, its support and its wedges", checkable=True),
-    ActionSpec("open_report_browser", "Open Report in Browser", "view", "",
-               "Open the report in the web browser of the system"),
+               "The face of the end wedges, to put their support", checkable=True, submenu="select"),
     # spec 013, RF-10, RF-11, RF-14: the plot of the axis (Ctrl+9, the shortcut of the reference program), how it is
     # drawn and the orientation of its least and largest values (also in its context menu)
     ActionSpec("tunnel_axis_plot", "Tunnel Axis Plot", "view", "Ctrl+9",
                "A datum of the wedges against the trend and the plunge of the axis: contours, 3D bars or a curve",
-               checkable=True),
-    ActionSpec("axis_plot_contours", "Contour View", "view", "",
-               "The plot of the axis as contours over the trend and the plunge", checkable=True),
-    ActionSpec("axis_plot_bars", "Chart View", "view", "", "The plot of the axis as 3D bars, turned with the mouse",
-               checkable=True),
-    ActionSpec("axis_plot_minimum", "Go to Minimum", "view", "",
-               "Put the axis of the model at the orientation of the least value of the plot"),
-    ActionSpec("axis_plot_maximum", "Go to Maximum", "view", "",
-               "Put the axis of the model at the orientation of the largest value of the plot"),
-    ActionSpec("end_near", "Near End Wedge", "view", "",
-               "Show the wedge of the near end (the roof in a shaft) in the end support designer", checkable=True),
-    ActionSpec("end_far", "Far End Wedge", "view", "",
-               "Show the wedge of the far end (the floor in a shaft) in the end support designer", checkable=True),
-    ActionSpec("end_both", "Both End Wedges", "view", "", "Show the wedges of both ends in the end support designer",
-               checkable=True),
-    ActionSpec("bolts_crossing", "Bolts Crossing Wedges", "view", "",
-               "Draw only the bolts that cross a wedge: those that act", checkable=True, separator_before=True),
-    ActionSpec("bolts_all", "All Bolts", "view", "", "Draw every bolt of the patterns", checkable=True),
-    ActionSpec("bolts_none", "No Bolts", "view", "", "Draw no bolt", checkable=True),
-    # spec 011, decision 60 (R01-08, RF-3): the force diagrams of the bolts and their intersections in the 3D views
-    ActionSpec("bolt_force_diagrams", "Bolt Force Diagrams", "view", "",
-               "Draw on each bolt in the 3D views the tensile force it can apply along it, coloured by the mode of "
-               "failure", checkable=True),
-    ActionSpec("bolt_intersections", "Bolt–Joint Intersections", "view", "",
-               "Mark in the 3D views where each bolt that acts leaves its wedge", checkable=True),
+               checkable=True, submenu="select", separator_before=True),
+    # spec 012, RF-14: the probability view (Ctrl+0, the shortcut of the reference program)
+    ActionSpec("probability_view", "Probability View", "view", "Ctrl+0",
+               "The section with a bar on each segment: the support pressure, depth, weight, factor of safety or "
+               "probability of failure of the probabilistic analysis", checkable=True, submenu="select"),
+    # spec 014, RF-1: the report as a view (Ctrl+I, the shortcut of the reference program) and in the browser (RF-9)
+    ActionSpec("info_viewer", "Info Viewer", "view", "Ctrl+I",
+               "The report of the project: its data, its support and its wedges", checkable=True, submenu="select"),
+    # spec 002: the view of the section (RF-35)
+    ActionSpec("zoom_all", "Zoom All", "view", "", "Frame the whole section in the view", separator_before=True),
+    ActionSpec("view_limits", "View Limits...", "view", "", "Frame a rectangle given by its corners"),
+    ActionSpec("grid", "Grid", "view", "", "Show or hide the grid of the view", checkable=True, submenu="grid"),
+    ActionSpec("grid_options", "Grid Options...", "view", "", "Style, spacing and colour of the grid", submenu="grid"),
+    # the snaps of OGR-GUI (RF-24): F9 stays «Compute» (the owner's decision of 2026-12-08)
+    ActionSpec("snap", "Snap", "view", "Shift+F9", "Snap to vertices, segments, the grid and extension lines",
+               checkable=True, submenu="grid", separator_before=True),
+    ActionSpec("ortho", "Ortho", "view", "F8", "Draw only horizontal and vertical segments", checkable=True, submenu="grid"),
+    ActionSpec("osnap", "Object Snap", "view", "F3", "Extension lines from the vertices near the cursor",
+               checkable=True, submenu="grid"),
+    ActionSpec("show_toolbar", "Toolbar", "view", "", "Show or hide the toolbar", checkable=True, submenu="panels"),
+    ActionSpec("show_status_bar", "Status Bar", "view", "", "Show or hide the status bar", checkable=True, submenu="panels"),
+    # spec 003: the panel of the axis (RF-4, RF-5), until spec 011 brings the side panel
+    ActionSpec("show_axis_panel", "Axis Panel", "view", "", "Show or hide the panel of the tunnel axis",
+               checkable=True, submenu="panels", separator_before=True),
     # spec 011: the panel of the view and the commands of the 3D views (RF-7, RF-12, RF-14), and the data tips (RF-18)
     ActionSpec("show_view_panel", "View Panel", "view", "", "Show or hide the panel of the options of the view",
-               checkable=True, separator_before=True),
-    ActionSpec("previous_view", "Previous View", "view", "", "Back to how the 3D view looked before"),
-    ActionSpec("four_views", "Four Views", "view", "", "Plan, perspective, front and side at once, or one of them",
-               checkable=True),
-    ActionSpec("view_perspective", "Perspective View", "view", "", "The perspective of the 3D view alone"),
-    ActionSpec("view_plan", "Plan View", "view", "", "The plan of the 3D view alone"),
-    ActionSpec("view_front", "Front View", "view", "", "The front of the 3D view alone"),
-    ActionSpec("view_side", "Side View", "view", "", "The side of the 3D view alone"),
-    ActionSpec("reset_rotation", "Reset Rotation", "view", "", "The perspective as it starts"),
-    ActionSpec("north_up", "North Up", "view", "", "A perspective looking North, with North up"),
-    ActionSpec("reset_translation", "Reset Wedge Translation", "view", "", "Every wedge back to its place"),
-    ActionSpec("show_all_wedges", "Show All Wedges", "view", "", "Show every wedge in the 3D views"),
-    ActionSpec("animation", "Animation...", "view", "",
-               "The wedges moving out of the excavation and back, and the perspective turning"),
-    # change of 2026-12-11 (2) of spec 011 (decision 51): the rulers of the orthogonal panels in the local axes
-    ActionSpec("rulers_3d", "Rulers in Orthogonal Views", "view", "",
-               "Rulers along the local axes X, Y, Z in the plan, the front and the side", checkable=True),
-    ActionSpec("length_angles", "Length & Angles", "view", "",
-               "Measure in 3D the length between two points of the wedges and the angle with a third", checkable=True),
-    # change of 2026-12-11 (decision 44): what the measure snaps to, in the submenu «Measure Snap» of «View»
-    ActionSpec("snap_wedges", "Snap to Wedges", "view", "", "The measure snaps to the vertices of the wedges",
-               checkable=True),
-    ActionSpec("snap_excavation", "Snap to Excavation", "view", "",
-               "The measure snaps to the vertices of the excavation and of the surfaces", checkable=True),
-    ActionSpec("snap_bolts", "Snap to Bolts", "view", "", "The measure snaps to the ends of the bolts",
-               checkable=True),
-    # spec 011 (from spec 009, RF-14; change of 2026-12-11, decision 42): the spot bolts, moved by their handles in 3D
-    ActionSpec("move_spot_bolts", "Move Spot Bolts", "view", "",
-               "Handles on the spot bolts in the 3D views: the red head slides the bolt, the blue end turns and "
-               "stretches it", checkable=True),
-    ActionSpec("edit_spot_bolts", "Edit Spot Bolts...", "view", "",
-               "The spot bolts of the perimeter and of the ends: their point, offset, orientation and length"),
-    ActionSpec("contour_options", "Contour Options...", "view", "",
-               "What the contours on the joint faces show, their range, bands and palette"),
-    # spec 012, RF-15, RF-17: the options of the probability view, and the mean wedges back from a sample picked
-    ActionSpec("probability_display_options", "Probability Display Options...", "view", "",
-               "The values written, the size, side, fill and colour of the bars of the probability view"),
-    ActionSpec("show_mean_wedges", "Show Mean Wedges", "view", "",
-               "The wedges of the mean values back in every view, instead of the sample picked"),
+               checkable=True, submenu="panels"),
+    # spec 005: the panel of the wedges (RF-22), until spec 011 brings the side panel, and its data
+    ActionSpec("show_wedges_panel", "Wedges Panel", "view", "", "Show or hide the panel of the wedges",
+               checkable=True, submenu="panels"),
+    ActionSpec("filter_wedge_info", "Filter Wedge Info...", "view", "",
+               "Choose the data the panel and the table of the wedges show"),
     ActionSpec("display_options", "Display Options...", "view", "",
-               "Colours and opacity of the excavation, joint colours, the stereonet, the size of the bolts, grayscale",
-               separator_before=True),
+               "Colours and opacity of the excavation, joint colours, the stereonet, the size of the bolts, grayscale", separator_before=True),
     ActionSpec("grayscale", "Grayscale", "view", "", "Every view in grays, for a black and white figure",
                checkable=True),
     ActionSpec("data_tips_max", "Data Tips Max", "view", "", "Data tips with every datum of what is under the pointer",
-               checkable=True, separator_before=True),
+               checkable=True, submenu="tips"),
     ActionSpec("data_tips_min", "Data Tips Min", "view", "", "Data tips with the name and the main datum only",
-               checkable=True),
-    ActionSpec("data_tips_none", "No Data Tips", "view", "", "No data tips", checkable=True),
+               checkable=True, submenu="tips"),
+    ActionSpec("data_tips_none", "No Data Tips", "view", "", "No data tips", checkable=True, submenu="tips"),
+    ActionSpec("previous_view", "Previous View", "view", "", "Back to how the 3D view looked before", submenu="view3d"),
+    ActionSpec("four_views", "Four Views", "view", "", "Plan, perspective, front and side at once, or one of them",
+               checkable=True, submenu="view3d", separator_before=True),
+    ActionSpec("view_perspective", "Perspective View", "view", "", "The perspective of the 3D view alone", submenu="view3d"),
+    ActionSpec("view_plan", "Plan View", "view", "", "The plan of the 3D view alone", submenu="view3d"),
+    ActionSpec("view_front", "Front View", "view", "", "The front of the 3D view alone", submenu="view3d"),
+    ActionSpec("view_side", "Side View", "view", "", "The side of the 3D view alone", submenu="view3d"),
+    ActionSpec("reset_rotation", "Reset Rotation", "view", "", "The perspective as it starts", submenu="view3d", separator_before=True),
+    ActionSpec("north_up", "North Up", "view", "", "A perspective looking North, with North up", submenu="view3d"),
+    ActionSpec("reset_translation", "Reset Wedge Translation", "view", "", "Every wedge back to its place", submenu="view3d", separator_before=True),
+    ActionSpec("show_all_wedges", "Show All Wedges", "view", "", "Show every wedge in the 3D views", submenu="view3d"),
+    # change of 2026-12-11 (2) of spec 011 (decision 51): the rulers of the orthogonal panels in the local axes
+    ActionSpec("rulers_3d", "Rulers in Orthogonal Views", "view", "",
+               "Rulers along the local axes X, Y, Z in the plan, the front and the side", checkable=True, submenu="view3d", separator_before=True),
+    ActionSpec("animation", "Animation...", "view", "",
+               "The wedges moving out of the excavation and back, and the perspective turning", submenu="view3d"),
+    ActionSpec("length_angles", "Length & Angles", "view", "",
+               "Measure in 3D the length between two points of the wedges and the angle with a third", checkable=True, submenu="measure"),
+    # change of 2026-12-11 (decision 44): what the measure snaps to, in the submenu «Measure Snap» of «View»
+    ActionSpec("snap_wedges", "Snap to Wedges", "view", "", "The measure snaps to the vertices of the wedges",
+               checkable=True, submenu="measure", separator_before=True),
+    ActionSpec("snap_excavation", "Snap to Excavation", "view", "",
+               "The measure snaps to the vertices of the excavation and of the surfaces", checkable=True, submenu="measure"),
+    ActionSpec("snap_bolts", "Snap to Bolts", "view", "", "The measure snaps to the ends of the bolts",
+               checkable=True, submenu="measure"),
+    ActionSpec("bolts_crossing", "Bolts Crossing Wedges", "view", "",
+               "Draw only the bolts that cross a wedge: those that act", checkable=True, submenu="bolts"),
+    ActionSpec("bolts_all", "All Bolts", "view", "", "Draw every bolt of the patterns", checkable=True, submenu="bolts"),
+    ActionSpec("bolts_none", "No Bolts", "view", "", "Draw no bolt", checkable=True, submenu="bolts"),
+    # spec 011, decision 60 (R01-08, RF-3): the force diagrams of the bolts and their intersections in the 3D views
+    ActionSpec("bolt_force_diagrams", "Bolt Force Diagrams", "view", "",
+               "Draw on each bolt in the 3D views the tensile force it can apply along it, coloured by the mode of "
+               "failure", checkable=True, submenu="bolts", separator_before=True),
+    ActionSpec("bolt_intersections", "Bolt–Joint Intersections", "view", "",
+               "Mark in the 3D views where each bolt that acts leaves its wedge", checkable=True, submenu="bolts"),
+    # spec 011 (from spec 009, RF-14; change of 2026-12-11, decision 42): the spot bolts, moved by their handles in 3D
+    ActionSpec("move_spot_bolts", "Move Spot Bolts", "view", "",
+               "Handles on the spot bolts in the 3D views: the red head slides the bolt, the blue end turns and "
+               "stretches it", checkable=True, submenu="bolts", separator_before=True),
+    ActionSpec("edit_spot_bolts", "Edit Spot Bolts...", "view", "",
+               "The spot bolts of the perimeter and of the ends: their point, offset, orientation and length", submenu="bolts"),
+    ActionSpec("contour_options", "Contour Options...", "view", "",
+               "What the contours on the joint faces show, their range, bands and palette", submenu="contours", separator_before=True),
+    # spec 007: the values of the points of the grid of water pressures in the view (RF-15)
+    ActionSpec("water_grid_values", "Water Grid Values", "view", "",
+               "Write the value of each point of the water pressure grid in the view", checkable=True, submenu="water"),
+    # spec 007, RF-27: the pressure the grid gives, in colour (R01-20)
+    ActionSpec("water_grid_pressure", "Water Grid Pressure", "view", "",
+               "Colour the section with the water pressure the grid gives, as the perimeter wedges take it",
+               checkable=True, submenu="water"),
+    ActionSpec("end_near", "Near End Wedge", "view", "",
+               "Show the wedge of the near end (the roof in a shaft) in the end support designer", checkable=True, submenu="ends"),
+    ActionSpec("end_far", "Far End Wedge", "view", "",
+               "Show the wedge of the far end (the floor in a shaft) in the end support designer", checkable=True, submenu="ends"),
+    ActionSpec("end_both", "Both End Wedges", "view", "", "Show the wedges of both ends in the end support designer",
+               checkable=True, submenu="ends"),
+    ActionSpec("axis_plot_contours", "Contour View", "view", "",
+               "The plot of the axis as contours over the trend and the plunge", checkable=True, submenu="axis_plot"),
+    ActionSpec("axis_plot_bars", "Chart View", "view", "", "The plot of the axis as 3D bars, turned with the mouse",
+               checkable=True, submenu="axis_plot"),
+    ActionSpec("axis_plot_minimum", "Go to Minimum", "view", "",
+               "Put the axis of the model at the orientation of the least value of the plot", submenu="axis_plot", separator_before=True),
+    ActionSpec("axis_plot_maximum", "Go to Maximum", "view", "",
+               "Put the axis of the model at the orientation of the largest value of the plot", submenu="axis_plot"),
+    # spec 012, RF-15, RF-17: the options of the probability view, and the mean wedges back from a sample picked
+    ActionSpec("probability_display_options", "Probability Display Options...", "view", "",
+               "The values written, the size, side, fill and colour of the bars of the probability view", submenu="probability"),
+    ActionSpec("show_mean_wedges", "Show Mean Wedges", "view", "",
+               "The wedges of the mean values back in every view, instead of the sample picked", submenu="probability"),
+    ActionSpec("open_report_browser", "Open Report in Browser", "view", "",
+               "Open the report in the web browser of the system", separator_before=True),
     ActionSpec("compute", "Compute", "analysis", "F9", "Compute the results that do not belong to the model",
                toolbar=True),
     ActionSpec("auto_compute", "Auto Compute", "analysis", "",
@@ -418,6 +428,12 @@ ACTIONS: tuple[ActionSpec, ...] = (
     # spec 011, RF-23: another window of views of the same project
     ActionSpec("new_view_window", "New View Window", "window", "",
                "Another window of the project with the stereonet or the 3D views, beside this one"),
+    # spec 001, decision 62 (R01-11, RF-1): the project windows put to compare them
+    ActionSpec("cascade", "Cascade", "window", "", "Every project window down and right of the one before",
+               separator_before=True),
+    ActionSpec("tile_side_by_side", "Tile Side by Side", "window", "",
+               "Every project window beside the others, filling the screen"),
+    ActionSpec("tile_stacked", "Tile Stacked", "window", "", "Every project window above the others, filling the screen"),
     ActionSpec("about", "About OGR InfraBlock", "help", "", "The versions of the program and of its parts"),
 )
 

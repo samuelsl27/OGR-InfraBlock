@@ -138,9 +138,10 @@ def test_decision47_rf25_the_tools_are_those_of_before_but_closed_world_and_four
 #: spec 012, decision 49 (2026-12-21, R01-25), the text of «random_bolt_offset» of «probabilistic_set»; spec 008,
 #: decision 28 (2026-12-21, R01-22), the text of «stressed_only» of «stress_set»; spec 003, decision 20 (2026-12-21,
 #: R01-04), «negligible_volume» of «excavation_set» and the texts of «excavation_get» and «excavation_set»; spec 007,
-#: decision 24 (2026-12-21, R01-20), «drained» of «water_grid_set» and its text
+#: decision 24 (2026-12-21, R01-20), «drained» of «water_grid_set» and its text; spec 003, decision 21 (2026-12-22, R01-11),
+#: «design_fs» of «input_data_set» and its text
 LATER = {"probabilistic_sample", "automation_run", "automation_variables", "joints_import", "excavation_get",
-         "excavation_set", "water_grid_set"}
+         "excavation_set", "water_grid_set", "input_data_set"}
 #: the tools a later change added: spec 007, decision 29 (2026-12-21, R01-20)
 ADDED = {"water_at"}
 
@@ -177,6 +178,10 @@ def _as_before(name: str, schema: dict, before: dict) -> dict:
         added = properties.pop("drained")
         assert added["anyOf"] == [{"type": "boolean"}, {"type": "null"}] and added["default"] is None, added
         assert added["description"].startswith("water_grid_set: the excavation drains"), added
+    if name == "input_data_set":
+        # spec 003, decision 21 (2026-12-22, R01-11): the design factor of safety, in the step of «Input Data»
+        added = properties.pop("design_fs")
+        assert added["anyOf"] == [{"type": "number"}, {"type": "null"}] and added["default"] is None, added
     if name == "stress_set":
         # spec 008, decision 28 (2026-12-21, R01-22): what «only stressed» does (the text before described another option)
         told = dict(properties["stressed_only"])

@@ -100,9 +100,11 @@ def test_the_toolbar_has_the_commands_of_the_spec_and_undo_its_history():
         assert keys == ["new", "open", "save", "undo", "redo", "find_command", "compute", "project_settings", None]
         assert window.toolbar.widgetForAction(window.toolbar.actions()[-1]) is window.view_selector
         assert window.toolbar.widgetForAction(window.actions_by_key["undo"]).menu() is window.undo_menu
-        # every button with its text, the command search too (decision of 2026-12-08)
+        # spec 001, decision 65 (R01-11, RF-6): every button with the icon of the suite, alone (it replaced the decision
+        # of 2026-12-08, «every button with its text»); the name in its tip
         find = window.toolbar.widgetForAction(window.actions_by_key["find_command"])
-        assert find.toolButtonStyle() == Qt.ToolButtonStyle.ToolButtonTextOnly and find.text() == "Find Command"  # Qt drops the dots on a button, as for Project Settings
+        assert find.toolButtonStyle() == Qt.ToolButtonStyle.ToolButtonIconOnly and not find.icon().isNull()
+        assert find.toolTip().startswith("Find Command")
 
 
 def test_a_disabled_entry_says_why_on_the_status_bar_under_the_pointer():
@@ -229,8 +231,10 @@ def test_a_file_already_open_brings_its_window_and_the_window_menu_lists_the_pro
         second = app.new_project()
         second._fill_window_menu()
         entries = [(a.text(), a.isChecked()) for a in second.menus["window"].actions()]
-        # spec 011, RF-23: «New View Window» first, then the projects
-        assert entries == [("New View Window", False), ("", False), ("a.ogrib", False), ("Project 2", True)]
+        # spec 011, RF-23: «New View Window» first, then (spec 001, decision 62, R01-11) the orders that put the windows,
+        # then the projects
+        assert entries == [("New View Window", False), ("", False), ("Cascade", False), ("Tile Side by Side", False),
+                           ("Tile Stacked", False), ("", False), ("a.ogrib", False), ("Project 2", True)]
 
 
 def test_closing_asks_only_for_changes_of_the_model():

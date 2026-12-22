@@ -207,6 +207,10 @@ INVENTORY: dict[str, Entry] = {
     "export_image": Entry(interface_only="a picture of what the window shows; wedges_get and views_get give the data"),
     "copy_view": Entry(interface_only="a picture of what the window shows; wedges_get and views_get give the data"),
     "new_view_window": Entry(interface_only="another window showing the same project; it changes nothing"),
+    # spec 001, decision 62 (R01-11, RF-1)
+    "cascade": Entry(interface_only="where the windows of the projects are on the screen; it changes no project"),
+    "tile_side_by_side": Entry(interface_only="where the windows of the projects are on the screen; it changes no project"),
+    "tile_stacked": Entry(interface_only="where the windows of the projects are on the screen; it changes no project"),
     "move_spot_bolts": Entry(("support_edit",)),
     "edit_spot_bolts": Entry(("support_edit",)),
     "snap_wedges": Entry(interface_only="where a point of the measure goes in the view; it changes nothing"),

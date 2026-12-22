@@ -18,13 +18,22 @@ from ogr_infrablock.api.workspace import Workspace
 
 
 def input_data_set(workspace: Workspace, project_id: str, excavation: Mapping[str, Any] | None = None,
-                   joints: Mapping[str, Any] | None = None, compute: bool | None = None) -> dict:
+                   joints: Mapping[str, Any] | None = None, design_fs: float | None = None,
+                   compute: bool | None = None) -> dict:
     """RF-31: ``excavation`` takes what ``excavation_set`` takes (``trend``, ``plunge``, ``length_on``,
     ``length``, ``rock_unit_weight``, ``water_unit_weight``, ``seismic``, ``minimum_size``) and ``joints``
-    what ``joints_set`` takes (``joints``, ``combination``, ``properties``); both in one step «Input data»."""
+    what ``joints_set`` takes (``joints``, ``combination``, ``properties``); both in one step «Input data». Spec 003,
+    decision 21 (R01-11): ``design_fs``, the design factor of safety (> 0, the datum of ``settings_set``), in the same
+    step."""
 
     document = workspace.get(project_id)
     project = document.project
+    if design_fs is not None:
+        from ogr_infrablock.api.ops.settings import analysis_data
+        from ogr_infrablock.core.excavation.model import ANALYSIS
+
+        data = analysis_data(ANALYSIS.write(project.section("analysis")), None, None, design_fs, None, None)
+        project = project.with_section("analysis", ANALYSIS.read(data, "analysis"))
     if excavation:
         value, _ = excavation_ops.excavation_value(project, **dict(excavation))
         project = project.with_section("excavation", value)

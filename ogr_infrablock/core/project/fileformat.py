@@ -10,7 +10,11 @@ same bytes. The envelope::
      "written_by": {"program": …, "ogr_coreblock": …},
      "units": "metric_kpa",
      "model": {<one key per registered section, in their order>},
-     "results": {<analysis>: {"model_fingerprint", "program", "ogr_coreblock", "data"}}}
+     "results": {<analysis>: {"model_fingerprint", "program", "ogr_coreblock", "data"}},
+     "window": {"view": <the view the window showed when it was saved>}}
+
+The block ``window`` (version 17; spec 001, decision 63, R01-11) is no part of the model: it is not in its fingerprint
+nor in its history, and changing it does not make the project modified.
 
 The values of the model are internal units. In the results, a value that is not finite is written as
 the text ``"inf"``, ``"-inf"`` or ``"nan"`` and read back as the number (RF-7; as OGR-Core writes
@@ -53,8 +57,11 @@ SUFFIX = ".ogrib"
 #: annotations, spec 011; 12: the probabilistic analysis, its variables and the options of its view, spec 012; 13: the
 #: settings of the sweep of orientations and its result, spec 013; 14: the summary of the project and the settings of the
 #: report, spec 014; 15: the volume of a negligible wedge in the data of the excavation, spec 003, decision 20; 16: whether
-#: the excavation drains in the grid of water pressures, spec 007, decision 24)
-CURRENT_VERSION = 16
+#: the excavation drains in the grid of water pressures, spec 007, decision 24; 17: the view the window was saved in,
+#: spec 001, decision 63)
+CURRENT_VERSION = 17
+#: spec 001, decision 63: the block ``window`` of a file that has none
+DEFAULT_WINDOW = {"view": "section"}
 
 
 def _add_the_section(document: dict) -> dict:
@@ -287,15 +294,38 @@ def _add_the_drained_grid(document: dict) -> dict:
     return document
 
 
+def _add_the_window(document: dict) -> dict:
+    """16 → 17 (R01-11 of the first review; spec 001, decision 63): a file of version 16 does not say the view it was
+    saved in: the section, the view every file opened in until then."""
+
+    if "window" not in document:
+        document["window"] = dict(DEFAULT_WINDOW)
+    return document
+
+
+def read_window(data: Any, path: str = "window") -> dict:
+    """The block ``window``: an object with the key ``view``, one of the views of the window."""
+
+    from ogr_infrablock.core.views.model import VIEW_KEYS
+
+    data = expect_object(data, path, ("view",))
+    where = path + ".view"
+    view = expect_text(data["view"], where)
+    if view not in VIEW_KEYS:
+        raise FieldError("field.choice", where, found=view, allowed=", ".join(VIEW_KEYS))
+    return {"view": view}
+
+
 #: version n → the step that turns a file of version n into one of version n + 1
 MIGRATIONS: dict[int, Callable[[dict], dict]] = {1: _add_the_section, 2: _add_the_excavation, 3: _add_the_joints,
                                                  4: _add_the_wedges, 5: _add_the_boundaries, 6: _add_the_water,
                                                  7: _add_the_stress, 8: _add_the_support, 9: _add_the_scaling,
                                                  10: _add_the_views, 11: _add_the_probabilistic,
                                                  12: _add_the_orientation, 13: _add_the_report,
-                                                 14: _add_the_negligible_volume, 15: _add_the_drained_grid}
+                                                 14: _add_the_negligible_volume, 15: _add_the_drained_grid,
+                                                 16: _add_the_window}
 
-_ENVELOPE = ("format", "format_version", "written_by", "units", "model", "results")
+_ENVELOPE = ("format", "format_version", "written_by", "units", "model", "results", "window")
 _RESULT = ("model_fingerprint", "program", "ogr_coreblock", "data")
 _NON_FINITE = {"inf": math.inf, "-inf": -math.inf, "nan": math.nan}
 
@@ -303,12 +333,17 @@ _NON_FINITE = {"inf": math.inf, "-inf": -math.inf, "nan": math.nan}
 @dataclass(frozen=True)
 class Loaded:
     """What a file gave: the project, its stored results, the version it was converted from (None
-    when it was current) and who wrote it."""
+    when it was current), who wrote it and (spec 001, decision 63) the block ``window``."""
 
     project: Project
     results: Mapping[str, Result]
     converted_from: int | None
     written_by: Mapping[str, str]
+    window: Mapping[str, str] = None  # type: ignore[assignment]
+
+    def __post_init__(self) -> None:
+        if self.window is None:
+            object.__setattr__(self, "window", dict(DEFAULT_WINDOW))
 
 
 # ------------------------------------------------------------ writing (RF-6, RF-7)
@@ -324,8 +359,10 @@ def _encode(value: Any) -> Any:
     return value
 
 
-def to_bytes(project: Project, results: Mapping[str, Result], program: str, core: str) -> bytes:
-    """The file of ``project`` and its results (only those computed without error)."""
+def to_bytes(project: Project, results: Mapping[str, Result], program: str, core: str,
+             window: Mapping[str, str] | None = None) -> bytes:
+    """The file of ``project`` and its results (only those computed without error); ``window``, the block of the view
+    it was saved in (spec 001, decision 63; None: the section)."""
 
     document = {
         "format": FORMAT,
@@ -336,6 +373,7 @@ def to_bytes(project: Project, results: Mapping[str, Result], program: str, core
         "results": {key: {"model_fingerprint": r.model_fingerprint, "program": r.program,
                           "ogr_coreblock": r.ogr_coreblock, "data": _encode(dict(r.data))}
                     for key, r in results.items() if r.data is not None and r.error is None},
+        "window": read_window(dict(window) if window is not None else dict(DEFAULT_WINDOW)),
     }
     text = json.dumps(document, indent=2, ensure_ascii=False, allow_nan=False)
     return (text + "\n").encode("utf-8")
@@ -420,7 +458,8 @@ def from_document(document: Any, unit_keys: Collection[str]) -> Loaded:
         if not isinstance(data, dict):
             raise FieldError("field.type", f"{path}.data", expected=Term(TYPE_NAMES[dict]), found=Term(TYPE_NAMES.get(type(data), type(data).__name__)))
         results[key] = Result(*stamp, data=data)
-    return Loaded(Project(units, sections), results, converted_from, written_by)
+    window = read_window(document["window"])
+    return Loaded(Project(units, sections), results, converted_from, written_by, window)
 
 
 def from_bytes(data: bytes, unit_keys: Collection[str]) -> Loaded:

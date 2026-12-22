@@ -68,12 +68,32 @@ def open_path(window) -> str:
     return path
 
 
+def ask_replace(parent: QWidget, name: str) -> bool:
+    """Spec 001, decision 66 (R01-11, RF-7): whether to replace ``name``, a project file that is there, when the dialog
+    of the system asked about another name (the one chosen, without ``.ogrib``)."""
+
+    box = QMessageBox(QMessageBox.Icon.Warning, tr("Save Project As"),
+                      tr("«{name}» is already there. Replace it?").format(name=name),
+                      QMessageBox.StandardButton.NoButton, parent)
+    replace = box.addButton(tr("Replace"), QMessageBox.ButtonRole.DestructiveRole)
+    box.addButton(tr("Cancel"), QMessageBox.ButtonRole.RejectRole)
+    box.exec()
+    return box.clickedButton() is replace
+
+
 def save_path(window, name: str) -> str:
-    """The file chosen to save in, or ''; with the extension when the user left it out."""
+    """The file chosen to save in, or ''; with the extension when the user left it out. Spec 001, decision 66 (R01-11,
+    RF-7): the name chosen with another extension («plan.dxf») is written with ``.ogrib`` («plan.dxf.ogrib»: the file
+    chosen is not touched), and when that one is there the program asks before replacing it, since the dialog of the
+    system asked about the other; '' when the answer is no."""
+
+    from pathlib import Path
 
     path, _ = file_folders.get_save_file_name(window, tr("Save Project As"), _filters(), name)
     if path and not path.lower().endswith(".ogrib"):
         path += ".ogrib"
+        if Path(path).exists() and not ask_replace(window, Path(path).name):
+            return ""
     return path
 
 

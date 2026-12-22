@@ -258,7 +258,6 @@ ES: dict[str, str] = {
         "alarga",
     "Edit Spot Bolts...": "Editar bulones sueltos...",
     # the front of a steep axis (decision 47), as the side of OGR-CoreBlock
-    "Measure Snap": "Enganche de la medida",
     "Snap to Wedges": "Enganchar a las cuñas",
     "Snap to Excavation": "Enganchar a la excavación",
     "Snap to Bolts": "Enganchar a los bulones",
@@ -338,4 +337,12 @@ ES: dict[str, str] = {
     "The tensile force each bolt can apply along it, coloured by the mode of failure":
         "La fuerza de tracción que puede dar cada bulón a lo largo de él, coloreada según el modo de rotura",
     "A cross where each bolt that acts leaves its wedge": "Una cruz donde cada bulón que actúa sale de su cuña",
+    # spec 001, decision 64 (R01-11, RF-5): the submenus of «View»
+    "Select View": "Elegir vista",
+    "Grid and Snap": "Rejilla y enganche",
+    "Toolbars and Panels": "Barras y paneles",
+    "Data Tips": "Datos emergentes",
+    "3D View": "Vista 3D",
+    "Water Grid": "Malla de agua",
+    "Probability": "Probabilidad",
 }

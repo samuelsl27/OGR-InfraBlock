@@ -79,4 +79,9 @@ ES: dict[str, str] = {
     "Compute end wedges": "Calcular cuñas de frente",
     "Design": "Diseño",
     "Design factor of safety": "FS de diseño",
+    # spec 003, decision 21 (R01-11, RF-3, RF-4): «Input Data» with «Apply» and the design factor of safety
+    "The factor of safety the required support pressure is computed for; the same datum as in Project Settings":
+        "El FS para el que se calcula la presión de sostenimiento necesaria; el mismo dato que en Ajustes del proyecto",
+    "Input Data shows the model again: it changed outside the dialog, and what was not applied is lost":
+        "Datos de entrada enseña otra vez el modelo: cambió fuera del diálogo, y lo no aplicado se ha perdido",
 }

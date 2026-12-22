@@ -314,6 +314,10 @@ SHAFT_TUTORIAL: dict = {
         7: {"fs": 0.020, "resisting": 0.028, "driving": 1.388, "pressure": 0.148, "water": (0.439, 1.252, 0.426)}},
     (100.0, 0.0): {2: {"fs": 0.041}, 4: {"fs": 0.092}, 5: {"fs": 0.099}, 7: {"fs": 0.031}},
 }
+#: the same tutorial finished (its example file: length 10 m, the phreatic surface 90 m above the roof end), the factor
+#: of safety its batch calculation writes, four figures (Revision 01, R01-11: the last of the ten depths of the
+#: tutorial, applied one after another in «Input Data»)
+SHAFT_TUTORIAL_FINISHED_FS = {2: 0.03867, 4: 0.09388, 5: 0.09737, 7: 0.03361}
 
 # ------------------------------------------------------------ spec 008: the field stress
 
