@@ -16,7 +16,7 @@ from __future__ import annotations
 import numpy as np
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QStandardItemModel
-from PySide6.QtWidgets import QComboBox
+from PySide6.QtWidgets import QComboBox, QMenu
 
 from ogr_ui.i18n import tr
 
@@ -49,9 +49,10 @@ SCENE_PARTS = ("section", "excavation", "analysis", "boundaries", "support")
 VIEWS_3D = ("wedges3d", "multi", "ends", "front_perspective")
 #: decision 57 (R01-07): the views whose wedges «Wedge Visibility» chooses: the 3D views and the perimeter designer
 VISIBILITY_VIEWS = VIEWS_3D + ("perimeter",)
-#: the submenus of «View» of what the panel of the view chooses (rule 3)
-SUBMENU_TITLES = {"wedges": "Wedge Visibility", "failure": "Bolt Failure Mode", "contour": "Contours"}
-#: the commands of what the measure snaps to (change of 2026-12-11, decision 44), in the submenu «Measure Snap»
+#: the submenus of «View» of what the panel of the view chooses (rule 3); the contours are the group «Contours» itself
+#: (spec 001, decision 64)
+SUBMENU_TITLES = {"wedges": "Wedge Visibility", "failure": "Bolt Failure Mode"}
+#: the commands of what the measure snaps to (change of 2026-12-11, decision 44), in «Measure» (spec 001, decision 64)
 SNAP_COMMANDS = ("snap_wedges", "snap_excavation", "snap_bolts")
 #: the commands of «View» that act on a 3D view (grey elsewhere, B6)
 VIEW_COMMANDS = ("previous_view", "four_views", "view_perspective", "view_plan", "view_front", "view_side",
@@ -174,6 +175,14 @@ class ViewsWindow:
         self.refresh()
         return True
 
+    def show_saved_view(self) -> None:
+        """Spec 001, decision 63 (R01-11, RF-2): the view the project was saved in; one that cannot be shown now leaves
+        the section and says why on the status bar (``set_view``)."""
+
+        view = self.document.window.get("view", "section")
+        if view != self.current_view and view in {key for key, _text, _action in VIEWS}:
+            self.set_view(view)
+
     def show_section_page(self) -> None:
         """The view of the section in front (a drawing command or a designer takes the window there)."""
 
@@ -293,43 +302,46 @@ class ViewsWindow:
 
     def _build_view_submenus(self) -> None:
         """Rule 3: what the panel of the view chooses is in «View» too: the wedges shown, the mode of failure of the
-        bolts shown and the contours, each a submenu of checkable entries (B7)."""
+        bolts shown and the contours, each a list of checkable entries (B7). Spec 001, decision 64 (R01-11, RF-5): in
+        their group of «View» — the wedges shown in «3D View» after «Show All Wedges», the mode of failure in «Bolts»
+        after the bolts drawn, the contours in «Contours» before «Contour Options...» (no submenu of their own: the
+        group is theirs). What the measure snaps to is in «Measure» (the table of actions)."""
 
         from PySide6.QtGui import QAction, QActionGroup
 
         from ogr_infrablock.gui.view3d_pages import WEDGE_VISIBILITY, WEDGE_VISIBILITY_TEXTS
         from ogr_infrablock.gui.view_panel import CONTOUR_TEXTS, FAILURE_TEXTS
 
-        menu = self.menus["view"]
-        before = self.actions_by_key["previous_view"]
+        groups = self.view_menus
         self.view_submenus = {}
-        for name, choices, choose in (
-                ("wedges", [(k, WEDGE_VISIBILITY_TEXTS[k]) for k in WEDGE_VISIBILITY], self.set_wedge_visibility),
-                ("failure", list(FAILURE_TEXTS.items()), self.set_bolt_failure),
-                ("contour", list(CONTOUR_TEXTS.items()), self.set_contour)):
-            submenu = menu.addMenu(tr(SUBMENU_TITLES[name]))
-            menu.insertMenu(before, submenu)
-            submenu.setObjectName(f"menu_{name}")
-            group = QActionGroup(submenu)
+        for name, choices, choose, group_key, before_key in (
+                ("wedges", [(k, WEDGE_VISIBILITY_TEXTS[k]) for k in WEDGE_VISIBILITY], self.set_wedge_visibility,
+                 "view3d", "rulers_3d"),
+                ("failure", list(FAILURE_TEXTS.items()), self.set_bolt_failure, "bolts", "bolt_force_diagrams"),
+                ("contour", list(CONTOUR_TEXTS.items()), self.set_contour, "contours", "contour_options")):
+            group_menu = groups[group_key]
+            before = self.actions_by_key[before_key]
+            if name == "contour":  # the group «Contours» is the list itself
+                submenu = group_menu
+            else:
+                submenu = QMenu(tr(SUBMENU_TITLES[name]), group_menu)
+                submenu.setObjectName(f"menu_{name}")
+                group_menu.insertMenu(before, submenu)
+            box = QActionGroup(submenu)
             entries = {}
             for key, text in choices:
                 action = QAction(tr(text), submenu)
                 action.setCheckable(True)
                 action.setData(key)
                 action.triggered.connect(lambda _=False, c=choose, k=key: c(k))
-                group.addAction(action)
-                submenu.addAction(action)
+                box.addAction(action)
+                if name == "contour":
+                    submenu.insertAction(before, action)
+                else:
+                    submenu.addAction(action)
                 entries[key] = action
             self.view_submenus[name] = (submenu, entries)
-        # change of 2026-12-11 (decision 44): what the measure snaps to, a submenu after «Length & Angles»
-        snap = menu.addMenu(tr("Measure Snap"))
-        snap.setObjectName("menu_snap")
-        menu.insertMenu(self.actions_by_key["move_spot_bolts"], snap)
-        for key in SNAP_COMMANDS:
-            action = self.actions_by_key[key]
-            menu.removeAction(action)
-            snap.addAction(action)
-        self.snap_menu = snap
+        self.snap_menu = groups["measure"]
 
     def _show_view_submenus(self) -> None:
         state = self.view_state

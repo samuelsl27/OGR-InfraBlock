@@ -37,6 +37,25 @@ from ogr_infrablock.gui.support_drawing import build_scene, hit
 
 #: the actions of the view of the support (RF-1, RF-2, RF-27): mode, end wedges shown, bolts drawn
 MODE_ACTIONS = {"section": "opening_section_view", "perimeter": "perimeter_designer", "end": "end_designer"}
+#: spec 009, decision 44 (R01-11, RF-6): the bar each designer shows, with the commands to add its support
+DESIGNER_TOOLBARS = {
+    "perimeter": ("add_bolt_pattern", "add_spot_bolt", "add_shotcrete_layer", "add_pressure", "bolt_properties",
+                  "shotcrete_properties"),
+    "end": ("add_end_bolt_pattern", "add_end_spot_bolt", "end_shotcrete_pressure", "bolt_properties")}
+#: their titles
+DESIGNER_TOOLBAR_TITLES = {"perimeter": "Perimeter Support", "end": "End Support"}
+#: the icon of each command of those bars: a key of the suite where it has one, else one of this program
+#: (:data:`OWN_ICONS`)
+SUPPORT_ICONS = {"add_bolt_pattern": "support_pattern", "add_spot_bolt": "add_support",
+                 "add_shotcrete_layer": "infrablock_shotcrete_layer", "add_pressure": "infrablock_support_pressure",
+                 "bolt_properties": "define_support", "shotcrete_properties": "infrablock_shotcrete_properties",
+                 "add_end_bolt_pattern": "infrablock_end_bolt_pattern", "add_end_spot_bolt": "add_support",
+                 "end_shotcrete_pressure": "infrablock_shotcrete_layer"}
+#: the icons this program adds to the catalogue of OGR-GUI (Font Awesome 6 Free, as the suite's)
+OWN_ICONS = {"infrablock_shotcrete_layer": ("fa6s.paint-roller", "#4b0082"),
+             "infrablock_support_pressure": ("fa6s.arrows-down-to-line", "#4b0082"),
+             "infrablock_shotcrete_properties": ("fa6s.swatchbook", None),
+             "infrablock_end_bolt_pattern": ("fa6s.table-cells-large", "#4b0082")}
 END_ACTIONS = {("near",): "end_near", ("far",): "end_far", ("near", "far"): "end_both"}
 VISIBILITY_ACTIONS = {"crossing": "bolts_crossing", "all": "bolts_all", "none": "bolts_none"}
 #: the commands of the perimeter and of the ends (decision 2: they take the window to their designer)
@@ -66,6 +85,7 @@ class SupportWindow:
     """The support's part of the main window."""
 
     def _build_support(self) -> None:
+        self._build_designer_toolbars()
         self.view_mode = "section"
         self.end_shown: tuple[str, ...] = ("near",)
         self.only_pattern: int | None = None
@@ -73,6 +93,41 @@ class SupportWindow:
         self.bolt_info_window = None
         self.view.cursor_moved.connect(self._hover)
         self.view.double_click = self._double_click  # decision 34 (R01-08, RF-2)
+
+    def _build_designer_toolbars(self) -> None:
+        """Spec 009, decision 44 (R01-11, RF-6): a bar for each designer with its commands, shown only in it (the
+        commands stay in «Support»: rule 3); not in the menu of the bars, since the designer decides."""
+
+        from PySide6.QtWidgets import QToolBar
+
+        self.designer_toolbars: dict[str, QToolBar] = {}
+        for designer, keys in DESIGNER_TOOLBARS.items():
+            bar = QToolBar(tr(DESIGNER_TOOLBAR_TITLES[designer]), self)
+            bar.setObjectName(f"{designer}_toolbar")
+            bar.setMovable(False)
+            bar.toggleViewAction().setVisible(False)
+            for key in keys:
+                bar.addAction(self.actions_by_key[key])
+            self.addToolBar(bar)
+            bar.hide()
+            self.designer_toolbars[designer] = bar
+        self.set_support_icons()
+
+    def set_support_icons(self) -> None:
+        """The icons of the commands of the bars of the designers, in the theme now active (again when it changes)."""
+
+        from ogr_ui.resources import icons
+
+        mine = {key: value for key, value in OWN_ICONS.items() if not icons.has(key)}
+        if mine:
+            icons.register(mine)
+        for key, name in SUPPORT_ICONS.items():
+            self.actions_by_key[key].setIcon(icons.icon(name))
+
+    def _show_designer_toolbars(self) -> None:
+        shown = getattr(self, "current_view", "section")
+        for designer, bar in getattr(self, "designer_toolbars", {}).items():
+            bar.setVisible(shown == designer)
 
     def _hover(self, x: float, y: float) -> None:
         moved = getattr(self.command, "moved", None)
@@ -102,6 +157,7 @@ class SupportWindow:
             gate(self.actions_by_key[key], not reasons["perimeter"], reasons["perimeter"])
         for key in END_ACTIONS_SUPPORT:
             gate(self.actions_by_key[key], not reasons["end"], reasons["end"])
+        self._show_designer_toolbars()
         for ends, key in END_ACTIONS.items():
             self.actions_by_key[key].setChecked(self.end_shown == ends)
             gate(self.actions_by_key[key], self.view_mode == "end", tr("Only in the end support designer"))

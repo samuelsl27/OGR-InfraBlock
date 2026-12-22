@@ -90,4 +90,19 @@ ES: dict[str, str] = {
     "OGR InfraBlock projects (*.ogrib)": "Proyectos de OGR InfraBlock (*.ogrib)",
     "Open Project": "Abrir proyecto",
     "Save Project As": "Guardar proyecto como",
+    # spec 001, decisions 62 and 66 (R01-11, RF-1, RF-7): putting the windows, and a name with another extension
+    "Cascade": "Cascada",
+    "Every project window down and right of the one before":
+        "Cada ventana de proyecto abajo y a la derecha de la anterior",
+    "Tile Side by Side": "Mosaico en columnas",
+    "Every project window beside the others, filling the screen":
+        "Las ventanas de proyecto una al lado de otra, llenando la pantalla",
+    "Tile Stacked": "Mosaico en filas",
+    "Every project window above the others, filling the screen":
+        "Las ventanas de proyecto una encima de otra, llenando la pantalla",
+    "There is only one project open": "Solo hay un proyecto abierto",
+    "«{name}» is already there. Replace it?": "«{name}» ya existe. ¿Reemplazarlo?",
+    "Replace": "Reemplazar",
+    # spec 001, decision 65 (R01-11, RF-6): the tip of a button of the bar, its name and its shortcut
+    "{name} ({shortcut})": "{name} ({shortcut})",
 }

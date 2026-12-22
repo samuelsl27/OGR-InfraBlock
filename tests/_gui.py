@@ -39,6 +39,9 @@ def program():
     from ogr_ui.themes import suite_style
 
     styled = suite_style.installed(application)
+    from ogr_infrablock.gui import text_buttons
+
+    framing = text_buttons.installed()
     prefs = preferences()
     prefs.settings().clear()
     controller = InfraBlockApp(application, prefs)
@@ -62,6 +65,8 @@ def program():
 
         if suite_style.installed(application) and not styled:
             themes.remove_style(application)
+        if text_buttons.installed() and not framing:  # spec 001, decision 67 (R01-11)
+            text_buttons.remove(application)
         theme.forget_scheme(application)
 
 
@@ -86,6 +91,19 @@ def folder():
         yield path
     finally:
         shutil.rmtree(path, ignore_errors=True)
+
+
+def menu_tree(menu) -> list:
+    """Every action of ``menu`` and of its submenus, in order (spec 001, decision 64: «View» has submenus)."""
+
+    found = []
+    for action in menu.actions():
+        if action.menu() is not None:
+            found.append(action)
+            found += menu_tree(action.menu())
+        elif not action.isSeparator():
+            found.append(action)
+    return found
 
 
 def recorder():

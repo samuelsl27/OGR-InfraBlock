@@ -44,6 +44,16 @@
 > trae OGR-GUI 0.2.7 con lo que se le pidió en R01-09 y R01-28 (decisión 61); se quitan las copias locales de la
 > decisión 55 (el estilo, la marca de la pestaña y los rótulos apagados) y de la spec 002 (decisiones 30, 31 y 33: la
 > entrada X,Y y el recorte del mensaje). Tarea T56.
+>
+> **Cambio (2) del 2026-12-22** (tras cerrarla, a petición de la propietaria): ventanas, diálogos y menús de la
+> Revisión 01 (R01-11). Cada ventana de proyecto abre con el tamaño y el estado de la usada la última vez y se
+> recuerda al cerrar, y «Window» las pone en cascada o en mosaico (decisión 62); el fichero guarda la vista en que se
+> guardó, fuera del modelo (formato 17, decisión 63); «View» en submenús de 20 entradas como mucho (decisión 64); la
+> barra con los iconos de la suite (decisión 65); los diálogos de archivo empiezan en la carpeta del proyecto y un
+> nombre con otra extensión pregunta antes de reemplazar (decisión 66); los botones de texto con borde (decisión 67,
+> copia local de lo pedido a OGR-GUI). Tareas T57 a T63. Con el mismo cambio, las specs 003 (decisión 21: «Input Data»
+> con «Apply» y el FS de diseño), 009 (44: las barras de los diseñadores), 010 (33: el valor actual en «Scale
+> Wedges») y 012 (50: el motivo que guarda su sitio).
 
 ## Dependencias
 
@@ -189,7 +199,7 @@ Ventana:
 
 - **RF-28** (ubicuo): EL SISTEMA tendrá un buscador de órdenes (Ctrl+K, «Find Command...» / «Buscar orden...» en «View» / «Ver» y su botón en la barra de herramientas; el texto es el de OGR-GUI) que encuentra por su nombre, en el idioma activo y en inglés, sin distinguir mayúsculas ni tildes, toda acción de los menús (también las dinámicas, como los recientes) y la ejecuta; una acción deshabilitada aparece con su motivo y no se ejecuta; Escape cierra solo el buscador.
 - **RF-29** (estado): MIENTRAS una orden esté deshabilitada, EL SISTEMA dirá por qué en la barra de estado al pasar sobre ella (`ogr_ui.disabled_reasons`) y en el buscador de órdenes.
-- **RF-30** (ubicuo): EL SISTEMA tendrá una ventana principal por proyecto con barra de menús, barra de herramientas (Nuevo, Abrir, Guardar, Deshacer con su historial, Rehacer, Calcular, Ajustes del proyecto, Buscar orden; todos con su texto, sin iconos) y la barra de estado de OGR-GUI; sin cinta. El área de vistas y el panel lateral los trae la spec 011.
+- **RF-30** (ubicuo): EL SISTEMA tendrá una ventana principal por proyecto con barra de menús, barra de herramientas (Nuevo, Abrir, Guardar, Deshacer con su historial, Rehacer, Calcular, Ajustes del proyecto, Buscar orden; cada uno con el icono de la suite y su nombre y atajo en la sugerencia — cambio del 2026-12-22, decisión 65; antes, «todos con su texto, sin iconos») y la barra de estado de OGR-GUI; sin cinta. El área de vistas y el panel lateral los trae la spec 011.
 - **RF-31** (ubicuo): EL SISTEMA ordenará los menús según el flujo: «File» / «Archivo», «Edit» / «Editar», «View» / «Ver», «Analysis» / «Análisis», «Geometry» / «Geometría», «Joints» / «Juntas», «Support» / «Sostenimiento», «Statistics» / «Estadística», «Tools» / «Herramientas», «Window» / «Ventana», «Help» / «Ayuda»; un menú aparece con la spec que trae su primera orden, nunca vacío ni con entradas «llegará más tarde». Esta spec trae Archivo, Editar, Ver, Análisis, Ventana (los proyectos abiertos) y Ayuda («About» / «Acerca de», con las versiones del programa, de OGR-CoreBlock y de OGR-GUI).
 - **RF-32** (ubicuo): EL SISTEMA mostrará en la barra de estado el estado del cálculo («Ready» / «Listo», «Computing...» / «Calculando...», «Results not computed» / «Resultados sin calcular», el error de RF-21) y los avisos de esta spec, y dejará en ella el sitio de lo que traen otras specs (las tres juntas en su color, spec 004; el FS mínimo con su criterio, spec 005; coordenadas y entrada X,Y, specs 002 y 011).
 - **RF-33** (evento): CUANDO el usuario cambie el idioma (inglés o español) o el tema (claro u oscuro) en «Preferencias...» (`ogr_ui` `PreferencesDialog`), EL SISTEMA aplicará el tema al momento y el idioma sin reiniciar, rehaciendo las ventanas con los mismos proyectos, historiales y resultados, y recordará los dos en la siguiente sesión (`ogr_ui.Preferences`).
@@ -718,6 +728,66 @@ que responde al de OGR-GUI de su `v0.2.7`, que a su vez cierra las dos peticione
     resultados guardados con la `v0.1.24` se marcan desfasados al abrir por la versión del núcleo (decisión 3).
     Descartado: conservar las copias como red de seguridad (harían lo mismo dos veces: la entrada leería dos veces cada
     punto y el estilo quedaría uno sobre otro).
+
+## Decisiones del cambio (2) del 2026-12-22 (Revisión 01, R01-11)
+
+Defectos de uso de la Revisión 01 (R01-11, «ventanas, diálogos y menús»), medidos en la ventana con OGR-CoreBlock
+`v0.1.25` y OGR-GUI 0.2.7. Dependencias comprobadas (regla 10): las specs 001, 003, 009, 010, 011 y 012 en
+`spec/completed/` y «Hecho» en el roadmap; lo de OGR-GUI que se usa (`window_places`, `file_folders`, `resources.icons`,
+`command_search`) está en la 0.2.7 fijada. Blanda: el borde de los botones de texto en el tema de OGR-GUI (petición
+del 2026-12-22). Tareas T57 a T63.
+
+62. **Dónde abre la ventana de un proyecto, y cómo se ponen las ventanas** (RF-13). Cada ventana abría a 1100 × 700 en
+    una esquina, también desde una maximizada, y nada se recordaba. Ahora el controlador la coloca antes de enseñarla
+    con `ogr_ui.window_places`: el tamaño y el estado (maximizada o no) de la ventana de proyecto activada la última
+    vez, desplazada 32 px; sin ninguna abierta, los de la última que se cerró (preferencia `main_window_geometry`,
+    guardada al cerrar cada una, también para otra sesión); la primera de todas, el 85 % de la pantalla o 1100 × 700 si
+    es pequeña. «Window» gana «Cascade», «Tile Side by Side» y «Tile Stacked»: las ventanas de proyecto (no las de
+    vistas) en el área disponible de la pantalla de la activa, en el orden de «Window»; una maximizada vuelve a normal;
+    si una ventana no puede ser tan estrecha (o tan baja) como su casilla, se hacen menos columnas (filas) y las demás
+    van a la fila (columna) siguiente. Grises con una sola ventana, con su motivo. Descartado: pestañas (enseñan un
+    proyecto cada vez, y comparar pide dos a la vista; cambiarían la base de la ventana, cuyos menús, paneles y barra
+    de estado son de cada proyecto; la guía de este programa pide varios proyectos y vistas a la vez); un área de
+    documentos dentro de una ventana (rehace la ventana entera).
+63. **La vista en que se guardó un proyecto, en su fichero** (RF-6 a RF-8). Un proyecto guardado en 3D abría en la
+    sección. El fichero pasa a la versión **17**: el sobre gana, tras `results`, el bloque `"window": {"view": <clave>}`,
+    una de las once vistas del selector (`core.views.model.VIEW_KEYS`, la misma tupla que `gui.views_window.VIEWS`);
+    una clave desconocida se rechaza por su ruta (`window.view`, decisión 27). Un fichero de la 16 se convierte con
+    `section` (`tests/data/format_v17.ogrib`). No es del modelo: no entra en la huella ni en el historial, y cambiar de
+    vista no marca el proyecto como modificado; se escribe al guardar con la vista de ese momento. La API lo lleva en
+    el documento (`Document.window`): `project_open` lo lee y `project_save` lo escribe, así que un lote conserva la del
+    fichero; un proyecto nuevo, `section`. Al abrir, la ventana enseña esa vista; si no se puede (B6), la sección y el
+    motivo en la barra de estado. Descartado: guardarla en el modelo (cada cambio de vista sería un paso y una
+    pregunta al cerrar); en las preferencias por ruta (se pierde al copiar el fichero).
+64. **«View» en submenús** (RF-31). Tenía 67 entradas en su primer nivel. Ahora 19, y ningún nivel pasa de 20: Find
+    Command…; «Select View ▸» (las once vistas con sus atajos); Zoom All; View Limits…; «Grid and Snap ▸»; «Toolbars and
+    Panels ▸»; Filter Wedge Info…; Display Options…; Grayscale; «Data Tips ▸»; «3D View ▸» (cámara, traslación, cuñas
+    visibles, reglas, animación); «Measure ▸» (Length & Angles y sus tres «Snap to…», que dejan de ser el submenú
+    «Measure Snap»); «Bolts ▸» (cuáles se dibujan, modo de rotura, diagramas, intersecciones, bulones sueltos);
+    «Contours ▸» (los nueve contornos y Contour Options…); «Water Grid ▸»; «End Wedge Visibility ▸»; «Tunnel Axis Plot
+    ▸»; «Probability ▸»; Open Report in Browser. La tabla de acciones dice el submenú de cada una (`ActionSpec.submenu`,
+    `VIEW_SUBMENUS`); ninguna cambia de clave, atajo ni texto, y el buscador de órdenes las encuentra con su ruta («View
+    › 3D View»). Descartado: más menús en la barra (RF-31 fija los menús); un tercer nivel.
+65. **Iconos en la barra** (RF-30). Los ocho botones llevan el icono de la suite (`ogr_ui.resources.icons`:
+    `new_project`, `open_project`, `save`, `undo`, `redo`, `find_command`, `compute`, `project_settings`), solo icono,
+    con el nombre y el atajo en la sugerencia; se rehacen al cambiar el tema (un icono guarda los colores del tema en
+    que se hizo). Sustituye a la decisión del 2026-12-08 («cada botón con su texto»). La barra cabe en 1280 px.
+    Descartado: icono y texto (no cabría).
+66. **Dónde empiezan los diálogos de archivo, y qué nombre se escribe** (RF-10, RF-17). La ventana no se daba a
+    `ogr_ui.file_folders`, que buscaba el proyecto donde esta ventana no lo tiene: los diálogos empezaban en
+    Documentos. Ahora `file_folders.attach` con las preferencias y la ruta del documento: la última carpeta de esa
+    ventana, la del proyecto, la última del programa (también de otra sesión) o Documentos, la primera que exista;
+    abrir o guardar un proyecto la recuerda. Si el nombre elegido no acaba en `.ogrib` se escribe con `.ogrib` (un
+    archivo de otro tipo elegido no se toca) y, si ese archivo existe, el programa pregunta antes de reemplazarlo
+    (`questions.ask_replace`): el diálogo del sistema preguntó por otro. Descartado: cambiar la extensión elegida.
+67. **Los botones de texto con borde** (UX). Las hojas de los temas de OGR-GUI dan a todo `QToolButton` un borde
+    transparente; fuera de una barra, un botón de texto («Copy», «Paste», «Assign property to selected rows:» de la tabla
+    de juntas del núcleo, la distribución de un dato) parece un rótulo. Copia local (`gui/text_buttons.py`) hasta que
+    el tema lo dé (petición blanda del 2026-12-22): un filtro de la aplicación da a cada botón con texto fuera de una
+    barra, sin `autoRaise`, al pulirlo, una hoja propia con borde del color `muted` del tema (6,7:1 y 6,0:1 en los
+    diálogos claro y oscuro) y `selection_mark` bajo el puntero, rehecha al cambiar el tema. No toca la hoja de la
+    aplicación (`current_theme` la compara con las de los temas). Descartado: hojas botón a botón (los del núcleo
+    quedarían sin borde); el color `mid` de la paleta (1,7:1 y 1,2:1).
 
 ## Dudas abiertas
 

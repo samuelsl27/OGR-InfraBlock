@@ -114,6 +114,11 @@ verde. Una tarea cada vez (la propietaria pidió el 2026-12-09 seguir hasta comp
 RF que pasan a otras specs (decisiones 11, 27, 28 de la spec): RF-14 y la parte 3D de RF-27 (011); el resumen en el
 informe de RF-26 (014).
 
+## Cambio (6) del 2026-12-22 (Revisión 01, R01-11; decisión 44)
+
+- [x] **T29** Las barras de los diseñadores con sus órdenes e iconos (`tests/test_toolbars_r01_11.py`) — RF-1
+  - Hecho cuando: cada una solo en su diseñador, con sus órdenes, que siguen en «Support».
+
 ## Validación (2026-12-09)
 
 Dependencias duras comprobadas otra vez contra la etiqueta fijada (`v0.1.2`, sin `--dev-core`): C-008 y C-016b «Hecho»

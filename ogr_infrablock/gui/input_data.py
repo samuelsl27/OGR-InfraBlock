@@ -7,20 +7,26 @@ Tabs, as the reference program has them: «General» (spec 003: the axis, the le
 weights, the seismic force, the minimum wedge size and the volume of a negligible wedge), «Joint Orientations» (spec 004: the table, the
 combination and the stereonet, ``gui.joints_tab``) and «Joint Properties» (spec 004: the common editor of
 OGR-CoreBlock 016a, which does not delete a property the joints use, with the page «Water Pressure» of spec 007). Each optional group is a box that
-enables its fields when ticked. Opened with ``open()``, never ``exec()``; accepted, the window applies
-:meth:`values` through the API in one step «Input data» (``input_data_set``). OK is grey with the reason
-while a value is bad (B6). Numbers in the units of the project (B12), with ``ValueBox``.
+enables its fields when ticked. OK and «Apply» are grey with the reason while a value is bad (B6). Numbers in the units
+of the project (B12), with ``ValueBox``.
+
+Spec 003, decision 21 (Revision 01, R01-11, RF-3, RF-4): not modal (``show()``), with «Apply», which gives
+:meth:`values` to the window (``applied``) and leaves the dialog open; OK gives them too (``accepted``) and closes. The
+window puts them through the API in one step «Input data» (``input_data_set``) and, while the dialog is open, makes it
+again when the model changes another way. «General» shows the design factor of safety too, the datum of «Project
+Settings ▸ Design».
 """
 
 from __future__ import annotations
 
-from PySide6.QtCore import QSize
+from PySide6.QtCore import QSize, Signal
 from PySide6.QtWidgets import (
     QComboBox,
     QDialog,
     QDialogButtonBox,
     QFormLayout,
     QGroupBox,
+    QHBoxLayout,
     QLabel,
     QTabWidget,
     QVBoxLayout,
@@ -50,11 +56,16 @@ DIRECTION_TEXTS = {"sliding": "Sliding direction", "local": "Local X, Y, Z", "no
 class InputDataDialog(QDialog):
     """``excavation`` is what ``excavation_get`` gives; ``joints`` what ``joints_get`` gives under «joints»;
     ``units`` those of the project; ``water``, what the page «Water Pressure» of the properties says of this
-    project (spec 007, ``gui.water_page``)."""
+    project (spec 007, ``gui.water_page``); ``design``, the design factor of safety and whether a design standard makes
+    it an over-design factor (``{"design_fs", "over_design"}``, spec 003, decision 21)."""
+
+    #: spec 003, decision 21: «Apply» was pressed with values that can be accepted
+    applied = Signal()
 
     def __init__(self, parent, excavation: dict, units: Units, joints: dict, water: dict | None = None,
-                 probabilistic: bool = False) -> None:
+                 probabilistic: bool = False, design: dict | None = None) -> None:
         super().__init__(parent)
+        self._design = dict(design or {"design_fs": 1.0, "over_design": False})
         self._water = dict(water or {"shaft": excavation["mode"] == "shaft"})
         self.setWindowTitle(tr("Input Data"))
         self._units = units
@@ -67,11 +78,14 @@ class InputDataDialog(QDialog):
         self.reason_label.setWordWrap(True)
         self.reason_label.setStyleSheet(f"color: {theme_color('error')};")
         self.reason_label.setVisible(False)
-        self.buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Ok | QDialogButtonBox.StandardButton.Cancel)
+        self.buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Ok | QDialogButtonBox.StandardButton.Apply
+                                        | QDialogButtonBox.StandardButton.Cancel)
         self.buttons.button(QDialogButtonBox.StandardButton.Ok).setText(tr("OK"))
+        self.buttons.button(QDialogButtonBox.StandardButton.Apply).setText(tr("Apply"))
         self.buttons.button(QDialogButtonBox.StandardButton.Cancel).setText(tr("Cancel"))
         self.buttons.accepted.connect(self.accept)
         self.buttons.rejected.connect(self.reject)
+        self.buttons.button(QDialogButtonBox.StandardButton.Apply).clicked.connect(self.apply)
         layout = QVBoxLayout(self)
         layout.addWidget(self.tabs, 1)
         layout.addWidget(self.reason_label)
@@ -136,11 +150,6 @@ class InputDataDialog(QDialog):
             return
         self.joints_tab.set_axis(self.trend.internal_value() % 360.0, 90.0 if self._shaft else self.plunge.internal_value())
 
-    def open_tab(self, key: str) -> None:
-        """Show the tab ``key`` of :data:`TABS` (spec 004, RF-33)."""
-
-        self.tabs.setCurrentIndex(TABS.index(key))
-
     # -------------------------------------------------------- the tab «General»
 
     def _box(self, value: float, quantity: Quantity, **limits) -> ValueBox:
@@ -166,6 +175,25 @@ class InputDataDialog(QDialog):
         self.shaft_note.setVisible(self._shaft)
         form.addRow(self.shaft_note)
         layout.addWidget(axis)
+
+        # spec 003, decision 21 (R01-11, RF-4): the design factor of safety, the datum of «Project Settings ▸ Design»; one
+        # row with its note beside it, not a group (the dialog keeps within 1366 × 768)
+        design = QWidget()
+        form = QFormLayout(design)
+        form.setContentsMargins(9, 0, 9, 0)
+        self.design_fs = self._box(self._design["design_fs"], Quantity.SAFETY_FACTOR, minimum=0.0,
+                                   include_minimum=False)
+        self.design_fs.setToolTip(tr("The factor of safety the required support pressure is computed for; the same "
+                                     "datum as in Project Settings"))
+        self.design_note = QLabel(tr("With a design standard the design factor of safety is an over-design factor")
+                                  if self._design.get("over_design") else "")
+        self.design_note.setWordWrap(True)
+        self.design_note.setStyleSheet(f"color: {theme_color('muted')};")
+        row = QHBoxLayout()
+        row.addWidget(self.design_fs, 1)
+        row.addWidget(self.design_note, 1)
+        form.addRow(tr("Design factor of safety"), row)
+        layout.addWidget(design)
 
         self.length_group = QGroupBox(tr("Tunnel Length"))
         self.length_group.setCheckable(True)
@@ -251,6 +279,20 @@ class InputDataDialog(QDialog):
     def ok_button(self):
         return self.buttons.button(QDialogButtonBox.StandardButton.Ok)
 
+    def apply_button(self):
+        return self.buttons.button(QDialogButtonBox.StandardButton.Apply)
+
+    def apply(self) -> None:
+        """Spec 003, decision 21 (RF-3): the values to the model, the dialog open."""
+
+        if not self.problem():
+            self.applied.emit()
+
+    def open_tab(self, key: str) -> None:
+        """Show the tab ``key`` of :data:`TABS` (spec 004, RF-33)."""
+
+        self.tabs.setCurrentIndex(TABS.index(key))
+
     def problem(self) -> str:
         """Why the values cannot be accepted (the first box enabled and shown with a bad value), or ""."""
 
@@ -264,8 +306,9 @@ class InputDataDialog(QDialog):
 
     def gate(self, *_args) -> None:
         reason = self.problem()
-        self.ok_button().setEnabled(not reason)
-        self.ok_button().setToolTip(reason)
+        for button in (self.ok_button(), self.apply_button()):
+            button.setEnabled(not reason)
+            button.setToolTip(reason)
         self.reason_label.setText(reason)
         self.reason_label.setVisible(bool(reason))
 
@@ -279,7 +322,8 @@ class InputDataDialog(QDialog):
 
         joints = {**self.joints_tab.values(),
                   "properties": [property_data(p) for p in self.properties_editor.values()]}
-        return {"excavation": self.excavation_values(), "joints": joints}
+        return {"excavation": self.excavation_values(), "joints": joints,
+                "design_fs": self.design_fs.internal_value()}  # spec 003, decision 21
 
     def excavation_values(self) -> dict:
         """What ``excavation_set`` takes (internal units); the plunge only out of a shaft (RF-8)."""

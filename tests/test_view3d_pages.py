@@ -8,7 +8,7 @@ from __future__ import annotations
 import math
 
 import numpy as np
-from _gui import program, qapp
+from _gui import menu_tree, program, qapp
 from _reference import QUICK_START_SECTION
 from ogr_coreblock.ui.view3d.scene import rendering_available
 
@@ -598,7 +598,8 @@ def test_rule3_what_the_panel_chooses_is_in_view_too():
     with program() as app:
         window = _window(app)
         submenus = {name: menu for name, (menu, _entries) in window.view_submenus.items()}
-        assert all(menu.menuAction() in window.menus["view"].actions() for menu in submenus.values())
+        assert all(menu.menuAction() in menu_tree(window.menus["view"]) for menu in submenus.values())
+        assert submenus["contour"] is window.view_menus["contours"]  # spec 001, decision 64: the group is the list
         _menu, entries = window.view_submenus["contour"]
         assert not entries["water"].isEnabled()  # only in a 3D view
         _widget(window)

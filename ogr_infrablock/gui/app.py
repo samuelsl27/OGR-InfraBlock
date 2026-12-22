@@ -15,11 +15,12 @@ their own (``OGR_SETTINGS_DIR``, rule 5).
 from __future__ import annotations
 
 import json
+import math
 from pathlib import Path
 
 import ogr_coreblock
 import ogr_ui
-from ogr_ui import qt_catalog, themes
+from ogr_ui import file_folders, qt_catalog, themes, window_places
 from ogr_ui.dialogs.preferences_dialog import PreferencesDialog
 from ogr_ui.i18n import current_language, set_language, tr
 from ogr_ui.user_prefs import Preferences
@@ -60,6 +61,32 @@ DATA_TIPS_KEY = "data_tips"
 DISPLAY_DEFAULTS_KEY = "display_defaults"
 #: spec 011, decision 58 (R01-07): how the panels of the last window closed were laid out
 PANELS_KEY = "main_window_state"
+#: spec 001, decision 62 (R01-11, RF-1): the least size of the first window of all (the size every window had before)
+FIRST_SIZE = (1100, 700)
+
+
+def tiles(count: int, available, minimum, side_by_side: bool) -> list:
+    """Spec 001, decision 62 (R01-11, RF-1): the rectangles of ``count`` windows tiled in ``available`` (a ``QRect``),
+    side by side (columns, row after row) or stacked (rows, column after column). A window cannot be smaller than
+    ``minimum`` (a ``QSize``): when ``count`` columns (rows) would be narrower (lower) than it, fewer are made and the
+    rest go to the next row (column)."""
+
+    from PySide6.QtCore import QRect
+
+    if count <= 0:
+        return []
+    if side_by_side:
+        across = min(count, max(1, available.width() // max(1, minimum.width())))
+        down = math.ceil(count / across)
+    else:
+        down = min(count, max(1, available.height() // max(1, minimum.height())))
+        across = math.ceil(count / down)
+    width, height = available.width() // across, available.height() // down
+    cells = []
+    for k in range(count):
+        column, row = (k % across, k // across) if side_by_side else (k // down, k % down)
+        cells.append(QRect(available.left() + column * width, available.top() + row * height, width, height))
+    return cells
 
 
 def preferences() -> Preferences:
@@ -73,7 +100,14 @@ class InfraBlockApp:
         # the window decides when to compute (quick here, long in the background: RF-22)
         self.workspace = Workspace(auto_compute=False)
         self._windows: list[MainWindow] = []
+        #: spec 001, decision 62 (R01-11, RF-1): the project window activated last, which the next one follows
+        self._used: MainWindow | None = None
         self._preferences_dialog = None
+        # spec 001, decision 67 (R01-11, RF-8): a border on the buttons of text out of a tool bar (local copy until the
+        # themes of OGR-GUI give it)
+        from ogr_infrablock.gui import text_buttons
+
+        text_buttons.install(qapp)
 
     # -------------------------------------------------------- preferences (RF-17, RF-20, RF-26)
 
@@ -304,14 +338,79 @@ class InfraBlockApp:
     def windows(self) -> list[MainWindow]:
         return list(self._windows)
 
+    def used(self, window: MainWindow) -> None:
+        """Spec 001, decision 62 (R01-11, RF-1): ``window`` was activated: the next project window follows it."""
+
+        self._used = window
+
+    def last_used(self) -> MainWindow | None:
+        """The project window activated last that is still open and shown; without one, the last shown."""
+
+        shown = [w for w in self._windows if w.isVisible()]
+        if self._used in shown:
+            return self._used
+        return shown[-1] if shown else None
+
     def _show(self, project_id: str) -> MainWindow:
         window = MainWindow(self, project_id)
+        # spec 001, decision 62 (R01-11, RF-1): the size and the state of the window used last, a little down and right;
+        # with none open, those of the last one closed (also in another session); the first of all, most of the screen
+        from PySide6.QtCore import QSize
+
+        window_places.place_project_window(window, used=self.last_used(), preferences=self.prefs,
+                                           base=QSize(*FIRST_SIZE))
         saved = self._get(PANELS_KEY)  # spec 011, decision 58: the panels as the user left them
         if saved is not None:
             window.restore_panels(saved)
         self._windows.append(window)
         window.show()
+        self._used = window
+        self._gate_arrange()
         return window
+
+    def _gate_arrange(self) -> None:
+        """Spec 001, decision 62: «Cascade» and «Tile» of every window follow how many projects are open."""
+
+        for window in self._windows:
+            window._gate_arrange()
+
+    def arrange(self, kind: str) -> None:
+        """Spec 001, decision 62 (R01-11, RF-1): the project windows (not the windows of views) in cascade («cascade»),
+        side by side («side_by_side») or stacked («stacked»), in the available area of the screen of the window used
+        last, in the order of «Window»; a maximized or minimized one becomes normal first."""
+
+        from PySide6.QtCore import QPoint, QRect, QSize
+
+        windows = [w for w in self._windows if w.isVisible() or w.isMinimized()]
+        if not windows:
+            return
+        used = self.last_used() or windows[0]
+        available = used.screen().availableGeometry()
+        for window in windows:
+            if window.isMaximized() or window.isMinimized() or window.isFullScreen():
+                window.showNormal()
+        self.qapp.processEvents()
+        if kind == "cascade":
+            step = window_places.CASCADE
+            size = QSize(max(int(available.width() * 0.75), available.width() - step * (len(windows) - 1)),
+                         max(int(available.height() * 0.75), available.height() - step * (len(windows) - 1)))
+            size = size.boundedTo(available.size())
+            room = QPoint(available.width() - size.width(), available.height() - size.height())
+            places = []
+            for k in range(len(windows)):
+                # back to the corner when the next step would leave the screen
+                offset = step * (k % (1 + min(room.x(), room.y()) // step)) if step else 0
+                places.append(QRect(available.topLeft() + QPoint(offset, offset), size))
+        else:
+            minimum = QSize(max(w.minimumSizeHint().width() for w in windows),
+                            max(w.minimumSizeHint().height() for w in windows))
+            places = tiles(len(windows), available, minimum, kind == "side_by_side")
+        for window, frame in zip(windows, places):
+            # the frame of the window in ``frame``: its own geometry is inside its title and borders
+            inner, outer = window.geometry(), window.frameGeometry()
+            window.setGeometry(frame.adjusted(inner.left() - outer.left(), inner.top() - outer.top(),
+                                              inner.right() - outer.right(), inner.bottom() - outer.bottom()))
+        self.activate(used)
 
     def new_project(self) -> MainWindow:
         defaults = self.user_defaults()
@@ -348,7 +447,10 @@ class InfraBlockApp:
                     converted = say("file.converted", **summary["converted"]["fields"])
                     window.statusBar().showMessage(text_of(converted), 15000)
                 window.changed()
+                window.show_saved_view()  # spec 001, decision 63 (R01-11, RF-2)
             self.add_recent(path)
+            # spec 001, decision 66 (R01-11, RF-7): its folder, where the next file dialog of the program starts
+            file_folders.remember_folder(window, path)
             shown.append(window)
         return shown
 
@@ -385,6 +487,11 @@ class InfraBlockApp:
             self._windows.remove(window)
         if not getattr(window, "rebuilding", False):  # spec 011, decision 58: for the next window
             self._set(PANELS_KEY, window.panels_state())
+            # spec 001, decision 62 (R01-11, RF-1): its size, place and state, for the next window opened with none open
+            window_places.remember_project_window(window, self.prefs)
+        if self._used is window:
+            self._used = None
+        self._gate_arrange()
         if not getattr(window, "rebuilding", False) and window.project_id in self.workspace.documents:
             call(self.workspace, "project_close", project_id=window.project_id, discard=True)
 
@@ -418,6 +525,9 @@ class InfraBlockApp:
         # keeps coloured (its status bar, its sheet) takes the colours of the new theme
         for window in self.windows():
             window.apply_theme_colours()
+        from ogr_infrablock.gui import text_buttons
+
+        text_buttons.retheme()  # spec 001, decision 67 (R01-11, RF-8)
         self.prefs.save_theme(name)
 
     def change_language(self, code: str) -> None:
@@ -445,10 +555,13 @@ class InfraBlockApp:
                 if not old.isMaximized():  # restoreGeometry keeps a window inside the screen it guesses
                     new.resize(old.size())
                     new.move(old.pos())
+            was_used = self._used is old
             old.rebuilding = True
             old.closing_quietly = True
             old.close()
             old.deleteLater()
+            if was_used:  # spec 001, decision 62
+                self._used = new
             if old is active:
                 self.activate(new)
 

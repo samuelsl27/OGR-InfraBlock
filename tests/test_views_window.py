@@ -5,7 +5,7 @@ the stereonet, the display options, the data tips, the export and the windows of
 
 from __future__ import annotations
 
-from _gui import program, qapp
+from _gui import menu_tree, program, qapp
 from test_view3d_pages import _window
 
 from ogr_infrablock.gui.views_window import VIEWS
@@ -20,7 +20,7 @@ def test_rf1_every_view_is_an_action_of_view_with_its_shortcut_and_an_entry_of_t
         shortcuts = {"opening_section_view": "Ctrl+1", "stereonet_view": "Ctrl+2", "wedge_view_3d": "Ctrl+3",
                      "multi_perspective": "Ctrl+4", "end_wedges_view": "Ctrl+5", "front_perspective": "Ctrl+6",
                      "perimeter_designer": "Ctrl+7", "end_designer": "Ctrl+8"}
-        view_menu = window.menus["view"].actions()
+        view_menu = menu_tree(window.menus["view"])
         for key, shortcut in shortcuts.items():
             action = window.actions_by_key[key]
             assert action.shortcut().toString() == shortcut and action in view_menu and action.isCheckable()
@@ -334,11 +334,10 @@ def test_change_rule3_the_snap_of_the_measure_is_a_submenu_of_view_and_in_the_me
         window = _window(app)
         menu = window.snap_menu
         keys = ("snap_wedges", "snap_excavation", "snap_bolts")
-        assert menu.menuAction() in window.menus["view"].actions() and menu.title() == "Measure Snap"
-        assert [a for a in menu.actions()] == [window.actions_by_key[k] for k in keys]
-        view = window.menus["view"].actions()
-        assert view.index(window.actions_by_key["length_angles"]) < view.index(menu.menuAction()) < \
-            view.index(window.actions_by_key["move_spot_bolts"])
+        # spec 001, decision 64 (R01-11): in «View › Measure», after «Length & Angles»
+        assert menu.menuAction() in menu_tree(window.menus["view"]) and menu.title() == "Measure"
+        assert [a for a in menu.actions() if not a.isSeparator()] == \
+            [window.actions_by_key["length_angles"]] + [window.actions_by_key[k] for k in keys]
         window.set_view("section")
         assert not any(window.actions_by_key[k].isEnabled() for k in keys)
         assert window.actions_by_key["snap_bolts"].statusTip() == "Only in a 3D view"

@@ -8,7 +8,7 @@ drive it with the keyboard through ``ogr_ui.testing.commands``, without a screen
 
 from __future__ import annotations
 
-from _gui import answers, folder, program, qapp
+from _gui import answers, folder, menu_tree, program, qapp
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QKeySequence
 from PySide6.QtTest import QTest
@@ -23,7 +23,7 @@ def test_find_command_is_in_view_with_ctrl_k_and_on_the_toolbar():
         window = app.new_project()
         action = window.actions_by_key["find_command"]
         assert action is command_search.install(window).action
-        assert action in window.menus["view"].actions() and action in window.toolbar.actions()
+        assert action in menu_tree(window.menus["view"]) and action in window.toolbar.actions()
         assert action.text() == "Find Command..." and action.shortcut() == QKeySequence("Ctrl+K")
         assert action.shortcutContext() == Qt.ShortcutContext.WindowShortcut and action in window.actions()
         # Qt runs neither of two actions that share a shortcut

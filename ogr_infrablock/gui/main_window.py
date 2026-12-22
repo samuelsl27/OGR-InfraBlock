@@ -12,11 +12,11 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from PySide6.QtCore import QByteArray, Qt
+from PySide6.QtCore import QByteArray, QEvent, Qt
 from PySide6.QtGui import QAction, QKeySequence
 from PySide6.QtWidgets import QMainWindow, QMenu, QMessageBox, QToolButton
 
-from ogr_ui import command_search, disabled_reasons
+from ogr_ui import command_search, disabled_reasons, file_folders
 from ogr_ui.background import TaskCancelled, run_task
 from ogr_ui.i18n import tr
 from ogr_ui.widgets import StatusLabel
@@ -26,7 +26,7 @@ from ogr_infrablock.core.messages import ProjectError, Said, Term, say
 from ogr_infrablock.core.project.compute import ANALYSES
 from ogr_infrablock.core.project.document import State
 from ogr_infrablock.gui import questions
-from ogr_infrablock.gui.actions import ACTIONS, gate, menus_in_use
+from ogr_infrablock.gui.actions import ACTIONS, SEPARATED_SUBMENUS, VIEW_SUBMENUS, gate, menus_in_use
 from ogr_infrablock.gui.annotations_window import AnnotationsWindow
 from ogr_infrablock.gui.automation_window import AutomationWindow
 from ogr_infrablock.gui.calculation_notice import noticed
@@ -49,6 +49,9 @@ from ogr_infrablock.gui.wedges_window import WedgesWindow
 
 #: spec 011, decision 58: the version of the state of the panels; a state of another is not restored
 PANELS_VERSION = 1
+#: spec 001, decision 65 (R01-11, RF-6): the icon of the suite of each command of the tool bar
+TOOLBAR_ICONS = {"new": "new_project", "open": "open_project", "save": "save", "undo": "undo", "redo": "redo",
+                 "find_command": "find_command", "compute": "compute", "project_settings": "project_settings"}
 
 
 class MainWindow(ViewsWindow, AnnotationsWindow, SupportWindow, SectionWindow, BoundariesWindow, ExcavationWindow, JointsWindow, WedgesWindow, WaterWindow,
@@ -80,7 +83,10 @@ class MainWindow(ViewsWindow, AnnotationsWindow, SupportWindow, SectionWindow, B
         self._build_views()
         self._build_annotations()
         self.reasons = disabled_reasons.install(self)
-        self.resize(1100, 700)
+        # spec 001, decision 66 (R01-11, RF-7): the file dialogs start in the last folder of this window, the folder of
+        # its project, the last folder of the program or Documents (``ogr_ui.file_folders``, which did not know where
+        # this window keeps its project); decision 62: the controller places the window (``window_places``)
+        file_folders.attach(self, preferences=app.prefs, project_path=lambda window: window.document.path)
         self.refresh()
 
     # -------------------------------------------------------- what it shows
@@ -129,9 +135,21 @@ class MainWindow(ViewsWindow, AnnotationsWindow, SupportWindow, SectionWindow, B
             menu = bar.addMenu(tr(title))
             menu.setObjectName(f"menu_{key}")
             self.menus[key] = menu
+        #: spec 001, decision 64 (R01-11, RF-5): the submenus of «View», made where their first action goes
+        self.view_menus: dict[str, QMenu] = {}
         for spec in ACTIONS:
             menu = self.menus[spec.menu]
-            if spec.separator_before:
+            if spec.submenu:
+                if spec.submenu not in self.view_menus:
+                    if spec.submenu in SEPARATED_SUBMENUS:
+                        menu.addSeparator()
+                    submenu = menu.addMenu(tr(VIEW_SUBMENUS[spec.submenu]))
+                    submenu.setObjectName(f"menu_view_{spec.submenu}")
+                    self.view_menus[spec.submenu] = submenu
+                menu = self.view_menus[spec.submenu]
+                if spec.separator_before and not menu.isEmpty():
+                    menu.addSeparator()
+            elif spec.separator_before:
                 menu.addSeparator()
             menu.addAction(self.actions_by_key[spec.key])
             if spec.key == "open":
@@ -155,12 +173,28 @@ class MainWindow(ViewsWindow, AnnotationsWindow, SupportWindow, SectionWindow, B
         if isinstance(button, QToolButton):
             button.setMenu(self.undo_menu)
             button.setPopupMode(QToolButton.ToolButtonPopupMode.MenuButtonPopup)
-        # every button with its text, the command search too, whose action has an icon (decision of
-        # 2026-12-08); a tool button drops the three dots of its action, as Qt does for every button
-        find = self.toolbar.widgetForAction(self.actions_by_key["find_command"])
-        if isinstance(find, QToolButton):
-            find.setToolButtonStyle(Qt.ToolButtonStyle.ToolButtonTextOnly)
+        # spec 001, decision 65 (R01-11, RF-6): the icon of the suite on every button, alone (it replaces the decision
+        # of 2026-12-08, «every button with its text»); the name and the shortcut in its tip
+        self.toolbar.setToolButtonStyle(Qt.ToolButtonStyle.ToolButtonIconOnly)
+        self.set_toolbar_icons()
         self.actions_by_key["show_toolbar"].setChecked(True)
+
+    def set_toolbar_icons(self) -> None:
+        """Spec 001, decision 65: the icons of the bar, built in the theme now active (an icon keeps the colours of the
+        theme it was built with: :meth:`apply_theme_colours` calls this again), and each button's tip."""
+
+        from ogr_ui.resources import icons
+
+        for key, name in TOOLBAR_ICONS.items():
+            action = self.actions_by_key[key]
+            action.setIcon(icons.icon(name))
+            if key not in ("undo", "redo"):  # those two say their step (``refresh``)
+                shortcut = action.shortcut().toString(QKeySequence.SequenceFormat.NativeText)
+                name_shown = action.text().replace("...", "")
+                action.setToolTip(tr("{name} ({shortcut})").format(name=name_shown, shortcut=shortcut) if shortcut
+                                  else name_shown)
+        if hasattr(self, "set_support_icons"):
+            self.set_support_icons()
 
     def _build_status_bar(self) -> None:
         # the drawing status bar of OGR-GUI: an ElidingStatusBar with SNAP, GRID, ORTHO, OSNAP, the
@@ -193,6 +227,7 @@ class MainWindow(ViewsWindow, AnnotationsWindow, SupportWindow, SectionWindow, B
         is in OGR-GUI's sheet since 0.2.7 (decision 61)."""
 
         self.statusBar().retheme()
+        self.set_toolbar_icons()  # decision 65 (R01-11, RF-6)
         self._show_views()
 
     def status_slot(self, key: str) -> StatusLabel:
@@ -239,7 +274,9 @@ class MainWindow(ViewsWindow, AnnotationsWindow, SupportWindow, SectionWindow, B
         redo.setText(tr("Redo: {step}").format(step=tr(history.redo_name())) if history.can_redo() else tr("Redo"))
         for action, short in ((undo, tr("Undo")), (redo, tr("Redo"))):
             action.setIconText(short)  # the tool bar keeps its short name; the step is in its tip
-            action.setToolTip(action.text())
+            # with its shortcut, as the other buttons of the bar (decision 65, R01-11)
+            action.setToolTip(tr("{name} ({shortcut})").format(
+                name=action.text(), shortcut=action.shortcut().toString(QKeySequence.SequenceFormat.NativeText)))
         gate(self.actions_by_key["history"], bool(history.steps()), tr("The model has not been changed yet"))
         gate(self.actions_by_key["open_location"], document.path is not None,
              tr("The project has never been saved: it has no folder yet"))
@@ -249,6 +286,7 @@ class MainWindow(ViewsWindow, AnnotationsWindow, SupportWindow, SectionWindow, B
             gate(self.actions_by_key["compute"], bool(document.out_of_date()),
                  tr("The results already belong to the model"))
         self.actions_by_key["auto_compute"].setChecked(self.app.auto_compute)
+        self._gate_arrange()
         self._show_section()
         self._show_boundaries()
         self._show_water()
@@ -390,11 +428,14 @@ class MainWindow(ViewsWindow, AnnotationsWindow, SupportWindow, SectionWindow, B
             questions.tell_error(self, tr("Save"), text_of(error))
             return False if as_new else self.save(as_new=True)
         self.app.add_recent(self.document.path)
+        file_folders.remember_folder(self, self.document.path)  # spec 001, decision 66 (R01-11, RF-7)
         self.statusBar().showMessage(tr("Saved {name}").format(name=self.document.path.name), 5000)
         self.refresh()
         return True
 
     def _save_to(self, path, overwrite: bool) -> Said | None:
+        # spec 001, decision 63 (R01-11, RF-2): the view in front goes in the file, out of the model
+        self.document.window["view"] = self.current_view
         try:
             call(self.app.workspace, "project_save", project_id=self.project_id, path=path, overwrite=overwrite)
         except ProjectError as error:
@@ -486,12 +527,37 @@ class MainWindow(ViewsWindow, AnnotationsWindow, SupportWindow, SectionWindow, B
 
     # -------------------------------------------------------- Window and Help
 
+    def _gate_arrange(self) -> None:
+        """Spec 001, decision 62 (R01-11, RF-1): putting the windows needs two projects."""
+
+        several = len(self.app.windows()) > 1
+        for key in ("cascade", "tile_side_by_side", "tile_stacked"):
+            gate(self.actions_by_key[key], several, tr("There is only one project open"))
+
+    def do_cascade(self) -> None:
+        self.app.arrange("cascade")
+
+    def do_tile_side_by_side(self) -> None:
+        self.app.arrange("side_by_side")
+
+    def do_tile_stacked(self) -> None:
+        self.app.arrange("stacked")
+
+    def changeEvent(self, event) -> None:  # noqa: N802 (Qt API)
+        # spec 001, decision 62 (R01-11, RF-1): the window activated last is the one a new project window follows
+        if event.type() == QEvent.Type.ActivationChange and self.isActiveWindow():
+            self.app.used(self)
+        super().changeEvent(event)
+
     def _fill_window_menu(self) -> None:
         menu = self.menus["window"]
+        self._gate_arrange()
         menu.clear()
         # spec 011, RF-23: the actions of «Window» first, then the projects with their windows of views
         for spec in ACTIONS:
             if spec.menu == "window":
+                if spec.separator_before:
+                    menu.addSeparator()
                 menu.addAction(self.actions_by_key[spec.key])
         menu.addSeparator()
         for window in self.app.windows():

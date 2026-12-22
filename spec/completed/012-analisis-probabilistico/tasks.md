@@ -142,6 +142,12 @@ cálculo seguía parado a los 45 s; con el cambio acaba en 18,8 s en este proces
 seguidas del guion de la revisión (Tutorial 14, 400 muestras) acabaron todas, de 5,5 a 6,3 s cada una (antes, de 9,6
 a 11,6 s, y la 24.ª se quedó parada).
 
+## Cambio del 2026-12-22 (R01-11 de la Revisión 01; decisión 50)
+
+- [x] **T55** El motivo de las páginas del probabilístico guarda su sitio (`tests/test_text_buttons.py`,
+  `test_decision50_…`) — RF-2
+  - Hecho cuando: los campos de «Sampling» y «Random Numbers» no se mueven al cambiar el tipo (antes, 20 px).
+
 ## Validación (2026-12-11)
 
 Dependencias duras comprobadas contra la etiqueta fijada (`v0.1.3`): C-010 y C-016c «Hecho» en OGR-CoreBlock, con su

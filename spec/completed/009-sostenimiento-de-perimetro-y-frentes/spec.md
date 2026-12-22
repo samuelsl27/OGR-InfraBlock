@@ -38,6 +38,9 @@
 > **Cambio (5) del 2026-12-21** (tras cerrarla, a petición de la propietaria, por el aviso de OGR-CoreBlock de la
 > `v0.1.24`, fijada: spec 001, decisión 60): sin la eficiencia, un bulón que la cuña acorta en el modo F no da fuerza y
 > falla por compresión (decisión 33, corregida); del lado seguro. Tarea T28.
+>
+> **Cambio (6) del 2026-12-22** (tras cerrarla, a petición de la propietaria): R01-11 de la Revisión 01. Cada diseñador
+> enseña una barra con sus órdenes de añadir sostenimiento y de propiedades, con iconos (decisión 44, tarea T29).
 
 ## Dependencias
 
@@ -657,6 +660,19 @@ decisión del 2026-12-17 (la que siguió esta decisión 33); es el punto 2 de lo
     el del bloque sin bulón). Ni el formato ni el modelo cambian; los resultados guardados con la `v0.1.19` salen
     desfasados (spec 001, decisión 3). Descartado: mantener aquí la tracción entera del modo F (el cálculo es del
     núcleo, y la propietaria lo decidió así).
+
+## Decisiones del cambio (6) del 2026-12-22 (Revisión 01, R01-11)
+
+44. **Una barra en cada diseñador** (RF-1, B7). Las órdenes de sostenimiento solo estaban en el menú «Support» y en el
+    menú contextual de los diseñadores (decisión 34); la referencia enseña en sus diseñadores los botones de bulones,
+    gunita y presión. Ahora el diseñador de perímetro enseña una barra «Perimeter Support» / «Sostenimiento del
+    perímetro» con Add Bolt Pattern…, Add Spot Bolt…, Add Shotcrete Layer…, Add Pressure…, Bolt Properties… y Shotcrete
+    Properties…, y el de frentes una «End Support» / «Sostenimiento de los frentes» con Add End Bolt Pattern…, Add End
+    Spot Bolt…, End Shotcrete and Pressure… y Bolt Properties…. Cada una solo se ve en su diseñador (no está en el menú
+    de las barras: la decide la vista); sus órdenes siguen en «Support» (regla 3) y grises con su motivo donde no
+    valen. Los iconos son los de la suite donde los hay (`support_pattern`, `add_support`, `define_support`) y, si no,
+    claves de este programa registradas en el catálogo de OGR-GUI (`icons.register`, Font Awesome 6 Free), rehechos al
+    cambiar el tema. Descartado: una barra fija (son órdenes de los diseñadores).
 
 ## Dudas abiertas
 

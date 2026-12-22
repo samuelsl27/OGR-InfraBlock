@@ -42,6 +42,10 @@
 > bulones se queda como está, comprobado con las mismas entradas que la referencia; con la casilla desmarcada y mallas
 > de perímetro, el diálogo de bulones dice que el resultado no prueba que la malla sujete las cuñas pequeñas, y la API
 > lo dice en la descripción de la opción (decisión 49; tareas T51 a T54).
+>
+> **Cambio del 2026-12-22** (tras cerrarla, a petición de la propietaria): R01-11 de la Revisión 01. El motivo de las
+> páginas «Sampling» y «Random Numbers» guarda su sitio: los campos no se mueven al cambiar el tipo de análisis
+> (decisión 50, tarea T55).
 
 ## Dependencias
 
@@ -852,6 +856,16 @@ revisión.]
     5. **Fuera** (para la propietaria): decirlo también en las notas del resultado, que vería quien no abre el diálogo
        de bulones (la casilla está desmarcada por defecto).
     6. **Validación**: véase «Cambio del 2026-12-21» en `tasks.md`.
+
+## Decisión del cambio del 2026-12-22 (R01-11 de la Revisión 01)
+
+50. **El motivo que guarda su sitio (RF-2, B6).** En «Project Settings», el motivo de «Sampling» y «Random Numbers» («The
+    analysis is deterministic…») se escondía al elegir «Probabilistic» y los campos subían una línea (20 px), y bajaban
+    al volver. Ahora el motivo conserva su texto y su alto escondido (`setRetainSizeWhenHidden`): los campos están en
+    el mismo sitio en los dos tipos. La fila «Statistics» de la tabla de orientaciones de juntas, que aparece entre un
+    proyecto determinista y uno probabilístico (no con el diálogo abierto), es de OGR-CoreBlock: se le pide que la deje
+    en su sitio, gris con su motivo (petición blanda del 2026-12-22). Descartado: un hueco propio encima de la tabla
+    (vacío en el determinista).
 
 ## Dudas abiertas
 

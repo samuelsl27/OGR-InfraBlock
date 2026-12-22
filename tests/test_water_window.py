@@ -10,7 +10,7 @@ from __future__ import annotations
 
 from dataclasses import replace
 
-from _gui import program, qapp
+from _gui import menu_tree, program, qapp
 
 from ogr_ui import themes
 
@@ -271,7 +271,7 @@ def test_rf15_the_view_draws_the_points_of_the_grid_and_their_values_when_asked(
         window.refresh()
         assert window.view.water_points == ((1.0, 2.0), (4.0, 2.0)) and window.view.water_labels == ()
         action = window.actions_by_key["water_grid_values"]
-        assert window.menus["view"].actions().count(action) == 1 and not action.isChecked()
+        assert menu_tree(window.menus["view"]).count(action) == 1 and not action.isChecked()
         action.trigger()
         assert action.isChecked() and app.water_grid_values()
         assert window.view.water_labels == ("30.00 kPa", "45.50 kPa")
@@ -402,7 +402,7 @@ def test_rf27_the_view_colours_the_pressure_of_the_grid_with_its_legend_when_ask
     with program() as app:
         window = _window(app)
         action = window.actions_by_key["water_grid_pressure"]
-        assert window.menus["view"].actions().count(action) == 1 and action.text() == "Water Grid Pressure"
+        assert menu_tree(window.menus["view"]).count(action) == 1 and action.text() == "Water Grid Pressure"
         # without points it is grey and says why (B6)
         assert not action.isEnabled()
         assert action.statusTip() == ("The water pressure grid has no points: give them in Analysis → Water Pressure "

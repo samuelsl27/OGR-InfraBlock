@@ -349,6 +349,28 @@ tareas se hacen una tras otra, cada una con la suite en verde antes de la siguie
     `ogr-coreblock` 0.1.25 y `ogr-gui` 0.2.7, no editables; `test_typed_points.py` y `test_theme_r01_28.py` en verde
     sobre lo de OGR-GUI; suite entera `Failed: 0` sin `--dev-core` (o solo tiempos con la máquina cargada, explicados).
 
+- [x] **T57** La ventana colocada con `window_places` y recordada al cerrar; «Cascade», «Tile Side by Side» y «Tile
+  Stacked» en «Window» (`tests/test_windows_r01_11.py`) — RF-13 (decisión 62)
+  - Hecho cuando: desde una maximizada sale maximizada; desde una normal, su tamaño y desplazada; la geometría vuelve
+    en otro controlador; el mosaico no solapa y cabe en la pantalla.
+- [x] **T58** Formato 17 con la vista guardada, la API y la ventana (`tests/test_saved_view.py`,
+  `tests/data/format_v17.ogrib`) — RF-6 a RF-8 (decisión 63)
+  - Hecho cuando: un fichero de la 16 abre en la sección; guardado en 3D abre en 3D; cambiar de vista no modifica; una
+    clave desconocida se rechaza por su ruta.
+- [x] **T59** «View» en submenús (`ActionSpec.submenu`, `tests/test_view_menu.py`) — RF-31 (decisión 64)
+  - Hecho cuando: ≤ 20 por nivel en los dos idiomas; cada acción una vez en el árbol; el buscador con su ruta.
+- [x] **T60** Iconos de la suite en la barra, rehechos al cambiar el tema (`tests/test_toolbars_r01_11.py`) — RF-30
+  (decisión 65)
+  - Hecho cuando: los ocho botones con icono en los dos temas; la barra cabe en 1280 px.
+- [x] **T61** Las carpetas de los diálogos de archivo y el nombre con otra extensión (`tests/test_windows_r01_11.py`) —
+  RF-10, RF-17 (decisión 66)
+  - Hecho cuando: con el proyecto guardado en una carpeta, los diálogos empiezan allí; «plano.dxf» escribe
+    `plano.dxf.ogrib` y pregunta si existe.
+- [x] **T62** El borde de los botones de texto (`gui/text_buttons.py`, `tests/test_text_buttons.py`) — UX (decisión 67)
+  - Hecho cuando: los botones de texto de «Input Data» a 3:1 en los dos temas; los de la barra y las flechas, sin él.
+- [x] **T63** Validación del cambio (con los de las specs 003, 009, 010 y 012): suite entera — decisiones 62 a 67
+  - Hecho cuando: `Failed: 0` (o solo tiempos con la máquina cargada, explicados).
+
 ## Cobertura
 
 | RF | Tareas |
@@ -404,6 +426,14 @@ tareas se hacen una tras otra, cada una con la suite en verde antes de la siguie
   tema claro, en español con tema oscuro, e historial): falta que la propietaria las vea y que se
   recorra el flujo a mano, también abrir un fichero desde el explorador con el programa abierto.
   La propietaria las aceptó el 2026-12-07; la captura del menú «File» se rehízo con las fuentes.
+
+## Validación del cambio (2) del 2026-12-22 (T57 a T63; R01-11)
+
+Con la `v0.1.25` instalada desde la etiqueta y sin `--dev-core`: **Passed: 1441  Failed: 0**, con los 21 de tiempos.
+Repetida al final con el equipo cargado por otras sesiones: 1438 y 3 de tiempos (escalado, la vista 3D redibujada y las
+cuñas de 40 vértices), que fallan igual en ese momento con el código de antes congelado. 48 tests nuevos (siete
+archivos); los que miraban el primer nivel de «View», el formato 16 o la barra de texto, al árbol de «View», a la
+muestra `format_v17.ogrib` y al icono. La tabla de evidencias, en la validación de R01-11 de la revisión.
 
 ## Validación del cambio del 2026-12-22 (T56; OGR-CoreBlock `v0.1.25`, OGR-GUI 0.2.7)
 

@@ -129,7 +129,7 @@ def project_open(workspace: Workspace, path: str | Path, compute: bool | None = 
         return {**project_summary(workspace, already), "already_open": True}
     data = fileformat.read_file(path)
     loaded = fileformat.from_bytes(data, unit_systems.UNIT_KEYS)
-    document = Document(loaded.project, path, loaded.results, fileformat.digest(data))
+    document = Document(loaded.project, path, loaded.results, fileformat.digest(data), loaded.window)
     project_id = workspace.add(document)
     recompute(workspace, project_id, compute)
     summary = {**project_summary(workspace, project_id), "already_open": False}
@@ -151,7 +151,7 @@ def project_save(workspace: Workspace, project_id: str, path: str | Path | None 
     same = document.path is not None and target.resolve() == document.path.resolve()
     if same and not overwrite and fileformat.changed_on_disk(target, document.disk_digest):
         raise ApiError(say("file.changed_on_disk", name=target.name))
-    data = fileformat.to_bytes(document.project, document.results, *versions())
+    data = fileformat.to_bytes(document.project, document.results, *versions(), document.window)
     document.mark_saved(target, fileformat.write_file(target, data))
     return project_summary(workspace, project_id)
 

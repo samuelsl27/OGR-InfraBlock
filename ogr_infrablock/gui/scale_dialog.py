@@ -65,23 +65,41 @@ class _Row:
         self.value = ValueBox(quantity=quantity, units=units, minimum=0.0)
         self.quantity = quantity
         self.current_value: float | None = None
+        #: decision 33 (R01-11, RF-9): the current value shown in a limit with no value of its own (None: it has one)
+        self.proposed: float | None = None
         self.box.toggled.connect(self._ticked)
 
+    def _usable_current(self) -> float | None:
+        value = self.current_value
+        if value is None or (isinstance(value, float) and math.isnan(value)) or value <= 0.0:
+            return None
+        return float(value)
+
     def _ticked(self, on: bool) -> None:
-        if on and self.value.internal_value() <= 0.0 and self.current_value:
-            self.value.set_internal(float(self.current_value))
+        if on and self.value.internal_value() <= 0.0 and self._usable_current() is not None:
+            self.value.set_internal(self._usable_current())
         self.value.setEnabled(on and self.box.isEnabled())
         self.value.setToolTip("" if self.value.isEnabled() else tr("Tick the box to give this limit"))
 
     def load(self, limit: dict) -> None:
+        """The limit ``limit``; spec 010, decision 33 (R01-11, RF-9): one with no value of its own shows the current
+        value (grey while not ticked), which ticking keeps; it showed 0 before."""
+
         self.box.setChecked(bool(limit.get("on")) and self.box.isEnabled())
         value = limit.get("value")
-        self.value.set_internal(float(value) if value is not None else 0.0)
+        if value is None:
+            self.proposed = self._usable_current()
+            self.value.set_internal(self.proposed if self.proposed is not None else 0.0)
+        else:
+            self.proposed = None
+            self.value.set_internal(float(value))
         self._ticked(self.box.isChecked())
 
     def limit(self) -> dict:
         value = self.value.internal_value()
         given = value if value > 0.0 else None
+        if not self.box.isChecked() and self.proposed is not None and given == self.proposed:
+            given = None  # decision 33: the current value shown is no value of its own
         return {"on": self.box.isChecked() and given is not None, "value": given}
 
     def show_current(self, value: float | None, units: str, wedge: int | None = None) -> None:

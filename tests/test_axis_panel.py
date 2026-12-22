@@ -9,7 +9,7 @@ grey with the reason next to it. «View → Axis Panel» shows and hides it."""
 from __future__ import annotations
 
 from _fakes import CALLS, PERIMETER, analyses
-from _gui import program, qapp
+from _gui import menu_tree, program, qapp
 from PySide6.QtCore import Qt
 from PySide6.QtTest import QTest
 
@@ -90,7 +90,7 @@ def test_view_axis_panel_hides_and_shows_it():
     with program() as app:
         window = _window(app)
         action = window.actions_by_key["show_axis_panel"]
-        assert action.isCheckable() and window.menus["view"].actions().count(action) == 1
+        assert action.isCheckable() and menu_tree(window.menus["view"]).count(action) == 1
         action.trigger()
         assert not window.axis_panel.isVisible() and not action.isChecked()
         action.trigger()

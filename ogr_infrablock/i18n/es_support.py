@@ -290,4 +290,6 @@ ES: dict[str, str] = {
         "Inclina el bulón fuera de la sección, en el plano del bulón y del eje: positivo hacia +Z, hacia quien "
         "mira la sección y el frente cercano (el techo en un pozo); negativo hacia el frente lejano.\nUn dato "
         "con el convenio de signo contrario: cámbiele el signo.",
+    # spec 009, decision 44 (R01-11, RF-6): the bars of the designers
+    "Perimeter Support": "Sostenimiento del perímetro",
 }

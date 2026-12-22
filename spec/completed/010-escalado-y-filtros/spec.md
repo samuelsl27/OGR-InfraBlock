@@ -17,6 +17,9 @@
 > escalada con la huella en un tramo recto de una cara curva se quedaba donde el ruido de la búsqueda la dejaba: va al
 > medio del tramo; y toda cuña escalada dice dónde más cabe igual (decisión 32, que completa la decisión 4; tareas T17
 > a T19).
+>
+> **Cambio del 2026-12-22** (tras cerrarla, a petición de la propietaria): R01-11 de la Revisión 01. Un límite sin
+> marcar y sin valor propio de «Scale Wedges» enseña el valor actual, no 0 (decisión 33, tarea T20).
 
 ## Dependencias
 
@@ -477,6 +480,16 @@ revisión.]
       plana: «line», el recorrido del punto medio de la huella (en el ejemplo, la [2] puede ir con él de y = 31,35 a
       68,65, 37,3 m; la referencia la pone en 52–54,3, donde el tutorial puso sus bulones sueltos, que aquí no la cruzan:
       lo dice el aviso).
+
+## Decisión del cambio del 2026-12-22 (R01-11 de la Revisión 01)
+
+33. **El valor actual también sin marcar (RF-4, completa la decisión 13).** Marcar un límite sin valor ya proponía el
+    valor actual (el de la cuña elegida, o la mayor con «All Wedges»), pero cada límite sin marcar enseñaba «0 m» en
+    gris, y eso se leyó en la revisión como «propone 0 m» (la referencia propone el valor actual). Ahora un límite sin
+    valor propio enseña, gris, el valor actual (con «—», 0 como antes); al marcarlo queda ese número. Lo que va al
+    modelo no cambia: un límite sin marcar y sin valor propio sigue sin valor (aplicar sin marcar nada no hace ningún
+    paso). Un límite con valor propio enseña el suyo. Descartado: redondear lo propuesto a los decimales de «Current
+    Values» (redondeado hacia abajo, escalaría la cuña un poco).
 
 ## Dudas abiertas
 

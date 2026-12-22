@@ -9,7 +9,7 @@ from __future__ import annotations
 import csv
 import json
 
-from _gui import answers, folder, program, qapp
+from _gui import answers, folder, menu_tree, program, qapp
 from _reference import QUICK_START_SECTION
 from _xlsx_reader import read
 
@@ -48,7 +48,8 @@ def test_rf1_the_info_viewer_is_a_view_of_the_selector_with_ctrl_i_and_its_actio
         actions = window.actions_by_key
         assert actions["info_viewer"].shortcut().toString() == "Ctrl+I"
         assert actions["wedge_info"].shortcut().toString() == ""  # decision 5
-        menus = {key: [a.data() for a in window.menus[key].actions() if a.data()] for key in window.menus}
+        # spec 001, decision 64 (R01-11): «View» has submenus
+        menus = {key: [a.data() for a in menu_tree(window.menus[key]) if a.data()] for key in window.menus}
         for key, menu in (("info_viewer", "view"), ("open_report_browser", "view"), ("save_report", "file"),
                           ("print_report", "file"), ("export_wedge_table", "file"), ("export_workbook", "file"),
                           ("export_dxf_3d", "file"), ("export_exchange", "file"), ("copy_report", "edit"),

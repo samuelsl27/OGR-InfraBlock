@@ -81,6 +81,16 @@ Todos los RF de la spec aparecen en alguna tarea salvo RF-15, RF-21 y RF-22, que
 - [x] **T17** Validación del cambio — RF-29
   - Hecho cuando: la suite entera pasa y «Validación» dice el cambio.
 
+## Cambio del 2026-12-22 (R01-11 de la Revisión 01; decisión 21)
+
+- [x] **T18** «Datos de entrada» no modal, con «Apply» y que sigue al modelo (`tests/test_input_data_apply.py`) — RF-25
+  - Hecho cuando: no es modal; «Apply» hace un paso y recalcula con el diálogo abierto; un cambio del eje en el panel
+    lo rehace con el eje nuevo; su propio «Apply» no lo rehace.
+- [x] **T19** El FS de diseño en «General» y en `input_data_set`; guía y contrato del MCP — RF-25
+  - Hecho cuando: el campo enseña y cambia `design_fs` en el paso «Input data»; la API lo toma; la nota con una norma.
+- [x] **T20** El tutorial del pozo de la referencia con «Apply» y validación del cambio — RF-25
+  - Hecho cuando: el FS de sus capturas y de su fichero terminado tras los «Apply»; la suite entera pasa.
+
 ## Validación (2026-12-08)
 
 Suite entera contra OGR-CoreBlock `v0.1.1` instalado (sin `--dev-core`): **318 pasados, 0 fallos, 0
