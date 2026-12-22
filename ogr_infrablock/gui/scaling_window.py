@@ -142,6 +142,8 @@ class ScalingWindow:
         under the cursor."""
 
         menu = self.designer_menu(x, y)
+        if menu is None:
+            menu = self.geometry_menu(x, y)  # spec 002, decision 34 (R01-09, RF-5): the view of the section
         if menu is not None:
             self.context_menu = menu
             menu.popup(where)

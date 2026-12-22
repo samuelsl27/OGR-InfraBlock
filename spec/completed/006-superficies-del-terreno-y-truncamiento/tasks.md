@@ -62,6 +62,15 @@ hasta completar la spec).
   - Hecho cuando: `test_boundaries_window.py::test_decision17_…` en verde: con destino «sección» el mensaje sale; con
     «superficie del terreno», no.
 
+- [x] **T17** Las órdenes de una superficie en el menú del botón derecho, en la vista y en los diseñadores — RF-24
+  (decisión 18; Revisión 01, R01-09)
+  - Hecho cuando: `test_geometry_menu.py::test_decision18_…` en verde: «Editar…», «Mover» y «Borrar» sobre cada
+    superficie; «Mover» desde el menú y «7 71» la mueve; en el diseñador de perímetro, también.
+- [x] **T18** Las capas del DXF: la lectura las conserva, proponen el destino y la pieza (`core/section/dxf.py`,
+  `api/ops/dxf.py`, `gui/dxf_dialog.py`) — RF-30 (decisión 19; Revisión 01, R01-09)
+  - Hecho cuando: `test_dxf_layers.py` en verde: un DXF con la capa del terreno abre en «Superficie del terreno» con su
+    polilínea elegida; uno con la sección y el terreno, en «Sección»; el del tutorial, como superficie del terreno.
+
 RF que pasan a otras specs (decisión 12 de la spec): RF-6, RF-7, RF-11, RF-13, RF-19, RF-22 (3D) y la parte de
 sostenimiento de RF-18; sus datos los dan T2 (modelo) y T5 (resultado).
 

@@ -57,6 +57,37 @@ RULER_LABEL_PX = 60.0
 GROUND_COLOURS = {"light": "#007a5a", "dark": "#3ddc97"}
 
 
+def distance_to_polyline(points, x: float, y: float, closed: bool = False) -> float:
+    """Spec 002, decision 34 (R01-09, RF-5): how far (x, y) is from the polyline ``points`` (closed: its last point
+    joins its first), in its units; infinite without points."""
+
+    count = len(points)
+    if count == 0:
+        return math.inf
+    if count == 1:
+        return math.hypot(x - points[0][0], y - points[0][1])
+    best = math.inf
+    for i in range(count if closed else count - 1):
+        (x0, y0), (x1, y1) = points[i], points[(i + 1) % count]
+        dx, dy = x1 - x0, y1 - y0
+        length = dx * dx + dy * dy
+        t = 0.0 if length == 0.0 else max(0.0, min(1.0, ((x - x0) * dx + (y - y0) * dy) / length))
+        best = min(best, math.hypot(x - (x0 + t * dx), y - (y0 + t * dy)))
+    return best
+
+
+def inside_polygon(points, x: float, y: float) -> bool:
+    """Whether (x, y) is inside the polygon ``points`` (even-odd rule)."""
+
+    inside = False
+    count = len(points)
+    for i in range(count):
+        (x0, y0), (x1, y1) = points[i], points[(i + 1) % count]
+        if (y0 > y) != (y1 > y) and x < x0 + (y - y0) * (x1 - x0) / (y1 - y0):
+            inside = not inside
+    return inside
+
+
 def ground_colour(theme: str | None = None) -> str:
     """The colour of the ground surface in ``theme`` (the current one by default)."""
 
@@ -278,6 +309,27 @@ class SectionView(QWidget):
             self._frame = EMPTY_FRAME
         self._auto_frame = True
         self._apply_frame()
+        self.update()
+
+    def follow(self, points) -> None:
+        """Spec 002, decision 32 (Revision 01, R01-09, RF-3): when the last of ``points`` (what a command is drawing) is
+        out of the view, centre the view on the rectangle round ``points``, at the same scale if it fits there with the
+        margin of :meth:`fit` and further out if not; never closer. What is already shown keeps the view. The frame
+        becomes what is shown, so a new size keeps it; whether the view frames itself (``_auto_frame``) stays."""
+
+        if not points or self.width() <= 0 or self.height() <= 0:
+            return
+        x0, y0, x1, y1 = self.visible_rect()
+        px, py = points[-1]
+        if x0 <= px <= x1 and y0 <= py <= y1:
+            return
+        xs, ys = [p[0] for p in points], [p[1] for p in points]
+        low_x, high_x, low_y, high_y = min(xs), max(xs), min(ys), max(ys)
+        size = max(high_x - low_x, high_y - low_y, 1e-6)
+        width, height = (high_x - low_x) + 2.0 * MARGIN * size, (high_y - low_y) + 2.0 * MARGIN * size
+        self.scale = min(self.scale, self.width() / max(width, 1e-9), self.height() / max(height, 1e-9))
+        self.centre = ((low_x + high_x) / 2.0, (low_y + high_y) / 2.0)
+        self._frame = self.visible_rect()
         self.update()
 
     def zoom_at(self, at, factor: float) -> None:

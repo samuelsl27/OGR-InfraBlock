@@ -320,12 +320,15 @@ class Gap:
 @dataclass(frozen=True)
 class Contours:
     """The closed contours of a drawing (none repeats its first point), the chains left open, the
-    gap of the longest of those when nothing closed, and the tolerance used."""
+    gap of the longest of those when nothing closed, and the tolerance used; and the layers of the
+    pieces each contour and each chain is made of, in order of name (spec 006, decision 19)."""
 
     closed: tuple[tuple[Point, ...], ...]
     open: tuple[tuple[Point, ...], ...]
     gap: Gap | None
     tolerance: float
+    closed_layers: tuple[tuple[str, ...], ...] = ()
+    open_layers: tuple[tuple[str, ...], ...] = ()
 
 
 def default_join_tolerance(drawing: Drawing) -> float:
@@ -366,37 +369,90 @@ def contours(drawing: Drawing, tolerance: float | None = None) -> Contours:
     tol = default_join_tolerance(drawing) if tolerance is None else float(tolerance)
     closed: list[list[Point]] = []
     chains: list[list[Point]] = []
+    # spec 006, decision 19 (R01-09, RF-6): the layers of each, joined with the pieces
+    closed_layers: list[set[str]] = []
+    chain_layers: list[set[str]] = []
     for piece in drawing.pieces:
         points = list(piece.points)
         if piece.closed:
             closed.append(points)
+            closed_layers.append({piece.layer})
         else:
             chains.append(points)
+            chain_layers.append({piece.layer})
     joining = True
     while joining:
         joining = False
         for i, chain in enumerate(chains):
             if len(chain) >= 4 and _near(chain[0], chain[-1], tol):
                 closed.append(chain[:-1])
-                del chains[i]
+                closed_layers.append(chain_layers[i])
+                del chains[i], chain_layers[i]
                 joining = True
                 break
             for j in range(i + 1, len(chains)):
                 joined = _join(chain, chains[j], tol)
                 if joined is not None:
                     chains[i] = joined
-                    del chains[j]
+                    chain_layers[i] = chain_layers[i] | chain_layers[j]
+                    del chains[j], chain_layers[j]
                     joining = True
                     break
             if joining:
                 break
-    closed = [c for c in closed if len(c) >= 3]
+    kept = [k for k, c in enumerate(closed) if len(c) >= 3]
+    closed, closed_layers = [closed[k] for k in kept], [closed_layers[k] for k in kept]
     gap = None
     if not closed and chains:
         longest = max(chains, key=_length)
         a, b = longest[0], longest[-1]
         gap = Gap(math.hypot(b[0] - a[0], b[1] - a[1]), a, b)
-    return Contours(tuple(tuple(c) for c in closed), tuple(tuple(c) for c in chains), gap, tol)
+    return Contours(tuple(tuple(c) for c in closed), tuple(tuple(c) for c in chains), gap, tol,
+                    tuple(tuple(sorted(layers)) for layers in closed_layers),
+                    tuple(tuple(sorted(layers)) for layers in chain_layers))
+
+
+# ------------------------------------------------------------ what a layer says (spec 006, decision 19)
+
+#: the words of a layer's name (without accents, capitals or separators) that say what it holds
+LAYER_WORDS: dict[str, tuple[str, ...]] = {
+    "ground": ("GROUND", "TERRENO", "TOPO"),
+    "truncation": ("TRUNCA",),
+    "section": ("SECTION", "SECCION", "EXCAVA", "OPENING", "TUNNEL", "TUNEL"),
+}
+#: what each target takes: closed contours, open polylines (spec 006, RF-30)
+TARGET_TAKES: dict[str, tuple[bool, ...]] = {"section": (True,), "ground": (False,), "truncation": (True, False)}
+
+
+def layer_target(name: str) -> str | None:
+    """Spec 006, decision 19 (Revision 01, R01-09, RF-6): what a layer called ``name`` holds by its words — «section»,
+    «ground» or «truncation» —, or None when it says none or more than one («GROUNDSURFACE» and «GROUND_SURFACE» are the
+    ground, «EXCAVATIONS» and «SECTION» the section, «TRUNCATION_SURFACE» the truncation surface, «0» nothing)."""
+
+    import unicodedata
+
+    plain = unicodedata.normalize("NFKD", name or "")
+    plain = "".join(c for c in plain if c.isascii() and c.isalnum()).upper()
+    said = [target for target, words in LAYER_WORDS.items() if any(word in plain for word in words)]
+    return said[0] if len(said) == 1 else None
+
+
+def piece_targets(layers, closed: bool) -> set[str]:
+    """The targets the ``layers`` of a closed contour or an open polyline say that can take it."""
+
+    return {t for t in (layer_target(layer) for layer in layers) if t is not None and closed in TARGET_TAKES[t]}
+
+
+def proposed_target(found: Contours) -> str | None:
+    """The target the layers of the drawing propose: the one they say when they say only one, of the pieces that
+    target takes; None when they say none or several (a drawing with the section and the ground)."""
+
+    said: set[str] = set()
+    for layers in found.closed_layers:
+        said |= piece_targets(layers, True)
+    for layers in found.open_layers:
+        said |= piece_targets(layers, False)
+    return next(iter(said)) if len(said) == 1 else None
 
 
 # ------------------------------------------------------------ writing (T12: RF-30)

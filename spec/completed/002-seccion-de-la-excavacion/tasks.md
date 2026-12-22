@@ -141,6 +141,27 @@ completar la spec).
   - Hecho cuando: `Failed: 0` (o solo tiempos con la máquina cargada, explicados); la tabla de evidencias, en la
     validación de R01-27 de la revisión.
 
+## Cambio del 2026-12-21 (decisiones 30–34; Revisión 01, R01-09)
+
+- [x] **T34** Un espacio separa x e y en la entrada X,Y (`gui/point_entry.py`, `gui/status_bar.py`) y el motivo con las
+  dos formas — RF-3 (decisión 30)
+  - Hecho cuando: `test_typed_points.py::test_decision30_…` en verde: «264.5 303», «@13 0» dan su punto; la coma
+    decimal, el punto y coma y uno o tres números se rechazan con el motivo nuevo, en inglés y en español.
+- [x] **T35** Lo rechazado, seleccionado y con el foco — RF-3 (decisión 31)
+  - Hecho cuando: `::test_decision31_…` en verde con eventos reales: la tecla siguiente sustituye el texto.
+- [x] **T36** La vista sigue a lo que se dibuja (`SectionView.follow`) — RF-35 (decisión 32)
+  - Hecho cuando: `::test_decision32_…` en verde: el primer vértice del tutorial queda a la vista a la misma escala,
+    lo visible no la mueve, nunca acerca, un arco fuera la mueve.
+- [x] **T37** El mensaje recortado cuando cambia su sitio, contando los rótulos con nombre — RF-3, RF-35 (decisión 33)
+  - Hecho cuando: `::test_decision33_…` en verde (en rojo sin cada una de las dos partes).
+- [x] **T38** El menú del botón derecho en la vista de la sección — RF-3–RF-17 (decisión 34)
+  - Hecho cuando: `test_geometry_menu.py` en verde.
+- [x] **T39** Validación del cambio: la sección del tutorial de inicio rápido tecleada como la da su texto; suite entera
+  — todos (decisiones 30–34)
+  - Hecho cuando: `test_typed_points.py::test_the_quick_start_section_typed_as_its_tutorial_gives_it` en verde (17
+    vértices a 1e-9 m) y `Failed: 0` (o solo tiempos con la máquina cargada, explicados); la tabla de evidencias, en la
+    validación de R01-09 de la revisión.
+
 ## Validación (2026-12-08, `/sdd-validate`)
 
 **Paso 0.** La única dependencia dura, I-001, está en `spec/completed/` y «Hecho» en el roadmap, con

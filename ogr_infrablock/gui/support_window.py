@@ -528,6 +528,11 @@ class SupportWindow:
         found = self.support_item_at(x, y) if self.command is None else None
         if found is not None:
             self.fill_support_menu(menu, *found)
+        elif self.command is None:
+            # spec 006, decision 18 (R01-09, RF-5): the surface under the cursor, as in the view of the section
+            surface = self.surface_at(x, y)
+            if surface is not None:
+                self.fill_surface_menu(menu, surface)
         wedge = getattr(self, "wedge_menu_actions", None)
         if wedge is not None:
             wedge(menu, x, y)

@@ -13,6 +13,13 @@
 > Tras un clic en el dibujo, lo tecleado se perdía y la orden seguía esperando; ahora va a la entrada X,Y, y empezar
 > una orden da el foco al dibujo (decisión 29; tareas T32 y T33). Con el mismo cambio, la spec 001 (decisiones 52 y
 > 53): las celdas que se abren con una tecla y los diálogos que no cambian de tamaño.
+>
+> **Cambio del 2026-12-21** (tras cerrarla, a petición de la propietaria): Revisión 01, R01-09, dibujar por coordenadas.
+> Un espacio separa x e y como la coma (decisión 30, de la propietaria), lo rechazado queda seleccionado (31), la vista
+> sigue a lo que se dibuja (32), el mensaje de la barra no queda debajo de la petición de la orden (33) y el botón
+> derecho da las opciones de la orden o las órdenes de la sección (34). Tareas T34 a T39. Lo que es de la entrada X,Y y
+> de la barra, con una copia local hasta que llegue de OGR-GUI (blanda). Con el mismo cambio, la spec 006
+> (decisiones 18 y 19): las superficies en ese menú y el destino del DXF propuesto por su capa.
 
 ## Dependencias
 
@@ -99,9 +106,9 @@ registrado.
 **Dibujo**
 
 - **RF-3** (evento): CUANDO el usuario elija «Add Opening Section»/«Añadir sección», EL SISTEMA
-  aceptará vértices con el ratón y por la entrada X,Y de OGR-GUI (absolutos `x, y`, relativos
-  `@dx, dy` y polares `@d<ángulo`, medidos desde el último vértice), y dirá en la barra de estado qué
-  espera y qué letras de opción admite.
+  aceptará vértices con el ratón y por la entrada X,Y de OGR-GUI (absolutos `x, y` o `x y`, relativos
+  `@dx, dy` o `@dx dy` y polares `@d<ángulo`, medidos desde el último vértice; decisión 30), y dirá en la barra de
+  estado qué espera y qué letras de opción admite.
 - **RF-4** (evento): CUANDO el usuario pulse «u», escriba «u» en la entrada X,Y o elija «Undo
   Vertex»/«Deshacer vértice» durante el dibujo, EL SISTEMA quitará el último vértice introducido.
 - **RF-5** (evento): CUANDO el usuario pulse «c», escriba «c» en la entrada X,Y, elija «Close
@@ -425,6 +432,50 @@ la lista de la clarificación.
     antes. Descartado: una línea de órdenes propia que tome las teclas de toda la ventana (decisión 1: dos entradas
     en la suite). Lo prueba `tests/test_typing_to_entry.py` con eventos reales (en rojo sin el filtro: la superficie
     no se movía).
+
+## Decisiones del cambio del 2026-12-21 (Revisión 01, R01-09)
+
+La revisión hizo el tutorial de inicio rápido del programa de referencia a mano. Su texto da los vértices en columnas
+«X Y» separadas por espacio («264.5 303») y dice que x e y se separan con un espacio o una coma; la entrada los
+rechazaba, el texto rechazado se quedaba y lo siguiente se pegaba detrás («…306277.5 317a»), la vista no seguía a los
+vértices (a 270 m del círculo inicial) y el aviso anterior quedaba pegado a la petición de la orden.
+
+30. **Un espacio separa x e y, como la coma; el decimal es siempre el punto** (RF-3). Decidido por la propietaria el
+    2026-12-21. La entrada es de OGR-GUI, cuya spec 006 fijó el 2026-11-28 (criterio de la propietaria) que solo la
+    coma separa; esta decisión lo cambia para la entrada X,Y, y se pide a OGR-GUI que enmiende su spec 006 y su D-7
+    (`Promps/2026_12_21_infrablock_pide_ogr_gui_espacio_seleccion_y_recorte.md`, blanda). Aquí, una copia local
+    (`gui/point_entry.py`): sin coma ni «<», dos números separados por blancos (espacios, o un tabulador pegado) se
+    escriben con una coma y van al lector de OGR-GUI, que lee los números y rechaza lo demás con sus reglas. Así
+    «264.5 303», «264.5, 303» y «264.5,303» son el mismo punto, «@13 0» es relativo, «1,5» sigue siendo (1, 5), y se
+    siguen rechazando el punto y coma, la coma decimal («264,5 303»: la coma separa «264» de «5 303», que no es un
+    número), uno o tres números. El motivo dice las dos formas: «Escribe un punto como x, y o x y con punto decimal
+    (1.5, 2.5 o 1.5 2.5), @dx, dy o @distancia<ángulo.»; la ayuda de la entrada, también. `StatusBar` toma el Intro
+    de la entrada en lugar del de OGR-GUI y emite sus mismas señales. Lo prueba `tests/test_typed_points.py` (con el
+    lector de OGR-GUI solo, «264.5 303» se rechazaba).
+31. **Lo rechazado queda seleccionado** (RF-3). Al rechazar, la entrada conserva el texto (D-14 de OGR-GUI), lo
+    selecciona entero y se queda con el foco: lo siguiente que se teclea lo sustituye; una flecha o un clic quitan la
+    selección para corregirlo. Copia local, pedida a OGR-GUI con la anterior.
+32. **La vista sigue a lo que se dibuja** (RF-35). Cuando el último punto de lo que dibuja la orden (sus vértices, los
+    del arco, la base de un movimiento) queda fuera de la vista, la vista se centra en el rectángulo de lo dibujado en
+    la orden, a la misma escala si cabe con el margen de «Encuadrar todo» y alejándose si no; nunca acerca, y no cuenta
+    la sección que se va a sustituir (con ella, una sección a 270 m del círculo inicial quedaría diminuta). Lo que ya
+    se ve no la mueve. Al cerrar, como antes: la sección nueva se encuadra si la vista no se tocó a mano
+    (`SectionView.follow`, llamada en `command_changed`). Descartado: llamar a «Encuadrar todo» en cada vértice.
+33. **El mensaje de la barra no queda debajo de otro texto** (RF-3, RF-35). `ElidingStatusBar` de OGR-GUI recorta el
+    mensaje con «…» donde empiezan los indicadores, con dos defectos, de OGR-GUI (regla 6, dichos en la petición):
+    busca los indicadores con `findChildren(QWidget, "", …)`, que en PySide6 solo encuentra los hijos **sin nombre**
+    (los rótulos de esta ventana lo tienen: `slot_command`, `analysis_notes`…), y solo recorta al mostrar el mensaje y
+    al cambiar la barra de tamaño, no cuando un rótulo permanente crece, se mueve, se enseña o se oculta. El mensaje se
+    recortaba al sitio de la izquierda de SNAP y Qt lo cortaba a ras de la petición de la orden, sin «…»
+    («…@distance<angEnter a vertex [u=undo…»). Aquí (`gui/status_bar.py`, copia local): el sitio cuenta todos los
+    hijos, y un filtro de eventos en cada uno vuelve a recortar el mensaje cuando cambia, con el tiempo que le queda.
+34. **El botón derecho en la vista de la sección** (RF-3–RF-17). Atajos de las acciones del menú «Geometría» (regla 3),
+    con su estado y el motivo de lo gris: con una orden de dibujo en curso, sus opciones de ese paso (deshacer
+    vértice, cerrar, tabla, círculo, arco), «Terminar orden» y «Cancelar orden» (el texto del tutorial de inicio rápido
+    del programa de referencia los pone en ese menú mientras se dibuja); sin orden, sobre una superficie, sus órdenes
+    (spec 006, decisión 18); sobre la sección (dentro o a 8 píxeles de su contorno), «Añadir vértices», «Mover
+    vértices», «Borrar vértices», «Simplificar…», «Limpiar…» y «Borrar sección»; en otro sitio, ninguno, como antes.
+    En un diseñador manda su menú (spec 009, decisión 34). Lo prueba `tests/test_geometry_menu.py`.
 
 ## Dudas abiertas
 

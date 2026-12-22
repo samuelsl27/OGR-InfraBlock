@@ -10,6 +10,11 @@ length unit of the project (RF-29); what was not read is counted (RF-27). «Impo
 piece becomes (spec 006, RF-30): the section lists the closed contours, the ground surface the open polylines
 and the truncation surface both, each checked as when it is drawn, with the reason it cannot be next to it.
 Opened with ``open()``.
+
+Spec 006, decision 19 (Revision 01, R01-09, RF-6): it opens with the target the layers of the drawing propose (the
+reading's ``target_proposed``: a polyline in a layer «GROUNDSURFACE» is the ground), and with a surface as the target
+the only piece of the list whose layer says that surface is chosen; both can be changed. The section is still chosen by
+the user among several contours (spec 002, RF-28).
 """
 
 from __future__ import annotations
@@ -29,7 +34,7 @@ from ogr_ui.i18n import tr
 from ogr_ui.numbers import format_number
 from ogr_ui.themes import theme_color
 
-from ogr_infrablock.core.section.dxf import UNITS
+from ogr_infrablock.core.section.dxf import UNITS, piece_targets
 from ogr_infrablock.gui.said import said_of, text_of
 
 
@@ -96,6 +101,9 @@ class DxfImportDialog(QDialog):
         for key, text in TARGET_TEXTS.items():
             if key == "section" or check is not None:
                 self.target.addItem(tr(text), key)
+        proposed = self.target.findData(first.get("target_proposed"))
+        if proposed >= 0:
+            self.target.setCurrentIndex(proposed)
         self.unit = QComboBox()
         for key in UNITS:
             self.unit.addItem(key, key)
@@ -175,9 +183,10 @@ class DxfImportDialog(QDialog):
         self.preview.closed = [c["vertices"] for c in result["contours"]]
         self.preview.open = result["open"]
         self.preview.chosen = None
-        if len(self.entries) == 1:
-            self.contours.setCurrentRow(0)
-            self.preview.chosen = self.entries[0][:2]
+        chosen = 0 if len(self.entries) == 1 else self._of_target(target)
+        if chosen is not None:
+            self.contours.setCurrentRow(chosen)
+            self.preview.chosen = self.entries[chosen][:2]
         self.contours.blockSignals(blocked)
         said = []
         # spec 006, decision 17 (R01-28, RF-8): what the reading says of the closed contours (none, or choose the
@@ -199,6 +208,23 @@ class DxfImportDialog(QDialog):
         self.message.setText("\n".join(said))
         self.preview.update()
         self._gate()
+
+    def _of_target(self, target: str) -> int | None:
+        """Decision 19: the row of the only piece whose layers say the surface ``target``, or None (none or several,
+        or the section: the user chooses, spec 002, RF-28)."""
+
+        if target == "section":
+            return None
+        result = self.result
+        rows = []
+        for row, (kind, index, _, _) in enumerate(self.entries):
+            if kind == "closed":
+                layers = result["contours"][index].get("layers", [])
+            else:
+                layers = (result.get("open_layers") or [[]] * len(result["open"]))[index]
+            if target in piece_targets(layers, kind == "closed"):
+                rows.append(row)
+        return rows[0] if len(rows) == 1 else None
 
     def _why(self, kind: str, points: list, closed: bool) -> str:
         """Why a piece cannot be the surface ``kind`` (spec 006, RF-30), or ""."""
