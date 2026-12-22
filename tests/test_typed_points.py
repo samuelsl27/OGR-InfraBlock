@@ -5,7 +5,10 @@
 A point typed with a space or a comma between x and y (decision 30), the text refused left chosen whole (decision 31),
 the view that follows what is drawn (decision 32) and the message of the status bar cut again when its room changes
 (decision 33). The section of the reference program's quick-start tutorial typed as its tutorial gives it is the
-section of its example (rule 1)."""
+section of its example (rule 1).
+
+Since OGR-GUI 0.2.7 (with OGR-CoreBlock ``v0.1.25``; spec 001, decision 61) the entry and the bar are OGR-GUI's, which
+does what the local copies of decisions 30, 31 and 33 did: these tests stay, now on the window as it is."""
 
 from __future__ import annotations
 
@@ -18,11 +21,9 @@ from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication, QStatusBar
 
 from ogr_ui import point_entry as shared
+from ogr_ui.point_entry import PointEntryError, read_point
 
-from ogr_infrablock.gui import point_entry
-from ogr_infrablock.gui.point_entry import PointEntryError, read_point
-
-#: the refusal of the X,Y entry, in English and in Spanish (decision 30)
+#: the refusal of the X,Y entry (decision 30): OGR-GUI's, with its Spanish
 REFUSAL = "Write a point as x, y or x y with a decimal point (1.5, 2.5 or 1.5 2.5), @dx, dy or @distance<angle."
 
 
@@ -67,15 +68,20 @@ def test_decision30_a_semicolon_a_decimal_comma_and_three_numbers_are_refused():
             raise AssertionError(f"{text!r} was read")
 
 
-def test_decision30_a_space_was_refused_by_the_shared_reader_alone():
-    # rule 7: the local reading moves the result — OGR-GUI's reader refuses «264.5 303» (its spec 006)
-    try:
-        shared.read_point("264.5 303")
-    except shared.PointEntryError:
-        pass
-    else:
-        raise AssertionError("the shared reader takes a space now: take the local copy away (decision 30)")
-    assert point_entry.with_comma("264.5 303") == "264.5, 303" and point_entry.with_comma("1,5") == "1,5"
+def test_decision61_the_entry_and_the_bar_are_ogr_guis_without_the_local_copies():
+    # spec 001, decision 61: OGR-GUI 0.2.7 reads a space (its spec 014, the owner's decision of 2026-12-21) and says
+    # both forms; the copies of decisions 30, 31 and 33 (gui/point_entry.py, gui/status_bar.py) went with it
+    import importlib.util
+
+    import ogr_ui
+    from ogr_ui.widgets.status_bar import OgrStatusBar
+
+    assert tuple(int(p) for p in ogr_ui.__version__.split(".")[:3]) >= (0, 2, 7)
+    assert shared.WRITE_A_POINT == REFUSAL
+    for gone in ("ogr_infrablock.gui.point_entry", "ogr_infrablock.gui.status_bar"):
+        assert importlib.util.find_spec(gone) is None, gone
+    with program() as app:
+        assert type(_window(app, shown=False).statusBar()) is OgrStatusBar
 
 
 def test_decision30_the_entry_of_the_window_takes_a_space_and_says_both_forms_when_it_refuses():
@@ -214,12 +220,10 @@ def test_decision33_the_room_of_the_message_counts_the_labels_with_a_name():
         window.actions_by_key["add_section"].trigger()
         qapp().processEvents()
         slot = window.status_slot("command")
+        # before OGR-GUI 0.2.7 the bar looked for its widgets in a way that misses those with a name (PySide6 finds
+        # only the children without one), and this slot has a name
         assert slot.objectName() and slot.isVisible()
-        assert bar.message_room() <= slot.x() - bar.GAP_PX
-        from ogr_ui.widgets.status_bar import ElidingStatusBar
-
-        # OGR-GUI's misses it (PySide6 finds only the children without a name): take the local copy away when it counts
-        assert ElidingStatusBar.message_room(bar) > slot.x()
+        assert 0 < bar.message_room() <= slot.x() - bar.GAP_PX
 
 
 def _fits(bar) -> bool:

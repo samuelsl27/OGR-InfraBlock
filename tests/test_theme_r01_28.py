@@ -8,6 +8,10 @@ of 1) or on the colours a widget is given. The review measured, in the window on
 with the style ``windows11`` (0 pixels at 3:1 in its button), a chosen row of a list at 1.03 and 1.09, the active tab
 at 1.24 and 1.27, the labels of the status bar that are off at 4.04 and 4.08, and after a change of theme with the
 window open the coordinates at 1.27.
+
+Since OGR-GUI 0.2.7 (with OGR-CoreBlock ``v0.1.25``; spec 001, decision 61) the style that draws the arrows and the
+chosen row, the mark of the active tab and the labels that are off are OGR-GUI's, which took them from the local copy
+of decision 55: these tests measure the same, now on what OGR-GUI gives.
 """
 
 from __future__ import annotations
@@ -56,9 +60,11 @@ def _median(colours):
 
 @contextmanager
 def _look(theme_name: str, base: str, program_style: bool = True):
-    """The application with ``base`` (under the program's style or not) and the theme ``theme_name``; all put back."""
+    """The application with ``base`` (under the style of the suite or not) and the theme ``theme_name``; all put
+    back."""
 
     from ogr_ui import themes
+    from ogr_ui.themes.suite_style import SuiteStyle
 
     from ogr_infrablock.gui import theme
 
@@ -66,7 +72,7 @@ def _look(theme_name: str, base: str, program_style: bool = True):
     sheet, palette = app.styleSheet(), app.palette()
     before = app.style().name() or "fusion"
     style = QStyleFactory.create(base)
-    app.setStyle(theme.ProgramStyle(style) if program_style else style)
+    app.setStyle(SuiteStyle(style) if program_style else style)
     theme.apply(app, theme_name)
     try:
         yield app
@@ -109,7 +115,7 @@ def test_decision55_a_numeric_field_has_its_arrows_with_every_style_and_theme():
     for base in ("windows11", "Fusion"):
         for name in THEMES:
             assert _arrow_pixels(base, name) >= 8, (base, name)
-    # the measure tells: without the program's style, «windows11» draws no arrow under the sheet of the theme
+    # the measure tells: without the style of the suite, «windows11» draws no arrow under the sheet of the theme
     assert _arrow_pixels("windows11", "dark", program_style=False) == 0
 
 
@@ -132,27 +138,27 @@ def _chosen_row(base: str, theme_name: str, program_style: bool = True) -> tuple
 
 def test_decision55_the_chosen_row_of_a_list_is_marked_at_3_to_1():
     # RF-3: with «windows11» on Windows the chosen row was the style's grey, 1.03 in dark and 1.09 in light (off
-    # screen the same style paints it otherwise: the test asks for the bar of the program's style, which is the mark)
-    from ogr_infrablock.gui import theme
+    # screen the same style paints it otherwise: the test asks for the bar of the style of the suite, which is the mark)
+    from ogr_ui.themes import theme_color
 
     for base in ("windows11", "Fusion"):
         for name in THEMES:
             strongest, first = _chosen_row(base, name)
-            assert strongest >= 3.0 and first == _rgb(theme.ROW_MARK[name]), (base, name)
-    assert _chosen_row("windows11", "dark", program_style=False)[1] != _rgb(theme.ROW_MARK["dark"])
+            assert strongest >= 3.0 and first == _rgb(theme_color("selection_mark", name)), (base, name)
+    assert _chosen_row("windows11", "dark", program_style=False)[1] != _rgb(theme_color("selection_mark", "dark"))
 
 
 def test_decision55_the_style_paints_a_chosen_row_also_when_the_style_beneath_paints_it_by_itself():
     # on Windows, «windows11» paints the chosen row of a list inside ``CE_ItemViewItem``, without asking for
-    # ``PE_PanelItemViewItem`` (off screen it asks): the program's style paints it there too, the text in the colour of
-    # a chosen row
+    # ``PE_PanelItemViewItem`` (off screen it asks): the style of the suite paints it there too, the text in the colour
+    # of a chosen row
+    from ogr_ui.themes import theme_color
+    from ogr_ui.themes.suite_style import SuiteStyle
     from PySide6.QtGui import QColor, QImage, QPainter, QPalette
     from PySide6.QtWidgets import QStyleOptionViewItem
 
-    from ogr_infrablock.gui import theme
-
     qapp()
-    style = theme.ProgramStyle(QStyleFactory.create("Fusion"))
+    style = SuiteStyle(QStyleFactory.create("Fusion"))
     image = QImage(120, 24, QImage.Format.Format_RGB32)
     image.fill(QColor("#ffffff"))
     option = QStyleOptionViewItem()
@@ -162,19 +168,16 @@ def test_decision55_the_style_paints_a_chosen_row_also_when_the_style_beneath_pa
     painter = QPainter(image)
     style.drawControl(QStyle.ControlElement.CE_ItemViewItem, option, painter, None)
     painter.end()
-    assert image.pixelColor(1, 12).name() == theme.ROW_MARK["light"]
+    assert image.pixelColor(1, 12).name() == theme_color("selection_mark", "light")
     assert image.pixelColor(60, 12).name() == "#5b7398"
 
 
-def _tab_mark(theme_name: str, with_sheet: bool = True) -> tuple[float, int]:
-    """The strongest band of the active tab against the tab next to it, and the height of the active tab."""
-
-    from ogr_infrablock.gui import theme
+def _tab_mark(theme_name: str) -> tuple[float, float, int, int]:
+    """The strongest band of the active tab against the tab next to it, the same in the tab next to it against itself,
+    and the heights of both."""
 
     with _look(theme_name, "Fusion"):
         page = QWidget()
-        if with_sheet:
-            page.setStyleSheet(theme.window_sheet(theme_name))
         tabs = QTabWidget(page)
         tabs.addTab(QLabel(""), "")  # no text: off screen the letters are boxes, which would be a band
         tabs.addTab(QLabel(""), "")
@@ -186,18 +189,21 @@ def _tab_mark(theme_name: str, with_sheet: bool = True) -> tuple[float, int]:
         origin = bar.mapTo(page, QPoint(0, 0))
         chosen, other = bar.tabRect(0).translated(origin), bar.tabRect(1).translated(origin)
         ground = _median(_pixels(image, other.adjusted(4, 4, -4, -4)))
-        bands = [_median(_pixels(image, QRect(chosen.left() + 3, y, chosen.width() - 6, 1)))
-                 for y in range(chosen.top(), chosen.bottom() + 1)]
-        height = bar.tabRect(0).height()
+
+        def strongest(rect):
+            return max(contrast(_median(_pixels(image, QRect(rect.left() + 3, y, rect.width() - 6, 1))), ground)
+                       for y in range(rect.top(), rect.bottom() + 1))
+
+        found = strongest(chosen), strongest(other), bar.tabRect(0).height(), bar.tabRect(1).height()
         page.close()
-    return max(contrast(b, ground) for b in bands), height
+    return found
 
 
 def test_decision55_the_active_tab_has_a_mark_at_3_to_1_and_the_same_height():
-    # RF-3: only its background changed, 1.24 (dark) and 1.27 (light) against the next tab
+    # RF-3: only its background changed, 1.24 (dark) and 1.27 (light) against the next tab; the mark is in the sheet
+    # of OGR-GUI's theme since 0.2.7 (decision 61), the tab next to it has none and both are as high
     for name in THEMES:
-        marked, height = _tab_mark(name)
-        plain, plain_height = _tab_mark(name, with_sheet=False)
+        marked, plain, height, plain_height = _tab_mark(name)
         assert marked >= 3.0 > plain, (name, marked, plain)
         assert height == plain_height
 
@@ -228,16 +234,18 @@ def test_decision60_the_scheme_of_the_theme_is_told_by_ogr_gui_and_given_back():
 
 
 def test_decision55_the_style_is_put_at_start_once_and_the_tests_take_it_away():
-    from ogr_infrablock.gui import theme
+    # OGR-GUI's style of the suite since 0.2.7 (decision 61), put by the program at start, not by ``apply_theme``
+    from ogr_ui.themes.suite_style import installed
+
     from ogr_infrablock.gui.app import apply_saved_look, preferences
 
     with program():
         app = qapp()
-        assert not theme.installed(app)
+        assert not installed(app)
         apply_saved_look(app, preferences())
         apply_saved_look(app, preferences())
-        assert theme.installed(app) and isinstance(app.style(), QStyle)
-    assert not theme.installed(qapp())
+        assert installed(app) and isinstance(app.style(), QStyle)
+    assert not installed(qapp())
 
 
 # ------------------------------------------------------------ T2: the status bar and a change of theme (RF-3, RF-4)
@@ -289,7 +297,6 @@ def test_decision56_a_change_of_theme_leaves_no_colour_of_the_other_in_an_open_w
     # labels that are off
     from ogr_ui.themes import ROLE_COLORS
 
-    from ogr_infrablock.gui import status_bar, theme
     from test_view3d_pages import _window
 
     with program() as app:
@@ -304,13 +311,12 @@ def test_decision56_a_change_of_theme_leaves_no_colour_of_the_other_in_an_open_w
             qapp().processEvents()
             app.change_theme(after)
             qapp().processEvents()
-            old = ({c.lower() for c in ROLE_COLORS[before].values()} | {theme.MARK[before], status_bar.OFF[before]}) \
-                - ({c.lower() for c in ROLE_COLORS[after].values()} | {theme.MARK[after], status_bar.OFF[after]})
+            # the colours of the roles hold those of the labels that are off and of the marks (OGR-GUI 0.2.7)
+            old = {c.lower() for c in ROLE_COLORS[before].values()} - {c.lower() for c in ROLE_COLORS[after].values()}
             stale = {type(w).__name__: c & old for w, c in _colours_of(window).items() if c & old}
             assert stale == {}, (after, stale)
             coordinates = window.statusBar().coord_label
             assert contrast(_sheet_colour(coordinates), _rgb(BAR[after])) >= 4.5
-            assert window.styleSheet() == theme.window_sheet(after)
 
 
 # ------------------------------------------------------------ T3: a datum of colour on the canvas (RF-3, decision 59)

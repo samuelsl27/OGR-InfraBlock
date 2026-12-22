@@ -39,6 +39,11 @@
 > 0.2.6 y a `EditorDialog` del núcleo, y se quita la copia local (decisión 53, corregida), y el esquema de color del
 > tema lo dice ya OGR-GUI (decisión 55 (e), quitada). Tareas T53 a T55. Con el mismo cambio, las specs 005 (decisión
 > 17: las colas finas las mide el núcleo) y 009 (decisión 33: sin eficiencia, un bulón en el modo F no da fuerza).
+>
+> **Cambio del 2026-12-22** (tras cerrarla, por el aviso de OGR-CoreBlock de la `v0.1.25`): se fija la `v0.1.25`, que
+> trae OGR-GUI 0.2.7 con lo que se le pidió en R01-09 y R01-28 (decisión 61); se quitan las copias locales de la
+> decisión 55 (el estilo, la marca de la pestaña y los rótulos apagados) y de la spec 002 (decisiones 30, 31 y 33: la
+> entrada X,Y y el recorte del mensaje). Tarea T56.
 
 ## Dependencias
 
@@ -618,7 +623,8 @@ con el estilo `windows11` y la pantalla al 150 %. Sin cambio de cálculo, de for
     mientras `ogr_ui.themes` no lo hace; se apaga sola al fijar OGR-CoreBlock `v0.1.22` o posterior [cambio (2) del
     2026-12-21: con la `v0.1.24` fijada se quita (decisión 60)]. Pedido a OGR-GUI
     (`Promps/2026_12_21_infrablock_pide_ogr_gui_flechas_pestana_y_fila_elegida.md`, blanda); cuando llegue, se quitan
-    `gui/theme.py` (salvo `apply`) y `gui/status_bar.py`. Descartado: imágenes en la hoja (archivos por color y tema;
+    `gui/theme.py` (salvo `apply`) y `gui/status_bar.py` [cambio del 2026-12-22: llegó con OGR-GUI 0.2.7 y la `v0.1.25`
+    del núcleo, y se quitaron (decisión 61)]. Descartado: imágenes en la hoja (archivos por color y tema;
     es elección de OGR-GUI); triángulos con bordes en la hoja (Qt los dibuja rectos); cambiar a `Fusion` o
     `windowsvista` (cambia toda la ventana y `Fusion` tampoco las dibuja). Los tests devuelven el estilo y el esquema
     (`tests/_gui.py`, regla 5).
@@ -680,6 +686,38 @@ RF-11 y RF-15); la etiqueta fijada pasa a ser la `v0.1.24`. Tareas T53 a T55.
     Ni el formato ni el modelo cambian; los resultados guardados con otra versión del núcleo se marcan desfasados y se
     recalculan al abrir (decisión 3). Descartado: fijar solo la `v0.1.23` (el aviso de la `v0.1.24` pide saltar con lo
     de los dos en el mismo cambio) y conservar la copia local como red de seguridad (el diálogo no se abre con las dos).
+
+## Decisiones del cambio del 2026-12-22 (OGR-CoreBlock `v0.1.25`, OGR-GUI `0.2.7`)
+
+Por el aviso de OGR-CoreBlock de la `v0.1.25` (`Promps/2026_12_22_coreblock_avisa_suprablock_e_infrablock_v0.1.25.md`),
+que responde al de OGR-GUI de su `v0.2.7`, que a su vez cierra las dos peticiones de este programa del 2026-12-21
+(R01-09 y R01-28). Dependencias comprobadas (regla 10): la etiqueta `v0.1.25` de OGR-CoreBlock existe (PR #88, sobre
+`9729b63`) y su `[gui]` fija `ogr-gui` `v0.2.7`; nada de `ogr_coreblock` cambia. Tarea T56.
+
+61. **Se fija la `v0.1.25` de OGR-CoreBlock** (desde la `v0.1.24`): `pyproject.toml`, la versión que comprueba
+    `test_runner.py`, `AGENTS.md` y los dos README; el entorno, reinstalado desde las etiquetas (`ogr-coreblock` 0.1.25,
+    `ogr-gui` 0.2.7, no editable). OGR-GUI 0.2.7 hace lo que hacían las copias locales, que se quitan:
+    - **La entrada X,Y** (spec 002, decisiones 30 y 31): `ogr_ui.point_entry.read_point` lee también dos números
+      separados por blancos, con el mismo motivo y la misma ayuda (su español viene con OGR-GUI), y deja lo rechazado
+      seleccionado entero y con el foco. Se borra `gui/point_entry.py`; las dos claves de `i18n/es_section.py`, que
+      sobran, se quitan.
+    - **El recorte del mensaje** (spec 002, decisión 33): `ElidingStatusBar.message_room` cuenta los widgets con nombre
+      y `fit_message` recorta otra vez el mensaje cuando uno cambia. Con lo de la entrada y lo de los rótulos, se borra
+      `gui/status_bar.py`: la ventana usa `OgrStatusBar` tal cual.
+    - **Los rótulos apagados de la barra** (decisión 55 (d)): `toggle_off` a 4,5:1 y con borde, en OGR-GUI.
+    - **El estilo** (decisión 55 (a) y (b)): `ogr_ui.themes.install_style`, que pone `SuiteStyle` (las flechas de un
+      campo numérico y la fila elegida con una barra de `selection_mark`), lo llama `apply_saved_look` al arrancar, una
+      vez; los tests lo quitan con `remove_style` (`tests/_gui.py`, regla 5). Se van `ProgramStyle`, `install_style`,
+      `remove_style`, `installed` y `platform_style` de `gui/theme.py`, que se queda con `apply` y `forget_scheme`.
+    - **La pestaña activa** (decisión 55 (c)): la línea de 2 px está en las hojas de los temas de OGR-GUI; la ventana ya
+      no pone hoja propia (`window_sheet` se va) y `apply_theme_colours` solo llama a `retheme()` y a sus vistas
+      (decisión 56).
+    Los tests de R01-09 y R01-28 se quedan y miden lo mismo sobre lo que da OGR-GUI; los tres centinelas que avisaban de
+    que había llegado (el espacio, el sitio del mensaje y la pestaña sin la hoja propia) pasan a comprobar que las
+    copias no están y que la pestaña de al lado no lleva la marca. Ni el formato ni el modelo ni el cálculo cambian; los
+    resultados guardados con la `v0.1.24` se marcan desfasados al abrir por la versión del núcleo (decisión 3).
+    Descartado: conservar las copias como red de seguridad (harían lo mismo dos veces: la entrada leería dos veces cada
+    punto y el estilo quedaría uno sobre otro).
 
 ## Dudas abiertas
 

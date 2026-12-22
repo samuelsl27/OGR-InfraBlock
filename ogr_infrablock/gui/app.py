@@ -466,9 +466,10 @@ def apply_saved_look(qapp, prefs: Preferences) -> None:
     if language and language != current_language():
         set_language(language)
     qt_catalog.switch_qt_translator(qapp, current_language())
-    # spec 001, decision 55 (R01-28, RF-1, RF-3): the style that draws the arrows of the numeric fields and the chosen
-    # row of a list, before the theme (the palette the light theme keeps is the style's)
-    theme.install_style(qapp)
+    # spec 001, decisions 55 and 61 (R01-28, RF-1, RF-3): the style of the suite, which draws the arrows of the numeric
+    # fields and the chosen row of a list (OGR-GUI 0.2.7), once, before the theme (the palette the light theme keeps is
+    # the style's)
+    themes.install_style(qapp)
     saved = prefs.saved_theme()
     if saved:
         theme.apply(qapp, saved)
