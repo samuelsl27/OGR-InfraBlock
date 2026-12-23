@@ -119,6 +119,11 @@ informe de RF-26 (014).
 - [x] **T29** Las barras de los diseñadores con sus órdenes e iconos (`tests/test_toolbars_r01_11.py`) — RF-1
   - Hecho cuando: cada una solo en su diseñador, con sus órdenes, que siguen en «Support».
 
+## Cambio (7) del 2026-12-23 (Revisión 01, R01-24; decisión 45)
+
+- [x] **T30** La norma del proyecto en el editor de bulones y la línea de «Bolt Information»
+  (`tests/test_design_values_r01_24.py`) — RF-25, RF-31
+
 ## Validación (2026-12-09)
 
 Dependencias duras comprobadas otra vez contra la etiqueta fijada (`v0.1.2`, sin `--dev-core`): C-008 y C-016b «Hecho»
@@ -218,3 +223,10 @@ revisados a mano. Tests nuevos: `test_bolt_orientation_sense.py` (6) y `test_sup
 
 Capturas offscreen (`QT_QPA_FONTDIR=C:/Windows/Fonts`) de los cuatro diálogos al añadir y al editar, en túnel y en pozo,
 en inglés y español y en los dos temas: el mayor, la malla al editar, 782 × 619 px, cabe en 1366 × 768. Se leen enteros.
+
+
+## Validación del cambio (7) del 2026-12-23 (Revisión 01, R01-24)
+
+Con la `v0.1.25`, sin `--dev-core`. `test_design_values_r01_24.py::test_rf3_the_bolt_editor_shows_the_factors_of_the_standard_of_the_project`
+(sin norma y con el Eurocódigo 7, DA1-2: 1,1 en los tres) y `::test_decision45_bolt_information_says_the_force_is_a_design_value`,
+en verde. Suite entera: la de la spec 005 (validación del cambio (5) del mismo día).

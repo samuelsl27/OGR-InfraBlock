@@ -243,6 +243,13 @@ comparten las cuñas de perímetro y de frente), anotado en el plan.
   - Hecho cuando: el resto de `test_falling_with_support.py` en verde.
 - [x] **T63** Validación del cambio — decisión 26
 
+## Cambio (5) del 2026-12-23 (decisión 27; R01-24 de la Revisión 01)
+
+- [x] **T64** Los coeficientes del peso y del agua y las notas del resultado — RF-10, RF-11 (decisión 27)
+  - Hecho cuando: peso × coeficiente y agua × coeficiente dan los del programa de referencia; sin norma no hay nota.
+- [x] **T65** El panel, «Wedge Information», su filtro, la automatización, el analizador y los lotes — decisión 27
+- [x] **T66** Validación del cambio — decisión 27
+
 ## Validación (2026-12-08)
 
 Dependencias duras comprobadas otra vez contra la etiqueta fijada (`v0.1.1`, sin `--dev-core`): C-004, C-005 y
@@ -428,3 +435,10 @@ combinaciones con su presión de 0,047 MPa (hasta ahora solo se comparaba su geo
 que cambian. Suite entera (en paralelo): **Passed: 1513  Failed: 5**, los cinco de tiempos (`test_scaling_timing.py` ×2,
 `test_start.py`, `test_views_timing.py`, `test_wedges_timing.py`), que fallan igual con el código de antes medidos
 alternando.
+
+Cambio (5) del 2026-12-23 (T64 a T66; spec, decisión 27), con la `v0.1.25` fijada y sin `--dev-core`:
+`test_design_values_r01_24.py` compara a 1e-4 el peso × 1,35 y la fuerza motora de tres cuñas del tutorial de inicio, y el agua
+× 1,3 de las tres juntas de una cuña, con los del programa de referencia; comprueba la nota (solo con norma y alguna cuña
+válida; la segunda, solo con tensiones que gobiernan) y el texto en cada sitio donde sale. En 49 modelos con norma, los datos
+de las cuñas son iguales a los de antes en todas sus cifras. Capturas en los dos idiomas y temas. Suite entera (en paralelo):
+**Passed: 1564  Failed: 0**.

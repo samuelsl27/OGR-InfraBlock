@@ -41,6 +41,11 @@
 >
 > **Cambio (6) del 2026-12-22** (tras cerrarla, a petición de la propietaria): R01-11 de la Revisión 01. Cada diseñador
 > enseña una barra con sus órdenes de añadir sostenimiento y de propiedades, con iconos (decisión 44, tarea T29).
+>
+> **Cambio (7) del 2026-12-23** (tras cerrarla, a petición de la propietaria): R01-24 de la Revisión 01. La pestaña de
+> coeficientes de diseño del editor de bulones decía siempre «Ninguna», con todos a 1, aunque el proyecto tuviera norma:
+> enseña ahora la del proyecto. «Bolt Information» dice que la fuerza es de cálculo (decisión 45, tarea T30). El cálculo era
+> correcto y no cambia.
 
 ## Dependencias
 
@@ -673,6 +678,15 @@ decisión del 2026-12-17 (la que siguió esta decisión 33); es el punto 2 de lo
     valen. Los iconos son los de la suite donde los hay (`support_pattern`, `add_support`, `define_support`) y, si no,
     claves de este programa registradas en el catálogo de OGR-GUI (`icons.register`, Font Awesome 6 Free), rehechos al
     cambiar el tema. Descartado: una barra fija (son órdenes de los diseñadores).
+
+## Decisión del cambio (7) del 2026-12-23 (Revisión 01, R01-24)
+
+45. **La norma del proyecto en los bulones** (RF-25, RF-31).
+    - **Defecto**: el editor de bulones de OGR-CoreBlock enseña los coeficientes de anclaje de la norma que se le da, y este
+      programa no se la daba. La pestaña decía «Design factors (No standard)» y 1 en los tres con cualquier norma. Ahora
+      recibe la del proyecto, y el texto de a qué se aplica cada coeficiente (spec 003, decisión 25).
+    - **«Bolt Information»** dice, con norma, que la fuerza de cada bulón es un valor de cálculo, con sus capacidades
+      divididas por los coeficientes de anclaje.
 
 ## Dudas abiertas
 

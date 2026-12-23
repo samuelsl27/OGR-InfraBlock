@@ -292,4 +292,8 @@ ES: dict[str, str] = {
         "con el convenio de signo contrario: cámbiele el signo.",
     # spec 009, decision 44 (R01-11, RF-6): the bars of the designers
     "Perimeter Support": "Sostenimiento del perímetro",
+    # decision 45 (R01-24): the force of a bolt with a design standard
+    "Design standard: the support force of each bolt is a design value, from its capacities divided by the anchorage "
+    "factors": "Norma de diseño: la fuerza de cada bulón es un valor de cálculo, con sus capacidades divididas por los "
+               "coeficientes de anclaje",
 }

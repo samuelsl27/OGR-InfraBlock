@@ -16,8 +16,10 @@ from typing import Callable
 
 from ogr_infrablock.api import units as unit_systems
 from ogr_infrablock.api.ops.wedges import mode_words
+from ogr_infrablock.core.excavation.calculation import shown_factors
 from ogr_infrablock.core.joints.calculation import BARTON_BANDIS_MAX_ANGLE
-from ogr_infrablock.core.wedges.fields import DEFAULT_FIELDS, FIELD_KEYS, FIELDS, Field, chosen, field  # noqa: F401
+from ogr_infrablock.core.wedges.fields import (DEFAULT_FIELDS, DESIGN_VALUES, FIELD_KEYS, FIELDS, Field,  # noqa: F401
+                                               chosen, field)
 
 Words = Callable[[str], str]
 
@@ -300,6 +302,29 @@ def position_bolts_text(wedge: dict, tr: Words = _same) -> str:
     if not wedge.get("position_bolts") or not wedge.get("position_range") or not wedge.get("valid"):
         return ""
     return tr(POSITION_TEXTS["bolts"])
+
+
+#: spec 005, decision 27 (R01-24): what the value of a field is with a design standard (``fields.DESIGN_VALUES``;
+#: English texts of the interface)
+DESIGN_TEXTS = {
+    "characteristic": "Characteristic value: with the design standard, the calculation takes it ×{factor}",
+    "design": "Design value: from the calculation with the partial factors of the design standard",
+    "normal": "Design value: from the calculation with the partial factors of the design standard. Where the field stress "
+              "governs, it is the force of the stresses, which take no partial factor",
+    "pressure": "The one that brings the design values of the design standard to the design factor of safety; no partial "
+                "factor is applied to the pressure itself"}
+
+
+def design_text(key: str, options, tr: Words = _same) -> str:
+    """R01-24, RF-1: whether the field ``key`` is a characteristic or a design value with the standard of ``options``
+    (the part «analysis» of a project; None: not known); "" without a standard, and for a field that takes no factor."""
+
+    kind = DESIGN_VALUES.get(key)
+    if kind is None or options is None or not options.standard.over_design:
+        return ""
+    if kind in ("weight", "water"):
+        return tr(DESIGN_TEXTS["characteristic"]).format(factor=f"{shown_factors(options)[kind]:g}")
+    return tr(DESIGN_TEXTS[kind])
 
 
 def rows_of(fields: tuple[Field, ...], numbers=(1, 2, 3), tr: Words = _same) -> list[tuple[str, Field, int | None]]:

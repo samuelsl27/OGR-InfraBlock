@@ -39,6 +39,7 @@ from ogr_infrablock.gui.wedge_fields import (
     DEFAULT_FIELDS,
     FIELDS,
     angle_limited_text,
+    design_text,
     open_area_text,
     field_tip,
     position_text,
@@ -49,7 +50,7 @@ from ogr_infrablock.gui.wedge_fields import (
     value_text,
     wedge_title,
 )
-from ogr_infrablock.gui.wedges_panel import seismic_text, swatch
+from ogr_infrablock.gui.wedges_panel import design_text_of, seismic_text, swatch
 
 
 class WedgeInfoWindow(QDialog):
@@ -71,6 +72,10 @@ class WedgeInfoWindow(QDialog):
         layout.addWidget(self.table, 1)
         self.seismic = QLabel()
         layout.addWidget(self.seismic)
+        self.design = QLabel()  # spec 005, decision 27 (R01-24, RF-1)
+        self.design.setObjectName("wedge_info_design")
+        self.design.setWordWrap(True)
+        layout.addWidget(self.design)
         row = QHBoxLayout()
         self.copy_button = QPushButton(tr("Copy"))
         self.copy_button.setToolTip(tr("Copy the table as text with tabs, which a spreadsheet pastes"))
@@ -92,6 +97,7 @@ class WedgeInfoWindow(QDialog):
     def refresh(self) -> None:
         data, current = self.window_.wedges_result()
         units = self.window_.document.project.units
+        options = self.window_.document.project.section("analysis")
         wedges = data["wedges"] if data else []
         numbers = data["combination"] if data else (1, 2, 3)
         rows = rows_of(self.window_.wedge_fields(), numbers)
@@ -118,8 +124,9 @@ class WedgeInfoWindow(QDialog):
         self.table.setRowCount(len(rows) + len(extras))
         self.table.setVerticalHeaderLabels([label for label, _, _ in rows] + [label for label, _ in extras])
         for row, (_, item, _) in enumerate(rows):
-            if item.tip:  # decision 24: what the name of the datum does not say
-                self.table.verticalHeaderItem(row).setToolTip(field_tip(item, units))
+            # decisions 24 and 27: what the name of the datum does not say, and what it is with a design standard
+            if item.tip or design_text(item.key, options):
+                self.table.verticalHeaderItem(row).setToolTip(field_tip(item, units, options))
         for column, wedge in enumerate(wedges):
             header = QTableWidgetItem(swatch(wedge_colour(wedge["number"])), wedge_title(wedge))
             if not wedge["valid"]:
@@ -139,6 +146,8 @@ class WedgeInfoWindow(QDialog):
         seismic = seismic_text(data.get("seismic") if data else None, units)
         self.seismic.setText(seismic)
         self.seismic.setVisible(bool(seismic))
+        self.design.setText(design_text_of(data))
+        self.design.setVisible(bool(self.design.text()))
 
     def text(self) -> str:
         """The table as text: the header of the wedges, then a line per datum, separated by tabs."""
@@ -173,8 +182,9 @@ class FieldFilterDialog(QDialog):
             box = QCheckBox(tr(item.text))
             box.setObjectName(f"field_{item.key}")
             box.setChecked(item.key in keys)
-            if item.tip:
-                box.setToolTip(field_tip(item))
+            options = window.document.project.section("analysis")
+            if item.tip or design_text(item.key, options):  # decisions 24 and 27
+                box.setToolTip(field_tip(item, options=options))
             box.toggled.connect(lambda _on: self._check())
             self.boxes[item.key] = box
             grid.addWidget(box, index % half, index // half)

@@ -108,6 +108,12 @@ Todos los RF de la spec aparecen en alguna tarea salvo RF-15, RF-21 y RF-22, que
 - [x] **T25** Los datos emergentes de «General» se quedan al teclear — RF-18, RF-25, RF-29
   - Hecho cuando: `test_input_data.py::test_decision24_…` y los de los ángulos de los bulones en verde.
 
+## Cambio (4) del 2026-12-23 (R01-24 de la Revisión 01; decisión 25)
+
+- [x] **T26** A qué se aplica cada coeficiente, en «Diseño» — RF-23
+  - Hecho cuando: los quince textos salen en inglés y español y un test comprueba que lo que dicen es verdad.
+- [x] **T27** Validación del cambio — RF-23
+
 ## Validación (2026-12-08)
 
 Suite entera contra OGR-CoreBlock `v0.1.1` instalado (sin `--dev-core`): **318 pasados, 0 fallos, 0
@@ -172,3 +178,8 @@ Cambio (3) del 2026-12-23 (T25; decisión 24, hallado en la R01-23 de la Revisi�
 `--dev-core`: `test_input_data.py` comprueba que los datos emergentes del FS de diseño, el ángulo de vértice mínimo y el
 volumen despreciable siguen tras teclear un valor bueno, uno malo y tras ponerlo el programa. Suite entera: la de la spec
 008 (validación del cambio del mismo día).
+
+Cambio (4) del 2026-12-23 (T26 y T27; decisión 25, R01-24 de la Revisión 01), con la `v0.1.25` fijada y sin `--dev-core`:
+`test_design_values_r01_24.py` comprueba los quince textos en los dos idiomas, que los tres que dicen no aplicarse a nada son los
+que no mueven ningún resultado (`test_design_water.py::test_rule7_…`), y lo que dicen del peso de la gunita y de las
+presiones. Suite entera: la de la spec 005 (validación del cambio (5) del mismo día).

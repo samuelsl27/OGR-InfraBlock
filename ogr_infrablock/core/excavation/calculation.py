@@ -72,6 +72,16 @@ def design_factors(options: AnalysisOptions) -> np.ndarray:
     return options.standard.values
 
 
+def shown_factors(options: AnalysisOptions) -> dict[str, float]:
+    """R01-24 (spec 005, decision 27): what the calculation multiplies the two characteristic data of a wedge by, its
+    ``weight`` (γG,unfavourable / γγ) and the ``water`` force on its joints (OGR-CoreBlock 009, ``design_weight`` and
+    ``design_water``, those of the calculation)."""
+
+    factors = design_factors(options)
+    return {"weight": float(design_weight(1.0, factors).value[0]),
+            "water": float(design_water(np.array([[1.0, 0.0, 0.0]]), factors).value[0, 0])}
+
+
 def equilibrium_arguments(options: AnalysisOptions, excavation: Excavation, frame: np.ndarray,
                           volume: float) -> dict:
     """The arguments of ``block_equilibrium`` (OGR-CoreBlock 006) that come from the excavation, for a

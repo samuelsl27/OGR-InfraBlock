@@ -20,6 +20,7 @@ from ogr_infrablock.api.report import fields as _written
 from ogr_infrablock.api.report.fields import (  # noqa: F401 (the names the window has always imported from here)
     CUT_TEXTS,
     DEFAULT_FIELDS,
+    DESIGN_TEXTS,
     FIELD_KEYS,
     FIELDS,
     LIMITED_TEXTS,
@@ -48,13 +49,20 @@ def scaled_by_text(wedge: dict, words: Callable[[str], str] = tr) -> str:
     return _written.scaled_by_text(wedge, words)
 
 
-def field_tip(item: Field, units: str | None = None) -> str:
+def design_text(key: str, options, words: Callable[[str], str] = tr) -> str:
+    """R01-24, RF-1: whether the field ``key`` is a characteristic or a design value, with a design standard."""
+
+    return _written.design_text(key, options, words)
+
+
+def field_tip(item: Field, units: str | None = None, options=None) -> str:
     """The tip of a field: its whole name, its unit in ``units`` and, under them, what its name does not say
-    (decision 24)."""
+    (decision 24) and, with a design standard in ``options`` (the part «analysis»), whether it is a characteristic or a
+    design value (decision 27)."""
 
     unit = unit_systems.symbol(item.quantity, units) if item.quantity and units is not None else ""
     name = f"{tr(item.text)} ({unit})" if unit else tr(item.text)
-    return f"{name}\n{tr(item.tip)}" if item.tip else name
+    return "\n".join(t for t in (name, tr(item.tip) if item.tip else "", design_text(item.key, options)) if t)
 
 
 def fs_text(value: float, words: Callable[[str], str] = tr) -> str:

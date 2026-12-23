@@ -96,7 +96,8 @@ def _summary_of(workspace: Workspace, project_id: str, words: Words) -> dict:
                 heaviest = max(loaded, key=lambda w: w["required_pressure"])
                 row["max_pressure"] = unit_systems.to_units(heaviest["required_pressure"], "stress", units)
                 row["max_pressure_wedge"] = wedge_title(heaviest, words)
-        row["warnings"] += [_text(n, words) for n in data.get("notes") or []]
+        # the notes of a design standard (spec 005, decision 27) are of the weight and the forces, not in the summary
+        row["warnings"] += [_text(n, words) for n in data.get("notes") or [] if not n["code"].startswith("design.")]
     probabilistic = document.results.get("probabilistic")
     if probabilistic is not None and probabilistic.error is None and document.state_of("probabilistic") is State.CURRENT:
         from ogr_infrablock.core.probabilistic.results import probability_view

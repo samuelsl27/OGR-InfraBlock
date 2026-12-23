@@ -55,6 +55,10 @@ Spec 005, decision 26 (R01-15): a joint that a passive support parts from the we
 negative), and a wedge whose factor of safety is the falling one falls (or lifts), with the direction of its active
 force and no sliding joint (``_failure_of``): its data were already those of that factor of safety.
 
+Spec 005, decision 27 (R01-24): with a design standard the weight of a wedge and the water force on its joints are given
+as characteristic values, and the forces of its equilibrium come from the design ones; the notes say so
+(``_design_notes``).
+
 Units: forces and weights in kN, pressures and stresses in kPa, lengths in m, areas in m², volumes in m³,
 angles in degrees; directions in the global axes x East, y North, z up.
 """
@@ -71,7 +75,7 @@ from ogr_coreblock.orientation import Code, line_from_vector
 from ogr_coreblock.strength import StrengthModel, shear_strength
 
 from ogr_infrablock.core.excavation.calculation import (design_water_force, equilibrium_arguments, rock_weight,
-                                                       size_problem)
+                                                       shown_factors, size_problem)
 from ogr_infrablock.core.excavation.frame import axes
 from ogr_infrablock.core.excavation.model import axis_of
 from ogr_infrablock.core.excavation.naming import end_name, perimeter_name
@@ -603,7 +607,7 @@ def compute_wedges(project, positions: bool = False, faces: bool = True) -> Wedg
     notes += said
     wedges = apply_filters(wedges, project.section("filter"), combination)  # spec 010, RF-14 (decision 26: last)
     wedges, extra = wedges[:count], wedges[count:]
-    notes += _stress_notes(stress, wedges)
+    notes += _stress_notes(stress, wedges) + _design_notes(options, wedges)
     used = None if not stress.value.use else {"acts": stress.acts, "elements": stress.elements}
     placed_wedges = tuple(w for w in wedges if w.placed_on) + tuple(extra)
     return WedgeSet(combination, tuple(wedges), tuple(not_formed), tuple(notes), seismic,
@@ -762,6 +766,21 @@ def _stress_notes(stress: StressContext, wedges: list[Wedge]) -> list[Said]:
         lower = [w for w in warned if w.lower_without_stress]
         if lower:
             notes.append(say("stress.opened_design", wedges=", ".join(str(w.number) for w in lower)))
+    return notes
+
+
+def _design_notes(options, wedges: list[Wedge]) -> list[Said]:
+    """R01-24 (decision 27): with a design standard, which of the values of the wedges are characteristic, by how much the
+    calculation multiplies them, and which come from the design values; the normal forces where the field stress governs
+    are neither (spec 008, decision 22). None without a valid wedge: there is no value to speak of."""
+
+    valid = [w for w in wedges if w.valid]
+    if not options.standard.over_design or not valid:
+        return []
+    factors = shown_factors(options)
+    notes = [say("design.values", weight=f"{factors['weight']:g}", water=f"{factors['water']:g}")]
+    if any(w.stress_governs for w in valid):
+        notes.append(say("design.stress"))
     return notes
 
 

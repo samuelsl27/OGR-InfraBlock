@@ -39,6 +39,7 @@ from ogr_ui.themes import theme_color
 from ogr_infrablock.api import units as unit_systems
 from ogr_infrablock.core.messages import say
 from ogr_infrablock.core.project.compute import ANALYSES
+from ogr_infrablock.gui.factor_uses import FACTOR_USES
 
 
 class UnitsPage(QWidget):
@@ -313,7 +314,7 @@ class ExcavationPage(QWidget):
 class DesignPage(QWidget):
     """Spec 003, RF-16, RF-23, RF-24: the design factor of safety and the design standard, with the
     editor of OGR-CoreBlock (spec 016c), which says that with a standard the factor of safety is an
-    over-design factor."""
+    over-design factor, and what each partial factor acts on (decision 25, R01-24)."""
 
     title = "Design"
     changed = Signal()
@@ -327,7 +328,7 @@ class DesignPage(QWidget):
         form.addRow(tr("Design factor of safety"), self.design_fs)
         layout.addLayout(form)
         mine = tuple(DesignStandard(s["name"], tuple(s["factors"])) for s in settings["standards"])
-        self.editor = DesignStandardEditor(mine, settings["design_standard"]["name"])
+        self.editor = DesignStandardEditor(mine, settings["design_standard"]["name"], factor_uses=FACTOR_USES)
         self.editor.changed.connect(self.changed.emit)
         # the long names of the standards would make «Start from» wider than the screen of the guide (1366)
         self.editor.base_combo.setSizeAdjustPolicy(QComboBox.SizeAdjustPolicy.AdjustToMinimumContentsLengthWithIcon)

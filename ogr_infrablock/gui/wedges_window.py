@@ -75,7 +75,7 @@ class WedgesWindow:
     def _show_wedges(self) -> None:
         data, current = self.wedges_result()
         units = self.document.project.units
-        self.wedges_panel.show_wedges(data, units, self.wedge_fields(), current)
+        self.wedges_panel.show_wedges(data, units, self.wedge_fields(), current, self.document.project.section("analysis"))
         label = self.status_slot("wedges")
         text = critical_text(data, units) if current else ""
         label.setText(text)

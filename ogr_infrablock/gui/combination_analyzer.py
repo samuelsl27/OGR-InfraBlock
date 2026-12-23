@@ -54,6 +54,7 @@ from ogr_infrablock.gui.actions import gate
 from ogr_infrablock.gui.joint_values import joint_colour
 from ogr_infrablock.gui.said import text_of
 from ogr_infrablock.gui.wedge_colours import wedge_colour
+from ogr_infrablock.gui.wedge_fields import design_text
 from ogr_infrablock.gui.wedges_panel import swatch
 
 #: RF-29: the texts of the criteria of order (English, texts of the interface)
@@ -251,6 +252,9 @@ class CombinationAnalyzer(QDialog):
         self.table.clear()
         self.table.setColumnCount(len(COLUMNS))
         self.table.setHorizontalHeaderLabels([tr(header) for _, header, _ in COLUMNS])
+        options = self.window_.document.project.section("analysis")
+        for column, (key, _, _) in enumerate(COLUMNS):  # spec 005, decision 27 (R01-24)
+            self.table.horizontalHeaderItem(column).setToolTip(design_text(key, options))
         self.table.setRowCount(len(rows))
         grey = QBrush(QColor(theme_color("separator")))
         for r, row in enumerate(rows):
