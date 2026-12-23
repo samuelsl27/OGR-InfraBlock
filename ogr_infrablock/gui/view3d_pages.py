@@ -92,6 +92,7 @@ class ViewState:
     rulers: bool = True  # change of 2026-12-11 (2), decision 51: the rulers of the orthogonal panels
     force_diagrams: bool = False  # decision 60 (R01-08, RF-3): the force diagrams on the bolts
     intersections: bool = False  # decision 60: where each bolt that acts leaves its wedge
+    central: bool = False  # decision 67 (R01-10, RF-4): the automatic legend on the central range of the data
 
 
 def shown_wedge(wedge, state: ViewState, design_fs: float) -> bool:
@@ -185,11 +186,15 @@ def view_data(host, scene, state: ViewState, numbers=None, title: str = "", tip=
     blocks, segments = [], []
     contoured = {c["number"] for c in contours}
     shown_numbers = []
+    valued = any(w.number in contoured and w.drawable and (numbers is None or w.number in numbers)
+                 for w in scene.wedges)  # whether this view has contours
     for wedge in scene.wedges:
         if not wedge.drawable or (numbers is not None and wedge.number not in numbers):
             continue
         colour = wedge_colour(wedge.number) if wedge.valid else theme_color("separator")
         polygons, colours = list(wedge.faces), list(face_colours(wedge, colour, display.joint_colours, grayscale))
+        if valued:  # decision 69 (R01-10): the colour of a wedge or of a joint could be read as a value of the legend
+            colour, colours = CLIP_GREY, [CLIP_GREY] * len(polygons)
         if wedge.number in contoured:  # RF-17: its joint faces are drawn by the contours, which move with it
             keep = [k for k, kind in enumerate(wedge.face_kinds) if kind != "joint"]
             polygons, colours = [polygons[k] for k in keep], [colours[k] for k in keep]
@@ -203,15 +208,17 @@ def view_data(host, scene, state: ViewState, numbers=None, title: str = "", tip=
     for layer in contours:
         if layer["number"] in shown_numbers:
             blocks.append(layer["block"])
-            # decision 63 (R01-28, RF-5): without «Show triangles» a view with contours has no edges at all, and a
-            # wedge lost its shape where the low colours of the scale meet the background: its own edges, tied to it
-            if not state.mesh:
-                wedge = scene.wedge(layer["number"])
-                starts, ends = wedge_edges(wedge.vertices, wedge.faces)
-                if len(starts):
-                    segments.append(Segments3D(f"edges{layer['number']}", tr("Edges"), starts, ends,
-                                               (theme_color("ink"),) * len(starts), EDGE_WIDTH,
-                                               block=layer["block"].key))
+    # decision 63 (R01-28, RF-5): without «Show triangles» a view with contours has no edges at all, and a wedge lost
+    # its shape where the low colours of the scale meet the background: its own edges, tied to it. Decision 66 (R01-10):
+    # also those of the wedges without contours, whose faces have no light either
+    if valued and not state.mesh:
+        for number in shown_numbers:
+            wedge = scene.wedge(number)
+            starts, ends = wedge_edges(wedge.vertices, wedge.faces)
+            if len(starts):
+                segments.append(Segments3D(f"edges{number}", tr("Edges"), starts, ends,
+                                           (theme_color("ink"),) * len(starts), EDGE_WIDTH,
+                                           block=f"c{number}" if number in contoured else block_key(number)))
     properties = {p.key: p.colour for p in host.document.project.section("support").bolt_properties}
     visibility = host.app.bolt_visibility()
     tied: dict[int, list] = {}
@@ -509,6 +516,9 @@ def new_view(host, layout: str = "quad", view: str = "perspective", controls: bo
     # wedges («frame all»); «Zoom to fit» frames the wedges, «Zoom to fit all» everything again
     widget = View3DWidget(options=View3DOptions(layout=layout, view=view, frame="all",
                                                 opacity=host.display().excavation_opacity))
+    from ogr_infrablock.gui import view3d_local
+
+    view3d_local.install(widget)  # decisions 65 and 66 (R01-10): until OGR-CoreBlock brings them
     widget.set_controls_visible(controls)
     widget.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Expanding)
     if hasattr(host, "watch_view"):
@@ -554,7 +564,7 @@ class View3DPage(QWidget):
                 tuple(sorted((k, repr(v.to_dict())) for k, v in state.settings.items())),
                 tuple(tuple(p) for p in np.asarray(state.measure, dtype=float).tolist()), state.moving_spots,
                 tuple(sorted(state.snap)), state.force_diagrams, state.intersections,
-                tuple(f.key for f in host.wedge_fields()), host.app.data_tip_mode(), current_language(),
+                state.central, tuple(f.key for f in host.wedge_fields()), host.app.data_tip_mode(), current_language(),
                 current_theme(), tuple(self.numbers_of(k) and tuple(sorted(self.numbers_of(k)))
                                        for k in range(len(self.views))),
                 host.document.project.units)  # change of 2026-12-11 (2): the unit of the rulers
@@ -575,6 +585,8 @@ class View3DPage(QWidget):
                 data = view_data(self.host, scene, self.state(), self.numbers_of(index), self.title_of(index, scene),
                                  self.host.wedge_tip, contours, layers)
                 widget.bolt_layers = layers  # which bolt each segment is (decision 43)
+                # decision 65 (R01-10): where the number of each wedge goes
+                widget.canvas.label_points = {block_key(w.number): w.apex for w in scene.wedges if w.apex is not None}
                 give_data(widget, data, refit)
         self._geometry_key, self._look_key, self._scene = geometry, look, scene
         self.apply_options()

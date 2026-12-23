@@ -58,6 +58,10 @@
 > `v0.1.23`, fijada con la `v0.1.24`: spec 001, decisión 60). El núcleo mide ya las partes finas por su espesor (su spec
 > 004, RF-15 a RF-17, lo que pidió la decisión 17): las colas se miden con su tolerancia por defecto, y el paso fino de
 > este programa se queda como red de seguridad (decisión 17, corregida). Tarea T49.
+>
+> **Cambio del 2026-12-22** (tras cerrarla, a petición de la propietaria): Revisión 01, R01-10. Las cuñas 1 a 8 tenían los
+> mismos colores que las juntas; tienen ahora otros diez (RF-24; decisión 21; tareas T50 y T51). Dónde va su número en 3D
+> es de la spec 011 (decisión 65).
 
 ## Dependencias
 
@@ -243,7 +247,7 @@ juntas cuando hay más de tres.
 - **RF-23** (ubicuo): EL SISTEMA destacará la cuña de menor FS y la de mayor presión necesaria en la
   lista y en la barra de estado.
 - **RF-24** (ubicuo): EL SISTEMA dará a cada cuña un color estable ligado a su número, el mismo en
-  todas las vistas, la lista y el informe.
+  todas las vistas, la lista y el informe, que no coincida con el de ninguna junta (cambio del 2026-12-22, decisión 21).
 - **RF-25** (ubicuo): EL SISTEMA dará en la API leer las cuñas («wedges_get») y los datos de una
   («wedge_get» con su número), en unidades internas y con los mensajes en inglés.
 
@@ -771,6 +775,18 @@ la `v0.1.24` fijada lo trae (spec 001, decisión 60).
       (un equilibrio por posición en cada cuña y en cada muestra; arrastrar la cuña por su recorrido para verlo sería una
       función nueva, que R01-06 deja a la propietaria); cambiar `search_face` (sus tests dicen lo que da el programa
       lineal, exacto).
+
+## Decisión del cambio del 2026-12-22 (R01-10 de la Revisión 01)
+
+21. **Los colores de las cuñas no son los de las juntas (RF-24).** Las juntas llevan la paleta de Okabe e Ito (2008), que
+    se queda. Las cuñas 1 a 8 llevaban la misma: el naranja era J1 en la barra de estado y la cuña [1] en la vista. Las
+    diez tienen ahora colores de paletas publicadas (Tol 2021; ColorBrewer, Harrower y Brewer 2003), elegidos por su
+    diferencia CIEDE2000 (Sharma, Wu y Dalal 2005): 13 o más con los ocho de las juntas y entre sí (la [3] y la [10]
+    estaban a 9,6), y 30 o más entre las cuñas de códigos opuestos, las dos de frente y las consecutivas. Ninguno es gris
+    (el de una cara de recorte y el de una cuña filtrada) ni se acerca a los modos de rotura de un bulón.
+    - En los diseñadores, el contorno de cada cuña se dibuja a 3:1 o más del lienzo en los dos temas, como los bulones.
+    - Con daltonismo no se pueden distinguir dieciocho colores entre sí: la cuña se identifica siempre por su número.
+    - Descartado: una trama o un tono de la misma paleta (sobre una cara con luz un tono no se distingue de una sombra).
 
 ## Dudas abiertas
 

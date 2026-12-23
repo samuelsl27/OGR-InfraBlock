@@ -210,8 +210,13 @@ ACTIONS: tuple[ActionSpec, ...] = (
                "stretches it", checkable=True, submenu="bolts", separator_before=True),
     ActionSpec("edit_spot_bolts", "Edit Spot Bolts...", "view", "",
                "The spot bolts of the perimeter and of the ends: their point, offset, orientation and length", submenu="bolts"),
+    # spec 011, decision 67 (R01-10, RF-4)
+    ActionSpec("contour_central", "Fit Legend to Central Range", "view", "",
+               "The automatic legend without the 2 % of the area with the least values and the 2 % with the greatest: a "
+               "stress peak at a corner does not squash the rest into one colour", checkable=True, submenu="contours",
+               separator_before=True),
     ActionSpec("contour_options", "Contour Options...", "view", "",
-               "What the contours on the joint faces show, their range, bands and palette", submenu="contours", separator_before=True),
+               "What the contours on the joint faces show, their range, bands and palette", submenu="contours"),
     # spec 007: the values of the points of the grid of water pressures in the view (RF-15)
     ActionSpec("water_grid_values", "Water Grid Values", "view", "",
                "Write the value of each point of the water pressure grid in the view", checkable=True, submenu="water"),
