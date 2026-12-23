@@ -232,6 +232,39 @@ def test_the_distance_to_the_section_is_that_to_its_nearest_side():
     assert np.allclose(got, [2.0, 5.0, 1.0])
 
 
+def _plain_distance(points, outline):
+    """The distance to every segment of the outline and the least of them, with none left out."""
+
+    a = np.asarray(outline, dtype=float)
+    step = np.roll(a, -1, axis=0) - a
+    out = []
+    for p in points:
+        t = np.clip(((p - a) * step).sum(axis=1) / (step ** 2).sum(axis=1), 0.0, 1.0)
+        out.append(np.sqrt(((p - (a + t[:, None] * step)) ** 2).sum(axis=1)).min())
+    return np.array(out)
+
+
+def test_decision32_leaving_out_the_far_segments_does_not_change_the_distance_in_the_last_bit():
+    """Exactly equal, not nearly: points in order along lines (as the subdivision gives them) and scattered, on the
+    outline, at its vertices, equidistant from two sides and far away; a circle, a concave section and one far from
+    the origin."""
+
+    turn = np.linspace(0.0, 2.0 * np.pi, 73)[:-1]
+    circle = np.stack([5.0 * np.cos(turn), 5.0 * np.sin(turn)], axis=1)
+    concave = np.array([(0.0, 0.0), (10.0, 0.0), (10.0, 8.0), (7.0, 8.0), (7.0, 3.0), (3.0, 3.0), (3.0, 8.0), (0.0, 8.0)])
+    rng = np.random.default_rng(7)
+    for outline in (circle, concave, concave + (4.2e5, 4.1e6)):
+        centre, size = outline.mean(axis=0), np.ptp(outline, axis=0).max()
+        line = np.linspace(-1.5, 1.5, 1500)
+        points = np.concatenate([centre + size * np.stack([line, 0.3 * line + 0.4], axis=1),
+                                 centre + size * rng.uniform(-2.0, 2.0, (1500, 2)), outline,
+                                 0.5 * (outline + np.roll(outline, -1, axis=0)),
+                                 centre + size * np.stack([0.0 * line, line], axis=1),
+                                 centre + 1e3 * size * rng.uniform(-1.0, 1.0, (200, 2))])
+        assert np.array_equal(distance_to_outline(points, outline), _plain_distance(points, outline))
+    assert distance_to_outline(np.empty((0, 2)), circle).shape == (0,)
+
+
 #: the example of the theory manual of the reference program (§7): a square tunnel of 3 × 3 m, axis to the north
 #: and horizontal, joints 45/000, 45/060 and 45/300; its roof wedge (code 011) is a tetrahedron on the flat roof
 SQUARE_3 = ((-1.5, 0.0), (1.5, 0.0), (1.5, 3.0), (-1.5, 3.0))
