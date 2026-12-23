@@ -72,6 +72,14 @@ Cambio del 2026-12-21 (Revisión 01, R01-20; plan y tareas en la revisión, `05_
   - Hecho cuando: `test_water_window.py` (acción en «View», gris con su motivo, imagen y leyenda, nada dentro de la
     excavación, se apaga) en verde.
 
+Cambio del 2026-12-23 (Revisión 01, R01-21; plan y tareas en la revisión, `05_specs/Completadas/R01-21_*.md`):
+
+- [x] **T22** El reparto de «Presión nula en el contorno» contra la filtración de solución cerrada — RF-28 (decisión 31)
+  - Hecho cuando: `test_water_drained.py` (`decision31`: condiciones de la solución; más agua que la filtración en las
+    cuñas menos altas que el ancho del túnel; menos en una más alta) en verde.
+- [x] **T23** El dato emergente, en inglés y en español — RF-28 (decisión 31)
+  - Hecho cuando: `test_water_window.py` (`decision31`) y `test_i18n.py` en verde.
+
 RF que pasan a otras specs (decisión 17 de la spec): los contornos 3D de RF-15 (011), las notas en el informe de
 RF-13 (014).
 
@@ -165,3 +173,12 @@ La filtración de la revisión por el camino del programa (fuera del repositorio
 combinaciones de agua y puntos, de 89 a 412 % sin ella. Lista UX con capturas offscreen en inglés y español, claro y
 oscuro, a 1366×768 (el diálogo y la ventana con la presión): todas las casillas cumplen, y marcar la casilla no mueve el
 diálogo (decisión 53 de la 001).
+
+## Validación del cambio del 2026-12-23 (Revisión 01, R01-21)
+
+Suite entera: **1515 pasados, 7 fallos**, los siete de tiempos y sin agua; con el código de antes, alternando en la misma
+máquina cargada, fallan también. Contra OGR-CoreBlock `v0.1.25`.
+
+| RF | Test que lo cubre | Resultado |
+|---|---|---|
+| RF-28 | `test_water_window` (el dato emergente, en inglés y en español), `test_water_drained` (contra la filtración de solución cerrada: más agua en las cuñas menos altas que el ancho del túnel, menos en una de 2,8 anchos), `test_i18n` | verde |

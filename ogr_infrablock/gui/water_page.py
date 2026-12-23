@@ -70,8 +70,12 @@ class WaterPage(QWidget):
         self.elevation = ValueBox(quantity=Quantity.LENGTH, units=units)
         self.distance = ValueBox(quantity=Quantity.LENGTH, units=units)
         self.zero = QCheckBox(tr("Zero pressure on the boundary"))
+        # decision 31 (R01-21): what the assumption is worth against the seepage towards the excavation
         self.zero.setToolTip(tr("The excavation drains: no pressure on its boundary, growing with the distance from "
-                                "it up to the hydrostatic one at the farthest point of each joint"))
+                                "it up to the hydrostatic one at the farthest point of each joint. It is an "
+                                "assumption, usually conservative: it gives more water than the seepage towards the "
+                                "excavation. In a wedge that goes into the rock deeper than the excavation is wide "
+                                "it can give less"))
         self.note = QLabel()
         self.note.setWordWrap(True)
         self.note.setObjectName("water_note")

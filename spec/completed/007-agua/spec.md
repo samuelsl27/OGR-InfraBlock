@@ -18,6 +18,10 @@
 > (RF-24); las cuñas de frente, presión nula en su cara, y nada de d/D en las de perímetro (RF-25); el diálogo dice qué
 > interpola (RF-26) y la vista pinta la presión de la malla, que la API da en cualquier punto (RF-27). Fichero 16.
 > Decisiones 24 a 30; tareas T15 a T21.
+>
+> **Cambio del 2026-12-23** (tras cerrarla, a petición de la propietaria): Revisión 01, R01-21. El dato emergente de
+> «Presión nula en el contorno» dice que su reparto es una hipótesis, prudente por lo general, y dónde se queda corta
+> (RF-28). Ningún número cambia. Decisión 31; tareas T22 y T23.
 
 ## Dependencias
 
@@ -471,6 +475,23 @@ los métodos dan de tres a cuatro veces la fuerza del agua (del lado seguro). La
 30. **El informe** dice, tras la tabla de la malla, el método de interpolación y si la excavación drena (los dos
     cambian el resultado y no se decían). Los nombres de los métodos pasan al modelo (`METHOD_TEXTS`): el informe no
     importa la ventana.
+
+## Cambio del 2026-12-23 (Revisión 01, R01-21)
+
+- **RF-28** (ubicuo): EL SISTEMA dirá en el dato emergente de «Presión nula en el contorno» que la presión crece con la
+  distancia a la excavación hasta la hidrostática, que es una hipótesis prudente por lo general, y que en una cuña que
+  entra en la roca más que el ancho de la excavación puede dar menos agua que la filtración (decisión 31).
+
+31. **Cuándo es prudente el reparto de la decisión 6** (RF-28). Comparado con una solución cerrada: la filtración
+    permanente hacia un túnel circular drenado de radio R bajo un freático horizontal mantenido, en roca homogénea
+    (transformación conforme a una corona y serie de Fourier, como en Harr 1962; el test comprueba sus condiciones). Con
+    60 ternas de juntas al azar y el freático de 1,2 a 20 R sobre el eje, la fuerza de cada junta, programa / filtración:
+    en cuñas de altura menor que R, siempre más de 1,2; entre R y 2R, 0,92 como mínimo y más de 1 desde 2 R de agua; en
+    las más altas, hasta 0,45 con poca agua encima. El motivo: la presión real sube deprisa junto al hueco (como un
+    logaritmo) y el reparto, en línea recta hasta el punto más lejano. En los frentes, contra diferencias finitas con
+    simetría de revolución, lo mismo: 1,1 a 2 R de altura y 0,75 a 4 R. Más agua no es siempre menos FS: el resultado
+    ya dice en qué cuñas lo sube (decisión 15). **El cálculo no cambia**: corregir las cuñas altas pide otra ley, que
+    necesitaría la profundidad del freático y la forma del hueco. Descartado: decir solo «prudente», que sería falso.
 
 ## Dudas abiertas
 
