@@ -148,6 +148,25 @@ a 11,6 s, y la 24.ª se quedó parada).
   `test_decision50_…`) — RF-2
   - Hecho cuando: los campos de «Sampling» y «Random Numbers» no se mueven al cambiar el tipo (antes, 20 px).
 
+## Cambio del 2026-12-23 (R01-12 de la Revisión 01; decisiones 51 a 54)
+
+Tests en `test_analyzer_and_charts_r01_12.py`.
+
+- [x] **T56** Los extremos de los tramos — RF-20 (decisión 51)
+  - Hecho cuando: `::test_decision51_…` en verde (metros y pies).
+- [x] **T57** El rótulo del eje y la casilla de las proporciones — RF-21 (decisión 52)
+  - Hecho cuando: `::test_decision52_…`: las barras relativas suman 1.
+- [x] **T58** Marcar arrastrando, el menú del botón derecho y la gráfica con los tramos — RF-16 (decisión 53)
+  - Hecho cuando: `::test_decision53_…` en verde.
+- [x] **T59** Una etiqueta por grupo — RF-14 (decisión 54)
+  - Hecho cuando: `::test_decision54_…` en verde.
+- [x] **T60** Validación del cambio — decisiones 51 a 54
+  - Hecho cuando: la suite entera pasa (o solo tiempos, explicados).
+
+Validado el 2026-12-23 con la `v0.1.25` fijada y sin `--dev-core`. Suite entera (en paralelo): **Passed: 1472  Failed: 0**.
+En el tutorial de importación de juntas, de 43 de 85 tramos con los dos extremos iguales a ninguno, y de 85 etiquetas a 18,
+ninguna tapada por otra a 1196×840 ni a 760×560.
+
 ## Validación (2026-12-11)
 
 Dependencias duras comprobadas contra la etiqueta fijada (`v0.1.3`): C-010 y C-016c «Hecho» en OGR-CoreBlock, con su

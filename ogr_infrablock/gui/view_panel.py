@@ -61,6 +61,9 @@ CONTOUR_TEXTS = {"none": "No Contours", "normal_stress": "Normal Stress", "shear
                  "sigma1": "Sigma 1", "sigma3": "Sigma 3", "sigma_x": "Sigma X", "sigma_y": "Sigma Y",
                  "tau_xy": "Tau XY", "water": "Water Pressure"}
 
+#: spec 012, decision 53 (R01-12): the segments chosen whose data are given one by one; of more, those of the worst
+SEGMENTS_LISTED = 3
+
 #: decision 67 (R01-10, RF-4): what the box and the command say
 CENTRAL_TIP = ("The automatic legend without the 2 % of the area with the least values and the 2 % with the greatest: a "
                "stress peak at a corner does not squash the rest into one colour")
@@ -393,6 +396,7 @@ class ViewPanel(QDockWidget):
         self.show_readout(getattr(window.current_page(), "readout", "") if window.current_page() else "")
 
     def _show_probability(self) -> None:
+        from ogr_infrablock.gui.charts import segments_text
         from ogr_infrablock.gui.probability_view import DATUM_TEXTS, value_text
 
         window = self.window_
@@ -418,7 +422,13 @@ class ViewPanel(QDockWidget):
         if state.datum != "probability":
             lines.append(tr("{datum} at the percentile {percentile:g}").format(datum=tr(DATUM_TEXTS[state.datum]),
                                                                               percentile=state.percentile))
-        places = [(tr("Segment {number}").format(number=n), view["segments"][n - 1]) for n in state.segments]
+        if len(state.segments) > SEGMENTS_LISTED:
+            # spec 012, decision 53: a drag marks dozens; only the worst of them, or the panel would not hold them
+            worst = window.worst_row(view, state.segments)
+            places = [(tr("Segments {numbers}; the worst, segment {worst}").format(
+                numbers=segments_text(state.segments), worst=worst["segment"]), worst)]
+        else:
+            places = [(tr("Segment {number}").format(number=n), view["segments"][n - 1]) for n in state.segments]
         places += [(tr("Near End Wedge"), view["ends"]["near"]), (tr("Far End Wedge"), view["ends"]["far"])]
         for name, row in places:
             lines.append("")

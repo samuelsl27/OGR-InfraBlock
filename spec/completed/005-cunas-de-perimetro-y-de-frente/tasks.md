@@ -207,6 +207,17 @@ Cambio del 2026-12-22 (decisión 21; Revisión 01, R01-10):
 - [x] **T51** Validación del cambio — decisión 21
   - Hecho cuando: la suite entera pasa.
 
+## Cambio del 2026-12-23 (decisiones 22 y 23; R01-12 de la Revisión 01)
+
+- [x] **T52** La huella de la lista y las columnas de los criterios a la vista — RF-28, RF-32 (decisión 22)
+  - Hecho cuando: `test_analyzer_and_charts_r01_12.py::test_decision22_…` (tres) en verde.
+- [x] **T53** Una fila por terna, en el núcleo, la API y la ventana — RF-29 (decisión 23)
+  - Hecho cuando: `::test_decision23_…` (dos) da las diez filas de la referencia.
+- [x] **T54** El resumen de las filas a la vista y las ternas sin cuña — RF-31 (decisión 23)
+  - Hecho cuando: `::test_rf31_…` y `::test_two_parallel_joints_…` en verde.
+- [x] **T55** Validación del cambio — decisiones 22 y 23
+  - Hecho cuando: la suite entera pasa (o solo tiempos, explicados).
+
 Todos los RF de la spec aparecen en alguna tarea salvo RF-6, que pasa a la spec 010 (decisión 1).
 Desviación del plan: el bloque de OGR-CoreBlock y sus medidas quedaron en `core/wedges/solid.py` (las
 comparten las cuñas de perímetro y de frente), anotado en el plan.
@@ -369,3 +380,8 @@ Cambio del 2026-12-22 (T50 y T51; spec, decisión 21), con la `v0.1.25` fijada y
 `test_view3d_labels.py::test_decision21_no_wedge_has_a_colour_like_that_of_a_joint_or_of_another_wedge` mide la diferencia
 CIEDE2000 (comprobada antes con pares publicados por Sharma, Wu y Dalal 2005) y `::test_decision21_the_outline_…` el
 contraste del contorno en los dos temas. La corrida de la suite es la de la spec 011 (validación del cambio (5)).
+
+Cambio del 2026-12-23 (T52 a T55; spec, decisiones 22 y 23), con la `v0.1.25` fijada y sin `--dev-core`:
+`test_analyzer_and_charts_r01_12.py` da, con una fila por terna, las diez filas de la ventana del programa de referencia en
+su tutorial de combinaciones, en el mismo orden y con sus tres decimales; la lista sigue vigente al usar una terna y queda
+desfasada al cambiar una junta de fuera de ella. Suite entera (en paralelo): **Passed: 1472  Failed: 0**.

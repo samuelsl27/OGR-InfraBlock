@@ -13,7 +13,10 @@ view until «Show Mean Wedges», a change of the model or a new calculation (dec
 
 from __future__ import annotations
 
+import math
 from dataclasses import dataclass, field
+
+from PySide6.QtWidgets import QMenu
 
 from ogr_ui.i18n import tr
 
@@ -152,19 +155,48 @@ class ProbabilisticWindow:
     def choose_probability_segment(self, segment: int, add: bool = False) -> None:
         """RF-16: choose ``segment`` (``add``: to those chosen) and show its critical sample at the percentile."""
 
+        self.choose_probability_segments([segment], add)
+
+    def choose_probability_segments(self, segments, add: bool = False) -> None:
+        """RF-16 and decision 53: choose ``segments``, one or those of a drag (``add``: one goes into those chosen or
+        out of them, several go into them), and show the critical sample of the one with the worst value."""
+
         state = self.probability_state
-        if add:
-            state.segments = sorted(set(state.segments) ^ {segment})
+        if not add:
+            state.segments = sorted(set(segments))
+        elif len(segments) == 1:
+            state.segments = sorted(set(state.segments) ^ set(segments))
         else:
-            state.segments = [segment]
+            state.segments = sorted(set(state.segments) | set(segments))
         view = self.probability_data()
-        sample = None
-        if view is not None and state.segments:
-            sample = view["segments"][state.segments[-1] - 1]["sample"]
-        if sample is not None:
-            self.pick_sample(sample, state.segments[-1])
-        else:
+        worst = None if view is None or not state.segments else self.worst_row(view, state.segments)
+        if worst is None or worst["sample"] is None:
             self.refresh()
+        else:
+            self.pick_sample(worst["sample"], worst["segment"])
+
+    def worst_row(self, view: dict, segments) -> dict:
+        """The row of ``view`` of the segment with the worst value among ``segments`` (the least factor of safety, the
+        largest of any other datum; the first of the equal ones, one without a wedge last)."""
+
+        way = -1.0 if view["datum"] == "fs" else 1.0
+        rows = [view["segments"][n - 1] for n in segments]
+        return max(rows, key=lambda row: (not math.isnan(row["value"]), 0.0 if math.isnan(row["value"])
+                                          else way * row["value"]))
+
+    def probability_menu(self, segment: int, where) -> None:
+        """Decision 53: the menu of the right button of the probability view, with the charts of the segments marked
+        (that of the pointer, if it is not one of them) and the options of the view."""
+
+        if segment and segment not in self.probability_state.segments:
+            self.choose_probability_segment(segment)
+        menu = QMenu(self)
+        for key in ("plot_histogram", "plot_cumulative", "plot_scatter"):
+            menu.addAction(self.actions_by_key[key])
+        menu.addSeparator()
+        menu.addAction(self.actions_by_key["probability_display_options"])
+        self.context_menu = menu
+        menu.popup(where)
 
     def set_probability_datum(self, datum: str) -> None:
         self.probability_state.datum = datum

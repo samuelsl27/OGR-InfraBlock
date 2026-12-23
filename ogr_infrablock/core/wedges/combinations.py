@@ -114,6 +114,23 @@ def filter_rows(rows: Iterable[Row], which: str = "all") -> list[Row]:
     return [r for r in rows if r.name == which]
 
 
+#: decision 23: whether the most critical value of each criterion is the largest (RF-29, RF-31)
+CRITICAL_LARGEST = {"required_pressure": True, "fs": False, "weight": True, "volume": True, "apex_height": True}
+
+
+def most_critical(rows: Iterable[Row], by: str = "required_pressure", then_by: str | None = "fs") -> list[Row]:
+    """Decision 23: one row per combination, its most critical wedge by ``by`` and, between equal ones, by ``then_by``
+    (the largest pressure, weight, volume and height; the least factor of safety), whatever the order the list is
+    shown in; one that is not valid only when no wedge of its combination is. Most
+    critical combination first."""
+
+    ordered = sort_rows(rows, by, CRITICAL_LARGEST.get(by, True), then_by, CRITICAL_LARGEST.get(then_by, True))
+    chosen: dict[tuple[int, int, int], Row] = {}
+    for row in ordered:
+        chosen.setdefault(row.combination, row)
+    return list(chosen.values())
+
+
 def worst(rows: Iterable[Row]) -> dict[str, Row | None]:
     """RF-31: the valid row of the largest required pressure (one no support reaches first) and that of the
     smallest factor of safety (never an infinitely stable one)."""

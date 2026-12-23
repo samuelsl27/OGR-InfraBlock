@@ -170,7 +170,14 @@ ES: dict[str, str] = {
     'Seed': 'Semilla',
     'Segment To View': 'Tramo que ver',
     'Segment {number}': 'Tramo {number}',
-    'Segment {number}: ({x1:.0f}, {y1:.0f}) to ({x2:.0f}, {y2:.0f})': 'Tramo {number}: de ({x1:.0f}, {y1:.0f}) a ({x2:.0f}, {y2:.0f})',
+    'Segment {number}: {start} to {end}': 'Tramo {number}: de {start} a {end}',
+    'Segments {numbers}': 'Tramos {numbers}',
+    'Segments {numbers}; the worst, segment {worst}': 'Tramos {numbers}; el peor, el {worst}',
+    'In the probability view, drag along the segments, or press Ctrl and click, to mark them; the right button draws their charts':
+        'En la vista de probabilidad, arrastre a lo largo de los tramos, o pulse Ctrl y clic, para marcarlos; el botón derecho dibuja sus gráficas',
+    'Frequency': 'Frecuencia',
+    'Each bar as its share of the samples plotted (they add up to 1), not as a count':
+        'Cada barra como su parte de las muestras dibujadas (suman 1), no como recuento',
     'Shotcrete strength': 'Resistencia de la gunita',
     'Shotcrete Property Statistics': 'Estadística de las propiedades de gunita',
     'Show All Values': 'Todos los valores',

@@ -135,7 +135,14 @@ ES: dict[str, str] = {
         "Mayor presión necesaria: {wedge} de las juntas {joints}, {value}",
     "Least factor of safety: {wedge} of joints {joints}, {value}":
         "Menor factor de seguridad: {wedge} de las juntas {joints}, {value}",
-    "No combination forms a valid wedge": "Ninguna terna forma una cuña válida",
+    "There is no valid wedge in the list": "No hay ninguna cuña válida en la lista",
+    "Every valid wedge of the list is stable and needs no pressure":
+        "Todas las cuñas válidas de la lista son estables y no necesitan presión",
+    "Combinations without a wedge in the list: {joints}": "Ternas sin ninguna cuña en la lista: {joints}",
+    "{count} combinations without a wedge in the list": "{count} ternas sin ninguna cuña en la lista",
+    "One Row per Combination": "Una fila por terna",
+    "Of each combination, its most critical wedge among those shown, by the two criteria":
+        "De cada terna, su cuña más crítica de las que se muestran, según los dos criterios",
     "Out of date: the model has changed since the list was computed":
         "Desfasada: el modelo ha cambiado desde que se calculó la lista",
     "The list of combinations is on the clipboard": "La lista de combinaciones está en el portapapeles",
