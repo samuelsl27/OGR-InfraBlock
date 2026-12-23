@@ -39,6 +39,7 @@ from ogr_infrablock.gui.wedge_fields import (
     DEFAULT_FIELDS,
     FIELDS,
     angle_limited_text,
+    field_tip,
     position_text,
     rows_of,
     stress_text,
@@ -113,6 +114,9 @@ class WedgeInfoWindow(QDialog):
         self.table.setColumnCount(len(wedges))
         self.table.setRowCount(len(rows) + len(extras))
         self.table.setVerticalHeaderLabels([label for label, _, _ in rows] + [label for label, _ in extras])
+        for row, (_, item, _) in enumerate(rows):
+            if item.tip:  # decision 24: what the name of the datum does not say
+                self.table.verticalHeaderItem(row).setToolTip(field_tip(item, units))
         for column, wedge in enumerate(wedges):
             header = QTableWidgetItem(swatch(wedge_colour(wedge["number"])), wedge_title(wedge))
             if not wedge["valid"]:
@@ -166,6 +170,8 @@ class FieldFilterDialog(QDialog):
             box = QCheckBox(tr(item.text))
             box.setObjectName(f"field_{item.key}")
             box.setChecked(item.key in keys)
+            if item.tip:
+                box.setToolTip(field_tip(item))
             box.toggled.connect(lambda _on: self._check())
             self.boxes[item.key] = box
             grid.addWidget(box, index % half, index // half)

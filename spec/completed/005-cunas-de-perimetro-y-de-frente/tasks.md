@@ -222,6 +222,12 @@ Todos los RF de la spec aparecen en alguna tarea salvo RF-6, que pasa a la spec 
 Desviación del plan: el bloque de OGR-CoreBlock y sus medidas quedaron en `core/wedges/solid.py` (las
 comparten las cuñas de perímetro y de frente), anotado en el plan.
 
+## Cambio (2) del 2026-12-23 (decisión 24; R01-14 de la Revisión 01)
+
+- [x] **T56** Lo que el nombre del dato no dice (`Field.tip`) y dónde se enseña — RF-12 (decisión 24)
+  - Hecho cuando: `test_apex_angle_r01_14.py::test_decision24_…` (dos) en verde.
+- [x] **T57** Validación del cambio — decisión 24
+
 ## Validación (2026-12-08)
 
 Dependencias duras comprobadas otra vez contra la etiqueta fijada (`v0.1.1`, sin `--dev-core`): C-004, C-005 y
@@ -385,3 +391,11 @@ Cambio del 2026-12-23 (T52 a T55; spec, decisiones 22 y 23), con la `v0.1.25` fi
 `test_analyzer_and_charts_r01_12.py` da, con una fila por terna, las diez filas de la ventana del programa de referencia en
 su tutorial de combinaciones, en el mismo orden y con sus tres decimales; la lista sigue vigente al usar una terna y queda
 desfasada al cambiar una junta de fuera de ella. Suite entera (en paralelo): **Passed: 1472  Failed: 0**.
+
+Cambio (2) del 2026-12-23 (T56 y T57; spec, decisión 24), con la `v0.1.25` fijada y sin `--dev-core`:
+`test_apex_angle_r01_14.py` da a todas las cuñas de una terna el ángulo hallado a mano (√0,9 es su seno: 71,565°) y
+comprueba el dato emergente en el panel, «Wedge Information» y «Filter Wedge Info»; `test_i18n.py`, su traducción. El de
+la lista de la automatización no tiene un test propio. Suite entera (en paralelo): **Passed: 1505  Failed: 3**, los tres de
+tiempos (`test_scaling_timing.py` ×2, `test_views_timing.py`), que fallan igual con el código de antes medidos alternando:
+la cuña homotética, de 8 a 14 ms antes y de 8 a 15 ahora; la escalada por traza, 1406 a 1459 ms y 1302 a 1416; la vista 3D,
+más de 500 ms en los dos.

@@ -15,6 +15,7 @@ from typing import Callable
 
 from ogr_ui.i18n import tr
 
+from ogr_infrablock.api import units as unit_systems
 from ogr_infrablock.api.report import fields as _written
 from ogr_infrablock.api.report.fields import (  # noqa: F401 (the names the window has always imported from here)
     CUT_TEXTS,
@@ -44,6 +45,15 @@ def scaled_by_text(wedge: dict, words: Callable[[str], str] = tr) -> str:
     """Spec 010, RF-8: «Trace length of J3 47/264», «Volume»…, or «Not scaled»."""
 
     return _written.scaled_by_text(wedge, words)
+
+
+def field_tip(item: Field, units: str | None = None) -> str:
+    """The tip of a field: its whole name, its unit in ``units`` and, under them, what its name does not say
+    (decision 24)."""
+
+    unit = unit_systems.symbol(item.quantity, units) if item.quantity and units is not None else ""
+    name = f"{tr(item.text)} ({unit})" if unit else tr(item.text)
+    return f"{name}\n{tr(item.tip)}" if item.tip else name
 
 
 def fs_text(value: float, words: Callable[[str], str] = tr) -> str:
