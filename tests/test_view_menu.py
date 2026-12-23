@@ -77,7 +77,7 @@ def test_decision64_the_submenus_of_options_are_inside_their_group():
         assert "Wedge Visibility" in [a.text() for a in levels[("3D View",)]]
         assert "Bolt Failure Mode" in [a.text() for a in levels[("Bolts",)]]
         contours = [a.text() for a in levels[("Contours",)]]
-        assert contours[-1] == "Contour Options..." and len(contours) == 10
+        assert contours[-1] == "Contour Options..." and len(contours) == 11
         assert [a.text() for a in levels[("Measure",)]] == ["Length & Angles", "Snap to Wedges", "Snap to Excavation",
                                                             "Snap to Bolts"]
         assert [a.text() for a in levels[("Select View",)]][:3] == ["Opening Section", "Stereonet", "3D Wedge View"]

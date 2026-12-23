@@ -183,3 +183,13 @@ Riesgos:
 Tests: `test_view3d_pages.py` (datos, `show_rulers`, cámaras que siguen el trend) y `test_views_window.py` (la orden, su
 motivo y la regla 7). Riesgo:
 ninguno nuevo; sin `ruler_axes` la `v0.1.4` dibuja como la `v0.1.3`.
+
+## Cambio (5) del 2026-12-22 (Revisión 01, R01-10): números, contornos y leyenda (RF-17, RF-26, RF-27; decisiones 65 a 69)
+
+| Decisión | Alternativa descartada y por qué | RF |
+|---|---|---|
+| El vértice de cada cuña viaja en la escena (`WedgeSolid.apex`), y `gui/view3d_local.py` coloca y pinta los números en lugar de los del núcleo | Mover el rótulo con un bloque ficticio en el vértice: tocaría el encuadre, la selección y la separación | RF-26 |
+| Mientras hay contornos, `FlatContours` quita la luz de las caras y dibuja lo de alrededor en líneas | Aclarar la leyenda para que se parezca a lo pintado: no sería el color del valor | RF-17 |
+| Mientras hay contornos, `view_data` da el gris de recorte a las caras sin valores (decisión 69) | Otro gris más: no diría nada distinto | RF-17 |
+| El rango central se calcula en `gui/contours.py` por área y entra en el ajuste automático de la leyenda | Un percentil por triángulos: depende de la malla | RF-27 |
+| La copia local vive en un archivo y se instala en cada vista; un test avisa cuando el núcleo la haga innecesaria | Editar el núcleo (regla de la relación con OGR-CoreBlock) | RF-17, RF-26 |

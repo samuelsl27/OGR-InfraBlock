@@ -50,6 +50,12 @@
 > **Cambio (4) del 2026-12-21** (tras cerrarla, a petición de la propietaria; Revisión 01, R01-28): las aristas de las
 > cuñas con contornos (decisión 63) y los nombres de las vistas de un eje empinado y de la planta de un pozo, sin rótulo
 > arriba (decisión 64). Tareas T43 y T44. Los bulones en 3D, a 3:1 del lienzo (spec 001, decisión 59).
+>
+> **Cambio (5) del 2026-12-22** (tras cerrarla, a petición de la propietaria; Revisión 01, R01-10): el número de cada
+> cuña junto a su vértice (RF-26, decisión 65), los contornos con el color exacto de la leyenda (RF-17 ampliado, decisión
+> 66), la leyenda ajustada al rango central (RF-27, decisión 67) y la cuña entera en cada panel de «Multi Perspective»,
+> que ya lo estaba y tiene ahora su test (decisión 68); las caras sin valores, en gris (decisión 69). Tareas T45 a T50. Los colores de las cuñas son de la spec 005
+> (decisión 21).
 
 ## Dependencias
 
@@ -269,7 +275,9 @@ se dice qué muestran en una excavación.
 - **RF-17** (ubicuo): EL SISTEMA dibujará sobre las caras de junta, cuando el usuario lo elija («Contours»/
   «Contornos» del panel), los contornos de tensión normal, tangencial, σ1, σ3, σx, σy o τxy (spec 008) o de presión
   de agua (spec 007), con su leyenda, su rango automático o fijado y su paleta («Contour Options...»/«Opciones de
-  contornos...» de OGR-GUI) y los triángulos de la malla si se piden (decisión 24).
+  contornos...» de OGR-GUI) y los triángulos de la malla si se piden (decisión 24). MIENTRAS haya contornos, EL SISTEMA
+  dibujará las caras sin iluminación, con el color exacto de la leyenda, y lo que las rodea en líneas (cambio del
+  2026-12-22, decisión 66), y las caras sin valores en gris (decisión 69).
 - **RF-18** (evento): CUANDO el usuario pase el ratón sobre una cuña (3D y diseñadores), un bulón (3D y diseñadores;
   en 3D, cambio del 2026-12-11, decisión 45), un vértice de la
   sección o una anotación (2D), EL SISTEMA dará sus datos principales en una etiqueta emergente, con el modo
@@ -310,6 +318,10 @@ se dice qué muestran en una excavación.
 - **RF-25** (ubicuo): EL SISTEMA guardará las opciones de visualización y las anotaciones en el proyecto (formato 11;
   un fichero de la versión 10 abre con las opciones por defecto y sin anotaciones), fuera de la huella del modelo:
   no dejan desfasados los resultados (decisión 31).
+- **RF-26** (ubicuo): EL SISTEMA pondrá en las vistas 3D el número de cada cuña visible junto a su vértice (el opuesto a
+  la excavación), con su centro a menos de 20 px de él, sin quitar ninguno porque caiga cerca de otro (decisión 65).
+- **RF-27** (opcional): DONDE el usuario lo pida, EL SISTEMA ajustará la leyenda de los contornos al rango central de los
+  datos y dirá qué deja fuera (decisión 67).
 
 ## Requisitos no funcionales
 
@@ -939,6 +951,46 @@ en la spec 009 (decisiones 34 a 39). Tareas T39 a T42.
     hacia {azimut}°», el alzado hacia la dirección del eje y el perfil hacia esa dirección menos 90°
     (`camera.view_direction` de OGR-CoreBlock). La planta de un pozo se llama «Planta: sección del pozo» y la vista ya
     no pone arriba «Pozo vertical: la planta muestra la sección», que caía sobre la brújula del panel de perspectiva.
+
+## Cambio (5) del 2026-12-22 (Revisión 01, R01-10): números, contornos y leyenda en 3D
+
+65. **El número de una cuña, junto a su vértice** (RF-26). OGR-CoreBlock pone el rótulo de un bloque en el vértice más
+    alejado en pantalla del centro del bloque, y quita el que tape a otro. En una cuña ese vértice es una esquina de su
+    traza en la excavación, compartida o casi con la cuña vecina: medido en seis modelos, el número caía de 5 a 275 px
+    del vértice, a veces sobre otra cuña, y en dos modelos faltaban la [9] y la [10] en la perspectiva. Ahora va junto al
+    vértice de la cuña (`WedgeSolid.apex`; con la cuña cortada por una superficie, el vértice dibujado más cercano a él),
+    por el lado de fuera; si ese sitio está ocupado, gira alrededor del vértice; si no queda ninguno libre, el que menos
+    tapa, y nunca se quita. Lleva un halo del color del fondo, para leerse sobre una cara oscura, y sale más pálido
+    cuando el vértice queda detrás de otra cuña. No hay número si el vértice está fuera del panel. Descartado: esconder
+    los números de los vértices tapados (la vista dejaría cuñas visibles sin número).
+66. **Los contornos, con el color de la leyenda** (RF-17). Las caras con valores tenían luz y, delante, la excavación
+    translúcida: ningún píxel tenía un color de la leyenda (0 en el modelo de tensiones de la revisión; 73 078 ahora).
+    MIENTRAS hay contornos, ninguna cara tiene luz, y la excavación, el terreno y la gunita se dibujan en líneas. Como sin
+    luz las caras de un mismo color se funden, todas las cuñas llevan sus aristas (amplía la decisión 63), también las de
+    frente. Las caras sin valores (las libres y las de las cuñas sin contorno), en la decisión 69.
+    Descartado: quitar la luz y dejar la excavación translúcida (su color se mezcla con el de la cara).
+67. **La leyenda, en el rango central si se pide** (RF-27). «Fit Legend to Central Range»/«Ajustar la leyenda al rango
+    central», en «View Panel» y en «View ▸ Contours»: la leyenda automática deja fuera el 2 % del área de las caras con los
+    valores menores y el 2 % con los mayores. Por área y no por triángulos, para que dividir más una esquina no mueva la
+    leyenda. El 98 % es el de OGR-GUI para su máximo automático (`ContourField.fit_percentile`). Apagada al empezar: el
+    extremo importa (decisión 24). Las caras de los extremos toman el color del extremo de la leyenda, y una nota en el
+    panel dice de dónde a dónde van los datos. En gris con su motivo si no hay contornos o si el rango está fijado en
+    «Contour Options...». Es de la ventana, como el contorno elegido: no se guarda.
+68. **La cuña entera en cada panel de «Multi Perspective»**. Se cumple desde la decisión 54 (el encuadre de todo): medido
+    en seis modelos, ninguna cuña cortada, tampoco girada (0 de 324 encuadres). Los trazos negros que la revisión vio
+    sueltos son las aristas de las caras finas de la cola de una cuña. Un test lo guarda.
+69. **Con contornos, las caras sin valores van en gris** (RF-17; decisión de la propietaria del 2026-12-23). Las caras en
+    la excavación y todas las de una cuña sin contorno llevan el gris de las caras de recorte: un color de cuña o de junta
+    podía leerse como un valor (el morado de la [9] se parece al extremo bajo de la escala). Cada cuña se reconoce por su
+    número y sus aristas; al quitar los contornos vuelven los colores. Con la
+    paleta «Greyscale» de «Contour Options...», que el usuario elige, el gris sí está en la escala. Descartado: conservar el color de la cuña, como el
+    programa de referencia.
+
+Los dos primeros son una copia local (`gui/view3d_local.py`) sobre la vista de OGR-CoreBlock hasta que él los traiga
+(petición del 2026-12-22, blanda): un test falla cuando deje de hacer falta.
+
+Dependencias comprobadas el 2026-12-22 (regla 10): las de la tabla, sin cambios, con la `v0.1.25` fijada; reevaluada ese
+día contra ella y contra el código. Nada nuevo es duro.
 
 ## Dudas abiertas
 

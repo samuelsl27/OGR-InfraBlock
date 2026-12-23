@@ -302,7 +302,8 @@ def paint_scene(painter: QPainter, view, scene: Scene) -> None:
     for number, colour, points, label in scene.wedges:
         if len(points) < 2:
             continue
-        painter.setPen(QPen(QColor(colour), 1.6))
+        # spec 005, decision 21 (R01-10): 3:1 on the canvas of the theme, as the bolts (spec 001, decision 59)
+        painter.setPen(QPen(QColor(shown_colour(colour)), 1.6))
         for polygon in scene.outlines(number, points):
             painter.drawPolygon(QPolygonF([view.to_screen(*p) for p in polygon]))
         painter.drawText(view.to_screen(*label) + QPointF(4.0, -4.0), scene.numbers.get(number, str(number)))

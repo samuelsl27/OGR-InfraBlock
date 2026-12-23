@@ -1,18 +1,24 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 # Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
-"""The colour of each wedge (spec 005, RF-24; plan, «Colores»): one per number, the same in every view, the list
-and the report. Wedges 1 to 8 take the palette of Okabe and Ito (2008) that OGR-CoreBlock gives its blocks
-(``ui.colours.BLOCK_PALETTE``), 9 and 10 two more colours distinguishable by colour-blind readers from Tol
-(2021, «Colour Schemes», SRON/EPS/TN/09-002, the muted scheme). A wedge is never told by its colour alone: its
+"""The colour of each wedge (spec 005, RF-24 and decision 21): one per number, the same in every view, the list and
+the report, and none of them a colour of a joint: the joints have the palette of Okabe and Ito (2008) that OGR-CoreBlock
+gives (``colours.BLOCK_PALETTE``), and until R01-10 the wedges 1 to 8 had the same, so that orange was J1 and wedge [1].
+
+The ten are taken from published palettes — Tol (2021, «Colour Schemes», SRON/EPS/TN/09-002: bright, light and muted)
+and ColorBrewer (Harrower and Brewer 2003: Dark2 and Paired) — as those that differ most from the eight of the joints
+and from each other by the colour difference CIEDE2000 (Sharma, Wu and Dalal 2005): 13 or more, where the wedges [3] and
+[10] had 9.6 before; no grey (a cut face, a wedge a filter excludes) and none near the colour of a mode of failure of
+a bolt. Wedges of opposite codes (n and 9 − n), the two of the ends and the consecutive ones differ by 30 or more. With
+a deficiency of colour vision eighteen colours cannot all be told apart: a wedge is never told by its colour alone, its
 number goes with it (B4)."""
 
 from __future__ import annotations
 
-from ogr_coreblock.ui.colours import BLOCK_PALETTE
 from ogr_ui.themes import theme_color
 
 #: wedge n takes WEDGE_COLOURS[n − 1]
-WEDGE_COLOURS: tuple[str, ...] = tuple(BLOCK_PALETTE[:8]) + ("#882255", "#44aa99")
+WEDGE_COLOURS: tuple[str, ...] = ("#ffaabb", "#aa4499", "#ee8866", "#e7298a", "#999933", "#882255", "#cab2d6",
+                                  "#117733", "#6a3d9a", "#ee6677")
 
 
 def wedge_colour(number: int) -> str:

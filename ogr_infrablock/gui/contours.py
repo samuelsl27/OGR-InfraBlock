@@ -8,8 +8,9 @@ The values are those of the API: the stresses of spec 008 on the triangles of ea
 wedge (``wedge_water_get``). The joint faces of each wedge with contours are a block of the 3D view of their own, with
 no name, the direction of their wedge (they move with it) and one value per triangle; the wedge is drawn then without
 its joint faces. One range for every wedge (the legend of OGR-CoreBlock shows the first): automatic over all the values
-(the whole range: the extreme is what matters, as the stress at a wall) or the one fixed in «Contour Options...» of
-OGR-GUI. The triangles are seen with the edges of the view («Show triangles»).
+(the whole range: the extreme is what matters, as the stress at a wall), automatic over the central range of the data
+when the user asks (decision 67, R01-10) or the one fixed in «Contour Options...» of OGR-GUI. The triangles are seen
+with the edges of the view («Show triangles»).
 """
 
 from __future__ import annotations
@@ -82,8 +83,45 @@ def contour_data(host, scene) -> dict:
     return result
 
 
-def settings_of(host, values):
-    """The contour settings of what is drawn: those of «Contour Options...», or automatic over every value."""
+#: decision 67 (R01-10, RF-4): the central range leaves out this share of the area of the faces at each end: the 98 %
+#: OGR-GUI gives an automatic maximum by default (``ContourField.fit_percentile``), at both ends
+CENTRAL_TAIL = 0.02
+
+
+def every_value(faces: dict) -> tuple[np.ndarray, np.ndarray]:
+    """The values of every triangle of ``faces`` ({number: (triangles, values)}) and the areas of the triangles."""
+
+    if not faces:
+        return np.zeros(0), np.zeros(0)
+    triangles = np.concatenate([t for t, _values in faces.values()])
+    cross = np.cross(triangles[:, 1] - triangles[:, 0], triangles[:, 2] - triangles[:, 0])
+    return np.concatenate([v for _t, v in faces.values()]), 0.5 * np.linalg.norm(cross, axis=1)
+
+
+def central_range(values, areas, tail: float = CENTRAL_TAIL) -> tuple[float, float]:
+    """Decision 67 (R01-10, RF-4): the least and the greatest value once the ``tail`` of the area with the least values
+    and that with the greatest are left out. By area and not by triangles: how finely a corner is divided does not move
+    the legend. When what is left has one value only, the whole range."""
+
+    values, areas = np.asarray(values, dtype=float), np.asarray(areas, dtype=float)
+    order = np.argsort(values, kind="stable")
+    values, up_to = values[order], np.cumsum(areas[order])
+    total, slack = up_to[-1], 1e-9  # a limit that falls between two faces does not depend on the rounding of the sum
+    low = values[min(int(np.searchsorted(up_to, (tail + slack) * total, side="right")), len(values) - 1)]
+    high = values[min(int(np.searchsorted(up_to, (1.0 - tail - slack) * total, side="left")), len(values) - 1)]
+    return (float(low), float(high)) if high > low else (float(values[0]), float(values[-1]))
+
+
+def fixed_range(host) -> bool:
+    """Whether the range of what is drawn is the one the user fixed in «Contour Options...»."""
+
+    settings = host.view_state.settings.get(host.view_state.contour)
+    return settings is not None and not settings.auto_range
+
+
+def settings_of(host, values, areas):
+    """The contour settings of what is drawn: those of «Contour Options...», or automatic over every value (or over
+    their central range, decision 67)."""
 
     from ogr_ui.contours import ContourSettings
 
@@ -94,6 +132,8 @@ def settings_of(host, values):
     else:
         settings = ContourSettings.from_dict(settings.to_dict())
     if settings.auto_range:
+        if host.view_state.central and len(values):
+            values = np.clip(values, *central_range(values, areas))
         settings.fit_to(list(values), percentile=1.0)  # the whole range (OGR-GUI: «the extreme is the point»)
     return settings
 
@@ -115,9 +155,16 @@ def contour_layers(host, scene) -> list:
         host.contour_note = data["reasons"][0]
     if not faces:
         return []
-    every = np.concatenate([values for _triangles, values in faces.values()])
-    settings = settings_of(host, every)
+    every, areas = every_value(faces)
+    settings = settings_of(host, every, areas)
     units = host.document.project.units
+    if host.view_state.central and settings.auto_range \
+            and (settings.vmin > every.min() or settings.vmax < every.max()):
+        # what the legend leaves out is said: those faces have the colour of its ends
+        note = tr("The legend leaves out the ends of the data, which go from {low} to {high}").format(
+            low=unit_systems.write(float(every.min()), QUANTITY, units),
+            high=unit_systems.write(float(every.max()), QUANTITY, units))
+        host.contour_note = "\n".join(part for part in (note, host.contour_note) if part)
     system = unit_systems.system(units)
     title = f"{tr(_label(key))} ({system.symbol(unit_systems.quantity(QUANTITY))})"
     layers = []
@@ -169,8 +216,12 @@ def open_contour_options(host) -> None:
     if key == "none":
         return
     data = contour_data(host, host.scene())
-    values = [float(v) for _t, vs in data["faces"].values() for v in vs]
-    settings = settings_of(host, values)
+    values, areas = every_value(data["faces"])
+    settings = settings_of(host, values, areas)
+    if host.view_state.central and len(values):
+        # the dialog fits its automatic range to the values it is given: those of the legend drawn (decision 67)
+        values = np.clip(values, *central_range(values, areas))
+    values = [float(v) for v in values]
     dialog = ContourOptionsDialog(settings, (ContourField(key, _label(key), fit_percentile=1.0),), values, (), host)
     dialog.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose)
     dialog.accepted.connect(lambda: _take(host, key, dialog.settings))

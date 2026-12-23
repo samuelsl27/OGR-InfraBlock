@@ -86,6 +86,15 @@ ES: dict[str, str] = {
     "Tau XY": "Tau XY",
     "Water Pressure": "Presión de agua",
     "Show triangles": "Mostrar los triángulos",
+    "Fit Legend to Central Range": "Ajustar la leyenda al rango central",
+    "The automatic legend without the 2 % of the area with the least values and the 2 % with the greatest: a stress peak "
+    "at a corner does not squash the rest into one colour":
+        "La leyenda automática sin el 2 % del área con los valores menores ni el 2 % con los mayores: un pico de tensión "
+        "en una esquina no aplasta el resto en un color",
+    "There are no contours in this view": "No hay contornos en esta vista",
+    "The range is fixed in «Contour Options...»": "El rango está fijado en «Opciones de contornos...»",
+    "The legend leaves out the ends of the data, which go from {low} to {high}":
+        "La leyenda deja fuera los extremos de los datos, que van de {low} a {high}",
     "Contour Options...": "Opciones de contornos...",
     "What the contours on the joint faces show, their range, bands and palette":
         "Lo que muestran los contornos sobre las caras de junta, su rango, sus bandas y su paleta",

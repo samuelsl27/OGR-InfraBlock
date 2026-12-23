@@ -304,7 +304,7 @@ class ViewsWindow:
         """Rule 3: what the panel of the view chooses is in «View» too: the wedges shown, the mode of failure of the
         bolts shown and the contours, each a list of checkable entries (B7). Spec 001, decision 64 (R01-11, RF-5): in
         their group of «View» — the wedges shown in «3D View» after «Show All Wedges», the mode of failure in «Bolts»
-        after the bolts drawn, the contours in «Contours» before «Contour Options...» (no submenu of their own: the
+        after the bolts drawn, the contours in «Contours» before its commands (no submenu of their own: the
         group is theirs). What the measure snaps to is in «Measure» (the table of actions)."""
 
         from PySide6.QtGui import QAction, QActionGroup
@@ -318,7 +318,7 @@ class ViewsWindow:
                 ("wedges", [(k, WEDGE_VISIBILITY_TEXTS[k]) for k in WEDGE_VISIBILITY], self.set_wedge_visibility,
                  "view3d", "rulers_3d"),
                 ("failure", list(FAILURE_TEXTS.items()), self.set_bolt_failure, "bolts", "bolt_force_diagrams"),
-                ("contour", list(CONTOUR_TEXTS.items()), self.set_contour, "contours", "contour_options")):
+                ("contour", list(CONTOUR_TEXTS.items()), self.set_contour, "contours", "contour_central")):
             group_menu = groups[group_key]
             before = self.actions_by_key[before_key]
             if name == "contour":  # the group «Contours» is the list itself
@@ -349,6 +349,9 @@ class ViewsWindow:
         for key in SNAP_COMMANDS:
             self.actions_by_key[key].setChecked(key[len("snap_"):] in state.snap)
             gate(self.actions_by_key[key], three_d, tr("Only in a 3D view"))
+        reason = self.contour_central_reason()
+        self.actions_by_key["contour_central"].setChecked(state.central)
+        gate(self.actions_by_key["contour_central"], not reason, reason)
         chooses = self.current_view in VISIBILITY_VIEWS  # decision 57: the perimeter designer too
         for name, current in (("wedges", state.wedges), ("failure", state.bolt_failure), ("contour", state.contour)):
             submenu, entries = self.view_submenus[name]
@@ -628,6 +631,25 @@ class ViewsWindow:
 
     def set_contour_mesh(self, on: bool) -> None:
         self.view_state.mesh = bool(on)
+        self.refresh()
+
+    def contour_central_reason(self) -> str:
+        """Decision 67 (R01-10): why the legend cannot be fitted to the central range ("" when it can)."""
+
+        from ogr_infrablock.gui.contours import fixed_range
+
+        if self.current_view not in VIEWS_3D:
+            return tr("Only in a 3D view")
+        if self.view_state.contour == "none":
+            return tr("There are no contours in this view")
+        if fixed_range(self):
+            return tr("The range is fixed in «Contour Options...»")
+        return ""
+
+    def do_contour_central(self, on: bool) -> None:
+        """Decision 67 (R01-10, RF-4): the automatic legend on the central range of the data, or on all of it."""
+
+        self.view_state.central = bool(on)
         self.refresh()
 
     def do_contour_options(self) -> None:

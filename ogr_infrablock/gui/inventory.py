@@ -115,6 +115,8 @@ INVENTORY: dict[str, Entry] = {
     "bolt_force_diagrams": Entry(interface_only="changes what the 3D views draw, not the project"),
     "bolt_intersections": Entry(interface_only="changes what the 3D views draw, not the project"),
     "length_angles": Entry(interface_only="measures what is drawn; wedges_get gives the faces measured"),
+    "contour_central": Entry(interface_only="how the legend is drawn is a choice of the view; wedge_stress_get and "
+                                            "wedge_water_get give the values"),
     "contour_options": Entry(("wedge_stress_get", "wedge_water_get")),
     "display_options": Entry(("display_set",)),
     "grayscale": Entry(("display_set",)),

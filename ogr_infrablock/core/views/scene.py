@@ -57,6 +57,8 @@ class WedgeSolid:
     direction: np.ndarray | None
     shift: np.ndarray
     data: dict
+    #: spec 011, decision 65 (R01-10, RF-1): the vertex its number goes by, where it is drawn (:func:`drawn_apex`)
+    apex: np.ndarray | None = None
 
     @property
     def valid(self) -> bool:
@@ -305,6 +307,19 @@ def separation_direction(wedge: dict, faces: list[dict]) -> np.ndarray | None:
 # ------------------------------------------------------------ the scene of a project
 
 
+def drawn_apex(wedge: dict, vertices: np.ndarray, frame: np.ndarray, shift: np.ndarray) -> np.ndarray | None:
+    """Decision 65 (R01-10, RF-1): the vertex of the wedge drawn that is its apex, where its three joints meet; a wedge
+    cut before its apex has not got it, and the nearest of its vertices takes its place."""
+
+    if not len(vertices):
+        return None
+    local = np.asarray(wedge.get("apex") or (math.nan,) * 3, dtype=float)
+    if local.shape != (3,) or not np.isfinite(local).all():
+        return None
+    point = local @ np.asarray(frame, dtype=float) + shift
+    return vertices[int(np.argmin(np.linalg.norm(vertices - point, axis=1)))]
+
+
 def build_scene(project, data: dict | None) -> Scene3D:
     """The scene of ``project`` with its result «wedges» ``data`` (None, or one of another model: the excavation
     without wedges)."""
@@ -343,7 +358,8 @@ def build_scene(project, data: dict | None) -> Scene3D:
         moved = [{**f, "points": (np.asarray(f["points"], dtype=float) + shift).tolist()} for f in faces]
         vertices, polygons, kinds, joints, clips = wedge_geometry(moved)
         wedges.append(WedgeSolid(int(wedge["number"]), wedge["kind"], wedge.get("end"), vertices, polygons, kinds,
-                                 joints, clips, separation_direction(wedge, faces), shift, wedge))
+                                 joints, clips, separation_direction(wedge, faces), shift, wedge,
+                                 drawn_apex(wedge, vertices, frame, shift)))
     shifts = {9: scene.end_shift("near"), 10: scene.end_shift("far")}
     bolts = _acting_bolts(data, frame, shifts) + _other_bolts(project, frame, (z0, z1), scene, data)
     shotcrete = shotcrete_strips(section, project.section("support").shotcrete_layers, frame, z0, z1,

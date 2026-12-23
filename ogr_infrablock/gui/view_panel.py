@@ -61,6 +61,10 @@ CONTOUR_TEXTS = {"none": "No Contours", "normal_stress": "Normal Stress", "shear
                  "sigma1": "Sigma 1", "sigma3": "Sigma 3", "sigma_x": "Sigma X", "sigma_y": "Sigma Y",
                  "tau_xy": "Tau XY", "water": "Water Pressure"}
 
+#: decision 67 (R01-10, RF-4): what the box and the command say
+CENTRAL_TIP = ("The automatic legend without the 2 % of the area with the least values and the 2 % with the greatest: a "
+               "stress peak at a corner does not squash the rest into one colour")
+
 
 #: decision 60 (R01-08, RF-3): the modes of failure of the legend of the force diagrams, in this order
 LEGEND_MODES = ("tensile", "pullout", "stripping", "shear", "compression", "user_defined", "simple_force")
@@ -172,9 +176,13 @@ class ViewPanel(QDockWidget):
         for key, text in CONTOUR_TEXTS.items():
             self.contour.addItem(tr(text), key)
         self.mesh = QCheckBox(tr("Show triangles"))
+        # decision 67 (R01-10, RF-4)
+        self.central = QCheckBox(tr("Fit Legend to Central Range"))
+        self.central.setObjectName("contour_central")
         self.contour_options = QPushButton(tr("Contour Options..."))
         inside.addRow(self.contour)
         inside.addRow(self.mesh)
+        inside.addRow(self.central)
         inside.addRow(self.contour_options)
         self.contour_note = QLabel()
         self.contour_note.setWordWrap(True)
@@ -219,6 +227,7 @@ class ViewPanel(QDockWidget):
         self.reset.clicked.connect(lambda: window.do_reset_translation())
         self.contour.activated.connect(lambda _i: window.set_contour(self.contour.currentData()))
         self.mesh.toggled.connect(lambda on: window.set_contour_mesh(on))
+        self.central.toggled.connect(lambda on: self._filling or window.do_contour_central(on))
         self.contour_options.clicked.connect(lambda: window.do_contour_options())
         self.linked.toggled.connect(lambda on: setattr(window.view_state, "linked", on))
         self._filling = False
@@ -526,6 +535,11 @@ class ViewPanel(QDockWidget):
             # boxes of «Chosen Wedges»: grey and in view they took the height of the list of the wedges
             self.mesh.setVisible(state.contour != "none")
             self.contour_options.setVisible(state.contour != "none")
+            self.central.setVisible(state.contour != "none")
+            self.central.setChecked(state.central)
+            fixed = window.contour_central_reason()
+            self.central.setEnabled(not fixed)
+            self.central.setToolTip(fixed or tr(CENTRAL_TIP))
             self.contour_note.setText(window.contour_note)
             self.contour_note.setVisible(bool(window.contour_note))
             self.linked.setVisible(key == "multi")

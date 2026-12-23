@@ -200,6 +200,13 @@ Cambio (3) del 2026-12-21 (decisión 17, corregida; OGR-CoreBlock `v0.1.23`, fij
     y siguen dando la referencia; la púa de la muestra 936 sigue fuera con el paso fino; el test de la decisión 46 de
     la spec 012 da los segmentos 8 a 12 del techo escalado.
 
+Cambio del 2026-12-22 (decisión 21; Revisión 01, R01-10):
+
+- [x] **T50** Los diez colores (`gui/wedge_colours.py`) y el contorno a 3:1 en los diseñadores — RF-24 (decisión 21)
+  - Hecho cuando: `test_view3d_labels.py::test_decision21_…` (dos) en verde; en rojo con la paleta de antes.
+- [x] **T51** Validación del cambio — decisión 21
+  - Hecho cuando: la suite entera pasa.
+
 Todos los RF de la spec aparecen en alguna tarea salvo RF-6, que pasa a la spec 010 (decisión 1).
 Desviación del plan: el bloque de OGR-CoreBlock y sus medidas quedaron en `core/wedges/solid.py` (las
 comparten las cuñas de perímetro y de frente), anotado en el plan.
@@ -357,3 +364,8 @@ programa de referencia, 21 cuñas de 500 muestras calculadas como casos determin
 juntas; muestra 8, [3] y [6], deslizan sobre J2 con FS 0,861 y 0,867 en la referencia) salen aquí no válidas con el
 motivo falso «Menor que 1e-9 m³»: su fuerza de agua sale NaN, el equilibrio de OGR-CoreBlock da `FORCE_NOT_FINITE` y
 `_invalid_reason` lo toma por una cuña demasiado pequeña. Igual antes y después de este cambio. Pide una spec propia.
+
+Cambio del 2026-12-22 (T50 y T51; spec, decisión 21), con la `v0.1.25` fijada y sin `--dev-core`:
+`test_view3d_labels.py::test_decision21_no_wedge_has_a_colour_like_that_of_a_joint_or_of_another_wedge` mide la diferencia
+CIEDE2000 (comprobada antes con pares publicados por Sharma, Wu y Dalal 2005) y `::test_decision21_the_outline_…` el
+contraste del contorno en los dos temas. La corrida de la suite es la de la spec 011 (validación del cambio (5)).

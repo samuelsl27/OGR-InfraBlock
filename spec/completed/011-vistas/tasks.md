@@ -256,6 +256,18 @@ Cambio (3) del 2026-12-20 (Revisión 01, R01-08; decisiones 59 a 62):
   (decisión 64)
   - Hecho cuando: `test_view3d_pages.py::test_change_rf2_from_70_degrees_…` y `::test_the_3d_view_without_a_section_…`
     en verde, en inglés y en español.
+- [x] **T45** El vértice de cada cuña en la escena (`WedgeSolid.apex`) y su número junto a él (`gui/view3d_local.py`) —
+  RF-26 (decisión 65; Revisión 01, R01-10)
+  - Hecho cuando: `test_view3d_labels.py::test_decision65_…` en verde, a menos de 20 px en las cuatro vistas.
+- [x] **T46** Los contornos sin luz, lo que rodea a las cuñas en líneas y las aristas de todas — RF-17 (decisión 66)
+  - Hecho cuando: `test_view3d_contours.py::test_decision66_…` (tres) en verde.
+- [x] **T47** «Fit Legend to Central Range» en el panel y en «View ▸ Contours», su nota y sus motivos — RF-27 (decisión 67)
+  - Hecho cuando: `test_view3d_contours.py::test_decision67_…` en verde; la casilla mueve la leyenda (regla 7).
+- [x] **T48** El test de la cuña entera en «Multi Perspective» — RF-2 (decisión 68)
+  - Hecho cuando: `test_view3d_labels.py::test_decision68_…` en verde.
+- [x] **T49** Validación del cambio — RF-17, RF-26, RF-27
+- [x] **T50** Las caras sin valores en gris mientras hay contornos — RF-17 (decisión 69)
+  - Hecho cuando: `test_view3d_contours.py::test_decision69_…` en verde (en rojo con los colores de antes).
 
 ## Validación del cambio del 2026-12-11 (2)
 
@@ -329,3 +341,26 @@ Tests nuevos: `test_bolt_diagrams.py` (5), `test_view3d_support.py` (5) y dos en
 | 61 (gunita) | `test_views_scene::test_decision61_the_shotcrete_is_the_stretch_covered_with_the_innermost_layer_moved_into_the_opening`, `test_view3d_support::test_decision61_…` | verde |
 | 62 (dato emergente) | `test_views_scene::test_decision62_…`, `test_support_direct::test_decision62_the_tip_of_a_bolt_in_3d_gives_its_length_in_the_wedge_anchorage_force_and_efficiency` | verde |
 
+## Validación del cambio (5) del 2026-12-22, hecha el 2026-12-23 (Revisión 01, R01-10)
+
+Con OGR-CoreBlock `v0.1.25`, sin `--dev-core`. Suite entera: **Passed 1456, Failed 4**, los cuatro de tiempos y con el equipo cargado por
+otras sesiones (50–60 % de los 32 núcleos): la cuña homotética (12,9 ms, límite 10), el tutorial 01 escalado (1369 ms,
+límite 1000), las cuñas de 40 vértices (119 ms, límite 100) y la vista 3D redibujada (0,55 s, límite 0,40). Con el código
+de antes congelado (`git archive HEAD`), alternando en el mismo momento, fallan los cuatro igual: 11,4–12,3 ms,
+1330–1390 ms, 106–117 ms y 0,52–0,53 s. En los tres primeros la diferencia está dentro de lo que varían las corridas; el
+redibujo cuesta unos 25 ms más (un 4 %), por el halo y por buscar qué vértices quedan tapados.
+
+**Repetida el 2026-12-23 con la decisión 69** (caras sin valores en gris): **Passed 1461, Failed 0** (`-j 8`), también los
+cuatro de tiempos de arriba.
+
+| Decisión | Test que la cubre | Resultado |
+|---|---|---|
+| 65 (número junto al vértice) | `test_view3d_labels::test_decision65_…`: los diez números, a menos de 20 px en las cuatro vistas; separada, escalada, oculta o fuera del panel; vértice tapado; diez en un punto; el halo pintado; `::test_the_local_copy_is_still_needed_…` | verde |
+| 66 (contornos sin luz) | `test_view3d_contours::test_decision66_a_face_with_contours_is_painted_with_the_exact_colour_of_its_value_in_the_legend` (el color del píxel contra el del valor del triángulo que se ve en él: 341 de 370, el resto bajo una línea), `::…nothing_has_light_the_surroundings_are_lines…`, `::…every_wedge_has_its_edges…` | verde |
+| 67 (rango central) | `test_view3d_contours::test_decision67_…`: el cálculo por área en un caso a mano; la casilla y la orden, la nota y los motivos | verde |
+| 68 (cuña entera) | `test_view3d_labels::test_decision68_…` | verde |
+| 69 (sin valores, en gris) | `test_view3d_contours::test_decision69_…`: con los triángulos o sin ellos y con los colores de junta; al quitar los contornos vuelven los colores | verde |
+
+Contra el exterior (regla 1): el número junto al vértice es donde lo pone el programa de referencia en sus capturas; en
+los seis modelos de la revisión, los de todas las cuñas en las cuatro vistas quedan a 11 px o menos de su vértice (antes,
+de 5 a 275 px y varios sin número).
