@@ -21,7 +21,7 @@ from ogr_infrablock.api.workspace import ApiError, Workspace
 from ogr_infrablock.core.messages import say
 from ogr_infrablock.core.project.compute import compute as compute_results
 from ogr_infrablock.core.project.document import State
-from ogr_infrablock.core.project.fingerprint import model_fingerprint
+from ogr_infrablock.core.project.fingerprint import combinations_fingerprint, model_fingerprint
 from ogr_infrablock.core.wedges import combinations
 from ogr_infrablock.core.wedges.analysis import KEY
 
@@ -62,17 +62,23 @@ def wedge_get(workspace: Workspace, project_id: str, number: int, compute: bool 
 def combinations_compute(workspace: Workspace, project_id: str, sort_by: str = "required_pressure",
                          descending: bool = True, then_by: str | None = "fs", then_descending: bool = False,
                          which: str = "all", cancelled: Callable[[], bool] | None = None,
-                         progress: Callable[[int, int], None] | None = None) -> dict:
-    """RF-27 to RF-31: the wedges of every combination of three joints, sorted and filtered, the worst, and the
-    fingerprint of the model they were computed for (a later change leaves them out of date: RF-32)."""
+                         progress: Callable[[int, int], None] | None = None,
+                         one_per_combination: bool = False) -> dict:
+    """RF-27 to RF-31: the wedges of every combination of three joints, sorted and filtered, the worst of all of them,
+    and the fingerprint of the model they were computed for (a later change leaves them out of date: RF-32);
+    ``combinations_fingerprint`` does not change with the combination in use. ``one_per_combination``: only the most
+    critical wedge of each combination, by ``sort_by`` and then ``then_by``, among those of ``which``."""
 
     document = workspace.get(project_id)
     project = document.project
     rows = combinations.analyze(project, cancelled or (lambda: False), progress)
-    shown = combinations.sort_rows(combinations.filter_rows(rows, which), sort_by, descending, then_by,
-                                   then_descending)
+    shown = combinations.filter_rows(rows, which)
+    if one_per_combination:
+        shown = combinations.most_critical(shown, sort_by, then_by)
+    shown = combinations.sort_rows(shown, sort_by, descending, then_by, then_descending)
     found = combinations.worst(rows)
     return {"project_id": project_id, "model_fingerprint": model_fingerprint(project),
+            "combinations_fingerprint": combinations_fingerprint(project),
             "combinations": len({r.combination for r in rows}), "rows": [r.data() for r in shown],
             "worst": {key: None if row is None else row.data() for key, row in found.items()}}
 

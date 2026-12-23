@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+from dataclasses import replace
 from typing import Any
 
 from ogr_infrablock.core.project.sections import SECTIONS
@@ -27,6 +28,20 @@ def _digest(value: Any) -> str:
 
 def model_fingerprint(project) -> str:
     return _digest({key: SECTIONS[key].fingerprint_data(value) for key, value in project.sections.items()})
+
+
+def combinations_fingerprint(project) -> str:
+    """What the list of the combination analyzer depends on (spec 005, decision 22): the model with **every** joint
+    and without the combination in use. :func:`model_fingerprint` has only the three joints of the combination, so
+    choosing another one left the list out of date, and a change of a joint out of it did not."""
+
+    data = {key: SECTIONS[key].fingerprint_data(value) for key, value in project.sections.items() if key != "joints"}
+    joints = project.section("joints")
+    count = joints.count
+    # threes that go over every joint, the last one with joints already seen if ``count`` is not a multiple of three
+    threes = [tuple(min(start, count - 2) + k for k in range(3)) for start in range(1, count + 1, 3)]
+    data["joints"] = [count, [SECTIONS["joints"].fingerprint_data(replace(joints, combination=c)) for c in threes]]
+    return _digest(data)
 
 
 def document_fingerprint(project) -> str:

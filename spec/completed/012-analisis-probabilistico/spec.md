@@ -46,6 +46,11 @@
 > **Cambio del 2026-12-22** (tras cerrarla, a petición de la propietaria): R01-11 de la Revisión 01. El motivo de las
 > páginas «Sampling» y «Random Numbers» guarda su sitio: los campos no se mueven al cambiar el tipo de análisis
 > (decisión 50, tarea T55).
+>
+> **Cambio del 2026-12-23** (tras cerrarla, a petición de la propietaria): R01-12 de la Revisión 01. Los extremos de un
+> tramo se distinguen y van en la unidad del proyecto; el eje del histograma dice si son recuentos o proporciones, que se
+> eligen con una casilla; los tramos se marcan arrastrando en la vista, y el botón derecho da sus gráficas; una sola
+> etiqueta para los tramos seguidos con el mismo valor (RF-14, RF-16, RF-20, RF-21; decisiones 51 a 54; tareas T56 a T60).
 
 ## Dependencias
 
@@ -224,7 +229,8 @@ rotura y el ajuste son de OGR-CoreBlock (spec 010), y las cuñas de cada muestra
 - **RF-14** (ubicuo): EL SISTEMA tendrá la vista «Probability View»/«Vista de probabilidad» (Ctrl+0): la sección con
   una barra normal a cada tramo, proporcional al dato elegido en el panel (presión máxima, profundidad máxima, peso
   máximo, FS mínimo o probabilidad de rotura) al percentil elegido (100 por defecto; el FS mínimo al percentil p es el
-  percentil 100 − p de los FS), con su valor, «—» en un tramo sin cuña, y la probabilidad de rotura de cada cuña de
+  percentil 100 − p de los FS), con su valor (uno para los tramos seguidos que lo tienen igual, decisión 54), «—» en un
+  tramo sin cuña, y la probabilidad de rotura de cada cuña de
   frente escrita en la vista (decisiones 21 y 22).
 - **RF-15** (ubicuo): EL SISTEMA tendrá «Probability Display Options...»/«Opciones de la vista de probabilidad...»:
   valores en todos los tramos, solo el mínimo y el máximo, o ninguno; tamaño de la barra mayor (porcentaje de la
@@ -232,7 +238,9 @@ rotura y el ajuste son de OGR-CoreBlock (spec 010), y las cuñas de cada muestra
   relleno, rayado y color; se guardan con el proyecto y no cambian ningún resultado (decisión 23).
 - **RF-16** (evento): CUANDO el usuario elija un tramo en la vista de probabilidad, EL SISTEMA lo marcará, dará sus
   datos en el panel y mostrará en todas las vistas la muestra crítica de ese tramo al percentil elegido (la del valor
-  del percentil) como muestra elegida (decisión 24).
+  del percentil) como muestra elegida (decisión 24). Los tramos se marcan con un clic, arrastrando a lo largo del
+  perímetro o con Ctrl; con varios, la muestra es la del peor. CUANDO pida una gráfica (también con el botón derecho), sus
+  parámetros se abrirán con ellos (decisión 53).
 
 **Cuñas medias, elegidas y modelo determinista**
 
@@ -255,7 +263,8 @@ rotura y el ajuste son de OGR-CoreBlock (spec 010), y las cuñas de cada muestra
   barras y lo dirá, con las estadísticas y la acumulada igual (decisión 41).
 - **RF-21** (ubicuo): EL SISTEMA permitirá superponer en un histograma la distribución de entrada (si es una variable
   escalar) o el mejor ajuste por Kolmogorov-Smirnov (si es un resultado, OGR-CoreBlock 010), marcadores en los
-  intervalos y las roturas resaltadas (decisión 29). SI los valores son todos iguales (salvo en las últimas cifras),
+  intervalos y las roturas resaltadas (decisión 29), y dibujarlo en proporciones; el eje dirá «Frequency»/«Frecuencia»
+  para recuentos y «Relative Frequency»/«Frecuencia relativa» para proporciones (decisión 52). SI los valores son todos iguales (salvo en las últimas cifras),
   ENTONCES EL SISTEMA no ajustará ninguna distribución y lo dirá (decisión 42).
 - **RF-22** (ubicuo): EL SISTEMA tendrá acumuladas (con un lector del valor y la probabilidad al hacer clic) y
   dispersiones entre dos datos con recta de regresión (coeficiente de correlación, ordenada α y pendiente β), y un
@@ -866,6 +875,25 @@ revisión.]
     proyecto determinista y uno probabilístico (no con el diálogo abierto), es de OGR-CoreBlock: se le pide que la deje
     en su sitio, gris con su motivo (petición blanda del 2026-12-22). Descartado: un hueco propio encima de la tabla
     (vacío en el determinista).
+
+## Decisiones del cambio del 2026-12-23 (R01-12 de la Revisión 01)
+
+51. **Los extremos de un tramo (RF-20).** Se escriben en la unidad de longitud del proyecto (iban siempre en metros) y con
+    los menos decimales, los mismos en toda la lista, que distinguen los dos extremos de cada tramo: sin decimales, 43 de
+    los 85 tramos del tutorial de importación de juntas de la referencia tenían los dos iguales. Los tramos seguidos de una
+    gráfica se nombran como un intervalo («5–16»).
+52. **Recuentos o proporciones (RF-21).** El eje decía «Relative Frequency» y las barras eran recuentos. Siguen siéndolo
+    por defecto, con «Frequency»; la casilla «Relative Frequency» divide las barras, las roturas y la curva por las
+    muestras dibujadas, y las barras suman 1. Descartada la densidad (la barra por su anchura suma 1): su altura depende
+    de la unidad.
+53. **Marcar tramos en la vista (RF-16).** Arrastrar marca los tramos entre el primero y el del puntero por el lado más
+    corto desde la posición anterior, y volver atrás los quita; con Ctrl se suman a los marcados. El botón derecho da las
+    tres gráficas y las opciones de la vista, las mismas órdenes de los menús. Con varios tramos, la muestra elegida es la
+    del peor valor (era la del número más alto), y con más de tres el panel da los datos de ese. El diálogo de los
+    parámetros dice cómo se marcan. Descartado: un rectángulo, que cogería tramos del otro lado de la sección.
+54. **Una etiqueta por grupo (RF-14).** Los tramos seguidos (también del último al primero) cuyo valor se lee igual llevan
+    una sola, en el tramo donde está la mitad de su longitud; la que taparía a otra se aleja a lo largo de su barra. En el
+    tutorial de importación de juntas, de 85 etiquetas a 18, y ninguna tapa a otra.
 
 ## Dudas abiertas
 

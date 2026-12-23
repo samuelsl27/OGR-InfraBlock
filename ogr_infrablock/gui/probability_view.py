@@ -4,9 +4,11 @@
 
 The section with a bar normal to each segment, outward (or into the excavation), whose length is in proportion to the
 datum the panel chooses at its percentile (``probability_view`` of the API), filled or hatched in its colour, with its
-value (all, only the least and the largest, or none) and «—» on a segment where no wedge rests; the probability of
-failure of each end wedge written at the top left. A click chooses the segment under the pointer (Ctrl adds it to
-those chosen): the window shows its critical sample at the percentile in every view (RF-16). A page of the selector
+value (all, only the least and the largest, or none), written once for the segments in a row that have the same, and
+«—» where no wedge rests; the probability of failure of each end wedge written at the top left. A click chooses the
+segment under the pointer and a drag along the perimeter those it goes over (Ctrl adds them to those chosen): the
+window shows their critical sample at the percentile in every view (RF-16); the right button gives their charts
+(decision 53). A page of the selector
 (Ctrl+0): its own frame fits the section and its bars.
 """
 
@@ -14,7 +16,7 @@ from __future__ import annotations
 
 import math
 
-from PySide6.QtCore import QPointF, QRectF, Qt, Signal
+from PySide6.QtCore import QPoint, QPointF, QRectF, Qt, Signal
 from PySide6.QtGui import QBrush, QColor, QFont, QPainter, QPen, QPolygonF
 from PySide6.QtWidgets import QVBoxLayout, QWidget
 
@@ -31,6 +33,8 @@ DATUM_TEXTS = {"pressure": "Maximum Support Pressure", "depth": "Maximum Wedge D
 DATUM_QUANTITIES = {"pressure": "stress", "depth": "length", "weight": "force", "fs": None, "probability": None}
 #: the margin of the frame, in pixels
 MARGIN = 36
+#: decision 54: how far a value moves along its bar not to cover another one (steps, and pixels of each)
+LABEL_STEPS, LABEL_STEP = 20, 4.0
 
 
 def value_text(value: float, datum: str, units: str) -> str:
@@ -79,10 +83,51 @@ def bar_lengths(values, options, section) -> list[float]:
     return out
 
 
-class ProbabilityCanvas(QWidget):
-    """The drawing of the view; ``segment_clicked(segment, add)``."""
+def label_groups(texts) -> list[list[int]]:
+    """Decision 54: the segments in a row round the section (indices from 0) whose value reads the same, which take one
+    label between them."""
 
-    segment_clicked = Signal(int, bool)
+    count = len(texts)
+    start = next((k for k in range(count) if texts[k] != texts[k - 1]), 0)  # where a group begins, round the end
+    groups: list[list[int]] = []
+    for k in ((start + i) % count for i in range(count)):
+        if groups and texts[k] == texts[groups[-1][-1]]:
+            groups[-1].append(k)
+        else:
+            groups.append([k])
+    return groups
+
+
+def middle_of(group, section) -> int:
+    """The segment of ``group`` where half of its length is."""
+
+    lengths = [math.dist(section[k], section[(k + 1) % len(section)]) for k in group]
+    left = sum(lengths) / 2.0
+    for k, length in zip(group, lengths):
+        left -= length
+        if left <= 0.0:
+            return k
+    return group[-1]
+
+
+def way_round(a: int, b: int, section) -> int:
+    """How many segments from ``a`` to ``b`` (indices from 0) round the section by the shorter way: positive
+    anticlockwise, as the segments go."""
+
+    count = len(section)
+    ahead = (b - a) % count
+    lengths = [math.dist(section[k], section[(k + 1) % count]) for k in range(count)]
+    going = sum(lengths[(a + i) % count] for i in range(1, ahead))
+    back = sum(lengths[(b + i) % count] for i in range(1, count - ahead))
+    return ahead if ahead == 0 or going <= back else ahead - count
+
+
+class ProbabilityCanvas(QWidget):
+    """The drawing of the view; ``segments_marked(segments, add)`` with a click or a drag, and
+    ``menu_requested(segment or 0, where)`` with the right button."""
+
+    segments_marked = Signal(list, bool)
+    menu_requested = Signal(int, QPoint)
 
     def __init__(self, parent=None) -> None:
         super().__init__(parent)
@@ -99,6 +144,10 @@ class ProbabilityCanvas(QWidget):
         self.empty_text = ""
         self.grayscale = False
         self._polygons: list[QPolygonF] = []
+        #: the boxes of the values written, as they were last painted
+        self.label_boxes: list[QRectF] = []
+        #: the drag in course: (first segment, how many from it, whether it adds), or None
+        self._drag: tuple[int, int, bool] | None = None
 
     # -------------------------------------------------------- the frame
     def _frame(self):
@@ -127,6 +176,7 @@ class ProbabilityCanvas(QWidget):
         painter.fillRect(self.rect(), QColor(theme_color("canvas_bg")))
         ink = QColor(theme_color("ink"))
         self._polygons = []
+        self.label_boxes = []
         if not self.section:
             painter.setPen(QColor(theme_color("muted")))
             painter.drawText(self.rect(), Qt.AlignmentFlag.AlignCenter, self.empty_text)
@@ -168,12 +218,15 @@ class ProbabilityCanvas(QWidget):
         finite = [(v, k) for k, v in enumerate(self.values) if v is not None and not math.isnan(v)]
         lowest = min(finite)[1] if finite else None
         highest = max(finite)[1] if finite else None
-        for k, ((a, b, n), length, value) in enumerate(zip(segment_geometry(self.section), lengths, self.values)):
+        marked = self.chosen if self._drag is None else (
+            set(self._dragged()) | (self.chosen if self._drag[2] else set()))
+        tips = []
+        for k, ((a, b, n), length) in enumerate(zip(segment_geometry(self.section), lengths)):
             ends = [a, b, (b[0] + sign * n[0] * length, b[1] + sign * n[1] * length),
                     (a[0] + sign * n[0] * length, a[1] + sign * n[1] * length)]
             polygon = QPolygonF([self.to_screen(x, y, frame) for x, y in ends])
             self._polygons.append(polygon)
-            chosen = (k + 1) in self.chosen
+            chosen = (k + 1) in marked
             pen_colour = accent if chosen else colour
             if length > 0.0:
                 brush = QBrush(Qt.BrushStyle.NoBrush)
@@ -189,17 +242,28 @@ class ProbabilityCanvas(QWidget):
             if chosen:  # the segment chosen, in red (RF-16)
                 painter.setPen(QPen(accent, 3.0))
                 painter.drawLine(self.to_screen(*a, frame), self.to_screen(*b, frame))
-            if options.values == "none" or (options.values == "min_max" and k not in (lowest, highest)):
+            tips.append((self.to_screen((a[0] + b[0]) / 2 + sign * n[0] * length,
+                                        (a[1] + b[1]) / 2 + sign * n[1] * length, frame),
+                         QPointF(sign * n[0], -sign * n[1])))
+        # the values over every bar, one for each run of segments that read the same (decision 54)
+        texts = [value_text(value, self.datum, self.units) for value in self.values]
+        for group in label_groups(texts) if options.values != "none" else ():
+            if options.values == "min_max" and lowest not in group and highest not in group:
                 continue
-            tip = ((a[0] + b[0]) / 2 + sign * n[0] * length, (a[1] + b[1]) / 2 + sign * n[1] * length)
-            at = self.to_screen(*tip, frame)
-            text = value_text(value, self.datum, self.units)
-            box = painter.fontMetrics().boundingRect(text).adjusted(-3, -2, 3, 2)
-            box.moveCenter(at.toPoint())
+            k = middle_of(group, self.section)
+            box = painter.fontMetrics().boundingRect(texts[k]).adjusted(-3, -2, 3, 2)
+            at, away = tips[k]
+            for step in range(LABEL_STEPS + 1):  # further along the bar while it would cover another value
+                box.moveCenter((at + away * (step * LABEL_STEP)).toPoint())
+                if not any(QRectF(box).intersects(other) for other in self.label_boxes):
+                    break
+            else:
+                box.moveCenter(at.toPoint())
+            self.label_boxes.append(QRectF(box))
             painter.setPen(QPen(ink, 1.0))
             painter.setBrush(QColor(theme_color("canvas_bg")))
             painter.drawRect(box)
-            painter.drawText(box, Qt.AlignmentFlag.AlignCenter, text)
+            painter.drawText(box, Qt.AlignmentFlag.AlignCenter, texts[k])
         painter.setBrush(Qt.BrushStyle.NoBrush)
 
     # -------------------------------------------------------- choosing a segment (RF-16)
@@ -227,9 +291,42 @@ class ProbabilityCanvas(QWidget):
         if event.button() == Qt.MouseButton.LeftButton:
             segment = self.segment_at(event.position())
             if segment is not None:
-                add = bool(event.modifiers() & Qt.KeyboardModifier.ControlModifier)
-                self.segment_clicked.emit(segment, add)
+                self._drag = (segment, 0, bool(event.modifiers() & Qt.KeyboardModifier.ControlModifier))
+                self.update()
         super().mousePressEvent(event)
+
+    def _dragged(self) -> list[int]:
+        """The segments the drag in course goes over, in its order."""
+
+        first, steps, _ = self._drag
+        count = len(self.section)
+        way = 1 if steps >= 0 else -1
+        return [(first - 1 + way * i) % count + 1 for i in range(min(abs(steps), count - 1) + 1)]
+
+    def mouseMoveEvent(self, event) -> None:  # noqa: N802 (Qt API)
+        """Decision 53: the drag goes on to the segment under the pointer, by the shorter way round from the last one (a
+        quick movement skips some), so going back takes them away."""
+
+        if self._drag is not None and event.buttons() & Qt.MouseButton.LeftButton:
+            segment = self.segment_at(event.position())
+            if segment is not None:
+                first, steps, add = self._drag
+                count = len(self.section)
+                steps += way_round((first - 1 + steps) % count, segment - 1, self.section)
+                self._drag = (first, max(1 - count, min(count - 1, steps)), add)
+                self.update()
+        super().mouseMoveEvent(event)
+
+    def mouseReleaseEvent(self, event) -> None:  # noqa: N802 (Qt API)
+        if self._drag is not None and event.button() == Qt.MouseButton.LeftButton:
+            segments, add = self._dragged(), self._drag[2]
+            self._drag = None
+            self.segments_marked.emit(segments, add)
+        super().mouseReleaseEvent(event)
+
+    def contextMenuEvent(self, event) -> None:  # noqa: N802 (Qt API)
+        self.menu_requested.emit(self.segment_at(QPointF(event.pos())) or 0, event.globalPos())
+        event.accept()
 
 
 class ProbabilityPage(QWidget):
@@ -245,7 +342,8 @@ class ProbabilityPage(QWidget):
         layout = QVBoxLayout(self)
         layout.setContentsMargins(0, 0, 0, 0)
         layout.addWidget(self.canvas)
-        self.canvas.segment_clicked.connect(lambda segment, add: host.choose_probability_segment(segment, add))
+        self.canvas.segments_marked.connect(lambda segments, add: host.choose_probability_segments(segments, add))
+        self.canvas.menu_requested.connect(lambda segment, where: host.probability_menu(segment, where))
 
     def active_view(self):
         return None

@@ -139,9 +139,10 @@ def test_decision47_rf25_the_tools_are_those_of_before_but_closed_world_and_four
 #: decision 28 (2026-12-21, R01-22), the text of «stressed_only» of «stress_set»; spec 003, decision 20 (2026-12-21,
 #: R01-04), «negligible_volume» of «excavation_set» and the texts of «excavation_get» and «excavation_set»; spec 007,
 #: decision 24 (2026-12-21, R01-20), «drained» of «water_grid_set» and its text; spec 003, decision 21 (2026-12-22, R01-11),
-#: «design_fs» of «input_data_set» and its text
+#: «design_fs» of «input_data_set» and its text; spec 005, decision 23 (2026-12-23, R01-12), «one_per_combination» of
+#: «combinations_compute» and its text
 LATER = {"probabilistic_sample", "automation_run", "automation_variables", "joints_import", "excavation_get",
-         "excavation_set", "water_grid_set", "input_data_set"}
+         "excavation_set", "water_grid_set", "input_data_set", "combinations_compute"}
 #: the tools a later change added: spec 007, decision 29 (2026-12-21, R01-20)
 ADDED = {"water_at"}
 
@@ -182,6 +183,10 @@ def _as_before(name: str, schema: dict, before: dict) -> dict:
         # spec 003, decision 21 (2026-12-22, R01-11): the design factor of safety, in the step of «Input Data»
         added = properties.pop("design_fs")
         assert added["anyOf"] == [{"type": "number"}, {"type": "null"}] and added["default"] is None, added
+    if name == "combinations_compute":
+        # spec 005, decision 23 (2026-12-23, R01-12): only the most critical wedge of each combination
+        added = properties.pop("one_per_combination")
+        assert added["type"] == "boolean" and added["default"] is False, added
     if name == "stress_set":
         # spec 008, decision 28 (2026-12-21, R01-22): what «only stressed» does (the text before described another option)
         told = dict(properties["stressed_only"])

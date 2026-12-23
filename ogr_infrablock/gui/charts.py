@@ -16,7 +16,7 @@ from __future__ import annotations
 import math
 
 import numpy as np
-from PySide6.QtCore import Qt, Signal
+from PySide6.QtCore import QSize, Qt, Signal
 from PySide6.QtGui import QColor, QGuiApplication
 from PySide6.QtWidgets import (
     QButtonGroup,
@@ -39,6 +39,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+from ogr_ui.dialog_size import open_at_content_size
 from ogr_ui.i18n import tr
 from ogr_ui.themes import theme_color
 
@@ -54,7 +55,8 @@ KIND_TEXTS = {"histogram": "Histogram", "cumulative": "Cumulative", "scatter": "
 #: the boxes on top of the window of a chart; a table, so that the test of the Spanish sees its keys (spec 012,
 # correction of 2026-12-12, T28: three of them had no Spanish)
 OPTION_TEXTS = {"fit": "Best Fit Distribution", "input": "Input Distribution", "markers": "Markers",
-                "failed": "Show Failed Wedges", "regression": "Show Regression Line", "sampler": "Sampler"}
+                "failed": "Show Failed Wedges", "regression": "Show Regression Line", "sampler": "Sampler",
+                "relative": "Relative Frequency"}
 #: the places of a chart (RF-20)
 PLACE_TEXTS = {"single": "Single Segment", "multiple": "Multiple Segments", "end": "End Wedge"}
 END_TEXTS = {"near": "Near End Wedge", "far": "Far End Wedge"}
@@ -70,13 +72,33 @@ def column_text(column: dict) -> str:
     return tr(text["template"]).format(**fields)
 
 
-def segment_text(section, number: int) -> str:
-    """«Segment 9: (273, 320) to (272, 320)», as the reference lists them (capture 097)."""
+def segment_texts(section, units: str) -> list[str]:
+    """«Segment 9: (273, 320) to (272, 320)» of each segment, as the reference lists them (capture 097), in the length
+    unit of the project and with the least decimals that tell the two ends of every segment apart, the same in the
+    whole list (decision 51: with none, a short segment went «from (51, 56) to (51, 56)»)."""
 
-    a = section[number - 1]
-    b = section[number % len(section)]
-    return tr("Segment {number}: ({x1:.0f}, {y1:.0f}) to ({x2:.0f}, {y2:.0f})").format(
-        number=number, x1=a[0], y1=a[1], x2=b[0], y2=b[1])
+    if not section:
+        return []
+    points = np.array([_to_shown(p, "length", units) for p in section])
+    for places in range(7):
+        written = [f"({x:.{places}f}, {y:.{places}f})" for x, y in points]
+        if all(a != b for a, b in zip(written, written[1:] + written[:1])):
+            break
+    return [tr("Segment {number}: {start} to {end}").format(number=k + 1, start=written[k],
+                                                            end=written[(k + 1) % len(written)])
+            for k in range(len(written))]
+
+
+def segments_text(numbers) -> str:
+    """The numbers of several segments, those that follow one another as a range: «5–16, 20»."""
+
+    runs: list[list[int]] = []
+    for number in sorted(numbers):
+        if runs and number == runs[-1][1] + 1:
+            runs[-1][1] = number
+        else:
+            runs.append([number, number])
+    return ", ".join(str(a) if a == b else f"{a}, {b}" if b == a + 1 else f"{a}–{b}" for a, b in runs)
 
 
 def _to_shown(values, quantity: str | None, units: str) -> np.ndarray:
@@ -107,6 +129,7 @@ class ChartParametersDialog(QDialog):
         self.columns = list(result.data["columns"]) if result is not None else []
         section = window.document.project.section("section")
         self.section = [tuple(v) for v in section.vertices] if section is not None else []
+        texts = segment_texts(self.section, window.document.project.units)
         form = QFormLayout()
         self.datum = self._data_combo("datum")
         form.addRow(tr("X-Axis Data") if kind == "scatter" else tr("Data Type"), self.datum)
@@ -127,18 +150,24 @@ class ChartParametersDialog(QDialog):
             self.place_buttons[key] = button
         self.segment = QComboBox()
         self.segment.setObjectName("single_segment")
-        for number in range(1, len(self.section) + 1):
-            self.segment.addItem(segment_text(self.section, number), number)
+        for number, text in enumerate(texts, start=1):
+            self.segment.addItem(text, number)
         self.segments = QListWidget()
         self.segments.setObjectName("multiple_segments")
         self.segments.setSelectionMode(QListWidget.SelectionMode.ExtendedSelection)
+        self.segments.setMinimumHeight(90)
         self.segments.setMaximumHeight(120)
         chosen = set(window.probability_state.segments)
-        for number in range(1, len(self.section) + 1):
-            item = QListWidgetItem(segment_text(self.section, number))
+        for number, text in enumerate(texts, start=1):
+            item = QListWidgetItem(text)
             item.setData(Qt.ItemDataRole.UserRole, number)
             self.segments.addItem(item)
             item.setSelected(number in chosen)
+        self.segments_hint = QLabel(tr("In the probability view, drag along the segments, or press Ctrl and click, to "
+                                       "mark them; the right button draws their charts"))
+        self.segments_hint.setObjectName("segments_hint")
+        self.segments_hint.setWordWrap(True)
+        self.segments_hint.setStyleSheet(f"color: {theme_color('muted')};")
         self.end = QComboBox()
         self.end.setObjectName("end_wedge")
         for key, text in END_TEXTS.items():
@@ -147,6 +176,7 @@ class ChartParametersDialog(QDialog):
         inside.addWidget(self.segment)
         inside.addWidget(self.place_buttons["multiple"])
         inside.addWidget(self.segments)
+        inside.addWidget(self.segments_hint)
         inside.addWidget(self.place_buttons["end"])
         inside.addWidget(self.end)
         if len(chosen) > 1:
@@ -162,6 +192,9 @@ class ChartParametersDialog(QDialog):
         self.bins.setObjectName("intervals")
         self.bins.setRange(1, 50_000)
         self.bins.setValue(30)
+        self.relative = QCheckBox(tr("Relative Frequency"))
+        self.relative.setObjectName("relative")
+        self.relative.setToolTip(tr("Each bar as its share of the samples plotted (they add up to 1), not as a count"))
         self.fit = QCheckBox(tr("Best Fit Distribution"))
         self.input_distribution = QCheckBox(tr("Plot Input Distribution"))
         self.markers = QCheckBox(tr("Attach Markers to Distribution"))
@@ -175,7 +208,7 @@ class ChartParametersDialog(QDialog):
         if kind != "scatter":
             options.addRow(tr("Number of Intervals"), self.bins)
         layout.addLayout(options)
-        for box in ((self.fit, self.input_distribution, self.markers, self.failed) if kind == "histogram" else
+        for box in ((self.relative, self.fit, self.input_distribution, self.markers, self.failed) if kind == "histogram" else
                     (self.markers,) if kind == "cumulative" else (self.failed, self.regression)):
             layout.addWidget(box)
         self.note = QLabel()
@@ -193,6 +226,13 @@ class ChartParametersDialog(QDialog):
             self.y_datum.currentIndexChanged.connect(self._follow)
         self.place_group.buttonToggled.connect(lambda *_: self._follow())
         self._follow()
+        open_at_content_size(self, QSize(420, 0))  # its wrapped texts whole: without it the list lies on the hint
+
+    def showEvent(self, event) -> None:  # noqa: N802 (Qt API)
+        super().showEvent(event)
+        marked = self.segments.selectedItems()
+        if marked:  # those marked in the view, in sight: a list scrolls only once it has its size
+            self.segments.scrollToItem(marked[0], QListWidget.ScrollHint.PositionAtTop)
 
     def _data_combo(self, name: str) -> QComboBox:
         combo = QComboBox()
@@ -243,6 +283,7 @@ class ChartParametersDialog(QDialog):
         out = {"place": self.place(), **self.location(), "bins": self.bins.value(), "fit": self.fit.isChecked(),
                "input": self.input_distribution.isChecked(), "markers": self.markers.isChecked(),
                "failed": self.failed.isChecked(), "regression": self.regression.isChecked(),
+               "relative": self.relative.isChecked(),
                "datum": key if kind == "result" else None, "column": key if kind == "column" else None}
         if self.y_datum is not None:
             y_kind, y_key = self._split(self.y_datum.currentData())
@@ -290,15 +331,18 @@ class ChartWindow(QDialog):
         self.segment.setObjectName("segment_to_view")
         section = window.document.project.section("section")
         vertices = [tuple(v) for v in section.vertices] if section is not None else []
-        for number in range(1, len(vertices) + 1):
-            self.segment.addItem(segment_text(vertices, number), number)
+        for number, text in enumerate(segment_texts(vertices, window.document.project.units), start=1):
+            self.segment.addItem(text, number)
         single = parameters.get("place") == "single"
         if single:
             self.segment.setCurrentIndex(self.segment.findData(parameters["segments"][0]))
+        else:  # it said «Segment 1» of a chart of others
+            self.segment.setPlaceholderText(self._place_text())
+            self.segment.setCurrentIndex(-1)
         self.segment.setEnabled(single)
         self.segment.setToolTip("" if single else tr("The chart is of several segments or of an end wedge"))
         self.boxes = {}
-        names = {"histogram": ("fit", "input", "markers", "failed"), "cumulative": ("markers", "sampler"),
+        names = {"histogram": ("relative", "fit", "input", "markers", "failed"), "cumulative": ("markers", "sampler"),
                  "scatter": ("failed", "regression")}[kind]
         top = QHBoxLayout()
         top.addWidget(QLabel(tr("Segment To View")))
@@ -341,6 +385,16 @@ class ChartWindow(QDialog):
         found = next((c for c in result.data["columns"] if c["name"] == column), None) if result else None
         return (column_text(found), found["quantity"]) if found else (column, None)
 
+    def _place_text(self) -> str:
+        """The end wedge, the segments or the segment of the chart, in words."""
+
+        p = self.parameters
+        if p.get("end"):
+            return tr(END_TEXTS[p["end"]])
+        if len(p["segments"]) > 1:
+            return tr("Segments {numbers}").format(numbers=segments_text(p["segments"]))
+        return self.segment.itemText(self.segment.findData(p["segments"][0]))
+
     def _place_arguments(self) -> dict:
         p = self.parameters
         return {"end": p["end"]} if p.get("end") else {"segments": list(p["segments"])}
@@ -365,8 +419,7 @@ class ChartWindow(QDialog):
                                          input_distribution=p["column"] is not None, **self._place_arguments())
         units = self.window_.document.project.units
         name, _ = self._name(p["datum"], p["column"])
-        place = tr(END_TEXTS[p["end"]]) if p.get("end") else (
-            ", ".join(str(s) for s in p["segments"]) if len(p["segments"]) > 1 else self.segment.currentText())
+        place = self._place_text()
         self.setWindowTitle(tr("{kind}: {datum} — {place}").format(kind=tr(KIND_TEXTS[self.kind]), datum=name,
                                                                     place=place))
         self._units = units
@@ -437,16 +490,19 @@ class ChartWindow(QDialog):
         data = self.data
         units = self.window_.document.project.units
         extra = ""
+        relative = self.boxes["relative"].isChecked()
         if data["edges"]:
             edges = _to_shown(data["edges"], quantity, units)
-            counts = np.asarray(data["counts"], dtype=float)
+            # decision 52: the API gives counts; as proportions, bars, failed ones and curve divided by the samples plotted
+            total = float(sum(data["counts"])) if relative else 1.0
+            counts = np.asarray(data["counts"], dtype=float) / total
             widths = np.diff(edges)
             axes.bar(edges[:-1], counts, width=widths, align="edge", color=accent, alpha=0.55, edgecolor=ink,
                      linewidth=0.6)
             if self.boxes["failed"].isChecked() and data["failed"]:
-                axes.bar(edges[:-1], np.asarray(data["failed"], dtype=float), width=widths, align="edge", color=error,
+                axes.bar(edges[:-1], np.asarray(data["failed"], dtype=float) / total, width=widths, align="edge", color=error,
                          alpha=0.85, edgecolor=ink, linewidth=0.6)
-            curve = np.asarray(data["curve"], dtype=float)
+            curve = np.asarray(data["curve"], dtype=float) / total
             show_curve = (self.boxes["fit"].isChecked() and data.get("fit")) or (
                 self.boxes["input"].isChecked() and self.parameters["column"] is not None)
             if show_curve and curve.size:
@@ -466,7 +522,7 @@ class ChartWindow(QDialog):
                  if note["code"] != "probabilistic.constant_values" or self.boxes["fit"].isChecked()]
         extra = "\n".join(t for t in (extra, *notes) if t)
         axes.set_xlabel(label)
-        axes.set_ylabel(tr("Relative Frequency"))
+        axes.set_ylabel(tr("Relative Frequency") if relative else tr("Frequency"))
         self._footer(data["statistics"], quantity, extra)
 
     def _draw_cumulative(self, axes, label, quantity, ink, accent) -> None:

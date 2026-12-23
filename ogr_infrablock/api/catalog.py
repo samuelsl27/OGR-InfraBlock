@@ -313,6 +313,7 @@ PARAMETERS: dict[str, str] = {
     "then_by": "Then by required_pressure, fs, weight, volume or apex_height (or null).",
     "then_descending": "Largest first in the second key.",
     "which": "Which wedges: all, perimeter or end.",
+    "one_per_combination": "Only the most critical wedge of each combination, by sort_by and then then_by.",
     "modes_on": "Whether the failure mode filter is applied.",
     "modes": "The modes allowed by name (sliding_12, sliding_13, sliding_23, sliding_1, sliding_2, sliding_3, stable, "
              "falling, lifting): true or false.",

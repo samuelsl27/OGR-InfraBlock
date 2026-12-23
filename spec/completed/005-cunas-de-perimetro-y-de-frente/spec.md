@@ -62,6 +62,11 @@
 > **Cambio del 2026-12-22** (tras cerrarla, a petición de la propietaria): Revisión 01, R01-10. Las cuñas 1 a 8 tenían los
 > mismos colores que las juntas; tienen ahora otros diez (RF-24; decisión 21; tareas T50 y T51). Dónde va su número en 3D
 > es de la spec 011 (decisión 65).
+>
+> **Cambio del 2026-12-23** (tras cerrarla, a petición de la propietaria): Revisión 01, R01-12. El analizador de
+> combinaciones enseña siempre las columnas de sus dos criterios, su resumen es el de la lista que se ve, puede dar una
+> fila por terna, y usar una terna ya no deja la lista desfasada; cambiar una junta de fuera de la terna, que no la
+> marcaba, sí (RF-28, RF-29, RF-31, RF-32; decisiones 22 y 23; tareas T52 a T55).
 
 ## Dependencias
 
@@ -261,20 +266,23 @@ juntas cuando hay más de tres.
   del modelo igual, en segundo plano con progreso y Cancelar (spec 001, RF-22), y listará una fila por
   terna y cuña; el diálogo dice antes cuántas ternas son.
 - **RF-28** (ubicuo): EL SISTEMA mostrará en cada fila la terna, la cuña (nombre y número), su FS, la
-  presión necesaria para el FS de diseño, el peso, el volumen y el modo de rotura.
+  presión necesaria para el FS de diseño, el peso, el volumen y el modo de rotura; las columnas de los dos criterios de
+  orden, siempre a la vista junto a la terna y la cuña (decisión 22).
 - **RF-29** (ubicuo): EL SISTEMA ordenará la lista por un criterio principal y uno secundario
   («Sort By»/«Ordenar por», «Then By»/«Después por»), entre presión necesaria, FS, peso, volumen y
   altura de vértice, ascendente o descendente, y la filtrará por cuñas: todas (por defecto), de
-  perímetro, de frente o una por su nombre.
+  perímetro, de frente o una por su nombre. DONDE el usuario lo elija («One Row per Combination»/«Una fila por terna»),
+  dará una fila por terna, con su cuña más crítica (decisión 23).
 - **RF-30** (evento): CUANDO el usuario elija una fila, EL SISTEMA resaltará esa terna en la
   estereográfica del analizador; CUANDO pulse «Use selected combination»/«Usar la combinación
   elegida», EL SISTEMA pondrá esa terna en el modelo (con deshacer, `joints_combination` de la spec 004)
   y recalculará.
 - **RF-31** (ubicuo): EL SISTEMA dará un resumen «la más desfavorable» con la terna y la cuña de mayor
-  presión necesaria y la de menor FS.
+  presión necesaria y la de menor FS, solo con las cuñas que enseña la lista, y dirá qué ternas no tienen ninguna en ella
+  (decisión 23).
 - **RF-32** (ubicuo): EL SISTEMA permitirá copiar la lista (texto con tabuladores) y exportarla a CSV;
   la lista vive mientras el proyecto está abierto, no se guarda en el fichero, y se marca desfasada si
-  el modelo cambia (decisión 3).
+  el modelo cambia (decisión 3), pero no por usar una de sus ternas (decisión 22).
 
 ## Requisitos no funcionales
 
@@ -787,6 +795,25 @@ la `v0.1.24` fijada lo trae (spec 001, decisión 60).
     - En los diseñadores, el contorno de cada cuña se dibuja a 3:1 o más del lienzo en los dos temas, como los bulones.
     - Con daltonismo no se pueden distinguir dieciocho colores entre sí: la cuña se identifica siempre por su número.
     - Descartado: una trama o un tono de la misma paleta (sobre una cara con luz un tono no se distingue de una sombra).
+
+## Decisiones del cambio del 2026-12-23 (R01-12 de la Revisión 01)
+
+22. **La lista del analizador, a la vista y vigente (RF-28, RF-32).**
+    - Las columnas de los dos criterios se ponen tras la terna y la cuña, y la lista nunca es más estrecha que esas cuatro:
+      recibía 102 px y la presión, por la que se ordena, quedaba fuera. Cambia el sitio en pantalla, no la copia ni el CSV.
+    - La lista es de todas las ternas: su huella (`combinations_fingerprint`) lleva **todas las juntas y no la terna en
+      uso**. Con la huella del modelo, que solo lleva las tres de la terna, usar otra dejaba la lista desfasada, y cambiar
+      una junta de fuera de la terna la dejaba vigente con números que ya no valían.
+23. **Una fila por terna y el resumen de lo que se ve (RF-29, RF-31).**
+    - La cuña más crítica de una terna es la de mayor presión, peso, volumen o altura de vértice, o de menor FS, según el
+      primer criterio, y entre iguales según el segundo; no depende de que la lista se ordene al revés. Una no válida solo
+      si la terna no tiene otra. Desmarcada por defecto. En la API, `one_per_combination` de `combinations_compute`.
+    - El resumen sale de las filas a la vista: con las cuñas de perímetro elegidas daba una de frente. Si todas son
+      estables lo dice, y nombra las ternas sin ninguna cuña en la lista (hasta ocho; con más, cuántas). El `worst` de la
+      API sigue siendo el de todas las filas.
+    - **Evidencia** (regla 1): el tutorial de combinaciones de la referencia, con la junta 5 a 30/035, sin sostenimiento y
+      con las cuñas de perímetro por presión y después por volumen: las diez filas de su ventana, en el mismo orden y con
+      los tres decimales que enseña (la primera, 2-3-4, 0,047 MPa y 174,587 m³).
 
 ## Dudas abiertas
 

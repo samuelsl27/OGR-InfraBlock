@@ -6,8 +6,10 @@ Not modal. It says how many combinations of three joints there are; «Compute Co
 of each in the background, with progress and Cancel (``ogr_ui.background.run_task``), through the API
 (``combinations_compute``). The list sorts by two criteria and filters by wedges; choosing a row highlights its
 combination in the stereonet; «Use selected combination» puts it in the model, with Undo. The worst
-combination is summed up under the list; «Copy» and «Export CSV...» write the list in the units of the project.
-The list is not saved (decision 3): it says when the model has changed since it was computed.
+combination of the list shown is summed up under it; «Copy» and «Export CSV...» write the list in the units of the
+project. The list is not saved (decision 3): it says when the model has changed since it was computed, but not for
+using one of its combinations (decision 22). «One Row per Combination» leaves the most critical wedge of each
+(decision 23).
 """
 
 from __future__ import annotations
@@ -17,6 +19,7 @@ from pathlib import Path
 from PySide6.QtCore import QSize, Qt
 from PySide6.QtGui import QBrush, QColor, QGuiApplication
 from PySide6.QtWidgets import (
+    QCheckBox,
     QComboBox,
     QDialog,
     QDialogButtonBox,
@@ -34,7 +37,7 @@ from PySide6.QtWidgets import (
 
 from ogr_coreblock.ui.stereonet import StereonetData, StereonetWidget, StereoPlane
 from ogr_ui.background import TaskCancelled, run_task
-from ogr_ui.columns import fit_columns
+from ogr_ui.columns import fit_columns, fitter_of
 from ogr_ui.dialog_size import hold_buttons
 from ogr_ui.i18n import tr
 from ogr_ui.themes import theme_color
@@ -42,10 +45,10 @@ from ogr_ui.themes import theme_color
 from ogr_infrablock.api.ops import call
 from ogr_infrablock.api.ops.wedges import COLUMNS, cell, table
 from ogr_infrablock.core.excavation.naming import NAMES as WEDGE_NAMES
-from ogr_infrablock.core.joints.combinations import count
+from ogr_infrablock.core.joints.combinations import all_combinations, count
 from ogr_infrablock.core.messages import ProjectError
-from ogr_infrablock.core.project.fingerprint import model_fingerprint
-from ogr_infrablock.core.wedges.combinations import SORT_KEYS, Row, filter_rows, sort_rows
+from ogr_infrablock.core.project.fingerprint import combinations_fingerprint
+from ogr_infrablock.core.wedges.combinations import SORT_KEYS, Row, filter_rows, most_critical, sort_rows, worst
 from ogr_infrablock.gui import questions
 from ogr_infrablock.gui.actions import gate
 from ogr_infrablock.gui.joint_values import joint_colour
@@ -61,6 +64,8 @@ FILTER_TEXTS = {"all": "All Wedges", "perimeter": "Perimeter Wedges", "end": "En
 #: RF-31: the summary of the worst combination (English, texts of the interface)
 WORST_TEXTS = {"max_pressure": "Largest required pressure: {wedge} of joints {joints}, {value}",
                "min_fs": "Least factor of safety: {wedge} of joints {joints}, {value}"}
+#: the combinations without a wedge in the list that are written by their joints; beyond, only how many there are
+NAMED = 8
 
 
 class CombinationAnalyzer(QDialog):
@@ -68,6 +73,7 @@ class CombinationAnalyzer(QDialog):
         super().__init__(window)
         self.window_ = window
         self.result: dict | None = None
+        self._computed: tuple = ()  # the combinations the list was computed for
         self.setWindowTitle(tr("Combination Analyzer"))
         # spec 001, decision 53 (R01-27, RF-3): all but the row of buttons in a body that scrolls instead of growing the
         # dialog when the worst combination or «Out of date» appear (+30 and +20 px before)
@@ -99,8 +105,15 @@ class CombinationAnalyzer(QDialog):
         for name in WEDGE_NAMES:
             self.which.addItem(tr(name), name)
         controls.addWidget(self.which, 3, 1, 1, 2)
+        self.single = QCheckBox(tr("One Row per Combination"))
+        self.single.setObjectName("combinations_single")
+        self.single.setToolTip(tr("Of each combination, its most critical wedge among those shown, by the two criteria"))
+        controls.addWidget(self.single, 4, 1, 1, 2)
+        controls.setColumnStretch(1, 1)
+        controls.setColumnStretch(2, 1)
         layout.addLayout(controls)
-        splitter = QSplitter()
+        splitter = self.splitter = QSplitter()
+        splitter.setChildrenCollapsible(False)
         self.table = QTableWidget()
         self.table.setObjectName("combinations_table")
         self.table.setEditTriggers(QTableWidget.EditTrigger.NoEditTriggers)
@@ -143,6 +156,7 @@ class CombinationAnalyzer(QDialog):
         outer.addLayout(row)
         for box in (self.sort_by, self.sort_order, self.then_by, self.then_order, self.which):
             box.currentIndexChanged.connect(self.show_rows)
+        self.single.toggled.connect(self.show_rows)
         self.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose)
         self.follow_model()
         self.show_rows()
@@ -168,7 +182,9 @@ class CombinationAnalyzer(QDialog):
         total = count(joints.count)
         self.count_label.setText(tr("{joints} joints: {count} combinations of three").format(joints=joints.count,
                                                                                            count=total))
-        if self.result is not None and self.result["model_fingerprint"] != model_fingerprint(self.window_.document.project):
+        # decision 22: the list is of every combination, so using one of them does not leave it out of date
+        if self.result is not None and self.result["combinations_fingerprint"] != combinations_fingerprint(
+                self.window_.document.project):
             self.state.setText(tr("Out of date: the model has changed since the list was computed"))
         else:
             self.state.setText("")
@@ -183,6 +199,7 @@ class CombinationAnalyzer(QDialog):
         """RF-27: every combination in the background, with progress and Cancel."""
 
         project_id = self.window_.project_id
+        joints = self.window_.document.project.section("joints").count
         workspace = self.window_.app.workspace
 
         def work(progress):
@@ -196,28 +213,41 @@ class CombinationAnalyzer(QDialog):
         except ProjectError as error:
             self.window_.statusBar().showMessage(text_of(error.said), 10000)
             return
+        self._computed = all_combinations(joints)
         self.follow_model()
         self.show_rows()
 
     # -------------------------------------------------------- the list (RF-28, RF-29, RF-31)
 
-    def rows(self) -> list[dict]:
-        """The rows shown: filtered and sorted as the boxes say."""
+    def _criteria(self) -> tuple[str, str | None]:
+        """The two criteria of order; None for a second one that repeats the first."""
+
+        by, then_by = self.sort_by.currentData(), self.then_by.currentData()
+        return by, then_by if then_by != by else None
+
+    def _shown(self) -> list[Row]:
+        """The rows shown: filtered, one per combination if asked for, and sorted as the boxes say."""
 
         if self.result is None:
             return []
         rows = [Row(tuple(r["combination"]), r["number"], r["name"], r["kind"], r["fs"], r["required_pressure"],
                     r["weight"], r["volume"], r["apex_height"], r["mode"], tuple(r["sliding_joints"]), r["valid"])
                 for r in self.result["rows"]]
-        then_by = self.then_by.currentData()
-        rows = sort_rows(filter_rows(rows, self.which.currentData()), self.sort_by.currentData(),
-                         bool(self.sort_order.currentData()), then_by if then_by != self.sort_by.currentData() else None,
-                         bool(self.then_order.currentData()))
-        return [r.data() for r in rows]
+        by, then_by = self._criteria()
+        rows = filter_rows(rows, self.which.currentData())
+        if self.single.isChecked():
+            rows = most_critical(rows, by, then_by)
+        return sort_rows(rows, by, bool(self.sort_order.currentData()), then_by, bool(self.then_order.currentData()))
+
+    def rows(self) -> list[dict]:
+        """The rows shown, as the API writes them."""
+
+        return [r.data() for r in self._shown()]
 
     def show_rows(self, *_args) -> None:
         units = self.window_.document.project.units
-        rows = self.rows()
+        shown = self._shown()
+        rows = [r.data() for r in shown]
         self.table.clear()
         self.table.setColumnCount(len(COLUMNS))
         self.table.setHorizontalHeaderLabels([tr(header) for _, header, _ in COLUMNS])
@@ -234,23 +264,59 @@ class CombinationAnalyzer(QDialog):
                     item.setForeground(grey)
                     item.setToolTip(tr("Not valid"))
                 self.table.setItem(r, c, item)
-        self._show_worst(units)
+        self._show_worst(units, shown)
         self._gate_use()
+        self._criteria_in_view()
 
-    def _show_worst(self, units: str) -> None:
+    def _criteria_in_view(self) -> None:
+        """Decision 22: the columns of the two criteria beside the wedge, and the list wide enough for them (they were
+        cut or under the stereonet). Only the place on screen changes: the copy and the CSV keep theirs."""
+
+        header = self.table.horizontalHeader()
+        keys = [key for key, _, _ in COLUMNS]
+        first = ["combination", "wedge", *(key for key in self._criteria() if key)]
+        for place, key in enumerate(first + [key for key in keys if key not in first]):
+            header.moveSection(header.visualIndex(keys.index(key)), place)
+        fitter = fitter_of(self.table)
+        fitter.content_width()  # measured now, not when control returns to the event loop
+        needs = fitter.widths(share=False)
+        side = self.table.verticalHeader()
+        need = (sum(needs[keys.index(key)] for key in first) + side.sizeHint().width() + 2 * self.table.frameWidth()
+                + self.table.verticalScrollBar().sizeHint().width())
+        if need != self.table.minimumWidth():
+            self.table.setMinimumWidth(need)
+        self.table.horizontalScrollBar().setValue(0)
+        fitter.changed()  # and the room left over shared again when it does
+
+    def showEvent(self, event) -> None:  # noqa: N802 (Qt API)
+        super().showEvent(event)
+        self._criteria_in_view()  # the style and the font of the screen are known now
+
+    def _show_worst(self, units: str, shown: list[Row]) -> None:
+        """RF-31: the worst of the wedges of the list, and the combinations that have none in it."""
+
         if self.result is None:
             self.worst_label.setText(tr("Compute the combinations to see the worst one"))
             return
-        worst = self.result["worst"]
+        found = worst(shown)
         parts = []
         for key, text in WORST_TEXTS.items():
-            row = worst.get(key)
+            row = None if found[key] is None else found[key].data()
             if row is None:
                 continue
             value = cell(row, "required_pressure" if key == "max_pressure" else "fs", units, tr)
             parts.append(tr(text).format(wedge=cell(row, "wedge", units, tr), joints=cell(row, "combination", units),
                                          value=value))
-        self.worst_label.setText("\n".join(parts) or tr("No combination forms a valid wedge"))
+        if not parts:
+            parts.append(tr("Every valid wedge of the list is stable and needs no pressure") if any(
+                r.valid for r in shown) else tr("There is no valid wedge in the list"))
+        there = {r.combination for r in shown}
+        none = ["-".join(str(n) for n in c) for c in self._computed if c not in there]
+        if none and len(none) <= NAMED:
+            parts.append(tr("Combinations without a wedge in the list: {joints}").format(joints=", ".join(none)))
+        elif none:
+            parts.append(tr("{count} combinations without a wedge in the list").format(count=len(none)))
+        self.worst_label.setText("\n".join(parts))
 
     # -------------------------------------------------------- the selected combination (RF-30)
 
