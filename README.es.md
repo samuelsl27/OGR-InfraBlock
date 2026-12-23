@@ -87,6 +87,8 @@ verificación, nunca con una instantánea de lo que el código imprime hoy.
 - **Importación** de familias o planos sueltos desde los datos de un programa
   de redes estereográficas o una tabla CSV, con la estadística de Fisher de
   cada familia.
+- **Importación de propiedades**: las de junta, bulón y gunita de otro
+  proyecto, con sus distribuciones.
 
 ### Cuñas
 
@@ -201,7 +203,7 @@ los resultados, y todas las versiones anteriores del formato siguen abriendo.
 ### Desde Python, desde un agente de IA, por lotes
 
 Cada operación de la ventana es una operación de una **API de Python sin
-ventana** (102 operaciones, valores en kN, kPa, m, kN/m³ y grados):
+ventana** (105 operaciones, valores en kN, kPa, m, kN/m³ y grados):
 
 ```python
 from ogr_infrablock.client import Api

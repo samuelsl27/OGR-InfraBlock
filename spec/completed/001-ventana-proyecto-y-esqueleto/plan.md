@@ -39,6 +39,10 @@ propietaria: aquí se dice lo que es igual en una línea y lo que cambia con det
 | **Entorno**: `.venv` con el mismo Python (3.12) y las mismas versiones que el de OGR SupraBlock (las dependencias que declara el núcleo: `numpy`, `scipy`, `matplotlib`, `PySide6`, `pyvista`, `pyvistaqt`, `ogr-gui@v0.2.0`, y `mcp`); el programa con `pip install --no-deps -e .` mientras la etiqueta `v0.1.0` no existía, con el núcleo solo por `PYTHONPATH` (`--dev-core`); desde T32 (2026-12-08), `pip install -e ".[mcp]"` con la `v0.1.0` instalada desde su etiqueta. | El núcleo en editable: lo prohíbe `AGENTS.md`. Desde una rama: «nunca una rama». | RF-1 |
 | **El buscador de órdenes no se escribe aquí**: llega de OGR-GUI. Mientras, no hay entrada «Buscar orden...» (la spec prohíbe entradas «llegará más tarde»). Cuando llegue se conecta a la tabla de acciones y a los motivos. | Uno provisional: copia por adelantado de una pieza común. | RF-28 |
 
+**Cambio del 2026-12-23 (R01-34, RF-38 a RF-41).** La regla en `core/project/properties.py`, sin Qt ni API; las dos
+operaciones en `api/ops/properties.py`; el diálogo en `gui/import_properties.py`, que enseña los datos con las filas del
+informe (`api/report/content.property_rows`). El modelo y el formato del fichero no cambian.
+
 ## Capas y archivos
 
 Respetando `core → api → {gui, mcp_server}`. `core` no importa Qt, VTK, `ogr_ui`, `ogr_coreblock.ui`

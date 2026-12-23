@@ -54,6 +54,11 @@
 > copia local de lo pedido a OGR-GUI). Tareas T57 a T63. Con el mismo cambio, las specs 003 (decisión 21: «Input Data»
 > con «Apply» y el FS de diseño), 009 (44: las barras de los diseñadores), 010 (33: el valor actual en «Scale
 > Wedges») y 012 (50: el motivo que guarda su sitio).
+>
+> **Cambio del 2026-12-23** (tras cerrarla, a petición de la propietaria): función nueva de la Revisión 01 (R01-34).
+> «File ▸ Import Properties...» trae las propiedades de junta, bulón y gunita de otro proyecto, con sus distribuciones
+> (RF-38 a RF-41, decisiones 68 a 71). Tareas T64 a T67. Con el mismo cambio, las propiedades de las specs 004, 009 y
+> 012 se leen y se ponen sin cambiar su modelo ni el formato del fichero.
 
 ## Dependencias
 
@@ -204,6 +209,13 @@ Ventana:
 - **RF-32** (ubicuo): EL SISTEMA mostrará en la barra de estado el estado del cálculo («Ready» / «Listo», «Computing...» / «Calculando...», «Results not computed» / «Resultados sin calcular», el error de RF-21) y los avisos de esta spec, y dejará en ella el sitio de lo que traen otras specs (las tres juntas en su color, spec 004; el FS mínimo con su criterio, spec 005; coordenadas y entrada X,Y, specs 002 y 011).
 - **RF-33** (evento): CUANDO el usuario cambie el idioma (inglés o español) o el tema (claro u oscuro) en «Preferencias...» (`ogr_ui` `PreferencesDialog`), EL SISTEMA aplicará el tema al momento y el idioma sin reiniciar, rehaciendo las ventanas con los mismos proyectos, historiales y resultados, y recordará los dos en la siguiente sesión (`ogr_ui.Preferences`).
 - **RF-34** (ubicuo): EL SISTEMA no tendrá ninguna orden que dependa de dónde esté el foco: todas responden desde el menú, el buscador y su atajo con el foco en cualquier parte de la ventana, también justo después de cerrar un diálogo.
+
+Las propiedades de otro proyecto (cambio del 2026-12-23):
+
+- **RF-38** (evento): CUANDO el usuario elija otro proyecto en «File ▸ Import Properties...» / «Importar propiedades...», EL SISTEMA enseñará sus propiedades de junta, bulón y gunita, con sus datos en las unidades del proyecto abierto y cómo están respecto a él (no está, está igual, hay otra con ese nombre), para marcar cuáles importar. Leerá los ficheros de cualquier versión del formato.
+- **RF-39** (evento): CUANDO una propiedad elegida se llame como otra del proyecto con otros datos, EL SISTEMA preguntará si la sustituye o la añade con otro nombre; sin respuesta no importará nada.
+- **RF-40** (ubicuo): EL SISTEMA importará cada propiedad entera, con sus distribuciones y el mismo valor físico sean cuales sean las unidades de los dos proyectos, y dirá antes de importar qué cambia en lo que había y qué necesita que este proyecto no tiene.
+- **RF-41** (ubicuo): La importación será un solo paso del historial y tendrá sus operaciones en la API: una que lee sin cambiar nada y otra que importa.
 
 API:
 
@@ -788,6 +800,29 @@ del 2026-12-22). Tareas T57 a T63.
     diálogos claro y oscuro) y `selection_mark` bajo el puntero, rehecha al cambiar el tema. No toca la hoja de la
     aplicación (`current_theme` la compara con las de los temas). Descartado: hojas botón a botón (los del núcleo
     quedarían sin borde); el color `mid` de la paleta (1,7:1 y 1,2:1).
+
+## Decisiones del cambio del 2026-12-23 (Revisión 01, R01-34)
+
+68. **Se lee el fichero, no la ventana, y sin sus resultados** (RF-38). El fichero se lee como al abrirlo, con sus
+    migraciones; los resultados se descartan antes: son casi todo su peso y ninguna propiedad depende de ellos. Si está
+    abierto con cambios sin guardar, se dice y no se leen. El diálogo no es modal y empieza sin nada marcado; si el
+    proyecto cambia mientras tanto, las filas se vuelven a comparar antes de importar. Fuera de alcance: leer las
+    propiedades de otros programas (regla 9) y una biblioteca común a la suite.
+69. **Un nombre ocupado se pregunta propiedad a propiedad** (RF-39). En la API, sin `if_same_name` (`replace` o `add`)
+    se rechaza nombrando la propiedad. En el diálogo, cada fila trae su desplegable y empieza en «Add as «Rough (2)»»,
+    que no cambia nada de lo que había. Sustituir conserva la clave y el sitio de la propiedad del proyecto, así que lo
+    que la usa toma los valores nuevos. Una igual a la que ya hay no se repite. Dos del fichero con el mismo nombre no se
+    pisan, y si el proyecto tiene varias con ese nombre no se puede sustituir. Descartado: una sola casilla «sobrescribir»
+    para todas.
+70. **Las distribuciones van con su propiedad, y nada se convierte** (RF-40). Las de una junta están dentro de la
+    propiedad; las de un bulón o una gunita, en la parte `probabilistic` por la clave, y se ponen con la clave nueva
+    (quitando las que esa clave tuviera). El fichero guarda unidades internas: entre un proyecto en MPa y otro en kPa no
+    cambia ningún número. Avisos: las juntas o el sostenimiento que usan la sustituida, las distribuciones que se
+    pierden, un agua que este proyecto no puede dar y una cota, que está en las coordenadas del otro proyecto. El número
+    de cada muestra sale de la semilla y de la clave (spec 012): si la clave cambia al importar, las muestras son otras
+    con la misma distribución.
+71. **Un paso, «Import properties»** (RF-41). `properties_import_read` y `properties_import`; la ventana importa con la
+    segunda y saca los avisos de la misma importación sin aplicarla, para no repetir las reglas.
 
 ## Dudas abiertas
 

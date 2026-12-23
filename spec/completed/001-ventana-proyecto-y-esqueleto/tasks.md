@@ -371,6 +371,18 @@ tareas se hacen una tras otra, cada una con la suite en verde antes de la siguie
 - [x] **T63** Validación del cambio (con los de las specs 003, 009, 010 y 012): suite entera — decisiones 62 a 67
   - Hecho cuando: `Failed: 0` (o solo tiempos con la máquina cargada, explicados).
 
+- [x] **T64** Las propiedades de otro proyecto en el núcleo, con sus mensajes (`tests/test_properties_import.py`) — RF-38
+  a RF-40 (decisiones 68 a 70)
+  - Hecho cuando: sin respuesta a un nombre ocupado se rechaza; sustituir conserva clave, sitio y uso; las distribuciones
+    van con su propiedad; se leen los ficheros de los formatos 1 a 17.
+- [x] **T65** Las dos operaciones de la API, su catálogo y el contrato — RF-41 (decisión 71)
+  - Hecho cuando: un paso que se deshace; leer y rechazar no cambian nada.
+- [x] **T66** El diálogo y su acción en «File» (`tests/test_properties_import_window.py`) — RF-38 a RF-40
+  - Hecho cuando: los avisos salen antes de importar; lo gris dice por qué; el tamaño y «Import» no se mueven.
+- [x] **T67** Validación del cambio: suite entera y caso externo — RF-38 a RF-41
+  - Hecho cuando: el FS publicado del tutorial de sostenimiento, con las propiedades llevadas de MPa a kPa y al revés;
+    `Failed: 0`.
+
 ## Cobertura
 
 | RF | Tareas |
@@ -407,6 +419,7 @@ tareas se hacen una tras otra, cada una con la suite en verde antes de la siguie
 | RF-33 | T24, T48–T52 |
 | RF-34 | T13, T23, T31 |
 | RF-35 | T10, T26 |
+| RF-38 a RF-41 | T64 a T67 |
 
 ## Notas de la implementación (2026-12-07)
 
@@ -426,6 +439,15 @@ tareas se hacen una tras otra, cada una con la suite en verde antes de la siguie
   tema claro, en español con tema oscuro, e historial): falta que la propietaria las vea y que se
   recorra el flujo a mano, también abrir un fichero desde el explorador con el programa abierto.
   La propietaria las aceptó el 2026-12-07; la captura del menú «File» se rehízo con las fuentes.
+
+## Validación del cambio del 2026-12-23 (T64 a T67; R01-34)
+
+Con la `v0.1.25` instalada desde la etiqueta y sin `--dev-core`: **Passed: 1484  Failed: 0**, con los 21 de tiempos.
+12 tests nuevos (`test_properties_import.py` y `test_properties_import_window.py`). Externo (regla 1): los tres FS
+publicados del tutorial de sostenimiento, a menos de 0,0005, con las propiedades llevadas de un proyecto en MPa a otro en
+kPa y al revés. En una corrida anterior, un proceso de `test_mcp_server.py` se quedó dando vueltas en un test que no usa
+nada de este cambio; no se ha repetido en diez corridas más de ese archivo y la causa está sin averiguar. La tabla de
+evidencias, en la validación de R01-34 de la revisión.
 
 ## Validación del cambio (2) del 2026-12-22 (T57 a T63; R01-11)
 

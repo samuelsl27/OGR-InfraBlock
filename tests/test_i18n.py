@@ -98,6 +98,8 @@ EXCEPTIONS: dict[tuple[str, str], str] = {
     ("gui/coordinate_table.py", "X ({})"): "the letter of an axis and the symbol of its unit, the same in every language",
     ("gui/coordinate_table.py", "Y ({})"): "the letter of an axis and the symbol of its unit, the same in every language",
     ("gui/joints_tab.py", "J{}"): "the name of a joint by its number (J1), the same in every language (spec 004, RF-5)",
+    ("core/project/properties.py", "J{}"): "the name of a joint by its number (J1), the same in every language (spec "
+                                           "004, RF-5)",
     ("api/ops/wedges.py", "J{}"): "the name of a joint by its number (J1), the same in every language (spec 004, RF-5)",
     ("gui/combination_analyzer.py", "J{}"): "the name of a joint by its number (J1), the same in every language "
                                             "(spec 004, RF-5)",
@@ -233,6 +235,11 @@ def declared_keys(messages=MESSAGES) -> set[str]:
     keys |= set(POSITION_TEXTS.values())  # R01-06 (spec 005, decision 20)
     keys |= {text for pair in ITEM_TEXTS.values() for text in pair}  # spec 009, decision 34 (R01-08)
     # spec 010: the continuities of a joint and the modes of the filter
+    # spec 001, RF-38 (R01-34): the properties of another project
+    from ogr_infrablock.api.ops.properties import STEP as PROPERTIES_STEP
+    from ogr_infrablock.gui.import_properties import KIND_TEXTS as PROPERTY_KINDS
+
+    keys |= {PROPERTIES_STEP} | set(PROPERTY_KINDS.values())
     keys |= set(CONTINUITY_TEXTS.values()) | set(FILTER_MODES.values()) | set(SCALING_STEPS.values())
     keys |= set(CONTINUITY_NOTES.values()) | {text for _, text, _ in BLOCK_ROWS} | set(GROUP_TITLES.values())
     keys |= set(SCALED_BY_TEXTS.values())

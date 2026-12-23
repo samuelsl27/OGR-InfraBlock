@@ -110,17 +110,33 @@ def text_of(text, tr: Words = _same) -> str:
     return tr(text["template"]).format(**fields)
 
 
-class _Context:
+class Writer:
+    """How a value is written: in the ``units`` of a project, its words through ``tr``."""
+
+    def __init__(self, units: str, tr: Words) -> None:
+        self.units, self.tr = units, tr
+
+    def w(self, value, quantity: str | None) -> str:
+        """A value in the units of the project with its unit; a number without unit with three decimals."""
+
+        if value is None:
+            return "—"
+        if quantity is None:
+            return f"{float(value):.3f}" if isinstance(value, float) else str(value)
+        return unit_systems.write(float(value), quantity, self.units)
+
+
+class _Context(Writer):
     """What every builder reads: the API answers of the project and how to write a value."""
 
     def __init__(self, workspace: Workspace, project_id: str, compute: bool, tr: Words, colours: dict | None,
                  picked: dict | None) -> None:
         from ogr_infrablock.api.ops import call
 
-        self.workspace, self.project_id, self.tr = workspace, project_id, tr
+        self.workspace, self.project_id = workspace, project_id
         self.document = workspace.get(project_id)
         self.project = self.document.project
-        self.units = self.project.units
+        super().__init__(self.project.units, tr)
         self.colours = colours or {}
 
         def get(name: str, **arguments) -> dict:
@@ -152,15 +168,6 @@ class _Context:
         self.picked = picked is not None
         if picked is not None:
             self.data = picked
-
-    def w(self, value, quantity: str | None) -> str:
-        """A value in the units of the project with its unit; a number without unit with three decimals."""
-
-        if value is None:
-            return "—"
-        if quantity is None:
-            return f"{float(value):.3f}" if isinstance(value, float) else str(value)
-        return unit_systems.write(float(value), quantity, self.units)
 
     def point(self, point) -> str:
         return f"{self.w(point[0], 'coordinate')}, {self.w(point[1], 'coordinate')}"
@@ -374,7 +381,7 @@ def _joints(c: _Context) -> tuple:
     return tuple(blocks)
 
 
-def _property_rows(c: _Context, p: dict) -> list[tuple[str, str]]:
+def _property_rows(c: Writer, p: dict) -> list[tuple[str, str]]:
     tr = c.tr
     rows = [(tr("Shear Strength Model"), tr(MODEL_TEXTS[p["model"]]))]
     for (label, quantity), value in zip(PARAMETER_TEXTS[p["model"]], p["parameters"][p["model"]]):
@@ -499,7 +506,7 @@ def _scaling(c: _Context) -> tuple:
     return tuple(blocks)
 
 
-def _bolt_rows(c: _Context, p: dict) -> list[tuple[str, str]]:
+def _bolt_rows(c: Writer, p: dict) -> list[tuple[str, str]]:
     tr = c.tr
     rows = [(tr("Bolt Type"), tr(BOLT_TYPE_TEXTS[p["type"]]))]
     values = p["parameters"][p["type"]]
@@ -522,12 +529,27 @@ def _bolts(c: _Context) -> tuple:
                  if p["key"] in keys)
 
 
+def _shotcrete_rows(c: Writer, p: dict) -> list[tuple[str, str]]:
+    tr = c.tr
+    return [(tr("Thickness"), c.w(p["thickness"], "length")), (tr("Shear Strength"), c.w(p["strength"], "stress")),
+            (tr("Unit Weight"), c.w(p["unit_weight"], "unit_weight"))]
+
+
 def _shotcrete(c: _Context) -> tuple:
-    tr, keys = c.tr, _shotcrete_keys(c)
-    return tuple(Pairs(((tr("Thickness"), c.w(p["thickness"], "length")),
-                        (tr("Shear Strength"), c.w(p["strength"], "stress")),
-                        (tr("Unit Weight"), c.w(p["unit_weight"], "unit_weight"))), title=p["name"])
+    keys = _shotcrete_keys(c)
+    return tuple(Pairs(tuple(_shotcrete_rows(c, p)), title=p["name"])
                  for p in c.support["shotcrete_properties"] if p["key"] in keys)
+
+
+#: the rows of each kind of property, by the keys of ``core.project.properties.KINDS``
+_ROWS_OF = {"joints": _property_rows, "bolts": _bolt_rows, "shotcrete": _shotcrete_rows}
+
+
+def property_rows(kind: str, prop: dict, units: str, tr: Words = _same) -> list[tuple[str, str]]:
+    """The data of a property as the report writes them (label, value with its unit): a joint, bolt or shotcrete one
+    (``kind``) as the API gives it, in the system ``units``. Spec 001, RF-38: what the dialog that imports it shows."""
+
+    return _ROWS_OF[kind](Writer(units, tr), prop)
 
 
 def _orientation(c: _Context, o: dict) -> str:

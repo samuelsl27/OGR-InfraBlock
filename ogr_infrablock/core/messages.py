@@ -254,6 +254,17 @@ MESSAGES: dict[str, str] = {
     "joints.parallel": "Joints {first} and {second} are parallel: they form no wedge",
     "joints.no_other_combination": "There are only three joints: there is no other combination",
     "import.kinds": "What can be imported is one or more of: {allowed}",
+    # importing the properties of another project (spec 001, RF-38 to RF-41)
+    "properties.same_name": "The project already has a property «{name}» with other data: replace it, or add this one "
+                            "with another name",
+    "properties.several": "The project has {count} properties called «{name}»: this one can only be added with another "
+                          "name",
+    "properties.repeated": "{path}: the property is chosen twice",
+    "properties.used_by_joints": "«{name}» is replaced: {joints} use it and take its new values",
+    "properties.used_by_support": "«{name}» is replaced: the support installed that uses it takes its new values",
+    "properties.distributions_lost": "«{name}» comes without distributions: those of the property it replaces are lost",
+    "properties.water_elevation": "«{name}» gives the water by its elevation, in the coordinates of the project it comes "
+                                  "from: check it against this section",
     # importing joints (spec 004, RF-27): the reasons of OGR-CoreBlock 011
     "import.unknown": "{name} is neither a file of joints of the stereonet program nor a table of joints with "
                       "the columns of an orientation",

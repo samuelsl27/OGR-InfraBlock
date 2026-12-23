@@ -27,6 +27,7 @@ from ogr_coreblock.automation.program import Catalog
 KINDS: dict[str, str] = {
     "project_new": "project", "project_open": "project", "project_save": "project", "project_close": "project",
     "project_list": "read", "project_validate": "read", "project_summary": "read",
+    "properties_import_read": "read", "properties_import": "edit",
     "settings_get": "read", "settings_set": "edit",
     "compute": "compute", "history": "read", "history_go_to": "history", "undo": "history", "redo": "history",
     "section_get": "read", "section_set": "edit", "section_template": "edit", "section_delete": "edit",
@@ -210,6 +211,10 @@ EXAMPLES: tuple[tuple[str, dict], ...] = (
     ("project_validate", {"path": "{folder}/project.ogrib"}),
     ("batch_run", {"paths": ["{folder}/project.ogrib"], "summary_path": "{folder}/summary.xlsx"}),
     ("project_open", {"path": "{folder}/project.ogrib"}),
+    ("properties_import_read", {"project_id": "{other}", "path": "{folder}/project.ogrib"}),
+    ("properties_import", {"project_id": "{other}", "path": "{folder}/project.ogrib",
+                           "chosen": [{"kind": "joints", "key": "rough"},
+                                      {"kind": "shotcrete", "key": "shotcrete1", "if_same_name": "add"}]}),
     ("project_close", {"project_id": "{other}", "discard": True}),
 )
 
@@ -260,6 +265,10 @@ PARAMETERS: dict[str, str] = {
     "discard": "Close even with unsaved changes (they are lost).",
     "overwrite": "Overwrite a file changed on disk since it was read or written.",
     "replace": "Replace the joints there are (else add after them).",
+    "chosen": "The properties to import, each {kind (joints, bolts or shotcrete), key, if_same_name}, with the keys of "
+              "properties_import_read; left out: all of them.",
+    "if_same_name": "A property of that name with other data is in the project: replace it, or add this one with "
+                    "another name (each item of chosen may have its own).",
     "unit": "The unit of the drawing: mm, cm, m, in, ft.",
     "centre": "Centre [x, y] in metres.",
     "radius": "Radius in metres.",
@@ -336,6 +345,7 @@ PARAMETERS: dict[str, str] = {
 #: server and accepted in any folder
 READ_PATHS: dict[str, tuple[str, ...]] = {
     "project_open": ("path",), "project_validate": ("path",), "dxf_read": ("path",), "dxf_import": ("path",),
+    "properties_import_read": ("path",), "properties_import": ("path",),
     "joints_import_read": ("path",), "joints_import": ("path",), "water_grid_read": ("path",),
 }
 
