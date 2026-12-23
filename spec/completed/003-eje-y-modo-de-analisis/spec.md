@@ -169,7 +169,7 @@ Ponerles el nombre a las cuñas calculadas es de la spec 005 (su RF-7).
 - **RF-18** (opcional): DONDE el usuario marque «Minimum Wedge Size»/«Tamaño mínimo de cuña», EL
   SISTEMA dará como no válida una cuña de peso menor que el dado (1 kN por defecto) o de ángulo de
   vértice menor que el dado (0° por defecto, de 0 a 90°), con el motivo y el límite que no pasa, y dirá
-  junto al ángulo que quita todas las cuñas de las tres juntas o ninguna (decisión 22);
+  junto al ángulo que quita también cuñas grandes o inestables (decisión 23);
   listarla en gris es de la spec 005 (su RF-17).
 
 **Sismo**
@@ -414,6 +414,15 @@ proyecto), B8 (Escape deshace solo el campo abierto).
       una, de 2e-4 m³.
     - **Se dice** en el dato emergente del campo de «Datos de entrada» y en la ayuda de `excavation_set`. El filtro sigue
       igual, y 0° por defecto no quita nada.
+
+## Decisión del cambio (2) del 2026-12-23 (R01-37 de la Revisión 01)
+
+23. **El ángulo mínimo compara el de cada cuña (RF-18).** Sustituye a la decisión 22: el ángulo ya no es de las tres juntas
+    (spec 005, decisión 25), así que el mínimo puede quitar unas cuñas de la terna y dejar otras.
+    - **Evidencia** (regla 1): dos ternas calculadas con el programa de referencia con mínimos de 20°, 30°, 44,9° y 45,1°.
+      Quita justo las cuñas cuyo ángulo escrito es menor, también las de frente: las mismas que aquí. Con el ángulo al
+      plano (19,43° y 44,71°) no quedaría ninguna.
+    - **Se dice** en el dato emergente del campo y en la ayuda de `excavation_set`.
 
 ## Dudas abiertas
 

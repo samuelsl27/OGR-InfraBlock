@@ -27,10 +27,10 @@ class Field:
     tip: str = ""
 
 
-#: spec 005, decision 24 (R01-14): the definition of RF-12, which other programs do not share
-APEX_ANGLE_TIP = ("The smallest angle between the line of intersection of two joints and the plane of the third. It is "
-                  "of the three joints, the same for all their wedges: a wide wedge has it as small as a sharp one. "
-                  "Other programs may give another for each wedge")
+#: spec 005, decision 25 (R01-37): the definition of RF-12
+APEX_ANGLE_TIP = ("The smallest angle between the line of intersection of two joints and the third joint, or 180° minus "
+                  "it when the line leans away from the next edge of the wedge. Two wedges of the same three joints may "
+                  "have different ones")
 
 #: spec 005, RF-10, RF-11: in the order of the information of the reference program
 FIELDS: tuple[Field, ...] = (

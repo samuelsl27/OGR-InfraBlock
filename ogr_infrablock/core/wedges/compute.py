@@ -849,6 +849,7 @@ def _equilibrium(project, shapes: list[_Shape], joints, frame, trend, plunge, ce
         max_angle=BARTON_BANDIS_MAX_ANGLE)  # change of 2026-12-17, decision 12
     result = _rows(both, slice(0, n)) if wet else both
     dry = _rows(both, slice(n, 2 * n)) if wet else None
+    angles = [perimeter.apex_angle(shape.pyramid, frame, shape.kind == "end") for shape in shapes]  # decision 25
     reasons = []
     for i, shape in enumerate(shapes):
         if shape.reason is not None:
@@ -859,8 +860,7 @@ def _equilibrium(project, shapes: list[_Shape], joints, frame, trend, plunge, ce
         elif not measurable[i] or not bool(result.valid[i]):
             reasons.append(_invalid_reason(volume[i], areas[i], shape.dropped, joints.numbers))  # decision 17
         else:
-            reasons.append(size_problem(excavation, rock_weight(excavation, shape.size.volume),
-                                        perimeter.apex_angle(shape.pyramid)))
+            reasons.append(size_problem(excavation, rock_weight(excavation, shape.size.volume), angles[i]))
     eq = _Governing(result, dry, angle_limited(joints.model, design, result.normal_stress))
     if stress is not None and stress.acts:
         eq.add_stress(stress, shapes, reasons, normals, areas, joints, design, weights, water, wet, load, loads,
@@ -868,7 +868,6 @@ def _equilibrium(project, shapes: list[_Shape], joints, frame, trend, plunge, ce
     wedges, bolts = [], []
     for i, shape in enumerate(shapes):
         weight = rock_weight(excavation, shape.size.volume)
-        angle = perimeter.apex_angle(shape.pyramid)
         reason = reasons[i]
         mode = FailureMode(int(eq.mode[i])) if reason is None else FailureMode.NONE
         sliding = tuple(joints.numbers[int(f)] for f in eq.faces[i] if f >= 0) if mode in SLIDING else ()
@@ -895,7 +894,7 @@ def _equilibrium(project, shapes: list[_Shape], joints, frame, trend, plunge, ce
             required_pressure=eq.pressure(i, result.required_pressure[i]) if reason is None else math.nan,
             resisting_force=_value(eq.resisting_force[i], reason), driving_force=driving,
             shear_force=driving if mode in SLIDING else (0.0 if reason is None else math.nan),
-            apex_height=shape.apex_height, apex_angle=angle,
+            apex_height=shape.apex_height, apex_angle=angles[i],
             direction=tuple(float(v) for v in eq.direction[i]) if moves else None,
             trend=float(eq.trend[i]) if moves else None, plunge=float(eq.plunge[i]) if moves else None,
             joints=faces, segments=shape.segments, apex=shape.apex, outline=shape.outline,

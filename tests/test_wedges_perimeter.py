@@ -91,8 +91,8 @@ def test_the_triangles_of_a_polygon_cover_it():
     assert math.isclose(sum(area([polygon[i] for i in t]) for t in triangles), area(polygon), rel_tol=1e-12)
 
 
-def test_the_apex_angle_is_the_smallest_between_a_line_of_intersection_and_the_third_plane():
+def test_the_apex_angle_of_the_quick_start_tutorial_is_that_of_the_reference():
     # RF-12: three joints of the quick-start tutorial (60° apart in dip, 120° in direction) give 79.1066°
     # for every wedge (the reference: 79.106605350868719)
     joints = normals((60, 30), (60, 150), (60, 270))
-    assert {round(apex_angle(pyramid(joints, c)), 9) for c in range(8)} == {round(79.106605350868719, 9)}
+    assert {round(apex_angle(pyramid(joints, c), axes(45.0, 0.0)), 9) for c in range(8)} == {round(79.106605350868719, 9)}

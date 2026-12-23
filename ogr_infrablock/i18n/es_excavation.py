@@ -64,11 +64,9 @@ ES: dict[str, str] = {
     "Minimum Wedge Size": "Tamaño mínimo de cuña",
     "Weight": "Peso",
     "Minimum apex angle": "Ángulo de vértice mínimo",
-    # decision 22 (R01-14)
-    "The smallest angle between the line of intersection of two joints and the plane of the third. It is of the three "
-    "joints: below this minimum none of their wedges is valid, the wide ones neither, even if they are unstable":
-        "El menor ángulo entre la línea de intersección de dos juntas y el plano de la tercera. Es de las tres juntas: "
-        "por debajo de este mínimo ninguna de sus cuñas es válida, tampoco las anchas, aunque sean inestables",
+    # decision 23 (R01-37)
+    "A wedge with a smaller «Apex Angle» is not valid, even if it is large or unstable":
+        "Una cuña con un «Ángulo de vértice» menor no es válida, aunque sea grande o inestable",
     # the volume of a negligible wedge (decision 20, R01-04)
     "Negligible Wedges": "Cuñas despreciables",
     "Smaller than": "Menores que",

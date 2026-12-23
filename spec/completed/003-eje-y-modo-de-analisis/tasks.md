@@ -97,6 +97,12 @@ Todos los RF de la spec aparecen en alguna tarea salvo RF-15, RF-21 y RF-22, que
   - Hecho cuando: `test_apex_angle_r01_14.py::test_decision22_…` (dos) en verde.
 - [x] **T22** Validación del cambio — RF-18
 
+## Cambio (2) del 2026-12-23 (R01-37 de la Revisión 01; decisión 23)
+
+- [x] **T23** El mínimo compara el ángulo de cada cuña; dato emergente y ayuda de `excavation_set` — RF-18
+  - Hecho cuando: `test_apex_angle.py::test_decision25_decision23_…` y `::test_decision23_…` en verde.
+- [x] **T24** Validación del cambio — RF-18
+
 ## Validación (2026-12-08)
 
 Suite entera contra OGR-CoreBlock `v0.1.1` instalado (sin `--dev-core`): **318 pasados, 0 fallos, 0
@@ -152,3 +158,7 @@ Cambio del 2026-12-23 (T21 y T22; decisión 22, R01-14 de la Revisión 01), con 
 `test_apex_angle_r01_14.py` comprueba que un mínimo 0,01° por debajo del ángulo de la terna no quita ninguna cuña y uno
 0,01° por encima las quita todas, también la del techo, que cae, y el dato emergente del campo. Suite entera: la de la spec
 005 (validación del cambio (2) del mismo día).
+
+Cambio (2) del 2026-12-23 (T23 y T24; decisión 23, R01-37 de la Revisión 01), con la `v0.1.25` fijada y sin `--dev-core`:
+`test_apex_angle.py` da, con dos ternas y mínimos de 20°, 30°, 44,9° y 45,1°, las mismas cuñas válidas que el programa de
+referencia. Suite entera: la de la spec 005 (validación del cambio (3) del mismo día).
