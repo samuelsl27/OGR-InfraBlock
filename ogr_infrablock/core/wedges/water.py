@@ -29,8 +29,8 @@ from dataclasses import dataclass
 import numpy as np
 from ogr_coreblock.water import water_force
 
-#: points compared at once with every segment of the section
-_CHUNK = 4096
+#: points compared at once with the segments of the section near them
+_CHUNK = 1024
 
 
 @dataclass(frozen=True)
@@ -47,20 +47,42 @@ DRY = WedgeWater(np.zeros(3), (0.0, 0.0, 0.0))
 
 
 def distance_to_outline(xy: np.ndarray, outline) -> np.ndarray:
-    """The distance (m) from each point ``xy`` (Q, 2) to the closed polyline ``outline`` (the section)."""
+    """The distance (m) from each point ``xy`` (Q, 2) to the closed polyline ``outline`` (the section).
+
+    Spec 007, decision 32: with the distance d of the centre of a block of points to its nearest segment and r the
+    radius of the block, every point has a segment within d + r, and one farther than d + 2r from the centre is
+    farther than that from all of them: it is left out. The distance to those that stay takes the same operations
+    with or without the others, so the result is the same to the last bit."""
 
     a = np.asarray(outline, dtype=float)
-    b = np.roll(a, -1, axis=0)
-    step = b - a
-    length2 = np.maximum((step ** 2).sum(axis=1), 1e-300)
+    step = np.roll(a, -1, axis=0) - a
+    ax, ay, sx, sy = a[:, 0], a[:, 1], step[:, 0], step[:, 1]
+    length2 = np.maximum(sx ** 2 + sy ** 2, 1e-300)
+
+    def squared(x, y, k):
+        x, y = x[:, None], y[:, None]
+        t = np.clip(((x - ax[k]) * sx[k] + (y - ay[k]) * sy[k]) / length2[k], 0.0, 1.0)
+        return (x - (ax[k] + t * sx[k])) ** 2 + (y - (ay[k] + t * sy[k])) ** 2
+
+    xy = np.asarray(xy, dtype=float)
+    every = np.arange(len(a))
+    slack = 1e-9 * (1.0 + np.abs(a).max())  # over the rounding: a segment is left out only when surely farther
     out = np.empty(len(xy))
     for start in range(0, len(xy), _CHUNK):
-        p = xy[start:start + _CHUNK]
-        rel = p[:, None, :] - a[None, :, :]
-        t = np.clip((rel * step[None]).sum(axis=-1) / length2[None], 0.0, 1.0)
-        near = a[None] + t[..., None] * step[None]
-        out[start:start + _CHUNK] = np.sqrt(((p[:, None, :] - near) ** 2).sum(axis=-1)).min(axis=1)
+        x, y = xy[start:start + _CHUNK, 0], xy[start:start + _CHUNK, 1]
+        cx, cy = 0.5 * (x.min() + x.max()), 0.5 * (y.min() + y.max())
+        radius = np.sqrt((x - cx) ** 2 + (y - cy) ** 2).max()
+        centre = np.sqrt(squared(np.array([cx]), np.array([cy]), every)[0])
+        near = every[~(centre > centre.min() + 2.0 * radius * (1.0 + 1e-9) + slack)]
+        out[start:start + _CHUNK] = np.sqrt(squared(x, y, near).min(axis=1))
     return out
+
+
+def _finite(points: np.ndarray) -> np.ndarray:
+    """Whether the three coordinates of each point (..., 3) are finite: one by one, much faster than ``all`` over an
+    axis of three (decision 32)."""
+
+    return np.isfinite(points[..., 0]) & np.isfinite(points[..., 1]) & np.isfinite(points[..., 2])
 
 
 def _distance(local: np.ndarray, kind: str, section) -> np.ndarray:
@@ -70,7 +92,7 @@ def _distance(local: np.ndarray, kind: str, section) -> np.ndarray:
         return np.abs(local[..., 2])
     flat = local.reshape(-1, 3)
     d = np.full(len(flat), np.nan)
-    ok = np.isfinite(flat).all(axis=1)
+    ok = _finite(flat)
     if ok.any():
         d[ok] = distance_to_outline(flat[ok, :2], section)
     return d.reshape(local.shape[:-1])
@@ -135,7 +157,7 @@ def _integrated(polygons, other, joint, fields, local_of, depth, kind, section, 
         out = np.full(points.shape[:-1], np.nan)
         for row, f in enumerate(other):
             at = points[0, row]
-            asked = np.isfinite(at).all(axis=-1)
+            asked = _finite(at)
             if not asked.any():
                 continue
             field = fields[joint[f]]

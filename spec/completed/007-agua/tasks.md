@@ -79,6 +79,9 @@ Cambio del 2026-12-23 (Revisión 01, R01-21; plan y tareas en la revisión, `05_
     cuñas menos altas que el ancho del túnel; menos en una más alta) en verde.
 - [x] **T23** El dato emergente, en inglés y en español — RF-28 (decisión 31)
   - Hecho cuando: `test_water_window.py` (`decision31`) y `test_i18n.py` en verde.
+- [x] **T24** La distancia al contorno, más rápida e idéntica — RNF rendimiento (decisión 32)
+  - Hecho cuando: `test_water_pressure.py` (`decision32`: igual bit a bit que midiendo todos los lados) en verde y todos
+    los proyectos de la revisión dan el mismo resultado que antes.
 
 RF que pasan a otras specs (decisión 17 de la spec): los contornos 3D de RF-15 (011), las notas en el informe de
 RF-13 (014).
@@ -182,3 +185,13 @@ máquina cargada, fallan también. Contra OGR-CoreBlock `v0.1.25`.
 | RF | Test que lo cubre | Resultado |
 |---|---|---|
 | RF-28 | `test_water_window` (el dato emergente, en inglés y en español), `test_water_drained` (contra la filtración de solución cerrada: más agua en las cuñas menos altas que el ancho del túnel, menos en una de 2,8 anchos), `test_i18n` | verde |
+
+## Validación de la decisión 32 (2026-12-23)
+
+Suite entera: **1519 pasados, 4 fallos**, los cuatro de tiempos y sin agua (escalado, vista 3D y sección de 40 vértices),
+que ya fallaban antes del cambio. Contra OGR-CoreBlock `v0.1.25`.
+
+`test_water_pressure` (`decision32`): la distancia, igual bit a bit que midiendo todos los lados. Fuera del repositorio, los
+256 proyectos de la revisión con el contorno drenado: el resultado entero (4624 fuerzas de agua, 618 cuñas con un FS finito,
+presiones, modos, notas) y las presiones de las caras de las vistas, idénticos con el código de antes y el de ahora; el
+tiempo sumado, de 1317 a 556 s. Lo que queda es sobre todo la integración por subdivisión de OGR-CoreBlock.

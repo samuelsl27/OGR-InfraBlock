@@ -21,7 +21,8 @@
 >
 > **Cambio del 2026-12-23** (tras cerrarla, a petición de la propietaria): Revisión 01, R01-21. El dato emergente de
 > «Presión nula en el contorno» dice que su reparto es una hipótesis, prudente por lo general, y dónde se queda corta
-> (RF-28). Ningún número cambia. Decisión 31; tareas T22 y T23.
+> (RF-28). Ningún número cambia. Decisión 31; tareas T22 y T23. Y el cálculo con esa casilla, más rápido con los mismos
+> números hasta el último bit (decisión 32; tarea T24).
 
 ## Dependencias
 
@@ -492,6 +493,15 @@ los métodos dan de tres a cuatro veces la fuerza del agua (del lado seguro). La
     simetría de revolución, lo mismo: 1,1 a 2 R de altura y 0,75 a 4 R. Más agua no es siempre menos FS: el resultado
     ya dice en qué cuñas lo sube (decisión 15). **El cálculo no cambia**: corregir las cuñas altas pide otra ley, que
     necesitaría la profundidad del freático y la forma del hueco. Descartado: decir solo «prudente», que sería falso.
+
+32. **La distancia al contorno, más rápida sin cambiar ningún número** (decisión 6; anomalía hallada en la R01-21, regla 6;
+    pedida por la propietaria el 2026-12-23 con la condición de que no influya en los resultados). Con la casilla, casi
+    todo el tiempo del cálculo se iba en medir la distancia de cada punto de la subdivisión (un millón en la sección por
+    defecto) a todos los lados de la sección. Ahora, por bloques de 1024 puntos, se dejan fuera los lados que están más
+    lejos del centro del bloque que el más cercano más dos veces su radio: ninguno puede ser el más cercano de ningún
+    punto. A los demás se les mide con las mismas operaciones, así que la distancia es la misma hasta el último bit: ni
+    los resultados, ni las huellas, ni el fichero cambian. Descartado: detener la subdivisión antes (0,1 o 1 %), que es
+    más rápido pero mueve las fuerzas hasta un 0,03 o un 0,6 %.
 
 ## Dudas abiertas
 
