@@ -367,7 +367,9 @@ class SupportWindow:
     def do_bolt_properties(self) -> None:
         from ogr_infrablock.gui.support_dialogs import bolt_properties_dialog, from_editor
 
-        dialog = bolt_properties_dialog(self, self.document.project.section("support"), self.units())
+        project = self.document.project
+        dialog = bolt_properties_dialog(self, project.section("support"), self.units(),
+                                        project.section("analysis").standard)
         dialog.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose)
         dialog.applied.connect(lambda values: self.run_support(
             "support_properties_set", bolt_properties=[from_editor(p) for p in values]))

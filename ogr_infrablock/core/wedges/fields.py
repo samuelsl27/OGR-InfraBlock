@@ -60,6 +60,12 @@ FIELDS: tuple[Field, ...] = (
     Field("water_force", "Joint Water Force", "force", True),
     Field("shear_strength", "Joint Shear Strength", "force", True),
 )
+#: spec 005, decision 27 (R01-24): what the value of a field is with a design standard: characteristic, multiplied in the
+#: calculation by the factor of the ``weight`` or of the ``water`` (``excavation.calculation.shown_factors``), from the
+#: ``design`` values, or with something of its own to say
+DESIGN_VALUES: dict[str, str] = {
+    "weight": "weight", "water_force": "water", "required_pressure": "pressure", "resisting_force": "design",
+    "driving_force": "design", "shear_force": "design", "shear_strength": "design", "normal_force": "normal"}
 FIELD_KEYS: tuple[str, ...] = tuple(f.key for f in FIELDS)
 #: what the panel and the table show until the user chooses (the information of the reference program shows
 #: the factor of safety and the weight; the required pressure and the mode are what a designer looks at next)

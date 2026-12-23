@@ -87,4 +87,36 @@ ES: dict[str, str] = {
         "El FS para el que se calcula la presión de sostenimiento necesaria; el mismo dato que en Ajustes del proyecto",
     "Input Data shows the model again: it changed outside the dialog, and what was not applied is lost":
         "Datos de entrada enseña otra vez el modelo: cambió fuera del diálogo, y lo no aplicado se ha perdido",
+    # spec 003, decision 25 (R01-24, RF-2): what each partial factor of a design standard acts on
+    "The whole weight of each wedge, whether it moves it or holds it, and the weight of the shotcrete. The field stress "
+    "takes no partial factor": "Todo el peso de cada cuña, tanto si la mueve como si la sujeta, y el peso de la gunita. "
+                               "Las tensiones in situ no llevan coeficiente parcial",
+    "Nothing in this program: the whole weight takes the unfavourable factor, and the support pressures take none":
+        "A nada en este programa: todo el peso lleva el coeficiente desfavorable, y las presiones de sostenimiento, "
+        "ninguno",
+    "Nothing in this program, which has no variable loads: the support pressures take no partial factor":
+        "A nada en este programa, que no tiene cargas variables: las presiones de sostenimiento no llevan coeficiente "
+        "parcial",
+    "The cohesion and the tensile strength of the Mohr-Coulomb joints":
+        "La cohesión y la resistencia a tracción de las juntas de Mohr-Coulomb",
+    "tan φ of the Mohr-Coulomb joints, and the tangent of their waviness":
+        "La tan φ de las juntas de Mohr-Coulomb y la tangente de su ondulación",
+    "The weight of each wedge, not that of the shotcrete": "El peso de cada cuña, no el de la gunita",
+    "The whole strength of the Barton-Bandis and power curve joints, with their waviness and tensile strength":
+        "Toda la resistencia de las juntas de Barton-Bandis y de curva potencial, con su ondulación y su resistencia a "
+        "tracción",
+    "The whole strength of every joint, shear and tensile, with any model, on top of its other factors":
+        "Toda la resistencia de cada junta, a corte y a tracción, con cualquier modelo, además de sus otros coeficientes",
+    "The tensile and plate capacities of a bolt, the force of a simple bolt and the table of a user-defined one":
+        "Las capacidades a tracción y de placa de un bulón, la fuerza de un bulón simple y la tabla de uno definido por el "
+        "usuario",
+    "The bond strength and the anchor capacity of a bolt: its pullout":
+        "La adherencia y la capacidad de anclaje de un bulón: su arrancamiento",
+    "The shear capacity of a bolt, if its property uses it": "La capacidad a corte de un bulón, si su propiedad la usa",
+    "The seismic coefficient, whatever the direction of the force":
+        "El coeficiente sísmico, sea cual sea la dirección de la fuerza",
+    "The water force on the joints of each wedge. The program shows it without this factor":
+        "La fuerza de agua en las juntas de cada cuña. El programa la enseña sin este coeficiente",
+    "The shear strength of the shotcrete. Eurocode 7 does not deal with shotcrete: its standards leave it at 1":
+        "La resistencia a corte de la gunita. El Eurocódigo 7 no trata la gunita: sus normas lo dejan en 1",
 }

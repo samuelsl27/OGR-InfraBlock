@@ -17,6 +17,9 @@
 > **Cambio del 2026-12-22** (tras cerrarla, a petición de la propietaria): R01-11 de la Revisión 01. «Datos de entrada»
 > deja de ser modal y gana «Apply», sigue al modelo mientras está abierto y enseña el FS de diseño, el mismo dato que
 > «Ajustes del proyecto» (`input_data_set` lo toma). RF-25 precisado, decisión 21, tareas T18 a T20.
+>
+> **Cambio (4) del 2026-12-23** (tras cerrarla, a petición de la propietaria): Revisión 01, R01-24. «Diseño» dice a qué se
+> aplica cada coeficiente parcial en este programa, y cuáles no se aplican a nada (RF-23; decisión 25; tareas T26 y T27).
 
 ## Dependencias
 
@@ -430,6 +433,19 @@ proyecto), B8 (Escape deshace solo el campo abierto).
     vértice mínimo y el volumen despreciable desaparecían con la primera tecla: la caja escribe en el suyo el motivo de un
     valor malo, vacío si es bueno. Ahora el texto queda siempre, detrás del motivo si lo hay, y también en la etiqueta: lo
     que ya hacían los ángulos de los bulones (spec 009, decisión 42), con el mismo código (`gui/value_tips.py`).
+
+## Decisión del cambio (4) del 2026-12-23 (R01-24 de la Revisión 01)
+
+25. **A qué se aplica cada coeficiente parcial (RF-23, RF-24).** El editor de normas de OGR-CoreBlock enseña los quince
+    coeficientes de una norma, y lo que hace cada uno depende del programa. El editor admite ese texto (`factor_uses`, su
+    spec 016, RF-34 a RF-36): dato emergente de cada fila y, bajo la tabla, el del coeficiente elegido. Los quince están en
+    `gui/factor_uses.py` y dicen lo que hace el código.
+    - **Tres no se aplican a nada, y lo dicen** (regla 7): el de las acciones permanentes favorables, porque todo el peso
+      lleva el desfavorable (EN 1997-1:2004, 2.4.2(9)P, nota: las acciones de un mismo origen llevan un solo coeficiente), y
+      los dos de las variables, que el programa no tiene. No se ocultan: son de la norma, que se comparte entre programas.
+    - **Sin coeficiente**: las presiones de sostenimiento instaladas y las tensiones in situ (spec 008, decisión 22).
+    - **El peso de la gunita** lleva el de las acciones desfavorables y no el del peso específico, que es del terreno.
+    - Descartado: escribirlo solo en la ayuda. Quien cambia un coeficiente está en esta página.
 
 ## Dudas abiertas
 

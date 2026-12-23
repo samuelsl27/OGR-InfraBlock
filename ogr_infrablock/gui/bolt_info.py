@@ -90,6 +90,10 @@ class BoltInfoWindow(QDialog):
         layout = QVBoxLayout(self)
         layout.addWidget(self.state)
         layout.addWidget(self.table)
+        self.design = QLabel()
+        self.design.setObjectName("bolt_info_design")
+        self.design.setWordWrap(True)
+        layout.addWidget(self.design)
         self.resize(760, 360)
         self.refresh()
 
@@ -118,6 +122,11 @@ class BoltInfoWindow(QDialog):
         else:
             self.state.setText("")
         self.state.setVisible(bool(self.state.text()))
+        # spec 009, decision 45 (R01-24, RF-1): what the force is with a design standard
+        standard = self.window.document.project.section("analysis").standard
+        self.design.setText(tr("Design standard: the support force of each bolt is a design value, from its capacities "
+                               "divided by the anchorage factors") if standard.over_design and bolts else "")
+        self.design.setVisible(bool(self.design.text()))
 
 
 class BoltFilterDialog(QDialog):

@@ -40,6 +40,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+from ogr_coreblock.design import NONE, DesignStandard
 from ogr_coreblock.support import BoltType, EfficiencyMethod
 from ogr_coreblock.ui.editors import BoltPropertiesDialog, BoltProperty as EditorBolt, ShotcreteEditor, Units
 from ogr_coreblock.ui.editors import ValueBox
@@ -52,6 +53,7 @@ from ogr_ui.i18n import tr
 from ogr_infrablock.core.messages import ProjectError
 from ogr_infrablock.core.support.model import BoltProperty, ShotcreteProperty, read_item
 from ogr_infrablock.core.support.preview import end_preview, perimeter_preview
+from ogr_infrablock.gui.factor_uses import FACTOR_USES
 from ogr_infrablock.gui.section_dialogs import FormDialog
 from ogr_infrablock.gui.value_tips import explain
 
@@ -633,15 +635,17 @@ def from_editor(prop: EditorBolt) -> dict:
     return write_bolt_property(value)
 
 
-def bolt_properties_dialog(parent, support, units: Units) -> BoltPropertiesDialog:
+def bolt_properties_dialog(parent, support, units: Units, standard: DesignStandard = NONE) -> BoltPropertiesDialog:
     """RF-31: the common editor of bolt properties (C-016b), with the properties in use marked and without the choice
-    of active or passive (decision 17: the bolts of a tunnel are passive)."""
+    of active or passive (decision 17: the bolts of a tunnel are passive). ``standard``: that of the project, whose
+    anchorage factors its second tab shows with what each acts on (decision 45, R01-24: it always said «No standard»)."""
 
     # decision 43 (R01-28, RF-6): the editor's own way for a tunnel (its RF-25, ``application=False``): no row of the
     # force application and no note of it either; the note «Passive (Method B): …» stayed when only the row was
     # hidden here, and spoke of a method B that cannot be chosen
     dialog = BoltPropertiesDialog([to_editor(p) for p in support.bolt_properties], parent, units=units,
-                                  used=support.used_bolts(), application=False)
+                                  used=support.used_bolts(), application=False, standard=standard,
+                                  factor_uses=FACTOR_USES)
     # spec 001, decisions 53 and 60: the core's ``EditorDialog`` keeps its size and its buttons itself (its spec 016,
     # RF-38, v0.1.22); «Grouted dowel» widened it 23 px
     return dialog

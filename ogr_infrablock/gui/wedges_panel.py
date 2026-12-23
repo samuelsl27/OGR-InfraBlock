@@ -90,6 +90,14 @@ def seismic_text(seismic: dict | None, units: str) -> str:
                                                                        plunge=f"{plunge:02.0f}")
 
 
+def design_text_of(data: dict | None) -> str:
+    """R01-24, RF-1 (spec 005, decision 27): the notes of a result that say which of its values are characteristic and
+    which come from the design values; "" without a design standard."""
+
+    return "\n".join(said_of(note) for note in (data or {}).get("notes", ())
+                     if str(note.get("code")).startswith("design."))
+
+
 def in_column(item) -> bool:
     """Decision 18: a field written in a column of the table: the factor of safety and the numbers (a quantity, or the
     scaling parameter); the fields per joint are in «Wedge Information» only, as before."""
@@ -236,9 +244,10 @@ class WedgesPanel(QDockWidget):
 
     # -------------------------------------------------------- the table (decision 18)
 
-    def show_wedges(self, data: dict | None, units: str, fields, current: bool) -> None:
+    def show_wedges(self, data: dict | None, units: str, fields, current: bool, options=None) -> None:
         """The wedges of ``data`` (None: not computed), each with ``fields`` written in ``units``; an
-        out-of-date result is shown grey with the reason (RF-22, B6)."""
+        out-of-date result is shown grey with the reason (RF-22, B6). ``options``: the part «analysis», whose design
+        standard the tips of the headers speak of (decision 27)."""
 
         table = self.list
         table.clear()
@@ -249,7 +258,7 @@ class WedgesPanel(QDockWidget):
         header.setTextAlignment(0, Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter)
         header.setToolTip(0, tr("Its name and its number, in its colour"))
         for column, item in enumerate(self.columns, start=1):
-            header.setToolTip(column, field_tip(item, units))
+            header.setToolTip(column, field_tip(item, units, options))
             header.setTextAlignment(column, Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)
         table.setHeaderItem(header)
         heads = table.header()

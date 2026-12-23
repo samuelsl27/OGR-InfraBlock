@@ -19,6 +19,9 @@
 >
 > **Cambio del 2026-12-23** (R01-38 de la Revisión 01, aprobado por la propietaria): la tabla de cuñas dice qué parte de las
 > juntas se abre con tensiones y avisa si es mucha (decisión 42, T32).
+>
+> **Cambio (2) del 2026-12-23** (R01-24 de la Revisión 01, a petición de la propietaria): con una norma de diseño, el informe
+> y la hoja «Summary» del libro dicen qué valores de las cuñas son característicos (decisión 43, T33).
 
 ## Dependencias
 
@@ -428,6 +431,12 @@ en la tabla), B11 (lo favorable marcado: RF-5), B12 (unidad en cada fila y colum
     Area»/«Área de junta abierta» detrás de «Truncated by» y antes de la de Barton-Bandis, solo con tensiones, con el % de cada
     cuña y el aviso corto en las que lo llevan, de `api/report/fields.py` (`open_area_text`), como en «Wedge Information». Las
     notas del resultado, que el informe ya repite, dicen el porqué. La hoja de cálculo y el CSV, que exportan campos, no cambian.
+
+**Cambio (2) del 2026-12-23 (R01-24 de la Revisión 01)**
+
+43. **Los valores característicos, en el informe y en el libro (spec 005, decisión 27).** El informe repite las notas del
+    resultado y lleva la nueva sin más. El libro no las llevaba: la de la norma va al final de «Summary», porque sus hojas de
+    cuñas dan el peso y las fuerzas sin otro sitio donde decirlo. El CSV sigue con su tabla sola, que otro programa lee.
 
 ## Dudas abiertas
 

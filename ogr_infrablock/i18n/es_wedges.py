@@ -194,4 +194,26 @@ ES: dict[str, str] = {
     "{first} and {second}": "{first} y {second}",
     "{what} without a wedge": "{what} sin cuña",
     "Show or hide why these codes and ends form no wedge": "Muestra u oculta por qué estos códigos y frentes no forman cuña",
+    # decision 27 (R01-24): characteristic and design values with a design standard
+    "Design standard: the wedge weight and the joint water force are characteristic values (the calculation takes them "
+    "×{weight} and ×{water}); the other forces, the seismic coefficient and the required support pressure come from the "
+    "design values":
+        "Norma de diseño: el peso de la cuña y la fuerza de agua de las juntas son valores característicos (el cálculo "
+        "los toma ×{weight} y ×{water}); las demás fuerzas, el coeficiente sísmico y la presión necesaria salen de los "
+        "valores de cálculo",
+    "Where the field stress governs, the normal forces on the joints are those of the stresses, which take no partial "
+    "factor": "Donde gobiernan las tensiones in situ, las fuerzas normales de las juntas son las de las tensiones, que no "
+              "llevan coeficiente parcial",
+    "Characteristic value: with the design standard, the calculation takes it ×{factor}":
+        "Valor característico: con la norma de diseño, el cálculo lo toma ×{factor}",
+    "Design value: from the calculation with the partial factors of the design standard":
+        "Valor de cálculo: sale del cálculo con los coeficientes parciales de la norma de diseño",
+    "Design value: from the calculation with the partial factors of the design standard. Where the field stress governs, "
+    "it is the force of the stresses, which take no partial factor":
+        "Valor de cálculo: sale del cálculo con los coeficientes parciales de la norma de diseño. Donde gobiernan las "
+        "tensiones in situ, es la fuerza de las tensiones, que no llevan coeficiente parcial",
+    "The one that brings the design values of the design standard to the design factor of safety; no partial factor is "
+    "applied to the pressure itself":
+        "La que lleva los valores de cálculo de la norma de diseño al FS de diseño; a la propia presión no se le aplica "
+        "ningún coeficiente parcial",
 }

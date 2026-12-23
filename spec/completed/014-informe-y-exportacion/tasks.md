@@ -156,3 +156,7 @@ Cambio del 2026-12-21 (T31; spec, decisión 41): `test_wedge_position.py::test_d
 - [x] **T32** La fila «Open Joint Area» en la tabla de cuñas del informe — RF-4 (decisión 42)
 
 Cambio del 2026-12-23 (T32; spec, decisión 42): `test_open_joint_area.py::test_decision42_the_table_of_the_report_has_a_row_with_the_open_area_and_its_warning` — en un túnel circular, «79 %: FS may be too high; design with 0.000» en [8], y en español; en el tutorial de tensiones, solo los porcentajes; sin tensiones, sin fila. La suite, en la validación de la 008.
+
+- [x] **T33** La nota de la norma de diseño en el informe y en «Summary» — RF-4, RF-11 (decisión 43)
+
+Cambio (2) del 2026-12-23 (T33; spec, decisión 43): `test_design_values_r01_24.py::test_rf1_the_report_and_the_summary_of_the_workbook_say_it` — con el Eurocódigo 7 (DA1-1), la nota con «×1.35» en las notas del informe y en la hoja «Summary»; sin norma, en ninguno. La suite, en la validación de la 005.

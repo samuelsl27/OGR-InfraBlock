@@ -72,6 +72,10 @@
 > pasivo, una cuña podía decir que deslizaba sobre una junta con la fuerza normal negativa. La normal de una junta que no
 > está en contacto es 0, y la cuña cuyo FS es el de caída cae (RF-11, RF-15; decisión 26; tareas T61 a T63). Ningún FS
 > cambia.
+>
+> **Cambio (5) del 2026-12-23** (tras cerrarla, a petición de la propietaria): Revisión 01, R01-24. Con una norma de diseño,
+> el peso y la fuerza de agua que se enseñan son característicos y las demás fuerzas, de cálculo, y nada lo decía. Ahora se
+> dice, con el coeficiente (RF-10, RF-11; decisión 27; tareas T64 a T66). Ningún número cambia.
 
 ## Dependencias
 
@@ -883,6 +887,27 @@ la `v0.1.24` fijada lo trae (spec 001, decisión 60).
     - **Evidencia** (regla 1): FS, modo, fuerzas motora, resistente y de corte de todas las cuñas de perímetro con
       sostenimiento de las diez ternas del tutorial, a 1e-6, salvo el modo y las fuerzas de la del empate.
     - **Desfasado**: la huella de toda sección lleva `wedge_failure` (1). El formato no cambia.
+
+## Decisión del cambio (5) del 2026-12-23 (R01-24 de la Revisión 01)
+
+27. **Valores característicos y de cálculo (RF-10, RF-11).** Con una norma de diseño, el peso de la cuña y la fuerza de agua
+    de sus juntas se enseñan sin coeficiente; las fuerzas motora, resistente, de corte y normal, la resistencia, el
+    coeficiente sísmico de las notas y la fuerza de los bulones salen de los valores de cálculo. El programa de referencia
+    enseña también de cálculo el peso y el agua, y quien compare los dos no sabía por qué difieren.
+    - **Los valores no cambian**: el peso es el del bloque, que se comprueba con su volumen y su peso específico.
+    - **Se dice con el número**: una nota del resultado, solo con norma y alguna cuña válida, da por cuánto multiplica el
+      cálculo el peso (γG / γγ) y el agua. Los dos salen de las mismas funciones que usa el cálculo
+      (`core/excavation/calculation.py`, `shown_factors`).
+    - **Dónde**: el panel, «Wedge Information», el informe, la API y la hoja «Summary» del libro (spec 014, decisión 43); y
+      en el dato emergente de cada dato del panel, de «Wedge Information», de su filtro, de la lista de la automatización y
+      del analizador de combinaciones. El resumen de un lote no la repite. El CSV solo lleva su tabla.
+    - **La presión necesaria** es la que lleva los valores de cálculo al FS de diseño; a ella no se le aplica coeficiente.
+    - **Con tensiones in situ**, las normales son las de las tensiones, sin coeficiente (spec 008, decisión 22): una segunda
+      nota lo dice donde gobiernan en alguna cuña.
+    - **La huella y el formato no cambian**: un resultado guardado de antes sigue al día y no lleva la nota hasta que se
+      recalcula; los datos emergentes sí lo dicen, porque salen de la norma del proyecto.
+    - **Evidencia** (regla 1): peso × 1,35 y agua × 1,3 dan los valores del programa de referencia a 1e-4.
+    - Fuera: las gráficas del probabilístico y de la orientación, que no lo dicen.
 
 ## Dudas abiertas
 

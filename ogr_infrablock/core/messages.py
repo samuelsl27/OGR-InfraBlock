@@ -172,6 +172,12 @@ MESSAGES: dict[str, str] = {
                      "safety with field stress may be too high, because the tension that is released is not passed on "
                      "to the rest of the joints",
     "stress.opened_design": "Wedges to design with the factor of safety without field stress, which is lower: {wedges}",
+    # R01-24 (spec 005, decision 27): with a design standard, which of the values shown are characteristic
+    "design.values": "Design standard: the wedge weight and the joint water force are characteristic values (the "
+                     "calculation takes them ×{weight} and ×{water}); the other forces, the seismic coefficient and the "
+                     "required support pressure come from the design values",
+    "design.stress": "Where the field stress governs, the normal forces on the joints are those of the stresses, which "
+                     "take no partial factor",
     "stress.plunge": "The axis plunges {plunge}°: the depth of the gravitational field stress is taken in the "
                      "section as in a horizontal excavation; its change along the axis is not represented",
     "stress.shaft": "The gravitational field stress does not apply to a vertical shaft, whose section gives no "

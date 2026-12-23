@@ -163,7 +163,7 @@ def workbook_export(workspace: Workspace, project_id: str, path: str | Path, com
     sheet per wedge. The same function the batch calculation of spec 015 will call."""
 
     from ogr_infrablock.api.ops.wedges import wedges_data
-    from ogr_infrablock.api.report.content import build_report
+    from ogr_infrablock.api.report.content import build_report, said_text
 
     tr = tr or _same
     _suffix(Path(path), (".xlsx",))
@@ -182,6 +182,10 @@ def workbook_export(workspace: Workspace, project_id: str, path: str | Path, com
         data = wedges_data(workspace, project_id, compute)
     except ApiError:
         data = {"wedges": []}
+    # decision 43 (R01-24, RF-1): which of the values of the sheets of the wedges are characteristic
+    said = [said_text(note, tr) for note in data.get("notes") or [] if note["code"].startswith("design.")]
+    if said:
+        sheets[0][1].extend([[], *([text] for text in said)])
     wedges = [w for w in data.get("wedges", []) if w.get("valid")]
     if wedges:
         header, rows = wedge_table(workspace, project_id, "all", compute, tr)
