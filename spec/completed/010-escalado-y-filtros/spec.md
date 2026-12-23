@@ -20,6 +20,9 @@
 >
 > **Cambio del 2026-12-22** (tras cerrarla, a petición de la propietaria): R01-11 de la Revisión 01. Un límite sin
 > marcar y sin valor propio de «Scale Wedges» enseña el valor actual, no 0 (decisión 33, tarea T20).
+>
+> **Precisión del 2026-12-23** (R01-32 de la Revisión 01): por qué hay un solo método de escalado (decisión 6). Sin cambio
+> de código ni de requisitos.
 
 ## Dependencias
 
@@ -315,6 +318,10 @@ revisión.]
    persistencia de J1 en 5,01 para 5. Las tres dan (1,0033)³ ≈ 1,0099: su iteración para cuando el volumen está a
    un 1 % del que da el límite. Aquí la cuña cumple el límite (a 1e-9). Por eso sus pesos se comparan a 1 % y la
    cuña de suelo, plana, con el límite que ella alcanzó (3,00994): volumen 2,17879 m³, homotético.
+   **Precisión del 2026-12-23** (R01-32 de la Revisión 01; ningún cambio de código): eso vale para uno de sus dos métodos de
+   escalado. En 52 cuñas de perímetro con ocho límites distintos pasa el límite un 0,95 % como mucho; con el otro, hasta un
+   14,4 %, y sus cuñas nunca salen menores. En las de frente los dos métodos lo cumplen. Aquí las 52 cumplen el límite a 1e-13. El
+   segundo método no se ofrece: no respeta el valor que el usuario escribe.
 7. **La región de la cuña escalada.** Se construye como la de la máxima (005, `perimeter.region`), desde su vértice q:
    los dos lados del cono van de q a los primeros puntos A′ y B′ donde tocan la sección, y la cadena de la sección
    entre ellos que mira a q la cierra (`perimeter.region_from_apex`). En una sección con huecos (la solera escalonada
