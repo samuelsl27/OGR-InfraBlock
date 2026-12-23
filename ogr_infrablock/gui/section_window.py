@@ -213,6 +213,8 @@ class SectionWindow:
         view.rubber = command is not None and command.rubber()
         view.windows_enabled = command is not None and command.picks_windows()
         view.selected = set(getattr(command, "selected", ()))
+        view.free_points = getattr(command, "free", False)  # spec 011, RF-28
+        view.labels = command.labels() if hasattr(command, "labels") else []
         reference = command.reference() if command is not None else None
         view.set_reference(reference)
         units = self.units()
@@ -283,6 +285,9 @@ class SectionWindow:
             self.statusBar().showMessage(tr("Start a drawing command to give it points"), 5000)
             return
         units = self.units()
+        if hasattr(self.command, "typed"):  # spec 011, RF-28: a point to click, not to type
+            self.command.typed(units.internal(x, Quantity.LENGTH), units.internal(y, Quantity.LENGTH))
+            return
         self.command.point(units.internal(x, Quantity.LENGTH), units.internal(y, Quantity.LENGTH))
 
     def mark_crossings(self, crossings) -> None:
@@ -400,7 +405,23 @@ class SectionWindow:
         self.dxf_dialog = dialog
         dialog.open()
 
+    def _put_guides(self, values: dict) -> None:
+        """RF-38: the polylines ticked, as guides on the view of the section, which shows them."""
+
+        done = self.run("dxf_guides", **{k: v for k, v in values.items() if k != "target"})
+        if done is None:
+            return
+        self.set_view("section")
+        self.refresh()
+        items = self.document.project.section("views").annotations
+        self.frame_points([p for number in done["numbers"] for p in items[number - 1].points])
+        self.statusBar().showMessage(tr("Guides added: {count}. Points snap to them and they do not enter the "
+                                        "calculation").format(count=done["count"]), 10000)
+
     def _put_dxf(self, values: dict) -> None:
+        if values.get("target") == "guide":
+            self._put_guides(values)
+            return
         done = self.run("dxf_import", compute=False, **values)
         if done is not None:
             self.changed()

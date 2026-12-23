@@ -33,7 +33,7 @@ KINDS: dict[str, str] = {
     "section_get": "read", "section_set": "edit", "section_template": "edit", "section_delete": "edit",
     "section_check": "read", "section_add_vertex": "edit", "section_move_vertices": "edit",
     "section_delete_vertices": "edit", "section_simplify": "edit", "section_cleanup": "edit",
-    "dxf_read": "read", "dxf_import": "edit", "dxf_export": "file",
+    "dxf_read": "read", "dxf_import": "edit", "dxf_guides": "edit", "dxf_export": "file",
     "excavation_get": "read", "excavation_set": "edit",
     "joints_get": "read", "joints_set": "edit", "joints_combination": "edit", "joints_import_read": "read",
     "joints_import": "edit", "input_data_set": "edit", "joint_orientation_set": "edit",
@@ -48,6 +48,7 @@ KINDS: dict[str, str] = {
     "scaling_get": "read", "scaling_set": "edit", "scaling_maximize": "edit", "filter_get": "read",
     "filter_set": "edit",
     "views_get": "read", "display_set": "edit", "annotation_add": "edit", "annotation_edit": "edit",
+    "image_scale": "edit",
     "annotation_delete": "edit", "annotations_shown": "edit", "wedge_water_get": "read",
     "probabilistic_get": "read", "probabilistic_set": "edit", "probability_view": "read",
     "probabilistic_values": "read", "probabilistic_scatter": "read", "probabilistic_nearest": "read",
@@ -71,6 +72,8 @@ LONG = ("compute", "orientation_compute", "combinations_compute", "batch_run", "
 
 #: files the walk reads that no step writes
 FILES: dict[str, str] = {
+    # the header of an image of 2 × 2 pixels, all that image_scale reads of it (RF-28)
+    "plan.gif": "GIF89a\x02\x00\x02\x00",
     "joints.csv": "Dip;Dip Direction;Set\n60;30;A\n61;31;A\n60;150;B\n59;151;B\n60;270;C\n",
     "water.txt": "x,y,value\n265,300,10\n278,300,20\n271,322,5\n",
 }
@@ -106,6 +109,7 @@ EXAMPLES: tuple[tuple[str, dict], ...] = (
     ("dxf_export", {"path": "{folder}/section.dxf"}),
     ("dxf_read", {"path": "{folder}/section.dxf"}),
     ("dxf_import", {"project_id": "{other}", "path": "{folder}/section.dxf"}),
+    ("dxf_guides", {"project_id": "{other}", "path": "{folder}/section.dxf"}),
     ("section_delete", {"project_id": "{other}"}),
     # spec 003: the axis and the data of the excavation
     ("excavation_get", {}),
@@ -166,6 +170,8 @@ EXAMPLES: tuple[tuple[str, dict], ...] = (
     ("annotation_edit", {"number": 1, "text": "Floor"}),
     ("annotations_shown", {"shown": False}),
     ("annotation_delete", {"numbers": [1]}),
+    ("annotation_add", {"kind": "image", "points": [[0.0, 1.0], [2.0, 0.0]], "image": "{folder}/plan.gif"}),
+    ("image_scale", {"number": 1, "pixels": [[0, 0], [2, 0]], "section_points": [[260.0, 310.0], [280.0, 310.0]]}),
     ("wedge_water_get", {"number": 8}),
     # spec 012: the probabilistic analysis
     ("probabilistic_get", {}),
@@ -270,6 +276,10 @@ PARAMETERS: dict[str, str] = {
     "if_same_name": "A property of that name with other data is in the project: replace it, or add this one with "
                     "another name (each item of chosen may have its own).",
     "unit": "The unit of the drawing: mm, cm, m, in, ft.",
+    "contours": "The numbers (from 1) of the closed contours of dxf_read to take.",
+    "chains": "The numbers (from 1) of the open chains of dxf_read to take.",
+    "pixels": "Two points of the image, [[column, row], [column, row]], in pixels of its file from its top left corner.",
+    "section_points": "The coordinates [[x, y], [x, y]] of those two points in the section, in metres.",
     "centre": "Centre [x, y] in metres.",
     "radius": "Radius in metres.",
     "depth": "Horseshoe: depth h of the floor below the centre of the arc, metres (0 < h < radius).",
@@ -345,6 +355,7 @@ PARAMETERS: dict[str, str] = {
 #: server and accepted in any folder
 READ_PATHS: dict[str, tuple[str, ...]] = {
     "project_open": ("path",), "project_validate": ("path",), "dxf_read": ("path",), "dxf_import": ("path",),
+    "dxf_guides": ("path",),
     "properties_import_read": ("path",), "properties_import": ("path",),
     "joints_import_read": ("path",), "joints_import": ("path",), "water_grid_read": ("path",),
 }

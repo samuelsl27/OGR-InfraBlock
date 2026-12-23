@@ -73,7 +73,7 @@ def test_rf23_a_grid_does_not_drain_by_default_and_a_file_of_version_15_opens_so
     assert loaded.converted_from == 15 and loaded.project.section("water").grid.drained is False
     assert fileformat.CURRENT_VERSION >= 16  # R01-11 raised it to 17 (spec 001, decision 63)
     saved = fileformat.to_bytes(loaded.project, loaded.results, "0.0.0", "0.0.0")
-    assert saved == (DATA / "format_v17.ogrib").read_bytes() and b'"drained": false' in saved
+    assert saved == (DATA / "format_v18.ogrib").read_bytes() and b'"drained": false' in saved
     # it goes and comes back ticked
     project = loaded.project.with_section("water", Water(grid_of("total_head", "modified_chugh", [[0, 0, 5]],
                                                                  drained=True)))

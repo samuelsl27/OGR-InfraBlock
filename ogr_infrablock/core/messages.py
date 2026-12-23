@@ -76,6 +76,9 @@ MESSAGES: dict[str, str] = {
     "dxf.malformed": "The DXF cannot be read at line {line}",
     "dxf.no_closed": "No set of entities of the drawing forms a closed contour",
     "dxf.choose": "The drawing has {count} closed contours: choose which is the section",
+    # the polylines of a drawing as guides (spec 002, RF-38)
+    "dxf.no_guides": "The drawing has no polyline to import",
+    "dxf.guides_none": "Choose at least one polyline",
     "dxf.no_contour": "{path}: there is no contour {number}",
     "table.line": "Line {line}: write two numbers, x and y, separated by a comma, a semicolon, a tab or spaces",
     "table.empty": "There are no coordinates in the text",
@@ -201,6 +204,13 @@ MESSAGES: dict[str, str] = {
     "views.whole": "{path}: a whole number from {minimum} to {maximum}",
     "annotation.points": "{path}: a {kind} has {count} points",
     "annotation.no_item": "There is no annotation {number}: there are {count}",
+    # an image at scale by two points (spec 011, RF-28)
+    "image.not_image": "Annotation {number} is not an image",
+    "image.not_found": "Image not found: {name}",
+    "image.unreadable": "The image cannot be read: {name}",
+    "image.two_points": "{path}: two points, each two numbers",
+    "image.same_point": "{path}: the two points are the same: they give no scale",
+    "image.outside": "{path}: the point is outside the image, of {width} × {height} pixels",
     "annotation.none": "Nothing to change: give the points, the text, the style, the decimals, the image or whether it is "
                        "hidden",
     "views.unknown_option": "{path}: there is no display option «{found}»",

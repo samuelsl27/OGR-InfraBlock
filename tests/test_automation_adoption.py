@@ -109,7 +109,7 @@ def test_decision47_rf25_the_tools_are_those_of_before_but_closed_world_and_four
     assert now["resources"] == saved["resources"]
     before = {tool["name"]: tool for tool in saved["tools"]}
     after = {tool["name"]: tool for tool in now["tools"]}
-    assert set(after) == set(before) | ADDED and len(after) == 111
+    assert set(after) == set(before) | ADDED and len(after) == 113
     retold = {"server_info", "job_get", "job_cancel", "job_list"}
     # spec 007, decision 29 (2026-12-21, R01-20): «water_at», a tool of reading of the pressure of the grid
     assert after["water_at"]["annotations"]["readOnlyHint"] is True
@@ -146,8 +146,8 @@ def test_decision47_rf25_the_tools_are_those_of_before_but_closed_world_and_four
 LATER = {"probabilistic_sample", "automation_run", "automation_variables", "joints_import", "excavation_get",
          "excavation_set", "water_grid_set", "input_data_set", "combinations_compute"}
 #: the tools a later change added: spec 007, decision 29 (2026-12-21, R01-20); spec 001, RF-41
-#: (2026-12-23, R01-34), the properties of another project
-ADDED = {"water_at", "properties_import_read", "properties_import"}
+#: (2026-12-23, R01-34), the properties of another project; specs 002, RF-38, and 011, RF-28 (2026-12-23, R01-35), tracing
+ADDED = {"water_at", "properties_import_read", "properties_import", "dxf_guides", "image_scale"}
 
 
 def _as_before(name: str, schema: dict, before: dict) -> dict:

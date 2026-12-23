@@ -22,6 +22,7 @@ from ogr_ui.i18n import tr
 from ogr_infrablock.core.views.model import write_annotation
 from ogr_infrablock.gui import questions
 from ogr_infrablock.gui.actions import gate
+from ogr_infrablock.gui.section_view import DRAG_PX
 
 #: the tools of «Tools»: action key → kind (RF-20)
 TOOLS = {"tool_text": "text", "tool_line": "line", "tool_arrow": "arrow", "tool_pencil": "pencil",
@@ -34,6 +35,10 @@ CHOSEN_ACTIONS = ("format_annotation", "copy_annotation", "hide_annotation", "de
 #: how far up and to the right a copy goes, in pixels (the help of the reference program: «slightly above and to the
 #: right»)
 COPY_PX = 12.0
+
+
+#: and those on an image
+IMAGE_ACTIONS = ("scale_image", "relink_image")
 
 
 class AnnotationsWindow:
@@ -78,8 +83,8 @@ class AnnotationsWindow:
         chosen = self.chosen()
         for key in CHOSEN_ACTIONS:
             gate(self.actions_by_key[key], chosen is not None, tr("Click an annotation first"))
-        gate(self.actions_by_key["relink_image"], chosen is not None and chosen.kind == "image",
-             tr("Click an image first"))
+        for key in IMAGE_ACTIONS:
+            gate(self.actions_by_key[key], chosen is not None and chosen.kind == "image", tr("Click an image first"))
         every = self.document.project.section("views").annotations
         gate(self.actions_by_key["show_all_annotations"], any(a.hidden for a in every), tr("No annotation is hidden"))
         gate(self.actions_by_key["hide_all_annotations"], any(not a.hidden for a in every),
@@ -172,7 +177,7 @@ class AnnotationsWindow:
                 self._show_annotations()
             return False
         self.chosen_annotation = index
-        self._drag = {"index": index, "handle": handle, "start": view.to_world(pos), "moved": False}
+        self._drag = {"index": index, "handle": handle, "start": view.to_world(pos), "from": pos, "moved": False}
         self._show_annotations()
         return True
 
@@ -180,6 +185,8 @@ class AnnotationsWindow:
         drag = self._drag
         if drag is None:
             return
+        if not drag["moved"] and (pos - drag["from"]).manhattanLength() <= DRAG_PX:
+            return  # decision 73: a click that trembles moves nothing (it took an image at scale off its place)
         x, y = view.to_world(pos)
         dx, dy = x - drag["start"][0], y - drag["start"][1]
         annotation = self.document.project.section("views").annotations[drag["index"]]
@@ -212,11 +219,27 @@ class AnnotationsWindow:
         if self.command is not None:
             return False
         index = annotation_at(view, self._view_annotations(), pos)
-        if index is None:
+        if index is None or self._under_the_model(index, view, pos):
             return False
         self.chosen_annotation = index
         self.do_format_annotation()
         return True
+
+    def _under_the_model(self, index: int, view, pos: QPointF) -> bool:
+        """Decision 73: whether annotation ``index`` is an image with the section, a surface or an item of the support
+        drawn over it at ``pos``: the menu and the double click there are theirs, not those of the image traced."""
+
+        from ogr_infrablock.gui.section_view import distance_to_polyline, inside_polygon
+
+        if self.document.project.section("views").annotations[index].kind != "image":
+            return False
+        x, y = view.to_world(pos)
+        if self.view_mode != "section" and self.support_item_at(x, y) is not None:
+            return True
+        section = view.section
+        return self.surface_at(x, y) is not None or bool(section) and (
+            inside_polygon(section, x, y)
+            or distance_to_polyline(section, x, y, closed=True) <= view.pick_tolerance())
 
     def annotation_key(self, key) -> bool:
         """Delete takes away the annotation chosen (B9: Undo brings it back)."""
@@ -234,12 +257,12 @@ class AnnotationsWindow:
         if self.command is not None:
             return False
         index = annotation_at(view, self._view_annotations(), pos)
-        if index is None:
+        if index is None or self._under_the_model(index, view, pos):
             return False
         self.chosen_annotation = index
         self._show_annotations()
         menu = QMenu(self)
-        for key in CHOSEN_ACTIONS + ("relink_image",):
+        for key in CHOSEN_ACTIONS + IMAGE_ACTIONS:
             menu.addAction(self.actions_by_key[key])
         menu.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose)
         self.annotation_context = menu
@@ -311,6 +334,58 @@ class AnnotationsWindow:
         path = questions.open_image_path(self)
         if path:
             self._edit(self.chosen_annotation + 1, image=path)
+
+    def do_scale_image(self) -> None:
+        """RF-28: two points of the image chosen, clicked on it, and their coordinates; the view then frames it."""
+
+        from ogr_infrablock.core.messages import say
+        from ogr_infrablock.core.views.image import image_size, resolved_image
+        from ogr_infrablock.gui.annotations import ScaleImage, image_box
+
+        chosen = self.chosen()
+        if chosen is None or chosen.kind != "image":
+            return
+        path = self.document.path
+        file = resolved_image(chosen, None if path is None else Path(path).parent)
+        size = None if file is None else image_size(file)
+        if size is None:
+            name = Path((chosen.image or {}).get("path", "")).name
+            self.tell(say("image.not_found" if file is None else "image.unreadable", name=name))
+            return
+        number = self.chosen_annotation + 1
+        self.start_command(ScaleImage(self, image_box(chosen), size,
+                                      lambda pixels, marks: self._scale_dialog(number, size, pixels, marks)))
+
+    def _scale_dialog(self, number: int, size, pixels, marks) -> None:
+        from ogr_infrablock.gui.annotation_dialogs import ScaleImageDialog
+
+        dialog = ScaleImageDialog(self, self.units(), size, pixels, marks)
+        dialog.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose)
+        command = self.command
+        dialog.accepted.connect(lambda: self._put_scale(number, pixels, dialog.coordinates()))
+        dialog.finished.connect(lambda *_: self.command is command and self.end_command())
+        self.scale_image_dialog = dialog
+        dialog.open()
+
+    def _put_scale(self, number: int, pixels, coordinates) -> None:
+        from ogr_infrablock.gui.annotations import image_box
+
+        done = self.run("image_scale", number=number, pixels=[list(p) for p in pixels], section_points=coordinates)
+        if done is None:
+            return
+        self.refresh()
+        annotation = self.document.project.section("views").annotations[number - 1]
+        self.frame_points(image_box(annotation).corners())  # its coordinates may be far from what was shown
+        self.statusBar().showMessage(tr("The image is at scale: Ctrl+Z puts it back as it was"), 10000)
+
+    def frame_points(self, points) -> None:
+        """Show the rectangle round ``points``, with the margin of «Zoom All»."""
+
+        from ogr_infrablock.gui.section_view import MARGIN
+
+        xs, ys = [p[0] for p in points], [p[1] for p in points]
+        room = MARGIN * max(max(xs) - min(xs), max(ys) - min(ys), 1e-6)
+        self.view.show_rect(min(xs) - room, min(ys) - room, max(xs) + room, max(ys) + room)
 
     # the tools, one each (rule 3)
     def do_tool_text(self) -> None:

@@ -143,7 +143,15 @@ ES: dict[str, str] = {
     "Tolerance": "Tolerancia",
     # DXF (RF-26 to RF-30)
     "Import DXF...": "Importar DXF...",
-    "Take the section from a closed contour of a 2D DXF": "Toma la sección de un contorno cerrado de un DXF 2D",
+    "Take the section, a surface or drawing guides from a 2D DXF":
+        "Toma la sección, una superficie o guías de dibujo de un DXF 2D",
+    # its polylines as guides (RF-38)
+    "Drawing guides": "Guías de dibujo",
+    "Import DXF guides": "Importar guías DXF",
+    "Choose at least one polyline": "Elige al menos una polilínea",
+    "The drawing has no polyline to import": "El dibujo no tiene ninguna polilínea que importar",
+    "Guides added: {count}. Points snap to them and they do not enter the calculation":
+        "Guías añadidas: {count}. Los puntos se enganchan a ellas y no entran en el cálculo",
     "Export DXF...": "Exportar DXF...",
     "Write the section to a 2D DXF": "Escribe la sección en un DXF 2D",
     "Drawing": "Dibujo",

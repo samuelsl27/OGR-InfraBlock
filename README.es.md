@@ -65,6 +65,8 @@ verificación, nunca con una instantánea de lo que el código imprime hoy.
   **DXF**; vértices que se añaden, mueven y borran con rejilla, enganches y
   línea de órdenes; la sección se comprueba, se limpia, se simplifica y se
   exporta de nuevo a DXF.
+- **Calcar**: una imagen puesta a escala, y girada, por dos puntos conocidos, y
+  las polilíneas de un DXF como guías a las que se enganchan los puntos.
 - **Eje** de cualquier trend y plunge, siempre a mano en el panel lateral, o
   **pozo vertical**; túnel de longitud infinita o **finita**.
 - **Superficie del terreno** y **superficies de truncamiento** que recortan las
@@ -203,7 +205,7 @@ los resultados, y todas las versiones anteriores del formato siguen abriendo.
 ### Desde Python, desde un agente de IA, por lotes
 
 Cada operación de la ventana es una operación de una **API de Python sin
-ventana** (105 operaciones, valores en kN, kPa, m, kN/m³ y grados):
+ventana** (107 operaciones, valores en kN, kPa, m, kN/m³ y grados):
 
 ```python
 from ogr_infrablock.client import Api

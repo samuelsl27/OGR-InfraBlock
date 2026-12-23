@@ -56,6 +56,12 @@
 > 66), la leyenda ajustada al rango central (RF-27, decisión 67) y la cuña entera en cada panel de «Multi Perspective»,
 > que ya lo estaba y tiene ahora su test (decisión 68); las caras sin valores, en gris (decisión 69). Tareas T45 a T50. Los colores de las cuñas son de la spec 005
 > (decisión 21).
+>
+> **Cambio (6) del 2026-12-23** (tras cerrarla, a petición de la propietaria; Revisión 01, R01-35): una imagen puesta a
+> escala por dos puntos conocidos (RF-28, decisiones 70 y 71, formato 18), pintada bajo la sección (decisión 72), que no
+> se mueve por descuido ni tapa los menús de lo calcado (decisión 73) y que se lee una sola vez (decisión 74). Tareas T51
+> a T55. Las guías de un DXF son de la spec 002 (decisiones 35 a 37). Dependencias comprobadas ese día (regla 10): las de
+> la tabla, sin cambios, con la `v0.1.25` fijada.
 
 ## Dependencias
 
@@ -322,6 +328,10 @@ se dice qué muestran en una excavación.
   la excavación), con su centro a menos de 20 px de él, sin quitar ninguno porque caiga cerca de otro (decisión 65).
 - **RF-27** (opcional): DONDE el usuario lo pida, EL SISTEMA ajustará la leyenda de los contornos al rango central de los
   datos y dirá qué deja fuera (decisión 67).
+- **RF-28** (evento): CUANDO el usuario pida «Scale Image...»/«Escalar la imagen...» con una imagen elegida, EL SISTEMA
+  le hará marcar dos puntos en ella y escribir sus coordenadas, y la colocará con esa escala, posición y giro, sin
+  deformarla, en un paso que se deshace; SI los dos puntos son el mismo o la imagen no se puede leer, lo dirá y no
+  cambiará nada (decisión 70).
 
 ## Requisitos no funcionales
 
@@ -991,6 +1001,31 @@ Los dos primeros son una copia local (`gui/view3d_local.py`) sobre la vista de O
 
 Dependencias comprobadas el 2026-12-22 (regla 10): las de la tabla, sin cambios, con la `v0.1.25` fijada; reevaluada ese
 día contra ella y contra el código. Nada nuevo es duro.
+
+## Cambio (6) del 2026-12-23 (Revisión 01, R01-35): una imagen a escala
+
+70. **Dos puntos fijan escala, giro y posición** (RF-28). Son cuatro coordenadas para cuatro incógnitas: la única semejanza
+    que lleva un par de puntos al otro. Sin giro, o no se cumplen los dos puntos o hay que deformar la imagen, y un plano
+    escaneado casi nunca está recto. Las proporciones son las del fichero, aunque se hubiera estirado a mano. Los puntos se
+    marcan sin enganches (la rejilla los movería); un clic fuera de la imagen y un punto tecleado se rechazan con su
+    motivo. Después, un solo diálogo con las cuatro coordenadas, que dice la escala y el giro antes de aceptar: un giro
+    raro delata una coordenada mal escrita. Conviene que los puntos estén lejos uno de otro: el error de marcarlos se
+    multiplica con la distancia. En la API, `image_scale`, con los puntos en píxeles del fichero; su tamaño se lee de la
+    cabecera (PNG, JPEG, BMP y GIF), sin Qt ni dependencias nuevas. Descartado: un diálogo tras cada punto, que no deja ver
+    el resultado de los dos.
+71. **Formato 18**: `image` gana `angle` (grados, antihorario). Las esquinas guardadas siguen siendo la superior izquierda
+    y la inferior derecha de la imagen, giradas ese ángulo. Una imagen de un fichero anterior se abre con cero. Volver a
+    enlazar la imagen conserva su sitio y su giro. `tests/data/format_v18.ogrib`.
+72. **Las imágenes, debajo de todo menos de la rejilla** (cambia la decisión 27, que las pintaba encima): opacas, tapaban
+    la sección calcada. Las demás anotaciones siguen encima. Con una imagen a la vista, la sección, las superficies, lo que
+    se dibuja y los puntos marcados llevan un borde del color del lienzo: en el tema oscuro sus líneas son claras y se
+    perdían sobre un plano escaneado. «Zoom All» encuadra también las anotaciones visibles.
+73. **La imagen no estorba**: sobre la sección, una superficie o un elemento del sostenimiento, el botón derecho y el doble
+    clic son los suyos, no los de la imagen de debajo. Arrastrar una anotación empieza al pasar de 4 píxeles: un clic que
+    temblaba uno sacaba de su sitio una imagen a escala, sin avisar.
+74. **La imagen se lee una vez** mientras su fichero no cambia (antes, en cada repintado), con hasta 1 GB de memoria (Qt
+    admite 256 MB: un plano grande escaneado pasa de ahí). La que está pero no se puede leer lo dice así, y no «Image not
+    found».
 
 ## Dudas abiertas
 

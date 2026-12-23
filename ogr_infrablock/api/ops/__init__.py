@@ -26,7 +26,7 @@ from ogr_infrablock.api.ops.boundaries import (
     surface_set,
 )
 from ogr_infrablock.api.ops.compute import compute
-from ogr_infrablock.api.ops.dxf import dxf_export, dxf_import, dxf_read
+from ogr_infrablock.api.ops.dxf import dxf_export, dxf_guides, dxf_import, dxf_read
 from ogr_infrablock.api.ops.excavation import excavation_get, excavation_set
 from ogr_infrablock.api.ops.exports import dxf3d_export, exchange_export, wedges_export, workbook_export
 from ogr_infrablock.api.ops.history import history, history_go_to, redo, undo
@@ -101,6 +101,7 @@ from ogr_infrablock.api.ops.views import (
     annotation_edit,
     annotations_shown,
     display_set,
+    image_scale,
     probability_display_set,
     views_get,
 )
@@ -145,6 +146,7 @@ OPERATIONS: dict[str, Callable] = {
     "section_cleanup": section_cleanup,
     "dxf_read": dxf_read,
     "dxf_import": dxf_import,
+    "dxf_guides": dxf_guides,  # spec 002, RF-38 (R01-35)
     "dxf_export": dxf_export,
     # spec 003: the axis and the data of the excavation (its settings go with «settings_set»)
     "excavation_get": excavation_get,
@@ -200,6 +202,7 @@ OPERATIONS: dict[str, Callable] = {
     "display_set": display_set,
     "annotation_add": annotation_add,
     "annotation_edit": annotation_edit,
+    "image_scale": image_scale,  # RF-28 (R01-35)
     "annotation_delete": annotation_delete,
     "annotations_shown": annotations_shown,
     "wedge_water_get": wedge_water_get,

@@ -21,6 +21,11 @@
 > de la barra, con una copia local hasta que llegue de OGR-GUI (blanda). Con el mismo cambio, la spec 006
 > (decisiones 18 y 19): las superficies en ese menú y el destino del DXF propuesto por su capa. [2026-12-22: llegó con
 > OGR-GUI 0.2.7 y la `v0.1.25` del núcleo, y la copia local se quitó (spec 001, decisión 61).]
+>
+> **Cambio del 2026-12-23** (tras cerrarla, a petición de la propietaria; Revisión 01, R01-35): calcar la sección. Las
+> polilíneas de un DXF como guías de dibujo (RF-38, decisión 35), los enganches a las anotaciones (RF-39, decisión 36) y
+> la unión de las líneas de un DXF en segundos (decisión 37). Tareas T40 a T43. La imagen a escala es de la spec 011
+> (decisiones 70 a 74). Dependencias comprobadas ese día (regla 10): las specs 001, 006 y 011, «Hecho».
 
 ## Dependencias
 
@@ -247,6 +252,11 @@ registrado.
 - **RF-37** (ubicuo): EL SISTEMA guardará la sección en el fichero `.ogrib` (versión 2 del formato) en
   unidades internas; un fichero de la versión 1 se abrirá con la sección por defecto (RF-32), y un
   proyecto sin sección se guardará y se abrirá como tal.
+- **RF-38** (evento): CUANDO el usuario importe un DXF como «Drawing guides»/«Guías de dibujo», EL SISTEMA creará, en
+  un paso que se deshace, anotaciones con las polilíneas marcadas (todas al abrir) en la vista de la sección, que no
+  entran en el cálculo (decisión 35).
+- **RF-39** (ubicuo): EL SISTEMA enganchará los puntos a los vértices y los tramos de las líneas, polilíneas, polígonos y
+  rectángulos de anotación visibles en la vista, como a los de la sección (decisión 36).
 
 ## Requisitos no funcionales
 
@@ -307,7 +317,8 @@ lugar de confirmar el borrado o la sustitución de la sección), B12 (unidades j
 - Selector de vistas, reglas, varias vistas a la vez y herramientas de anotación (spec 011); la vista
   de esta spec es la que el selector mostrará como «Opening Section»/«Sección».
 - Guardar la definición de los arcos para rehacerlos con otro número de segmentos (antiguo RF-10).
-- Polilíneas «guía» de dibujo importadas de un DXF (antiguo RF-26): las anotaciones son de la 011.
+- Polilíneas «guía» de dibujo importadas de un DXF (antiguo RF-26): las anotaciones son de la 011. [Cambio del
+  2026-12-23: entran, RF-38.]
 - DXF binario y bloques insertados (decisión de la propietaria del 2026-12-08: lector propio).
 
 ## Criterios de finalización
@@ -482,6 +493,22 @@ vértices (a 270 m del círculo inicial) y el aviso anterior quedaba pegado a la
     (spec 006, decisión 18); sobre la sección (dentro o a 8 píxeles de su contorno), «Añadir vértices», «Mover
     vértices», «Borrar vértices», «Simplificar…», «Limpiar…» y «Borrar sección»; en otro sitio, ninguno, como antes.
     En un diseñador manda su menú (spec 009, decisión 34). Lo prueba `tests/test_geometry_menu.py`.
+
+## Decisiones del cambio del 2026-12-23 (Revisión 01, R01-35)
+
+35. **Las guías son anotaciones** (RF-38). Cada contorno cerrado, un polígono; cada cadena abierta, una polilínea; en gris
+    y con trazo fino, para que no se confundan con la sección. No hay marca de «guía» en el fichero: se editan, ocultan y
+    borran como las demás. En el diálogo del DXF son un destino más, con una casilla por pieza y «Select All» y «Clear
+    All». En la API, una operación propia, `dxf_guides`: `dxf_import` toma una sola pieza. Descartado: importar solo una,
+    como la sección; un plano se calca entero.
+36. **Se engancha a toda anotación de tramos rectos visible** (RF-39), venga o no de un DXF: lo dibujado a mano también
+    sirve de guía. No a los círculos, los textos ni las cotas. La vista da al motor de enganches solo lo que está cerca
+    del cursor, porque él mira cada tramo y un plano puede tener miles; el punto que sale es el mismo que con todos.
+37. **La unión de líneas, en segundos** (RF-27). Tras cada unión se volvían a comparar todas las parejas: el tiempo crecía
+    con el cubo del número de líneas (800 líneas, 4,6 s; unas 5000, del orden de veinte minutos con la ventana parada). Los
+    extremos se buscan ahora en una tabla de celdas del tamaño de la tolerancia: 800 líneas, 0,02 s; 10 000, 0,3 s. El
+    resultado es el mismo, pieza a pieza y en el mismo orden (`tests/test_tracing.py`, 150 dibujos al azar contra el
+    procedimiento anterior).
 
 ## Dudas abiertas
 

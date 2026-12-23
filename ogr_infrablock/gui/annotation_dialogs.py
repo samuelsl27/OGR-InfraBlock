@@ -1,7 +1,8 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 # Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
 """The dialogs of the annotations (spec 011, RF-20, RF-21): the text of a text box, and «Format» (colour, width and
-style of the line, fill and its colour, opacity, font, text and decimals of a dimension), not modal, with «Apply»."""
+style of the line, fill and its colour, opacity, font, text and decimals of a dimension), not modal, with «Apply»; and the coordinates of the two points of «Scale Image»
+(RF-28)."""
 
 from __future__ import annotations
 
@@ -15,6 +16,7 @@ from PySide6.QtWidgets import (
     QDialogButtonBox,
     QDoubleSpinBox,
     QFormLayout,
+    QLabel,
     QLineEdit,
     QPlainTextEdit,
     QPushButton,
@@ -23,8 +25,11 @@ from PySide6.QtWidgets import (
 )
 
 from ogr_ui.i18n import tr
+from ogr_ui.numbers import format_number
 
+from ogr_infrablock.core.views.image import place
 from ogr_infrablock.core.views.model import DIMENSIONS, FILLED, LINES, MAX_DECIMALS, Annotation, write_style
+from ogr_infrablock.gui.section_dialogs import FormDialog
 
 #: the styles of a line (texts of the interface)
 LINE_TEXTS = {"solid": "Solid", "dash": "Dashed", "dot": "Dotted"}
@@ -73,6 +78,52 @@ class _ColourButton(QPushButton):
         dialog.colorSelected.connect(lambda c: self.set_colour(c.name()))
         self.dialog = dialog
         dialog.open()
+
+
+class ScaleImageDialog(FormDialog):
+    """RF-28: the coordinates of the two points marked on an image (``pixels``, of its ``size``), in the length unit of
+    the project; they start where the points are now. The scale and the rotation they give are said before accepting: a
+    rotation nobody expects is a coordinate badly written."""
+
+    def __init__(self, parent, units, size, pixels, marks) -> None:
+        super().__init__(parent, tr("Scale Image"))
+        self.units, self.size, self.pixels = units, size, pixels
+        self.boxes = []
+        for k, mark in enumerate(marks):
+            for axis, value in zip("XY", mark):
+                box = self.value_box(units, value)
+                self.boxes.append(box)
+                box.valueChanged.connect(self._say)
+                self.form.addRow((tr("Point {number}: X") if axis == "X" else tr("Point {number}: Y")).format(
+                    number=k + 1), box)
+        self.given = QLabel()
+        self.form.addRow(tr("Result"), self.given)
+        self._say()
+
+    def coordinates(self) -> list[list[float]]:
+        x1, y1, x2, y2 = (box.internal_value() for box in self.boxes)
+        return [[x1, y1], [x2, y2]]
+
+    def placed(self):
+        if any(box.invalid_reason() for box in self.boxes):
+            return None
+        return place(self.size, self.pixels, self.coordinates())
+
+    def _say(self, *_args) -> None:
+        from ogr_coreblock.units import Quantity
+
+        placed = self.placed()
+        text = "-"
+        if placed is not None:
+            text = tr("{size} {unit} per pixel, rotated {angle}°").format(
+                size=f"{self.units.shown(placed.scale, Quantity.LENGTH):.4g}", unit=self.units.symbol(Quantity.LENGTH),
+                angle=format_number(placed.angle, 2))
+        self.given.setText(text)
+        self.gate()
+
+    def problem(self) -> str:
+        return super().problem() or ("" if self.placed() is not None
+                                     else tr("The two points are the same: they give no scale"))
 
 
 class FormatDialog(QDialog):

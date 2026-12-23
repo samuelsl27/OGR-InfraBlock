@@ -161,6 +161,7 @@ def test_decision53_the_forms_that_grew_keep_their_size():
     rows of points and «Whole perimeter», «View Limits» (+33 px before, a reason of two lines), the arc, the circle and
     the tolerance."""
 
+    from ogr_infrablock.gui.annotation_dialogs import ScaleImageDialog
     from ogr_infrablock.gui.section_dialogs import ArcDialog, CircleDialog, ToleranceDialog, ViewLimitsDialog
     from ogr_infrablock.gui.support_dialogs import PressureDialog
 
@@ -169,7 +170,8 @@ def test_decision53_the_forms_that_grew_keep_their_size():
         units = window.units()
         pressure = PressureDialog(window, units, {"magnitude": 50.0, "active": False, "whole": False,
                                                   "start": [0.0, 0.0], "end": [1.0, 1.0]}, edit=True)
-        for dialog in (pressure, ViewLimitsDialog(window, (0.0, 0.0, 10.0, 10.0), units), ArcDialog(window, units),
+        for dialog in (pressure, ScaleImageDialog(window, units, (900, 700), [(0.0, 0.0), (900.0, 0.0)],
+                                                  [(0.0, 0.0), (9.0, 0.0)]), ViewLimitsDialog(window, (0.0, 0.0, 10.0, 10.0), units), ArcDialog(window, units),
                        CircleDialog(window, units),
                        ToleranceDialog(window, "Simplify Boundary", "Removes the vertices.", 0.01, units)):
             dialog.open()

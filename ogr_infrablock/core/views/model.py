@@ -166,8 +166,8 @@ def write_style(value: Style) -> dict:
 class Annotation:
     """A drawing tool on a 2D view (RF-20, RF-21): its ``kind`` (:data:`KINDS`), the ``view`` it belongs to, its
     ``points`` (local x, y in metres), its ``text`` (a text box; a dimension: written instead of its value when
-    given), its ``style``, the ``decimals`` of a dimension or of the axes, its ``image`` (``{"path", "relative"}``)
-    and whether it is ``hidden``."""
+    given), its ``style``, the ``decimals`` of a dimension or of the axes, its ``image`` (``{"path", "relative",
+    "angle"}``: decision 71, the degrees, anticlockwise, its two corners are turned) and whether it is ``hidden``."""
 
     kind: str
     points: tuple[tuple[float, float], ...]
@@ -215,9 +215,10 @@ def read_annotation(data: Any, path: str) -> Annotation:
     decimals = _whole(data["decimals"], _at(path, "decimals"), 0, MAX_DECIMALS)
     image = data["image"]
     if image is not None:
-        image = expect_object(image, _at(path, "image"), ("path", "relative"))
+        image = expect_object(image, _at(path, "image"), ("path", "relative", "angle"))
         image = {"path": expect_text(image["path"], _at(_at(path, "image"), "path")),
-                 "relative": expect_text(image["relative"], _at(_at(path, "image"), "relative"))}
+                 "relative": expect_text(image["relative"], _at(_at(path, "image"), "relative")),
+                 "angle": _between(image["angle"], _at(_at(path, "image"), "angle"), -360.0, 360.0)}
     if kind == "image" and image is None:
         raise FieldError("field.missing", _at(path, "image"))
     return Annotation(kind, read_points(data["points"], _at(path, "points"), kind),

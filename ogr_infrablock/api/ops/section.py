@@ -30,6 +30,7 @@ STEPS: dict[str, str] = {
     "simplify": "Simplify boundary",
     "cleanup": "Geometry cleanup",
     "dxf": "Import DXF",
+    "dxf_guides": "Import DXF guides",
 }
 
 

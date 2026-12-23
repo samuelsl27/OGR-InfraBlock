@@ -213,9 +213,9 @@ def test_rf41_what_is_chosen_wrong_is_refused_by_its_path():
 def test_rf38_the_files_of_every_earlier_version_are_read():
     workspace = Workspace()
     pid = _new(workspace, ROUGH)
-    for version in range(1, 18):
+    for version in range(1, 19):
         read = call(workspace, "properties_import_read", project_id=pid, path=str(DATA / f"format_v{version}.ogrib"))
-        assert read["converted_from"] == (version if version < 17 else None)
+        assert read["converted_from"] == (version if version < 18 else None)
         assert {p["kind"] for p in read["properties"]} == {"joints", "bolts", "shotcrete"}, version
 
 

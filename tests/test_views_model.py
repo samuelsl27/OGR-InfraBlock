@@ -53,7 +53,7 @@ def test_every_kind_of_annotation_goes_and_comes_back():
     annotations = []
     for kind, (least, _most) in KINDS.items():
         points = tuple((float(k), float(2 * k)) for k in range(least))
-        image = {"path": "C:/figures/logo.png", "relative": "logo.png"} if kind == "image" else None
+        image = {"path": "C:/figures/logo.png", "relative": "logo.png", "angle": 12.5} if kind == "image" else None
         annotations.append(Annotation(kind, points, "perimeter" if kind == "text" else "section", text="J1",
                                       style=Style("#ff0000", 2.0, "dash", True, "#00ff00", 0.5, 12.0, True, False),
                                       decimals=3, image=image, hidden=kind == "axes"))
@@ -106,7 +106,7 @@ def test_rf25_the_sample_of_version_11_goes_and_comes_back_and_version_10_opens_
     sample = (DATA / "format_v11.ogrib").read_bytes()
     loaded = fileformat.from_bytes(sample, UNIT_KEYS)
     assert loaded.converted_from == 11 and b'"format_version": 11' in sample
-    current = (DATA / "format_v17.ogrib").read_bytes()
+    current = (DATA / "format_v18.ogrib").read_bytes()
     assert fileformat.to_bytes(loaded.project, loaded.results, "0.0.0", "0.0.0") == current
     old = fileformat.from_bytes((DATA / "format_v10.ogrib").read_bytes(), UNIT_KEYS)
     assert old.converted_from == 10 and old.project.section("views") == Views()

@@ -193,3 +193,12 @@ ninguno nuevo; sin `ruler_axes` la `v0.1.4` dibuja como la `v0.1.3`.
 | Mientras hay contornos, `view_data` da el gris de recorte a las caras sin valores (decisión 69) | Otro gris más: no diría nada distinto | RF-17 |
 | El rango central se calcula en `gui/contours.py` por área y entra en el ajuste automático de la leyenda | Un percentil por triángulos: depende de la malla | RF-27 |
 | La copia local vive en un archivo y se instala en cada vista; un test avisa cuando el núcleo la haga innecesaria | Editar el núcleo (regla de la relación con OGR-CoreBlock) | RF-17, RF-26 |
+
+## Cambio (6) del 2026-12-23 (Revisión 01, R01-35): una imagen a escala (RF-28; decisiones 70 a 74)
+
+| Decisión | Alternativa descartada y por qué | RF |
+|---|---|---|
+| La semejanza, la caja girada y el tamaño del fichero en `core/views/image.py` | En la ventana: la API no la tendría | RF-28 |
+| Leer solo la cabecera del fichero | Qt: la API no lo importa. Pillow: una dependencia más, y rechaza imágenes grandes | RF-28 |
+| El giro dentro de `image`, con el formato 18 | Un campo de toda anotación: no haría nada en las demás (regla 7) | RF-28 |
+| `image_scale` toma píxeles; la ventana los saca de los clics | Puntos del modelo: dependerían de cómo esté puesta la imagen | RF-28 |

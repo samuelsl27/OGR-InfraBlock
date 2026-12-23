@@ -108,4 +108,4 @@ def test_rf19_a_file_of_version_12_opens_with_the_default_sweep():
     assert loaded.project.section("orientation") == Orientation()
     assert "orientation" not in loaded.project.section("settings").analyses
     again = fileformat.to_bytes(loaded.project, loaded.results, "0.0.0", "0.0.0")
-    assert again == (data / "format_v17.ogrib").read_bytes()
+    assert again == (data / "format_v18.ogrib").read_bytes()

@@ -380,26 +380,54 @@ def contours(drawing: Drawing, tolerance: float | None = None) -> Contours:
         else:
             chains.append(points)
             chain_layers.append({piece.layer})
-    joining = True
-    while joining:
-        joining = False
-        for i, chain in enumerate(chains):
+    # spec 002, decision 37 (R01-35, RF-38): each chain takes the first one after it that meets its ends, until none
+    # does; one before it never can again (the ends of a joined chain are ends that did not meet it). The ends near a
+    # point come from a table of cells of the size of the tolerance, so that a drawing of thousands of lines does not
+    # take minutes: comparing every pair again after each join grew with the cube of their number
+    cell = tol if tol > 0.0 else 1.0
+    ends: dict[tuple[int, int], set[int]] = {}
+
+    def cell_of(point: Point) -> tuple[int, int]:
+        return math.floor(point[0] / cell), math.floor(point[1] / cell)
+
+    for i, chain in enumerate(chains):
+        for end in (chain[0], chain[-1]):
+            ends.setdefault(cell_of(end), set()).add(i)
+    alive = [True] * len(chains)
+
+    def take(j: int) -> None:
+        alive[j] = False
+        for end in (chains[j][0], chains[j][-1]):
+            ends.get(cell_of(end), set()).discard(j)
+
+    for i in range(len(chains)):
+        if not alive[i]:
+            continue
+        take(i)
+        while True:
+            chain = chains[i]
             if len(chain) >= 4 and _near(chain[0], chain[-1], tol):
                 closed.append(chain[:-1])
                 closed_layers.append(chain_layers[i])
-                del chains[i], chain_layers[i]
-                joining = True
                 break
-            for j in range(i + 1, len(chains)):
-                joined = _join(chain, chains[j], tol)
+            near: set[int] = set()
+            for end in (chain[0], chain[-1]):
+                column, row = cell_of(end)
+                for c in (column - 1, column, column + 1):
+                    for r in (row - 1, row, row + 1):
+                        near |= ends.get((c, r), set())
+            for j in sorted(near):
+                joined = _join(chain, chains[j], tol) if j > i else None
                 if joined is not None:
+                    take(j)
                     chains[i] = joined
                     chain_layers[i] = chain_layers[i] | chain_layers[j]
-                    del chains[j], chain_layers[j]
-                    joining = True
                     break
-            if joining:
+            else:
+                alive[i] = True  # left open
                 break
+    chain_layers = [layers for layers, left in zip(chain_layers, alive) if left]
+    chains = [chain for chain, left in zip(chains, alive) if left]
     kept = [k for k, c in enumerate(closed) if len(c) >= 3]
     closed, closed_layers = [closed[k] for k in kept], [closed_layers[k] for k in kept]
     gap = None

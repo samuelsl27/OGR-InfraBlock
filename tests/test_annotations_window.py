@@ -225,7 +225,7 @@ def test_rf21_the_menu_of_an_annotation_and_a_double_click_opens_its_format():
         assert window.annotation_menu(view, rim, view.mapToGlobal(rim.toPoint()))
         texts = [a.text() for a in window.annotation_context.actions()]
         assert texts == ["Format Annotation...", "Copy Annotation", "Hide Annotation", "Delete Annotation",
-                         "Relink Image..."]
+                         "Scale Image...", "Relink Image..."]
         window.annotation_context.close()
         QTest.mouseDClick(view, Qt.MouseButton.LeftButton, Qt.KeyboardModifier.NoModifier, rim.toPoint())
         assert window.format_dialog is not None

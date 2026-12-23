@@ -27,18 +27,18 @@ UNIT_KEYS = unit_systems.UNIT_KEYS
 # ------------------------------------------------------------ the file
 
 
-def test_decision63_a_file_of_version_16_opens_in_the_section_and_the_sample_of_17_goes_and_comes_back():
-    assert fileformat.CURRENT_VERSION == 17
+def test_decision63_a_file_of_version_16_opens_in_the_section_and_the_sample_of_18_goes_and_comes_back():
+    assert fileformat.CURRENT_VERSION == 18
     loaded = fileformat.from_bytes((DATA / "format_v16.ogrib").read_bytes(), UNIT_KEYS)
     assert loaded.converted_from == 16 and dict(loaded.window) == {"view": "section"}
     again = fileformat.to_bytes(loaded.project, loaded.results, "0.0.0", "0.0.0", loaded.window)
-    assert again == (DATA / "format_v17.ogrib").read_bytes()
+    assert again == (DATA / "format_v18.ogrib").read_bytes()
     current = fileformat.from_bytes(again, UNIT_KEYS)
     assert current.converted_from is None and dict(current.window) == {"view": "section"}
 
 
 def test_decision63_the_view_is_written_after_the_results_and_read_back():
-    sample = json.loads((DATA / "format_v17.ogrib").read_bytes())
+    sample = json.loads((DATA / "format_v18.ogrib").read_bytes())
     assert list(sample) == ["format", "format_version", "written_by", "units", "model", "results", "window"]
     for view in VIEW_KEYS:
         sample["window"] = {"view": view}
@@ -49,7 +49,7 @@ def test_decision63_the_view_is_written_after_the_results_and_read_back():
 
 
 def test_decision63_a_view_this_version_does_not_know_is_refused_by_its_path():
-    sample = json.loads((DATA / "format_v17.ogrib").read_bytes())
+    sample = json.loads((DATA / "format_v18.ogrib").read_bytes())
     for window, path in (({"view": "nowhere"}, "window.view"), ({"view": 3}, "window.view"),
                          ({"view": "section", "zoom": 2}, "window.zoom"), ({}, "window.view"), ("3d", "window")):
         sample["window"] = window
@@ -70,7 +70,7 @@ def test_decision63_the_keys_are_those_of_the_selector_of_the_window():
 def test_decision63_the_api_keeps_the_view_of_the_file_it_opens_and_saves():
     with folder() as place:
         source = Path(place) / "a.ogrib"
-        sample = json.loads((DATA / "format_v17.ogrib").read_bytes())
+        sample = json.loads((DATA / "format_v18.ogrib").read_bytes())
         sample["window"] = {"view": "stereonet"}
         source.write_text(json.dumps(sample), encoding="utf-8")
         workspace = Workspace(auto_compute=False)
@@ -118,7 +118,7 @@ def test_decision63_changing_the_view_does_not_make_the_project_modified():
 def test_decision63_a_view_that_cannot_be_shown_opens_the_section_and_says_why():
     with program() as app, folder() as place:
         target = Path(place) / "p.ogrib"
-        sample = json.loads((DATA / "format_v17.ogrib").read_bytes())
+        sample = json.loads((DATA / "format_v18.ogrib").read_bytes())
         sample["window"] = {"view": "probability"}  # a deterministic project: no probability view
         target.write_text(json.dumps(sample), encoding="utf-8")
         window = app.open_paths([str(target)])[0]

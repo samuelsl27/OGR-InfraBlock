@@ -63,6 +63,8 @@ a snapshot of what the code prints today.
   template (circular, horseshoe, D-shaped) or imported from **DXF**; vertices
   added, moved and deleted with grid, snaps and a command line; the section is
   checked, cleaned up and simplified, and exported back to DXF.
+- **Tracing**: an image placed at scale, and rotated, by two known points, and
+  the polylines of a DXF as guides that points snap to.
 - **Axis** of any trend and plunge, always at hand in the side panel, or a
   **vertical shaft**; tunnel of infinite or **finite length**.
 - **Ground surface** and **truncation surfaces** that cut the perimeter wedges,
@@ -196,7 +198,7 @@ older format version still opening.
 ### From Python, from an AI agent, in batches
 
 Every operation of the window is an operation of a **Python API without a
-window** (105 operations, values in kN, kPa, m, kN/m³ and degrees):
+window** (107 operations, values in kN, kPa, m, kN/m³ and degrees):
 
 ```python
 from ogr_infrablock.client import Api
