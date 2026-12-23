@@ -140,6 +140,21 @@ ES: dict[str, str] = {
                                              "polo): su primera línea es «{found}»",
     "The set «{name}» has no poles: it has no mean plane": "La familia «{name}» no tiene polos: no tiene plano medio",
     "There is nothing to import": "No hay nada que importar",
+    # importing the properties of another project (spec 001, RF-38 to RF-41)
+    "The project already has a property «{name}» with other data: replace it, or add this one with another name":
+        "El proyecto ya tiene una propiedad «{name}» con otros datos: sustitúyela o añade esta con otro nombre",
+    "The project has {count} properties called «{name}»: this one can only be added with another name":
+        "El proyecto tiene {count} propiedades llamadas «{name}»: esta solo se puede añadir con otro nombre",
+    "{path}: the property is chosen twice": "{path}: la propiedad está elegida dos veces",
+    "«{name}» is replaced: {joints} use it and take its new values":
+        "«{name}» se sustituye: la usan {joints}, que toman sus valores nuevos",
+    "«{name}» is replaced: the support installed that uses it takes its new values":
+        "«{name}» se sustituye: el sostenimiento instalado que la usa toma sus valores nuevos",
+    "«{name}» comes without distributions: those of the property it replaces are lost":
+        "«{name}» viene sin distribuciones: se pierden las de la propiedad que sustituye",
+    "«{name}» gives the water by its elevation, in the coordinates of the project it comes from: check it against this "
+    "section": "«{name}» da el agua por su cota, en las coordenadas del proyecto del que viene: compruébala con esta "
+               "sección",
     "The table goes to Fisher: the distributions of dip and dip direction of the joints already there are kept, but "
     "stop acting": "La tabla pasa a Fisher: las distribuciones de buzamiento y dirección de las juntas que ya hay se guardan, "
               "pero dejan de actuar",

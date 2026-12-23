@@ -66,6 +66,9 @@ ACTIONS: tuple[ActionSpec, ...] = (
     # spec 002: the section in 2D DXF (RF-26 to RF-30)
     ActionSpec("import_dxf", "Import DXF...", "file", "", "Take the section from a closed contour of a 2D DXF",
                separator_before=True),
+    # spec 001, RF-38 (R01-34): the properties of another project
+    ActionSpec("import_properties", "Import Properties...", "file", "",
+               "Take joint, bolt and shotcrete properties from another project"),
     ActionSpec("export_dxf", "Export DXF...", "file", "", "Write the section to a 2D DXF"),
     # spec 011, RF-22: the view in front as an image
     ActionSpec("export_image", "Export Image...", "file", "", "Save the view in front as a PNG image or an SVG drawing"),

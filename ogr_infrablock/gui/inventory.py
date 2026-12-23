@@ -34,6 +34,7 @@ INVENTORY: dict[str, Entry] = {
     "save_as": Entry(("project_save",)),
     "close": Entry(("project_close",)),
     "import_dxf": Entry(("dxf_read", "dxf_import", "surface_check")),
+    "import_properties": Entry(("properties_import_read", "properties_import")),
     "export_dxf": Entry(("dxf_export",)),
     "preferences": Entry(interface_only="the language and the theme belong to the user, not to a project"),
     "exit": Entry(("project_close",)),

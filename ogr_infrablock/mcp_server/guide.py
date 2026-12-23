@@ -45,6 +45,8 @@ Rules that change the number:
   tunnel); out_of_plane_angle positive towards +Z (the near end); at the far end the near direction is
   mirrored in Z. A datum given from the rock to the opening: trend + 180 and the plunge negated
   (perimeter and near end; the guide gives the far end).
+- properties_import brings joint, bolt and shotcrete properties of another project file; when a name is
+  taken by a property with other data, say if_same_name (replace or add). properties_import_read lists them.
 - Edits do not compute by themselves unless compute=true (or the window's Autocompute); results read
   with wedges_get are computed when out of date. compute(everything=true) computes all.
 - compute, orientation_compute, combinations_compute, batch_run and automation_run may answer a job:

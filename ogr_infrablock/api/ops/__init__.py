@@ -69,6 +69,7 @@ from ogr_infrablock.api.ops.project import (
     project_summary,
     project_validate,
 )
+from ogr_infrablock.api.ops.properties import properties_import, properties_import_read
 from ogr_infrablock.api.ops.report import report_generate, report_get, report_set
 from ogr_infrablock.api.ops.section import (
     section_add_vertex,
@@ -121,6 +122,9 @@ OPERATIONS: dict[str, Callable] = {
     "project_list": project_list,
     "project_validate": project_validate,
     "project_summary": project_summary,
+    # spec 001, RF-38 to RF-41 (R01-34): the properties of another project
+    "properties_import_read": properties_import_read,
+    "properties_import": properties_import,
     "settings_get": settings_get,
     "settings_set": settings_set,
     "compute": compute,

@@ -403,6 +403,28 @@ class MainWindow(ViewsWindow, AnnotationsWindow, SupportWindow, SectionWindow, B
     def do_save(self) -> bool:
         return self.save(as_new=False)
 
+    def do_import_properties(self) -> None:
+        """RF-38: «Import Properties...», a dialog that is not modal."""
+
+        from ogr_infrablock.gui.import_properties import ImportPropertiesDialog
+
+        dialog = ImportPropertiesDialog(self)
+        dialog.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose)
+        self.properties_dialog = dialog
+        dialog.show()
+        dialog.browse()
+
+    def apply_properties(self, path: str, chosen: list[dict]) -> dict | None:
+        """RF-41: import the properties ``chosen`` of the project at ``path`` in one step; what the API answered, or
+        None when it refused (said on the status bar)."""
+
+        done = self.run("properties_import", path=path, chosen=chosen, compute=False)
+        if done is not None:
+            self.changed()
+            self.statusBar().showMessage(tr("Properties imported from «{name}»: {count}").format(
+                name=Path(path).name, count=len(done["imported"])), 10000)
+        return done
+
     def do_save_as(self) -> bool:
         return self.save(as_new=True)
 

@@ -68,6 +68,13 @@ def open_path(window) -> str:
     return path
 
 
+def open_properties_path(window) -> str:
+    """The project file to import properties from (spec 001, RF-38), or ''."""
+
+    path, _ = file_folders.get_open_file_name(window, tr("Import Properties"), _filters())
+    return path
+
+
 def ask_replace(parent: QWidget, name: str) -> bool:
     """Spec 001, decision 66 (R01-11, RF-7): whether to replace ``name``, a project file that is there, when the dialog
     of the system asked about another name (the one chosen, without ``.ogrib``)."""

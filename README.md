@@ -84,6 +84,8 @@ a snapshot of what the code prints today.
   triplet and ranks them.
 - **Import** of sets or individual planes from a stereonet program's data or
   a CSV table, with Fisher statistics of each set.
+- **Import of properties**: the joint, bolt and shotcrete properties of
+  another project, with their distributions.
 
 ### Wedges
 
@@ -194,7 +196,7 @@ older format version still opening.
 ### From Python, from an AI agent, in batches
 
 Every operation of the window is an operation of a **Python API without a
-window** (102 operations, values in kN, kPa, m, kN/m³ and degrees):
+window** (105 operations, values in kN, kPa, m, kN/m³ and degrees):
 
 ```python
 from ogr_infrablock.client import Api

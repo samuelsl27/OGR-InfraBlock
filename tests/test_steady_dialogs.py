@@ -145,8 +145,8 @@ def test_decision53_every_dialog_of_the_window_keeps_its_size_and_its_ok():
         for language, shrink in (("en", True), ("es", False)):
             with program() as app, answers(**{name: _no_file for name in (
                     "open_path", "save_path", "open_text_path", "save_text_path", "open_dxf_path", "save_dxf_path",
-                    "open_joints_path", "save_csv_path", "open_image_path", "save_image_path", "save_report_path",
-                    "save_table_path", "save_workbook_path", "save_dxf3d_path", "save_json_path")}):
+                    "open_joints_path", "open_properties_path", "save_csv_path", "open_image_path",
+                    "save_image_path", "save_report_path", "save_table_path", "save_workbook_path", "save_dxf3d_path", "save_json_path")}):
                 set_language(language)
                 app.hide_field_stress_warning()  # the dialog, not its warning
                 window = _window(app)

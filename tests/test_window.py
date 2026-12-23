@@ -45,12 +45,12 @@ def test_the_program_starts_with_the_default_project_and_every_action_in_a_menu(
                                         "Statistics", "Tools", "Window", "Help"]  # Tools: spec 011; Statistics: 012
         file_menu = [a.text() for a in window.menus["file"].actions() if not a.isSeparator()]
         assert file_menu == ["New", "Open...", "Open Recent", "Open File Location", "Save", "Save As...",
-                             "Import DXF...", "Export DXF...", "Export Image...", "Save Report...", "Print Report...",
-                             "Export Wedge Table...", "Export Project Workbook...", "Export 3D DXF...",
+                             "Import DXF...", "Import Properties...", "Export DXF...", "Export Image...", "Save Report...",
+                             "Print Report...", "Export Wedge Table...", "Export Project Workbook...", "Export 3D DXF...",
                              "Export Exchange Data...", "Batch Compute...", "Create Deterministic Model from Picked",
                              "Close", "Preferences...", "Exit"]
         # DXF: spec 002; the image of a view: spec 011; the report and the exports: spec 014; the model of a sample: 012;
-        # the batch: spec 015
+        # the batch: spec 015; the properties of another project: spec 001, RF-38
         # an entry that opens a dialog ends in three dots, as in OGR-GUI (decision of 2026-12-08)
         texts = [a.text() for menu in window.menus.values() for a in menu.actions()]
         assert not [t for t in texts if "…" in t], texts
