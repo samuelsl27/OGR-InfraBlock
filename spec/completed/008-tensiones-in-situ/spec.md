@@ -12,6 +12,10 @@
 > tensiones», la presión necesaria es la mayor de la de sin tensiones y la que lleva el FS con tensiones al de diseño, y
 > las notas dicen en qué cuñas manda la segunda; los resultados guardados antes con la casilla salen desfasados y la API
 > dice qué hace la casilla (decisión 28; tareas T11 a T15).
+>
+> **Cambio del 2026-12-23** (R01-23 de la Revisión 01, a petición de la propietaria): un triángulo que se abre por tracción
+> no resiste nada: ni al corte, tampoco con la cohesión, ni a tracción, como ya pedía el RF-14; los resultados guardados
+> con tensiones salen desfasados (decisiones 29 y 30; tareas T16 a T20). El programa de referencia sigue otro criterio.
 
 ## Dependencias
 
@@ -152,9 +156,9 @@ la fuerza normal de cada junta que sale de las tensiones en lugar de la del equi
   triángulos con su tensión normal (OGR-CoreBlock 005, con la resistencia de cálculo de la norma), en las tres
   juntas; el FS con tensiones es el mayor del FS sin sostenimiento, Σ (Sᵢ·cos θᵢ + Tᵢ) / (A·ŝ), y del de caída,
   Σ Tᵢ / |A| (manual de teoría de la referencia, §8 y §6; decisión 6).
-- **RF-14** (ubicuo): EL SISTEMA tomará σn = 0 (ni fuerza ni resistencia) en los triángulos en tracción que
-  superen la resistencia a tracción de cálculo de la junta; uno en tracción sin superarla conserva su fuerza, con
-  resistencia al corte nula (decisión 7).
+- **RF-14** (ubicuo): EL SISTEMA tomará σn = 0 (ni fuerza ni resistencia: ni al corte, tampoco la cohesión, ni a tracción:
+  decisiones 29 y 30) en los triángulos en tracción que superen la resistencia a tracción de cálculo de la junta; uno en
+  tracción sin superarla conserva su fuerza y su resistencia a tracción, con resistencia al corte nula (decisión 7).
 - **RF-15** (ubicuo): EL SISTEMA calculará el FS con tensiones y el FS sin tensiones de cada cuña de
   perímetro y dará como FS el mayor de los dos, diciendo cuál manda; cuando manda el FS con tensiones, el modo,
   la dirección y las fuerzas de la cuña son las de ese cálculo (decisión 8).
@@ -307,7 +311,8 @@ su revisión.]
 7. **Tracción** (RF-14; el manual, paso 6: «asegúrese de usar la resistencia a tracción de la junta (rotura por
    tracción)»): un triángulo con −σn mayor que la resistencia a tracción de cálculo (la de Mohr-Coulomb, la d de la
    curva potencial, 0 en Barton-Bandis: OGR-CoreBlock 005) se abre: σn = 0; con menos, conserva su σn y su fuerza,
-   y su resistencia al corte es la de OGR-CoreBlock (nula en tracción). Las Tᵢ del FS son las de la 006.
+   y su resistencia al corte es la de OGR-CoreBlock (nula en tracción). Las Tᵢ del FS son las de la 006, en el área que no
+   se abre (decisión 30).
 8. **Qué datos da la cuña** (RF-15): los del cálculo que manda; el resultado añade el FS sin tensiones, el FS con
    tensiones y cuál manda. Con «Dar solo el FS con tensiones» manda siempre el de tensiones.
 9. **Presión necesaria sin tensiones** (nuevo RF-23): la referencia aconseja diseñar sin el efecto de las tensiones
@@ -419,6 +424,37 @@ su revisión.]
        otro campo; la referencia coincide sin iterar con esa casilla marcada); las cuñas de frente no tienen tensiones
        (RF-17), su presión no cambia.
     9. **Validación**: véase «Cambio del 2026-12-21» en `tasks.md`.
+
+## Decisión del cambio del 2026-12-23 (R01-23 de la Revisión 01)
+
+29. **Lo que se abre no resiste al corte** (RF-14; completa la decisión 7). El código ponía σn = 0 en un triángulo abierto y
+    le daba la resistencia de la junta con esa tensión, que no es nula: es la cohesión (c + a·d^b en la curva potencial). El
+    test del requisito usaba juntas sin cohesión y no lo veía. Con las tres caras del ejemplo del manual a 150 kPa de
+    tracción y c = 100 kPa, el FS salía 7,7 sin que nada tocara; ahora, 0.
+    1. **Bibliografía**: «cuando una junta se separa, las fuerzas normal y tangencial en las superficies del bloque se
+       anulan» (Brady y Brown 2004, §6.7.1).
+    2. **Validación externa** (regla 1): el techo de un túnel circular con las tensiones de Kirsch integradas en sus juntas,
+       con el 78 % de su área abierta: sin cohesión, 0,203 aquí y 0,204; con c = 300 kPa, 1,052 y 1,049 (antes, 8,39).
+    3. **Se aparta del programa de referencia**, que sigue contando la cohesión en lo abierto. Comprobado con seis modelos
+       hechos para esto: con c = 500 kPa y sin resistencia a tracción, su solera da 6,51, este programa daba 6,67 y ahora
+       da 2,63 (sin peso, que él olvida). No se copia: queda del lado inseguro. En las cuñas sin nada abierto los dos
+       coinciden, antes y ahora, a 0,001.
+    4. **La huella**: la parte de tensiones lleva `OPENED_JOINTS` cuando se usan. Sin tensiones no cambia.
+30. **Lo que se abre tampoco resiste a tracción** (RF-14; precisa la decisión 7; la propietaria pidió el mismo día el
+    criterio con más rigor geotécnico, aunque se aparte de la referencia). Tᵢ = σt·Aᵢ·sen θᵢ contaba toda la cara. Ahora Aᵢ
+    es el área que no se abre, en los tres FS (sin sostenimiento, con él y de caída) y en la presión necesaria.
+    1. **Por qué**: un triángulo se abre porque su tracción ya ha superado σt. Contar después σt en él es usar una unión que
+       el propio cálculo acaba de romper. En el modelo de Coulomb de una discontinuidad, σt es la tensión a la que se
+       separa (Brady y Brown 2004, §4.8.1), y separada no transmite fuerza normal ni tangencial (§6.7.1).
+    2. **El programa de referencia adopta otro criterio**: comprueba σt en cada triángulo para anular su tensión normal, pero
+       después suma σt·A·sen θ en toda la cara y la cohesión en toda la cara. Es lo que da su manual de teoría al pie de la
+       letra (§8, pasos 6, 9 y 11, con las fórmulas de §5.2 y §5.4, escritas para una cara entera en contacto). No es
+       coherente: la misma área está rota para la fuerza normal y entera para la resistencia. Su FS sale mayor, del lado
+       inseguro, tanto más cuanto mayor es el área abierta. Donde nada se abre, los dos criterios son el mismo.
+    3. **Validación externa** (regla 1): el túnel de la decisión 29 con σt > 0 y las tensiones de Kirsch.
+    4. **Límite**: el campo es elástico y no se rehace al abrirse un triángulo; la tracción que suelta no pasa a los vecinos,
+       igual que en la referencia. El área abierta real puede ser mayor.
+    5. **Sin tensiones in situ nada cambia**: ahí no se sabe qué parte de la cara se abre y Tᵢ es la de la 006.
 
 ## Dudas abiertas
 

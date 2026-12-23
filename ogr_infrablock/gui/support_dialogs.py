@@ -53,6 +53,7 @@ from ogr_infrablock.core.messages import ProjectError
 from ogr_infrablock.core.support.model import BoltProperty, ShotcreteProperty, read_item
 from ogr_infrablock.core.support.preview import end_preview, perimeter_preview
 from ogr_infrablock.gui.section_dialogs import FormDialog
+from ogr_infrablock.gui.value_tips import explain
 
 #: the orientations of a bolt by their key (RF-6, RF-13, RF-15), English texts of the interface
 ORIENTATION_TEXTS = {"normal": "Normal to the boundary", "trend_plunge": "Local trend and plunge",
@@ -277,20 +278,9 @@ class SupportDialog(FormDialog):
     # ---- RF-35 (decision 42): the positive sense of each angle
 
     def explain(self, box: ValueBox, text: str) -> None:
-        """The data tip of the angle ``box`` and of its label: ``text``, after the reason when its value is not valid
-        (the box of OGR-CoreBlock writes its reason there each time its text changes)."""
+        """The data tip of the angle ``box`` and of its label (``gui.value_tips``)."""
 
-        def tip(*_args) -> None:
-            reason = box.invalid_reason()
-            box.setToolTip(f"{reason}\n\n{text}" if reason else text)
-
-        box.lineEdit().textChanged.connect(tip)
-        box.valueChanged.connect(tip)
-        box.reason_changed.connect(tip)
-        tip()
-        label = self.form.labelForField(box)
-        if label is not None:
-            label.setToolTip(text)
+        explain(box, text, self.form.labelForField(box))
 
     def explain_angles(self, end: bool = False) -> None:
         """RF-35: the positive sense of the trend, the plunge, the angle with X and the out-of-plane angle."""

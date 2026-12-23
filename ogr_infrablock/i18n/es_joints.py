@@ -11,6 +11,17 @@ ES: dict[str, str] = {
     # the tabs of «Input Data» (RF-33)
     "Joint Orientations": "Orientaciones de juntas",
     "Joint Properties": "Propiedades de junta",
+    # the tab «Joint Properties»: what a joint that opens gives (RF-35)
+    "On a joint that opens only the tensile strength acts, not the cohesion. With field stress, the part in more "
+    "tension than this strength resists nothing, and the rest of the three joints also resists in shear.":
+        "En una junta que se abre solo actúa la resistencia a tracción, no la cohesión. Con tensiones in situ, la "
+        "parte con más tracción que esta resistencia no resiste nada, y el resto de las tres juntas resiste además al "
+        "corte.",
+    "d also acts as the tensile strength: on a joint that opens only d acts, not c or the curve. With field stress, the "
+    "part in more tension than d resists nothing, and the rest of the three joints also resists in shear.":
+        "d actúa además como resistencia a tracción: en una junta que se abre solo actúa d, no c ni la curva. Con "
+        "tensiones in situ, la parte con más tracción que d no resiste nada, y el resto de las tres juntas resiste "
+        "además al corte.",
     # the tab «Joint Orientations» (RF-1, RF-5, RF-9–RF-13, RF-29)
     "Joint Combination": "Combinación de juntas",
     "and": "y",

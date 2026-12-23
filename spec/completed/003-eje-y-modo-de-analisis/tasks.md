@@ -103,6 +103,11 @@ Todos los RF de la spec aparecen en alguna tarea salvo RF-15, RF-21 y RF-22, que
   - Hecho cuando: `test_apex_angle.py::test_decision25_decision23_…` y `::test_decision23_…` en verde.
 - [x] **T24** Validación del cambio — RF-18
 
+## Cambio (3) del 2026-12-23 (R01-23 de la Revisión 01; decisión 24)
+
+- [x] **T25** Los datos emergentes de «General» se quedan al teclear — RF-18, RF-25, RF-29
+  - Hecho cuando: `test_input_data.py::test_decision24_…` y los de los ángulos de los bulones en verde.
+
 ## Validación (2026-12-08)
 
 Suite entera contra OGR-CoreBlock `v0.1.1` instalado (sin `--dev-core`): **318 pasados, 0 fallos, 0
@@ -162,3 +167,8 @@ Cambio del 2026-12-23 (T21 y T22; decisión 22, R01-14 de la Revisión 01), con 
 Cambio (2) del 2026-12-23 (T23 y T24; decisión 23, R01-37 de la Revisión 01), con la `v0.1.25` fijada y sin `--dev-core`:
 `test_apex_angle.py` da, con dos ternas y mínimos de 20°, 30°, 44,9° y 45,1°, las mismas cuñas válidas que el programa de
 referencia. Suite entera: la de la spec 005 (validación del cambio (3) del mismo día).
+
+Cambio (3) del 2026-12-23 (T25; decisión 24, hallado en la R01-23 de la Revisión 01), con la `v0.1.25` fijada y sin
+`--dev-core`: `test_input_data.py` comprueba que los datos emergentes del FS de diseño, el ángulo de vértice mínimo y el
+volumen despreciable siguen tras teclear un valor bueno, uno malo y tras ponerlo el programa. Suite entera: la de la spec
+008 (validación del cambio del mismo día).

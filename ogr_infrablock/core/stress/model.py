@@ -49,6 +49,10 @@ _KEYS = ("use", "type", "constant", "gravitational", "poisson", "elements", "sam
 #: 2026-12-21), in the fingerprint of the stress part when the stresses are used and the box is ticked: results kept
 #: before it no longer belong to the model (spec 001, RF-12); unticked, the fingerprint does not change
 STRESSED_PRESSURE = 2
+#: R01-23 of the first review (spec 008, decisions 29 and 30): the revision of the strength of the joints with the field
+#: stress (none where they open, neither in shear nor in tension, since 2026-12-23), in the fingerprint of the stress
+#: part when the stresses are used
+OPENED_JOINTS = 3
 
 
 def _at(path: str, key: str) -> str:
@@ -266,6 +270,8 @@ class StressPart:
 
     def fingerprint_data(self, value: FieldStress) -> dict:
         data = value.acting()
+        if value.use:
+            data["opened"] = OPENED_JOINTS  # decisions 29 and 30
         if value.use and value.stressed_only:  # decision 28
             data["pressure"] = STRESSED_PRESSURE
         return data

@@ -8,14 +8,18 @@ joints are those of the stresses, not those of the equilibrium of its §4, and e
 
 - For each triangle k of the face of joint j (``stress.sampling``) with the stress tensor σ at its centroid, the
   normal stress σn = n̂ⱼ·σ·n̂ⱼ (compression positive; n̂ⱼ the unit normal of the joint into the wedge). A triangle
-  whose tension −σn exceeds the design tensile strength of its joint opens: σn = 0 (RF-14).
+  whose tension −σn exceeds the design tensile strength of its joint opens: σn = 0 and no strength, neither in shear,
+  cohesion included, nor in tension (RF-14; decisions 29 and 30: the tensile strength is the stress at which a
+  discontinuity separates, Brady and Brown 2004, §4.8.1, and «when separation occurs at a joint, normal and shear
+  forces at the block surfaces vanish», §6.7.1). The reference program follows another criterion: it drops the normal
+  stress of an open triangle but keeps its cohesion and its tensile strength, which is on the unsafe side.
 - The resultant of the stresses Nσ = Σ σn·a·n̂ⱼ is one more active force: with A = W + U + … + Nσ, OGR-CoreBlock
   006 finds how the wedge moves (``sliding_direction``, seismic force included).
 - The shear strength of each joint Sⱼ = Σ τ(σn)·a, τ of OGR-CoreBlock 005 (``shear_strength``) with the design
   strength of the joint (divided by its ``strength_factor``); its resisting force Jⱼ = Sⱼ·cos θⱼ (θⱼ the angle
   between ŝ and the joint, the §5.3 of the manual), on the three joints.
 - The tensile resistance Tⱼ = σt·Aⱼ·sin θⱼ on the joints the wedge leaves, as OGR-CoreBlock 006 (capacity of
-  ``shear_force``).
+  ``shear_force``), with Aⱼ the area that does not open (decision 30).
 - The factor of safety is the largest of the unsupported one, Σ (Jⱼ + Tⱼ) / (A·ŝ), and of the falling one,
   Σ Tⱼ(ŝ₀) / |A| (the §6 of the manual; OGR-CoreBlock 006, RF-10, RF-12). A wedge that does not move is
   infinitely stable.
@@ -86,14 +90,17 @@ def tensile_capacity(model, params, waviness, strength_factor) -> np.ndarray:
     return np.asarray(unit, dtype=float) / np.asarray(strength_factor, dtype=float)
 
 
-def joint_stresses(samples, tensors: np.ndarray, inward: np.ndarray, capacity: np.ndarray) -> np.ndarray:
+def joint_stresses(samples, tensors: np.ndarray, inward: np.ndarray,
+                   capacity: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
     """RF-12, RF-14: σn (Q,) of each triangle of ``samples`` with the tensors (Q, 3, 3) at their centroids
-    (compression positive), 0 where the tension exceeds the ``capacity`` (3,) of its joint."""
+    (compression positive), and which ones open (Q,): their tension exceeds the ``capacity`` (3,) of their joint, and
+    their σn is 0."""
 
     normal = inward[samples.joint]
     sigma = np.einsum("qi,qij,qj->q", normal, tensors, normal)
     sigma = np.where(np.isfinite(sigma), sigma, 0.0)
-    return np.where(sigma < -capacity[samples.joint], 0.0, sigma)
+    opened = sigma < -capacity[samples.joint]
+    return np.where(opened, 0.0, sigma), opened
 
 
 def stressed_equilibrium(normals, areas, samples, tensors, model, params, waviness, strength_factor, weight,
@@ -118,20 +125,25 @@ def stressed_equilibrium(normals, areas, samples, tensors, model, params, wavine
     normal_force = np.zeros((n, 3))
     strength = np.zeros((n, 3))
     limited = np.zeros((n, 3), dtype=bool)
+    closed = areas.copy()  # decision 30: the area of each joint that does not open
     resultant = np.zeros((n, 3))
     for i in range(n):
         sample = samples[i]
         if sample.count == 0:
             continue
-        sigma = joint_stresses(sample, np.asarray(tensors[i], dtype=float), inward[i], capacity)
+        sigma, opened = joint_stresses(sample, np.asarray(tensors[i], dtype=float), inward[i], capacity)
         joint = sample.joint
         # spec 005, change of 2026-12-17 (decision 12): the angle of Barton-Bandis limited to 70°
         found = shear_strength(np.asarray(model)[joint], np.asarray(params)[joint], np.asarray(waviness)[joint],
                                sigma, max_angle=BARTON_BANDIS_MAX_ANGLE)
-        tau = found.tau / factor[joint]
+        # decision 29: an open triangle touches nothing; at σn = 0 the strength of the core is still the cohesion
+        tau = np.where(opened, 0.0, found.tau / factor[joint])
         cut = np.asarray(found.beyond_angle_limit, dtype=bool) & (sigma > 0.0) & (
             np.asarray(model)[joint] == int(StrengthModel.BARTON_BANDIS))
         limited[i] = np.bincount(joint, cut, minlength=3) > 0
+        sampled = np.bincount(joint, sample.areas, minlength=3)
+        gone = np.bincount(joint, np.where(opened, sample.areas, 0.0), minlength=3)
+        closed[i] *= 1.0 - gone / np.where(sampled > 0.0, sampled, 1.0)
         normal_force[i] = np.bincount(joint, sigma * sample.areas, minlength=3)
         strength[i] = np.bincount(joint, tau * sample.areas, minlength=3)
         resultant[i] = normal_force[i] @ inward[i]
@@ -144,7 +156,7 @@ def stressed_equilibrium(normals, areas, samples, tensors, model, params, wavine
     sn = np.einsum("nk,nmk->nm", s, inward)
     cos = np.sqrt(np.clip(1.0 - sn ** 2, 0.0, None))
     shear = strength * cos
-    tensile = capacity[None, :] * areas * np.clip(sn, 0.0, None)
+    tensile = capacity[None, :] * closed * np.clip(sn, 0.0, None)
     driving = np.einsum("nk,nk->n", force, s)
     size = np.linalg.norm(force, axis=1)
     if passive is None:
@@ -156,7 +168,7 @@ def stressed_equilibrium(normals, areas, samples, tensors, model, params, wavine
         support = np.asarray(passive, dtype=float).reshape(n, 3)
     with np.errstate(invalid="ignore", divide="ignore"):
         s0 = np.where((size > 0.0)[:, None], force / size[:, None], 0.0)
-        tensile_0 = capacity[None, :] * areas * np.clip(np.einsum("nk,nmk->nm", s0, inward), 0.0, None)
+        tensile_0 = capacity[None, :] * closed * np.clip(np.einsum("nk,nmk->nm", s0, inward), 0.0, None)
         held = shear.sum(axis=1) + tensile.sum(axis=1)
         unsupported = held / driving
         supported = (-np.einsum("nk,nk->n", support, s) + held) / driving

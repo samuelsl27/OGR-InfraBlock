@@ -51,6 +51,17 @@ verde. Una tarea cada vez (la propietaria pidió el 2026-12-09 seguir hasta comp
 - [x] **T15** Validación del cambio — todos
   - Hecho cuando: la suite entera pasa y la tabla del cambio está escrita abajo.
 
+**Cambio del 2026-12-23** (R01-23 de la Revisión 01; decisión 29):
+
+- [x] **T16** El corte de un triángulo abierto, 0 (`joint_stresses`, `stressed_equilibrium`) — RF-14
+  - Hecho cuando: `test_stress_opened.py` (todo abierto, medio abierto en forma cerrada, el túnel circular con Kirsch).
+- [x] **T17** La huella: `OPENED_JOINTS` en la parte `stress` cuando se usan — RF-21
+  - Hecho cuando: `test_stress_opened.py` (los resultados de antes, desfasados; sin tensiones, no) en verde.
+- [x] **T18** Validación del cambio: los ejemplos y las variantes, antes y después — RF-14, RF-21
+- [x] **T19** La resistencia a tracción, solo en el área que no se abre, y la nota del editor — RF-14
+  - Hecho cuando: los `test_decision30_…` de `test_stress_opened.py` y `test_tensile_strength.py` en verde.
+- [x] **T20** Validación: los ejemplos y las variantes, antes y después — RF-14, RF-21
+
 RF que pasan a otras specs (decisiones 15 a 17 de la spec): RF-10 (009), RF-19 y RF-20 (011), la variabilidad
 (012); la marca en el informe de RF-18 (014).
 
@@ -125,3 +136,42 @@ Contra el programa de referencia, en la revisión (fuera del repositorio): cinco
 casilla, la presión con tensiones sin peso ni agua a 2,3e-3 como mucho, y la forma cerrada igual que una bisección a
 3,4e-13 kPa en las diez variantes con tensiones. Las otras dos con la casilla difieren por la resistencia a tracción y por
 Barton-Bandis (otras specs de la revisión).
+
+## Validación del cambio del 2026-12-23 (R01-23 de la Revisión 01; decisiones 29 y 30)
+
+Dependencias: las specs 001, 004 y 005 en `spec/completed/` y «Hecho»; OGR-CoreBlock `v0.1.25`, la fijada, sin
+`--dev-core`. Nada nuevo del núcleo.
+
+| RF | Evidencia | Resultado |
+|---|---|---|
+| RF-14 | `test_stress_opened.py`: una cuña con todo abierto no resiste con la cohesión; con media cara abierta, la forma cerrada; lo que no llega a abrirse sigue resistiendo; un túnel circular contra el campo de Kirsch, con la cohesión solo donde no se abre | verde |
+| RF-21 (huella) | `test_stress_opened.py`: un resultado de antes con tensiones sale desfasado; sin tensiones, la huella no cambia | verde |
+
+Túnel circular con el 78 % de las juntas abierto y c = 300 kPa: FS 1,052; con el campo de Kirsch, 1,049; antes del cambio,
+8,387. Con c = 0, 0,2034 y 0,2037.
+
+El programa de referencia mantiene la cohesión en lo abierto (comprobado con modelos propios, fuera del repositorio): con
+cohesión y juntas que se abren, este programa da un FS menor a propósito. Donde nada se abre coinciden a 0,001 los que
+coincidían antes.
+
+**Suite entera** con la decisión 29: **Passed 1533, Failed 0** (`-j 20`, 2 min 51 s). Una corrida anterior, con la máquina ocupada por otras
+suites, dio seis fallos, todos de tiempos; medidos después alternando con el código de antes, los seis pasan en los dos.
+
+**La resistencia a tracción de lo abierto (decisión 30, T19 y T20)**:
+
+| RF | Evidencia | Resultado |
+|---|---|---|
+| RF-14 | `test_stress_opened.py`, los `test_decision30_…`: con todo abierto, ni tracción ni FS; con media cara abierta, σt·A·sen θ de lo cerrado y el FS, en forma cerrada; sin nada abierto, la cara entera; el túnel circular con las tensiones de Kirsch y σt de 50 y 100 kPa, a menos del 2 % | verde |
+| RF-35 de la 004 | `test_tensile_strength.py`: la nota nueva en inglés y en español | verde |
+
+El túnel circular con σt = 50 kPa y el 73 % abierto: 0,604; con Kirsch, 0,601; antes, 0,868. Con 100 kPa, 1,213 y 1,198; la
+diferencia baja al refinar (4,1 % con 2000 puntos, 1,3 % con 5000 y 0,8 % con el doble de vértices y de elementos).
+
+Contra el programa de referencia, que sigue contando σt en lo abierto (fuera del repositorio): con σt = 50 kPa y sin cohesión,
+0,717 aquí y 0,828 en él; donde nada se abre, iguales a 0,001. De 199 modelos (1191 cuñas), entre las decisiones 29 y 30
+cambian dos cuñas de uno solo, con tracción y tensiones: FS de 1,050 a 0,859 y de 0,696 a 0,666.
+
+**Suite entera** con la decisión 30: **Passed 1532, Failed 4** (`-j 20`), los cuatro de tiempos (`test_scaling_timing.py`,
+`test_start.py`, `test_views_timing.py` y `test_wedges_timing.py`), con la máquina ocupada por otras suites. Medidos
+alternando, los cuatro fallan también con el código de antes, y ninguno usa tensiones in situ: las cuñas de 40 vértices,
+120 ms de media antes y 123 ahora (límite, 100). Falta repetirla con la máquina libre.

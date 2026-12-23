@@ -8,6 +8,10 @@
 >
 > **Hecha (2026-12-08).** Validada con 395 tests en verde (`tasks.md`, «Validación»); la propietaria dio
 > por buenas las capturas y las decisiones de la reevaluación (5 a 15) y la cerró.
+>
+> **Cambio del 2026-12-23** (tras cerrarla, a petición de la propietaria): Revisión 01, R01-23. El editor de propiedades
+> dice, bajo la resistencia a tracción, qué da una junta que se abre (RF-35). Ningún número cambia. Decisión 16; tareas
+> T15 y T16.
 
 ## Dependencias
 
@@ -215,6 +219,13 @@ su spec 011.
   su color con su número y su orientación («J1: 45/180  J2: 45/060  J3: 45/300»), y las pondrá al día con
   cada cambio (spec 001, RF-32 y decisión 14).
 
+## Cambio del 2026-12-23 (Revisión 01, R01-23)
+
+- **RF-35** (estado): MIENTRAS el modelo sea Mohr-Coulomb o la curva potencial, EL SISTEMA dirá bajo la resistencia a
+  tracción (en la curva potencial, bajo d, diciendo que hace ese papel) que en una junta que se abre solo actúa ella, sin
+  la cohesión ni la curva, y que con tensiones in situ la parte con más tracción que esa resistencia no resiste nada y el
+  resto de las tres juntas resiste además al corte (decisión 16).
+
 ## Requisitos no funcionales
 
 **Validación numérica** (regla 1; cada caso con su referencia externa):
@@ -342,6 +353,15 @@ desde el panel de la estereográfica (B3) son de la spec 011.
     reconoce los ficheros por su contenido, y la regla 9 no deja escribir sus extensiones.
 15. **Dispersión al importar** (RF-28) y la opción de cuñas de frente en el analizador (antigua duda):
     pasan a la 012 y a la 005.
+16. **Qué da una junta que se abre** (RF-35, 2026-12-23). La resistencia al corte, con la cohesión, pide contacto; en una
+    junta que la cuña deja actúa σt·A·sen θ (OGR-CoreBlock 006, RF-8; el manual de teoría de la referencia, §5.4 y §6.2,
+    dice lo mismo). El programa de referencia suma además τ(σn = 0)·A·cos θ: la cohesión, o c + a·d^b en la curva
+    potencial. Comprobado en quince cuñas de tres modelos: esa suma explica toda la diferencia, a 6e-5. **No se copia**:
+    cuenta dos veces la misma unión y sube el FS hasta diez veces. Con tensiones in situ lo que se abre no resiste
+    nada y el resto de las tres juntas resiste también al corte (spec 008, RF-13 y RF-14, decisiones 29 y 30), y sin
+    decirlo la frase sería falsa. Es una nota
+    visible y no un dato emergente porque la caja de un número usa el suyo para el motivo de un valor malo y lo borra
+    al teclear.
 
 ## Dudas abiertas
 
