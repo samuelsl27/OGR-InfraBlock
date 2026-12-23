@@ -168,7 +168,8 @@ Ponerles el nombre a las cuñas calculadas es de la spec 005 (su RF-7).
   actúa en el agua por cota o por superficie (spec 007).
 - **RF-18** (opcional): DONDE el usuario marque «Minimum Wedge Size»/«Tamaño mínimo de cuña», EL
   SISTEMA dará como no válida una cuña de peso menor que el dado (1 kN por defecto) o de ángulo de
-  vértice menor que el dado (0° por defecto, de 0 a 90°), con el motivo y el límite que no pasa;
+  vértice menor que el dado (0° por defecto, de 0 a 90°), con el motivo y el límite que no pasa, y dirá
+  junto al ángulo que quita todas las cuñas de las tres juntas o ninguna (decisión 22);
   listarla en gris es de la spec 005 (su RF-17).
 
 **Sismo**
@@ -403,6 +404,16 @@ proyecto), B8 (Escape deshace solo el campo abierto).
       capturas (tres decimales); a 90 m, el de su fichero terminado (cuatro).
     - **Descartados**: modal con «Apply» (las vistas seguirían sin poder tocarse); no seguir al modelo (pérdida
       silenciosa); mover el FS de diseño fuera de «Ajustes del proyecto» (rompe sus valores por defecto, RF-28).
+
+## Decisión del cambio del 2026-12-23 (R01-14 de la Revisión 01)
+
+22. **El ángulo de vértice mínimo quita todas las cuñas de las tres juntas o ninguna, y se dice (RF-18).** El ángulo es de
+    las tres juntas (spec 005, RF-12, decisión 24), así que el mínimo no separa las cuñas afiladas de las anchas.
+    - **Medido** en las 218 cuñas de perímetro de los modelos del programa de referencia: con un mínimo de 20° quedan
+      fuera 26; en 10 de ellas el ángulo interior de la cuña pasa de 20°, y 4 de esas 10 tienen FS < 1. Con 10° o menos,
+      una, de 2e-4 m³.
+    - **Se dice** en el dato emergente del campo de «Datos de entrada» y en la ayuda de `excavation_set`. El filtro sigue
+      igual, y 0° por defecto no quita nada.
 
 ## Dudas abiertas
 

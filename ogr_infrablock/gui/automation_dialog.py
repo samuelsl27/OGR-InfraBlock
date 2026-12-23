@@ -40,6 +40,7 @@ from ogr_ui.i18n import tr
 
 from ogr_infrablock.core.messages import ProjectError, say, said_of
 from ogr_infrablock.core.wedges.fields import FIELDS
+from ogr_infrablock.gui.wedge_fields import field_tip
 from ogr_infrablock.gui import questions
 from ogr_infrablock.gui.said import text_of
 
@@ -103,6 +104,8 @@ class AutomationDialog(QDialog):
             entry.setFlags(entry.flags() | Qt.ItemFlag.ItemIsUserCheckable)
             entry.setCheckState(Qt.CheckState.Checked if item.key in data["default_fields"]
                                 else Qt.CheckState.Unchecked)
+            if item.tip:  # spec 005, decision 24
+                entry.setToolTip(field_tip(item))
             self.fields.addItem(entry)
         self.fields.itemChanged.connect(lambda *_: self._check())
         right_layout.addWidget(self.fields, 1)

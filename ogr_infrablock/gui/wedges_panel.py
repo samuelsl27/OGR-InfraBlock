@@ -30,8 +30,8 @@ from ogr_infrablock.api.report.fields import number_text
 from ogr_infrablock.gui.said import said_of as message_of
 from ogr_infrablock.gui.said import text_of
 from ogr_infrablock.gui.wedge_colours import wedge_colour
-from ogr_infrablock.gui.wedge_fields import (angle_limited_text, position_bolts_text, position_text, stress_text,
-                                             support_text, truncated_text, value_text, wedge_title)
+from ogr_infrablock.gui.wedge_fields import (angle_limited_text, field_tip, position_bolts_text, position_text,
+                                             stress_text, support_text, truncated_text, value_text, wedge_title)
 
 #: the side of the square of colour of each wedge, in pixels
 SWATCH = 12
@@ -249,8 +249,7 @@ class WedgesPanel(QDockWidget):
         header.setTextAlignment(0, Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter)
         header.setToolTip(0, tr("Its name and its number, in its colour"))
         for column, item in enumerate(self.columns, start=1):
-            unit = unit_systems.symbol(item.quantity, units) if item.quantity else ""
-            header.setToolTip(column, f"{tr(item.text)} ({unit})" if unit else tr(item.text))
+            header.setToolTip(column, field_tip(item, units))
             header.setTextAlignment(column, Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)
         table.setHeaderItem(header)
         heads = table.header()

@@ -63,6 +63,13 @@ ES: dict[str, str] = {
     "Driving Force": "Fuerza motora",
     "Shear Force": "Fuerza de corte",
     "Apex Angle": "Ángulo de vértice",
+    # decision 24 (R01-14)
+    "The smallest angle between the line of intersection of two joints and the plane of the third. It is of the three "
+    "joints, the same for all their wedges: a wide wedge has it as small as a sharp one. Other programs may give "
+    "another for each wedge":
+        "El menor ángulo entre la línea de intersección de dos juntas y el plano de la tercera. Es de las tres juntas, "
+        "el mismo para todas sus cuñas: una cuña ancha lo tiene tan pequeño como una afilada. Otros programas pueden "
+        "dar uno distinto a cada cuña",
     "Sliding Joint Orientations": "Orientaciones de las juntas de deslizamiento",
     "Sliding Direction (East, North, Up)": "Dirección de deslizamiento (Este, Norte, Arriba)",
     "Sliding Direction (Trend, Plunge)": "Dirección de deslizamiento (trend, plunge)",

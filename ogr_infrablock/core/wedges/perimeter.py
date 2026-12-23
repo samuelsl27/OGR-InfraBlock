@@ -81,7 +81,8 @@ def pyramid(joint_normals: np.ndarray, code: int) -> Pyramid:
 
 def apex_angle(pyramid_: Pyramid) -> float:
     """RF-12: the smallest angle between the line of intersection of two joints and the plane of the third,
-    asin |êᵢⱼ · âₖ|, in degrees (the same for the eight codes of a combination)."""
+    asin |êᵢⱼ · âₖ| (Priest 1985), in degrees: of the three joints, the same for their eight codes, never the interior
+    angle of one wedge (decision 24)."""
 
     return min(math.degrees(math.asin(min(1.0, abs(float(pyramid_.edges[e] @ pyramid_.normals[k])))))
                for e, (_, _, k) in enumerate(EDGE_PAIRS))

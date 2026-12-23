@@ -91,6 +91,12 @@ Todos los RF de la spec aparecen en alguna tarea salvo RF-15, RF-21 y RF-22, que
 - [x] **T20** El tutorial del pozo de la referencia con «Apply» y validación del cambio — RF-25
   - Hecho cuando: el FS de sus capturas y de su fichero terminado tras los «Apply»; la suite entera pasa.
 
+## Cambio del 2026-12-23 (R01-14 de la Revisión 01; decisión 22)
+
+- [x] **T21** El dato emergente del ángulo de vértice mínimo y la ayuda de `excavation_set` — RF-18
+  - Hecho cuando: `test_apex_angle_r01_14.py::test_decision22_…` (dos) en verde.
+- [x] **T22** Validación del cambio — RF-18
+
 ## Validación (2026-12-08)
 
 Suite entera contra OGR-CoreBlock `v0.1.1` instalado (sin `--dev-core`): **318 pasados, 0 fallos, 0
@@ -141,3 +147,8 @@ la automatización (variable siempre en uso, en inglés y en español) y lo dice
 `test_automation_adoption.py` el parámetro nuevo de `excavation_set`; los tests de formato de las specs 001 a 014
 comparan con la muestra `format_v15.ogrib`. Suite entera: **Passed: 1291  Failed: 3**, de tiempos y ajenos (spec 005,
 validación del mismo día).
+
+Cambio del 2026-12-23 (T21 y T22; decisión 22, R01-14 de la Revisión 01), con la `v0.1.25` fijada y sin `--dev-core`:
+`test_apex_angle_r01_14.py` comprueba que un mínimo 0,01° por debajo del ángulo de la terna no quita ninguna cuña y uno
+0,01° por encima las quita todas, también la del techo, que cae, y el dato emergente del campo. Suite entera: la de la spec
+005 (validación del cambio (2) del mismo día).

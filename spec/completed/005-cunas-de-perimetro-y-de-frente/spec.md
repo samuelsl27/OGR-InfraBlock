@@ -204,7 +204,9 @@ juntas cuando hay más de tres.
 - **RF-12** (ubicuo): EL SISTEMA definirá la altura de vértice de una cuña de perímetro como la menor
   distancia, en el plano de la sección, del vértice de la cuña al contorno de la excavación, y la de una
   cuña de frente como la distancia de su vértice al plano del frente; y el ángulo de vértice como el
-  menor ángulo entre la línea de intersección de dos juntas y el plano de la tercera.
+  menor ángulo entre la línea de intersección de dos juntas y el plano de la tercera, que es de las tres
+  juntas y el mismo para todas sus cuñas; donde la ventana nombre ese dato lo dirá en su dato emergente
+  (decisión 24).
 - **RF-13** (ubicuo): EL SISTEMA calculará FS, modo, fuerzas y presión necesaria con el equilibrio de
   bloque de OGR-CoreBlock (spec 006), entregándole las caras de junta (normales hacia fuera de la cuña,
   áreas y resistencia de cálculo: `design_wedge_joints`, spec 004), el peso, el sismo y el FS de diseño
@@ -814,6 +816,21 @@ la `v0.1.24` fijada lo trae (spec 001, decisión 60).
     - **Evidencia** (regla 1): el tutorial de combinaciones de la referencia, con la junta 5 a 30/035, sin sostenimiento y
       con las cuñas de perímetro por presión y después por volumen: las diez filas de su ventana, en el mismo orden y con
       los tres decimales que enseña (la primera, 2-3-4, 0,047 MPa y 174,587 m³).
+
+## Decisión del cambio (2) del 2026-12-23 (R01-14 de la Revisión 01)
+
+24. **El ángulo de vértice es de las tres juntas, y se dice (RF-12).** El programa de referencia escribe otro en parte de
+    las cuñas (decisión 6 (d)). Hallada su regla: 180° menos el ángulo cuando la proyección de la arista en la cara opuesta
+    no va en el sentido de la arista siguiente, contadas en el orden en que se ven en la sección. Acierta 218 de 218
+    cuñas de sus modelos y 17 442 de 17 442 de su automatización probabilística.
+    - **Se queda la definición**: es la que da su propia ayuda. La regla hallada depende del orden en que se ven las
+      aristas, no solo de la forma de la cuña.
+    - **Se dice** en el dato emergente de la cabecera del panel, de la fila de «Wedge Information», de la casilla de
+      «Filter Wedge Info» y de la lista de resultados de la automatización (`Field.tip`). Ningún número cambia.
+    - **Lo que implica para el tamaño mínimo**: spec 003, decisión 22.
+    - **Descartado por ahora**: el ángulo interior de cada cuña (la arista contra la cara opuesta, no contra su plano).
+      No hay un valor publicado contra el que validarlo (regla 1) y cambiaría qué cuñas son válidas; lo decide la
+      propietaria.
 
 ## Dudas abiertas
 

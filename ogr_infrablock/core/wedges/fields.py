@@ -17,13 +17,20 @@ from dataclasses import dataclass
 @dataclass(frozen=True)
 class Field:
     """``key`` of the datum; ``text``, its English name; ``quantity`` of OGR-CoreBlock 012 (None: a number
-    without unit, or words); ``per_joint``: one value for each of the three joints."""
+    without unit, or words); ``per_joint``: one value for each of the three joints; ``tip``, what its name does not
+    say, for the tip of the window (spec 005, decision 24)."""
 
     key: str
     text: str
     quantity: str | None = None
     per_joint: bool = False
+    tip: str = ""
 
+
+#: spec 005, decision 24 (R01-14): the definition of RF-12, which other programs do not share
+APEX_ANGLE_TIP = ("The smallest angle between the line of intersection of two joints and the plane of the third. It is "
+                  "of the three joints, the same for all their wedges: a wide wedge has it as small as a sharp one. "
+                  "Other programs may give another for each wedge")
 
 #: spec 005, RF-10, RF-11: in the order of the information of the reference program
 FIELDS: tuple[Field, ...] = (
@@ -37,7 +44,7 @@ FIELDS: tuple[Field, ...] = (
     Field("driving_force", "Driving Force", "force"),
     Field("shear_force", "Shear Force", "force"),
     Field("apex_height", "Apex Height", "length"),
-    Field("apex_angle", "Apex Angle", "angle"),
+    Field("apex_angle", "Apex Angle", "angle", tip=APEX_ANGLE_TIP),
     # spec 010, RF-8: after the apex angle, as the information of the reference program
     Field("scale_factor", "Scaling Parameter"),
     Field("scaled_by", "Scaled By"),
