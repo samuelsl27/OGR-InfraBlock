@@ -16,6 +16,10 @@
 > **Cambio del 2026-12-23** (R01-23 de la Revisión 01, a petición de la propietaria): un triángulo que se abre por tracción
 > no resiste nada: ni al corte, tampoco con la cohesión, ni a tracción, como ya pedía el RF-14; los resultados guardados
 > con tensiones salen desfasados (decisiones 29 y 30; tareas T16 a T20). El programa de referencia sigue otro criterio.
+>
+> **Cambio (2) del 2026-12-23** (R01-38 de la Revisión 01, aprobado por la propietaria ese día): con tensiones, cada cuña dice
+> qué parte de sus juntas se abre por tracción, y avisa si pasa del 25 % y manda su FS con tensiones (RF-25, RF-26, decisión 31;
+> tareas T21 a T23). Ningún FS cambia.
 
 ## Dependencias
 
@@ -186,6 +190,17 @@ la fuerza normal de cada junta que sale de las tensiones en lugar de la del equi
   cara de junta de una cuña de perímetro con su tensión normal y tangencial, σ1, σ3, σx, σy y τxy
   (`wedge_stress_get`), en unidades internas y con los mensajes en inglés.
 
+**El área que se abre** (cambio (2) del 2026-12-23, decisión 31)
+
+- **RF-25** (estado): MIENTRAS se usen tensiones, EL SISTEMA dará en cada cuña de perímetro válida el área de sus tres juntas
+  que se abre por tracción (la que no resiste, RF-14), en % del área total de las tres: en la API, y sin decimales en «Wedge
+  Information» y en el informe («< 1 %» si se abre algo y se redondea a 0). Ni en las cuñas de frente, ni sin tensiones, ni en
+  un resultado guardado sin el dato.
+- **RF-26** (estado): MIENTRAS mande el FS con tensiones y el % que se enseña pase de 25, EL SISTEMA avisará de que el FS de esa
+  cuña puede ser demasiado alto: siempre a la vista en el panel (B11), en «Wedge Information», en el informe, en la API y, con
+  los números de las cuñas, en las notas del resultado. DONDE el FS sin tensiones sea menor que el dado, dirá su valor y que
+  conviene diseñar con él; donde no lo sea (solo con RF-16), avisará sin recomendarlo.
+
 ## Requisitos no funcionales
 
 **Validación numérica**
@@ -246,6 +261,7 @@ se hace: presentar un FS sin decir que incluye el efecto favorable de las tensio
 
 ## Fuera de alcance
 
+- Repartir a los triángulos vecinos la tracción que suelta uno al abrirse (decisión 31).
 - Plasticidad, rotura por tensiones o deformaciones (OGR FEM2D); desplazamientos.
 - Tensiones en los frentes (cálculo 3D).
 - Contornos de tensión en 3D y en el plano de la sección (pasan a la 011, decisión 16).
@@ -455,6 +471,23 @@ su revisión.]
     4. **Límite**: el campo es elástico y no se rehace al abrirse un triángulo; la tracción que suelta no pasa a los vecinos,
        igual que en la referencia. El área abierta real puede ser mayor.
     5. **Sin tensiones in situ nada cambia**: ahí no se sabe qué parte de la cara se abre y Tᵢ es la de la 006.
+
+## Decisión del cambio (2) del 2026-12-23 (R01-38 de la Revisión 01)
+
+31. **Se dice qué parte de las juntas se abre, y se avisa por encima del 25 %** (RF-25, RF-26; por el límite de la decisión 30).
+    El campo es elástico: la tracción que suelta un triángulo al abrirse no pasa a los vecinos, el área abierta real es mayor y
+    el FS con tensiones puede ser demasiado alto.
+    1. **De dónde sale el 25 %**: de un modelo 2D de contacto hecho para esto, con rozamiento y excavación por pasos, que sí la
+       reparte. Con hasta el 25 % abierto, el FS baja como mucho un 7 %; entre el 30 y el 45 %, entre un 3 y un 29 %, y una cuña
+       se suelta; con más del 50 %, se suelta en la mayoría de los casos. Es orientativo: los casos son planos y simétricos.
+    2. **Fijo, no un ajuste**: subirlo solo serviría para callar el aviso.
+    3. **El total de las tres juntas**, que es lo medido, y no el de cada una.
+    4. **No se corrige el FS** con un factor: el reparto pide un cálculo 3D con contacto y la rigidez de las juntas, que no se
+       pide y casi nunca se conoce.
+    5. **Se compara el % redondeado**, el que se ve, para que «25 %» no aparezca unas veces con aviso y otras sin él.
+    6. **La huella no cambia**: ningún número es distinto. Un resultado guardado antes no trae el dato, y sale al recalcular.
+    7. **Validación externa** (regla 1): el % del techo del túnel circular, contra las tensiones de Kirsch integradas en sus
+       juntas; el ejemplo del manual, todo o nada.
 
 ## Dudas abiertas
 

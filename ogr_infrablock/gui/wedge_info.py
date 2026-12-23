@@ -39,6 +39,7 @@ from ogr_infrablock.gui.wedge_fields import (
     DEFAULT_FIELDS,
     FIELDS,
     angle_limited_text,
+    open_area_text,
     field_tip,
     position_text,
     rows_of,
@@ -98,7 +99,8 @@ class WedgeInfoWindow(QDialog):
         # 007, RF-18 (B11): a row with the wedges whose factor of safety the water raises, when there is any
         # spec 006, RF-21: a row with what truncates each wedge, outside the filter, when any is truncated; spec
         # 007, RF-18 (B11): a row with the wedges whose factor of safety the water raises, when there is any; spec 008,
-        # RF-17, RF-18 (B11): the factors of safety with and without the field stress; spec 009, RF-26 (B11): with and
+        # RF-17, RF-18 (B11): the factors of safety with and without the field stress, and RF-25, RF-26 (decision 31): the
+        # part of its joints that opens with it, and its warning; spec 009, RF-26 (B11): with and
         # without the support; spec 005, change of 2026-12-17 (decision 12, B11): the joints whose angle of
         # Barton-Bandis was limited; spec 005, decision 20 (R01-06, RF-2, RF-3): where else it is as large. Each only
         # when some wedge has it
@@ -106,6 +108,7 @@ class WedgeInfoWindow(QDialog):
         extras = [(tr("Truncated By"), lambda w: truncated_text(w)),
                   (tr("Water and FS"), lambda w: water if w.get("water_raises_fs") else ""),
                   (tr("Field Stress"), lambda w: stress_text(w, data, cell=True)),
+                  (tr("Open Joint Area"), lambda w: open_area_text(w)),
                   (tr("Support"), lambda w: support_text(w, cell=True)),
                   (tr("Barton-Bandis Angle"), lambda w: angle_limited_text(w, cell=True)),
                   (tr("Position"), lambda w: position_text(w, units, cell=True))]

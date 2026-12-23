@@ -60,7 +60,7 @@ from ogr_infrablock.gui.bolt_info import COLUMNS as BOLT_COLUMNS
 from ogr_infrablock.gui.bolt_info import FAILURE_TEXTS, SOURCE_TEXTS
 from ogr_infrablock.gui.support_window import ITEM_TEXTS
 from ogr_infrablock.gui.support_dialogs import END_ORIENTATION_TEXTS, END_TEXTS, ORIENTATION_TEXTS, SHAFT_END_TEXTS
-from ogr_infrablock.gui.wedge_fields import (CUT_TEXTS, FIELDS, LIMITED_TEXTS, POSITION_TEXTS, STRESS_TEXTS,
+from ogr_infrablock.gui.wedge_fields import (CUT_TEXTS, FIELDS, LIMITED_TEXTS, OPEN_TEXTS, POSITION_TEXTS, STRESS_TEXTS,
                                              SUPPORT_TEXTS)
 from ogr_infrablock.gui.import_joints import KIND_TEXTS
 from ogr_infrablock.gui.input_data import DIRECTION_TEXTS
@@ -228,6 +228,7 @@ def declared_keys(messages=MESSAGES) -> set[str]:
     keys |= set(GRID_KINDS.values()) | set(METHOD_TEXTS.values())
     # spec 008: the types of field stress
     keys |= set(STRESS_TYPES.values()) | {STRESS_STEP} | set(STRESS_TEXTS.values())
+    keys |= set(OPEN_TEXTS.values())  # decision 31 (R01-38)
     # spec 009: the steps of the support and the names of its items
     keys |= set(SUPPORT_STEPS.values()) | set(SUPPORT_ITEMS.values())
     keys |= set(ORIENTATION_TEXTS.values()) | set(END_ORIENTATION_TEXTS.values()) | set(END_TEXTS.values())

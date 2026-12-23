@@ -61,6 +61,11 @@ verde. Una tarea cada vez (la propietaria pidió el 2026-12-09 seguir hasta comp
 - [x] **T19** La resistencia a tracción, solo en el área que no se abre, y la nota del editor — RF-14
   - Hecho cuando: los `test_decision30_…` de `test_stress_opened.py` y `test_tensile_strength.py` en verde.
 - [x] **T20** Validación: los ejemplos y las variantes, antes y después — RF-14, RF-21
+- [x] **T21** El % de área que se abre y el aviso, en el cálculo y en la API — RF-25, RF-26 (decisión 31)
+  - Hecho cuando: los tests del cálculo de `test_open_joint_area.py` en verde (Kirsch, el ejemplo del manual, el límite).
+- [x] **T22** Las notas, el panel, «Wedge Information» y el informe — RF-25, RF-26
+  - Hecho cuando: sus tests de `test_open_joint_area.py` y `test_i18n.py` en verde.
+- [x] **T23** Validación: los mismos FS que antes, tiempos, capturas y suite entera — RF-25, RF-26
 
 RF que pasan a otras specs (decisiones 15 a 17 de la spec): RF-10 (009), RF-19 y RF-20 (011), la variabilidad
 (012); la marca en el informe de RF-18 (014).
@@ -175,3 +180,27 @@ cambian dos cuñas de uno solo, con tracción y tensiones: FS de 1,050 a 0,859 y
 `test_start.py`, `test_views_timing.py` y `test_wedges_timing.py`), con la máquina ocupada por otras suites. Medidos
 alternando, los cuatro fallan también con el código de antes, y ninguno usa tensiones in situ: las cuñas de 40 vértices,
 120 ms de media antes y 123 ahora (límite, 100). Falta repetirla con la máquina libre.
+
+## Validación del cambio (2) del 2026-12-23 (R01-38 de la Revisión 01; decisión 31)
+
+Dependencias: las specs 005, 014 y 015 en `spec/completed/` y «Hecho»; OGR-CoreBlock `v0.1.25`, la fijada, sin `--dev-core`.
+Nada nuevo del núcleo.
+
+| RF | Evidencia | Resultado |
+|---|---|---|
+| RF-25, el dato | `test_open_joint_area.py`: el techo del túnel circular con σt de 0, 50 y 100 kPa, 78,8, 73,9 y 69,0 % aquí y 78,2, 73,6 y 69,0 % con las tensiones de Kirsch (tolerancia, 2 puntos); el ejemplo del manual a 150 kPa de tracción, 100 % con σt = 100 kPa y 0 % con 200, exactos; con media cara abierta, la misma área que no da resistencia; ni en los frentes ni sin tensiones | verde |
+| RF-25, cómo se escribe | «0 %», «< 1 %», «1 %»; un resultado sin el dato no escribe nada; la fila de «Wedge Information» y la del informe | verde |
+| RF-26, cuándo avisa | 25,4 % no, 25,6 % sí; no si manda el FS sin tensiones ni en una cuña no válida; sí en una estable por las tensiones | verde |
+| RF-26, qué dice | Con el FS sin tensiones menor, su valor; sin él, solo el aviso; el panel junto a la línea de las tensiones, «Wedge Information», el informe, la API y las dos notas, en inglés y en español | verde |
+
+**Los mismos resultados que antes**: en 199 modelos convertidos (1191 cuñas, 13 modelos con tensiones), fuera del repositorio,
+todos los datos de las cuñas salen iguales en todas sus cifras, y la huella también. Avisan dos cuñas de un solo modelo, con el
+56 y el 36 % abierto; en los otros doce se abre el 1 % o menos.
+
+**Tiempos**: el tutorial de tensiones con 200 elementos y 200 puntos, 60 cálculos por corrida alternando con el código de antes:
+medianas de 138 a 177 ms antes y de 138 a 150 ms ahora.
+
+`test_stress_window.py` esperaba «Field Stress» como última fila de «Wedge Information»; ahora la sigue «Open Joint Area».
+
+**Suite entera**: **Passed 1548, Failed 0** (`-j 14`, 3 min 2 s), con los cuatro tests de tiempos que fallaron en la corrida de
+la R01-23 en verde: la repetición con la máquina más libre que allí quedaba pendiente.

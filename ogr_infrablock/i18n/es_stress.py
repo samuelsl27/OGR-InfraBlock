@@ -31,6 +31,12 @@ ES: dict[str, str] = {
     "wedge harder as the pressure grows, so the pressure holds their push by itself":
         "La presión de sostenimiento necesaria de las cuñas {wedges} es la de con tensiones in situ: las tensiones no "
         "aprietan más la cuña al crecer la presión, así que la presión sujeta por sí sola su empuje",
+    "Wedges with more than {percent} % of their joint area open in tension: {wedges}. Their factor of safety with field "
+    "stress may be too high, because the tension that is released is not passed on to the rest of the joints":
+        "Cuñas con más del {percent} % del área de sus juntas abierta por tracción: {wedges}. Su FS con tensiones puede "
+        "ser demasiado alto, porque la tracción que se suelta no se reparte al resto de las juntas",
+    "Wedges to design with the factor of safety without field stress, which is lower: {wedges}":
+        "Cuñas que conviene diseñar con el FS sin tensiones, que es menor: {wedges}",
     "The axis plunges {plunge}°: the depth of the gravitational field stress is taken in the section as in a "
     "horizontal excavation; its change along the axis is not represented":
         "El eje tiene {plunge}° de inmersión: la profundidad del campo gravitacional se toma en la sección como en una "
@@ -114,6 +120,17 @@ ES: dict[str, str] = {
     "No field stress: end wedge": "Sin tensiones in situ: cuña de frente",
     "Field stress: FS {with_stress} with it, {without} without it":
         "Tensiones in situ: FS {with_stress} con ellas, {without} sin ellas",
+    # the part of the joints that opens (RF-25, RF-26)
+    "Open Joint Area": "Área de junta abierta",
+    "{percent} % of its joint area opens in tension: its factor of safety with field stress may be too high.":
+        "Se abre por tracción el {percent} % del área de sus juntas: su FS con tensiones puede ser demasiado alto.",
+    "{percent} % of its joint area opens in tension: its factor of safety with field stress may be too high. Design with "
+    "the one without field stress, {fs}.":
+        "Se abre por tracción el {percent} % del área de sus juntas: su FS con tensiones puede ser demasiado alto. Diseña "
+        "con el FS sin tensiones, {fs}.",
+    "{percent} %: FS may be too high": "{percent} %: el FS puede ser demasiado alto",
+    "{percent} %: FS may be too high; design with {fs}":
+        "{percent} %: el FS puede ser demasiado alto; diseña con {fs}",
     "Not applied: end wedge": "No se aplican: cuña de frente",
     "FS {with_stress} with it, {without} without it": "FS {with_stress} con ellas, {without} sin ellas",
 }
