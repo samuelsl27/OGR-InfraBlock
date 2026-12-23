@@ -228,6 +228,13 @@ comparten las cuñas de perímetro y de frente), anotado en el plan.
   - Hecho cuando: `test_apex_angle_r01_14.py::test_decision24_…` (dos) en verde.
 - [x] **T57** Validación del cambio — decisión 24
 
+## Cambio (3) del 2026-12-23 (decisión 25; R01-37 de la Revisión 01)
+
+- [x] **T58** El ángulo de cada cuña (`perimeter.apex_angle`) y su huella — RF-12 (decisión 25)
+  - Hecho cuando: `test_wedges_reference04.py` compara el ángulo de todas las cuñas y `test_apex_angle.py` está en verde.
+- [x] **T59** El dato emergente con la definición nueva — RF-12
+- [x] **T60** Validación del cambio — decisión 25
+
 ## Validación (2026-12-08)
 
 Dependencias duras comprobadas otra vez contra la etiqueta fijada (`v0.1.1`, sin `--dev-core`): C-004, C-005 y
@@ -399,3 +406,10 @@ la lista de la automatización no tiene un test propio. Suite entera (en paralel
 tiempos (`test_scaling_timing.py` ×2, `test_views_timing.py`), que fallan igual con el código de antes medidos alternando:
 la cuña homotética, de 8 a 14 ms antes y de 8 a 15 ahora; la escalada por traza, 1406 a 1459 ms y 1302 a 1416; la vista 3D,
 más de 500 ms en los dos.
+
+Cambio (3) del 2026-12-23 (T58 a T60; spec, decisión 25), con la `v0.1.25` fijada y sin `--dev-core`:
+`test_wedges_reference04.py` compara a 1e-9 el ángulo de todas las cuñas del tutorial de combinaciones (dos de frente, de
+otra versión del programa, con la excepción escrita) y `test_apex_angle.py` las cuñas que deja el programa de referencia con
+seis mínimos. Suite entera (en paralelo): **Passed: 1505  Failed: 5**, los cinco de tiempos (`test_scaling_timing.py` ×2,
+`test_start.py`, `test_views_timing.py`, `test_wedges_timing.py`), que fallan igual con el código de antes medidos
+alternando. El ángulo cuesta 46 µs por cuña.

@@ -204,9 +204,9 @@ juntas cuando hay más de tres.
 - **RF-12** (ubicuo): EL SISTEMA definirá la altura de vértice de una cuña de perímetro como la menor
   distancia, en el plano de la sección, del vértice de la cuña al contorno de la excavación, y la de una
   cuña de frente como la distancia de su vértice al plano del frente; y el ángulo de vértice como el
-  menor ángulo entre la línea de intersección de dos juntas y el plano de la tercera, que es de las tres
-  juntas y el mismo para todas sus cuñas; donde la ventana nombre ese dato lo dirá en su dato emergente
-  (decisión 24).
+  menor, de las tres aristas de su pirámide, del ángulo entre la arista y el plano de la junta opuesta, o
+  180° menos ese ángulo cuando la proyección de la arista en ese plano no va hacia la arista siguiente
+  (decisión 25); donde la ventana nombre ese dato lo dirá en su dato emergente (decisión 24).
 - **RF-13** (ubicuo): EL SISTEMA calculará FS, modo, fuerzas y presión necesaria con el equilibrio de
   bloque de OGR-CoreBlock (spec 006), entregándole las caras de junta (normales hacia fuera de la cuña,
   áreas y resistencia de cálculo: `design_wedge_joints`, spec 004), el peso, el sismo y el FS de diseño
@@ -831,6 +831,25 @@ la `v0.1.24` fijada lo trae (spec 001, decisión 60).
     - **Descartado por ahora**: el ángulo interior de cada cuña (la arista contra la cara opuesta, no contra su plano).
       No hay un valor publicado contra el que validarlo (regla 1) y cambiaría qué cuñas son válidas; lo decide la
       propietaria.
+
+## Decisión del cambio (3) del 2026-12-23 (R01-37 de la Revisión 01)
+
+25. **El ángulo de vértice es el de cada cuña, como en el programa de referencia (RF-12).** Decisión de la propietaria:
+    aplicar su mismo criterio. **Sustituye a la definición de la decisión 24**, de la que queda el dato emergente.
+    - **Regla**: para cada arista de la pirámide, s = el ángulo entre la arista y el plano de la junta opuesta (Priest
+      1985); vale s si la proyección de la arista en ese plano y la arista siguiente tienen producto escalar positivo, y
+      180° − s si no. El ángulo es el menor de los tres. La siguiente se cuenta según se ven en la sección: en sentido
+      horario en las cuñas de perímetro y antihorario en las de frente. Si dos aristas se ven sobre la misma línea (una
+      junta paralela al eje), el menor de los dos órdenes.
+    - **No está publicada**: la ayuda del programa solo habla del ángulo mínimo entre la arista y el plano opuesto. Se
+      halló comparando resultados.
+    - **Evidencia** (regla 1): 1 469 cuñas de sus modelos deterministas, de perímetro y de frente, y 17 442 de perímetro
+      de su automatización probabilística, todas a 1e-10°. En los resultados que vienen con dos de sus tutoriales, de otra
+      versión, la cuña [10] lleva el sentido contrario; la versión actual, con el mismo modelo, no.
+    - **Las cuñas de códigos opuestos tienen el mismo ángulo.** El recorte y el escalado no lo cambian.
+    - **Límite conocido**: la regla salta de s a 180° − s cuando ese producto escalar cambia de signo.
+    - **Desfasado**: la huella de toda sección lleva `wedge_apex_angle` (1), como `wedge_position`; los resultados
+      guardados antes salen desfasados. El formato no cambia.
 
 ## Dudas abiertas
 

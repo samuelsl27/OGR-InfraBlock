@@ -41,6 +41,9 @@ WEDGE_MEASURE = 2
 #: places (the middle of its range), in the fingerprint of every section: results kept before it no longer belong to the
 #: model (spec 001, RF-12); which projects it changes cannot be known without computing them
 WEDGE_POSITION = 1
+#: R01-37 (spec 005, decision 25): the revision of the apex angle of a wedge, which the minimum wedge size compares, in the
+#: fingerprint of every section: results kept before it no longer belong to the model (spec 001, RF-12)
+WEDGE_APEX_ANGLE = 1
 
 
 @dataclass(frozen=True)
@@ -222,6 +225,7 @@ class SectionPart:
         if value is not None:
             data["wedge_measure"] = WEDGE_MEASURE  # R01-03 (spec 005, decision 17)
             data["wedge_position"] = WEDGE_POSITION  # R01-06 (spec 005, decision 20)
+            data["wedge_apex_angle"] = WEDGE_APEX_ANGLE  # R01-37 (spec 005, decision 25)
         if value is not None and not geometry.is_convex(value.vertices):
             # R01-01 of the first review (spec 005, decision 14): the face of an end wedge in a section that is not
             # convex is searched again; results kept before it no longer belong to the model (spec 001, RF-12). A

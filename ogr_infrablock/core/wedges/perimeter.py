@@ -42,6 +42,11 @@ CONTACT_TOL = 1e-9
 #: a region whose area is below this fraction of the square of the size of the section is no wedge
 AREA_TOL = 1e-12
 
+#: decision 25: two edges seen within this angle of each other (radians) are seen on one line
+SAME_LINE = 1e-6
+#: decision 25: the dot product of two directions that is zero but for the rounding
+DOT_TOL = 1e-12
+
 #: the pairs of joints of the three edges of a pyramid, (i, j, k): the edge of i and j, k the third
 EDGE_PAIRS = ((0, 1, 2), (0, 2, 1), (1, 2, 0))
 
@@ -79,13 +84,41 @@ def pyramid(joint_normals: np.ndarray, code: int) -> Pyramid:
     return Pyramid(int(code), normals, np.array(edges))
 
 
-def apex_angle(pyramid_: Pyramid) -> float:
-    """RF-12: the smallest angle between the line of intersection of two joints and the plane of the third,
-    asin |êᵢⱼ · âₖ| (Priest 1985), in degrees: of the three joints, the same for their eight codes, never the interior
-    angle of one wedge (decision 24)."""
+def apex_angle(pyramid_: Pyramid, frame: np.ndarray, end: bool = False) -> float:
+    """RF-12 (decision 25): the apex angle of a wedge, in degrees, the one the minimum wedge size compares.
 
-    return min(math.degrees(math.asin(min(1.0, abs(float(pyramid_.edges[e] @ pyramid_.normals[k])))))
-               for e, (_, _, k) in enumerate(EDGE_PAIRS))
+    For each edge of the pyramid, the angle between the edge and the plane of the opposite joint, asin |ê · â| (Priest
+    1985), or 180° minus it when the projection of the edge on that plane does not go towards the next edge (their dot
+    product is not positive); the least of the three. The next edge is the following one as the three are seen on the
+    section of ``frame`` (the local axes X, Y, Z as rows), clockwise for a perimeter wedge and anticlockwise for an end
+    wedge (``end``). When two edges are seen on one line (a joint parallel to the axis) or one as a point, the order is
+    not defined: the least of the two orders.
+
+    Which angle and which next edge are not in any publication: they were found from the results of the reference
+    program (decision 25 gives how many wedges agree)."""
+
+    edges = [None, None, None]  # edges[k]: the one opposite to joint k
+    for edge, (_, _, k) in zip(pyramid_.edges, EDGE_PAIRS):
+        edges[k] = edge
+    edges = np.array(edges)
+    normals = pyramid_.normals
+    seen = edges @ np.asarray(frame, dtype=float)[:2].T
+    turns = [math.atan2(y, x) for x, y in seen]
+    order = sorted(range(3), key=turns.__getitem__, reverse=not end)
+    after = {order[i]: order[(i + 1) % 3] for i in range(3)}
+    orders = [after]
+    if (any(math.hypot(x, y) <= math.sin(math.radians(ANGLE_TOL)) for x, y in seen)
+            or any(abs(math.remainder(turns[a] - turns[b], 2.0 * math.pi)) < SAME_LINE for a, b in after.items())):
+        orders.append({b: a for a, b in after.items()})
+    least = 180.0
+    for k in range(3):
+        across = float(edges[k] @ normals[k])
+        angle = math.degrees(math.asin(min(1.0, abs(across))))
+        projection = edges[k] - across * normals[k]
+        for following in orders:
+            towards = float(projection @ edges[following[k]]) > DOT_TOL
+            least = min(least, angle if towards else 180.0 - angle)
+    return least
 
 
 # ------------------------------------------------------------ the plane cone (RF-2, RF-3)

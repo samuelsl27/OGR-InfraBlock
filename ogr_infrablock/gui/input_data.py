@@ -220,10 +220,8 @@ class InputDataDialog(QDialog):
         self.size_weight = self._box(data["minimum_size"]["weight"], Quantity.WEIGHT, minimum=0.0)
         self.size_angle = self._box(data["minimum_size"]["apex_angle"], Quantity.ANGLE, minimum=0.0, maximum=90.0)
         form.addRow(tr("Weight"), self.size_weight)
-        # spec 003, decision 22 (R01-14): the angle is of the three joints, so the minimum takes all their wedges or none
-        self.size_angle.setToolTip(tr("The smallest angle between the line of intersection of two joints and the plane "
-                                      "of the third. It is of the three joints: below this minimum none of their wedges "
-                                      "is valid, the wide ones neither, even if they are unstable"))
+        self.size_angle.setToolTip(tr("A wedge with a smaller «Apex Angle» is not valid, even if it is large or "
+                                      "unstable"))  # spec 003, decision 23 (R01-37)
         form.addRow(tr("Minimum apex angle"), self.size_angle)
         layout.addWidget(self.size_group)
 

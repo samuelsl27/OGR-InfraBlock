@@ -77,8 +77,8 @@ def excavation_set(workspace: Workspace, project_id: str, trend: float | None = 
     """RF-4, RF-26: change what is given, in one step. ``seismic`` and ``minimum_size`` are partial
     (``{"on": True, "coefficient": 0.1}``). In a vertical shaft the plunge cannot change (RF-8). ``negligible_volume``
     (m³, 1e-4 by default): a wedge of less volume is not valid, with the minimum size on or off (decision 20). The
-    ``apex_angle`` of ``minimum_size`` is of the three joints, the same for all their wedges: below it none is valid,
-    the wide ones neither (decision 22)."""
+    ``apex_angle`` of ``minimum_size`` is compared with that of each wedge: one with a smaller angle is not valid, even
+    if it is large or unstable (decision 23)."""
 
     document = workspace.get(project_id)
     project = document.project
