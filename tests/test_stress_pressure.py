@@ -274,10 +274,10 @@ def _fingerprint_before(key: str, project) -> str:
     revision of the pressure with «only stressed»."""
 
     from ogr_infrablock.core.project.compute import result_fingerprint
-    from ogr_infrablock.core.stress.model import StressPart
+    from ogr_infrablock.core.stress.model import OPENED_JOINTS, StressPart
 
-    def before(self, value):
-        return value.acting()
+    def before(self, value):  # with the revision of decision 29, which is not the one looked at here
+        return {**value.acting(), **({"opened": OPENED_JOINTS} if value.use else {})}
 
     saved = StressPart.fingerprint_data
     try:

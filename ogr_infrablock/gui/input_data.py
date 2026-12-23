@@ -19,7 +19,7 @@ Settings ▸ Design».
 
 from __future__ import annotations
 
-from PySide6.QtCore import QSize, Signal
+from PySide6.QtCore import QSize, Qt, Signal
 from PySide6.QtWidgets import (
     QComboBox,
     QDialog,
@@ -33,6 +33,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+from ogr_coreblock.strength import StrengthModel
 from ogr_coreblock.ui.editors import JointPropertiesEditor, Units, ValueBox
 from ogr_coreblock.units import Quantity
 from ogr_ui.dialog_size import hold_buttons
@@ -44,6 +45,7 @@ from ogr_infrablock.gui.axis_panel import TURNS
 from ogr_infrablock.gui.joint_values import properties_of, property_data
 from ogr_infrablock.gui.joints_tab import JointsTab
 from ogr_infrablock.gui.continuity_page import ContinuityPage
+from ogr_infrablock.gui.value_tips import explain
 from ogr_infrablock.gui.water_page import WaterPage
 
 #: the tabs by key, in their order (spec 004, RF-33: «Joint Orientations...» and «Joint Properties...» open theirs)
@@ -108,6 +110,7 @@ class InputDataDialog(QDialog):
         # calculation uses
         self.properties_editor = JointPropertiesEditor(properties, units=self._units, used=self._used(),
                                                        max_angle=BARTON_BANDIS_MAX_ANGLE)
+        self._note_tension()
         # spec 007, RF-1: the water of each property, a page of the common editor
         self.water_page = WaterPage(self._water, self._units)
         self.properties_editor.add_page(self.water_page)
@@ -127,6 +130,27 @@ class InputDataDialog(QDialog):
         self.properties_editor.changed.connect(self._properties_changed)
         for box in (self.trend, self.plunge):
             box.valueChanged.connect(self._axis_changed)
+
+    def _note_tension(self) -> None:
+        """Spec 004, RF-35, decision 16 (R01-23): under the tensile strength (d of the power curve), what a joint that
+        opens gives. A note and not a tooltip: a ``ValueBox`` takes its own tooltip for the reason of a bad value."""
+
+        said = {
+            StrengthModel.MOHR_COULOMB: tr("On a joint that opens only the tensile strength acts, not the cohesion. With "
+                                           "field stress, the part in more tension than this strength resists nothing, "
+                                           "and the rest of the three joints also resists in shear."),
+            StrengthModel.POWER_CURVE: tr("d also acts as the tensile strength: on a joint that opens only d acts, not c "
+                                          "or the curve. With field stress, the part in more tension than d resists "
+                                          "nothing, and the rest of the three joints also resists in shear."),
+        }
+        self.tension_notes = {}
+        for model, text in said.items():
+            grid = self.properties_editor.parameter_boxes(model)[-1].parentWidget().layout()  # the last of its model
+            note = QLabel(text)
+            note.setWordWrap(True)
+            note.setStyleSheet(f"color: {theme_color('muted')};")
+            grid.addWidget(note, grid.rowCount(), 0, 1, grid.columnCount(), Qt.AlignmentFlag.AlignTop)
+            self.tension_notes[model] = note
 
     def _used(self) -> set[str]:
         return {row.property for row in self.joints_tab.rows()}
@@ -183,8 +207,6 @@ class InputDataDialog(QDialog):
         form.setContentsMargins(9, 0, 9, 0)
         self.design_fs = self._box(self._design["design_fs"], Quantity.SAFETY_FACTOR, minimum=0.0,
                                    include_minimum=False)
-        self.design_fs.setToolTip(tr("The factor of safety the required support pressure is computed for; the same "
-                                     "datum as in Project Settings"))
         self.design_note = QLabel(tr("With a design standard the design factor of safety is an over-design factor")
                                   if self._design.get("over_design") else "")
         self.design_note.setWordWrap(True)
@@ -193,6 +215,9 @@ class InputDataDialog(QDialog):
         row.addWidget(self.design_fs, 1)
         row.addWidget(self.design_note, 1)
         form.addRow(tr("Design factor of safety"), row)
+        # decision 24: kept while the box is typed in, as the two below
+        explain(self.design_fs, tr("The factor of safety the required support pressure is computed for; the same "
+                                   "datum as in Project Settings"), form.labelForField(row))
         layout.addWidget(design)
 
         self.length_group = QGroupBox(tr("Tunnel Length"))
@@ -220,19 +245,19 @@ class InputDataDialog(QDialog):
         self.size_weight = self._box(data["minimum_size"]["weight"], Quantity.WEIGHT, minimum=0.0)
         self.size_angle = self._box(data["minimum_size"]["apex_angle"], Quantity.ANGLE, minimum=0.0, maximum=90.0)
         form.addRow(tr("Weight"), self.size_weight)
-        self.size_angle.setToolTip(tr("A wedge with a smaller «Apex Angle» is not valid, even if it is large or "
-                                      "unstable"))  # spec 003, decision 23 (R01-37)
         form.addRow(tr("Minimum apex angle"), self.size_angle)
+        explain(self.size_angle, tr("A wedge with a smaller «Apex Angle» is not valid, even if it is large or "
+                                    "unstable"), form.labelForField(self.size_angle))  # decision 23 (R01-37)
         layout.addWidget(self.size_group)
 
         # spec 003, decision 20 (R01-04): always acts, so it is not in the group that ticks the minimum size
         negligible = QGroupBox(tr("Negligible Wedges"))
         form = QFormLayout(negligible)
         self.negligible_volume = self._box(data["negligible_volume"], Quantity.VOLUME, minimum=0.0)
-        self.negligible_volume.setToolTip(tr("A wedge of less volume is not valid, ticked or not the minimum wedge size: "
-                                             "slivers the joints cut off the boundary. Lower it for a model at "
-                                             "laboratory scale"))
         form.addRow(tr("Smaller than"), self.negligible_volume)
+        explain(self.negligible_volume, tr("A wedge of less volume is not valid, ticked or not the minimum wedge size: "
+                                           "slivers the joints cut off the boundary. Lower it for a model at "
+                                           "laboratory scale"), form.labelForField(self.negligible_volume))
         layout.addWidget(negligible)
         layout.addStretch(1)
         return page

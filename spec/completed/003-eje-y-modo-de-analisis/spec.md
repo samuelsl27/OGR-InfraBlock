@@ -424,6 +424,13 @@ proyecto), B8 (Escape deshace solo el campo abierto).
       plano (19,43° y 44,71°) no quedaría ninguna.
     - **Se dice** en el dato emergente del campo y en la ayuda de `excavation_set`.
 
+## Decisión del cambio (3) del 2026-12-23 (R01-23 de la Revisión 01)
+
+24. **Los datos emergentes de «General» no se pierden al teclear (RF-18, RF-25, RF-29).** Los del FS de diseño, el ángulo de
+    vértice mínimo y el volumen despreciable desaparecían con la primera tecla: la caja escribe en el suyo el motivo de un
+    valor malo, vacío si es bueno. Ahora el texto queda siempre, detrás del motivo si lo hay, y también en la etiqueta: lo
+    que ya hacían los ángulos de los bulones (spec 009, decisión 42), con el mismo código (`gui/value_tips.py`).
+
 ## Dudas abiertas
 
 - [DECIDIDO 2026-12-06, propietaria: pesos específicos por defecto 27 kN/m³ (roca) y 9,81 kN/m³ (agua), en unidades del Sistema Internacional como el resto del programa.]

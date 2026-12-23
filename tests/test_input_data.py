@@ -125,6 +125,27 @@ def test_decision20_the_volume_of_a_negligible_wedge_always_acts_in_its_unit_and
     assert es("Negligible Wedges") == "Cuñas despreciables" and es("Smaller than") == "Menores que"
 
 
+def test_decision24_the_data_tips_of_general_stay_while_a_value_is_typed():
+    """R01-23: the box wrote an empty reason over them with the first key."""
+
+    with program() as app:
+        dialog = _open(_window(app))
+        dialog.size_group.setChecked(True)
+        for box, said in ((dialog.design_fs, "The factor of safety the required support pressure is computed for"),
+                          (dialog.size_angle, "A wedge with a smaller «Apex Angle» is not valid"),
+                          (dialog.negligible_volume, "A wedge of less volume is not valid")):
+            for value in ("2", "3"):
+                box.lineEdit().setText(value)
+                assert box.toolTip().startswith(said), box.toolTip()
+            box.set_internal(0.5)
+            assert box.toolTip().startswith(said)
+            box.lineEdit().setText("-1")  # its reason first
+            assert box.invalid_reason() and box.toolTip().startswith(box.invalid_reason() + "\n\n" + said)
+            box.lineEdit().setText("1")
+            assert not box.invalid_reason() and box.toolTip().startswith(said)
+        dialog.reject()
+
+
 # ------------------------------------------------------------ spec 004, T9: the tabs of the joints (RF-7, RF-8, RF-33)
 
 

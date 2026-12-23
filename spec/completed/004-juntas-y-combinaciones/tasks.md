@@ -72,6 +72,13 @@ completar la spec).
   - Hecho cuando: cada RF tiene su test en verde, la lista UX de la spec está marcada con capturas en los
     dos idiomas y temas, y la suite entera pasa.
 
+Cambio del 2026-12-23 (Revisión 01, R01-23; plan y tareas en la revisión, `05_specs/Completadas/R01-23_*.md`):
+
+- [x] **T15** Lo que resiste una junta que se abre, en forma cerrada — RF-35 (decisión 16)
+  - Hecho cuando: `test_tensile_strength.py` (una cuña que cae, las que deslizan y con tensiones in situ) en verde.
+- [x] **T16** La nota bajo la resistencia a tracción y bajo d, en inglés y en español — RF-35 (decisión 16)
+  - Hecho cuando: `test_tensile_strength.py` (el editor) y `test_i18n.py` en verde.
+
 Todos los RF de la spec aparecen en alguna tarea salvo RF-16 a RF-26 y RF-28, que pasan a otras specs
 (decisiones 1 y 3).
 
@@ -117,3 +124,13 @@ los mensajes anidados; test `test_import_joints`).
 
 La propietaria dio por buenas las capturas y las decisiones de la reevaluación el 2026-12-08 y la spec
 pasó a `spec/completed/`.
+
+## Validación del cambio del 2026-12-23 (Revisión 01, R01-23)
+
+Suite entera: **1526 pasados, 1 fallo**, de tiempos (`test_scaling_timing`, la escalada por traza: 1083 ms, límite 1000);
+con el código de antes, alternando en la misma máquina, falla también. Contra OGR-CoreBlock `v0.1.25`.
+Repetida el mismo día con el cambio de la spec 008 (decisión 29): 1533 pasados, 0 fallos.
+
+| RF | Test que lo cubre | Resultado |
+|---|---|---|
+| RF-35 | `test_tensile_strength` (la nota en inglés y en español, en los tres modelos, y tras teclear; una cuña que cae y las que deslizan, en forma cerrada; con tensiones in situ, el corte en las tres juntas), `test_i18n` | verde |
