@@ -235,6 +235,14 @@ comparten las cuñas de perímetro y de frente), anotado en el plan.
 - [x] **T59** El dato emergente con la definición nueva — RF-12
 - [x] **T60** Validación del cambio — decisión 25
 
+## Cambio (4) del 2026-12-23 (decisión 26; R01-15 de la Revisión 01)
+
+- [x] **T61** La normal de una junta que no está en contacto — RF-11 (decisión 26)
+  - Hecho cuando: `test_falling_with_support.py::test_decision26_a_joint_the_support_parts_has_no_normal_force` en verde.
+- [x] **T62** El modo del FS que manda, con su dirección, sus fuerzas, sus bulones y su huella — RF-15 (decisión 26)
+  - Hecho cuando: el resto de `test_falling_with_support.py` en verde.
+- [x] **T63** Validación del cambio — decisión 26
+
 ## Validación (2026-12-08)
 
 Dependencias duras comprobadas otra vez contra la etiqueta fijada (`v0.1.1`, sin `--dev-core`): C-004, C-005 y
@@ -413,3 +421,10 @@ otra versión del programa, con la excepción escrita) y `test_apex_angle.py` la
 seis mínimos. Suite entera (en paralelo): **Passed: 1505  Failed: 5**, los cinco de tiempos (`test_scaling_timing.py` ×2,
 `test_start.py`, `test_views_timing.py`, `test_wedges_timing.py`), que fallan igual con el código de antes medidos
 alternando. El ángulo cuesta 46 µs por cuña.
+
+Cambio (4) del 2026-12-23 (T61 a T63; spec, decisión 26), con la `v0.1.25` fijada y sin `--dev-core`:
+`test_falling_with_support.py` compara a 1e-6 el FS, el modo y las fuerzas de las cuñas de perímetro del tutorial de
+combinaciones con su presión de 0,047 MPa (hasta ahora solo se comparaba su geometría), y las normales de las cinco cuñas
+que cambian. Suite entera (en paralelo): **Passed: 1513  Failed: 5**, los cinco de tiempos (`test_scaling_timing.py` ×2,
+`test_start.py`, `test_views_timing.py`, `test_wedges_timing.py`), que fallan igual con el código de antes medidos
+alternando.
