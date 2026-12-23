@@ -58,8 +58,8 @@ SUFFIX = ".ogrib"
 #: settings of the sweep of orientations and its result, spec 013; 14: the summary of the project and the settings of the
 #: report, spec 014; 15: the volume of a negligible wedge in the data of the excavation, spec 003, decision 20; 16: whether
 #: the excavation drains in the grid of water pressures, spec 007, decision 24; 17: the view the window was saved in,
-#: spec 001, decision 63)
-CURRENT_VERSION = 17
+#: spec 001, decision 63; 18: the angle of an image annotation, spec 011, decision 71)
+CURRENT_VERSION = 18
 #: spec 001, decision 63: the block ``window`` of a file that has none
 DEFAULT_WINDOW = {"view": "section"}
 
@@ -303,6 +303,20 @@ def _add_the_window(document: dict) -> dict:
     return document
 
 
+def _add_the_angle_of_the_images(document: dict) -> dict:
+    """17 → 18 (R01-35 of the first review; spec 011, decision 71): the images of a file of version 17 are not turned."""
+
+    model = document.get("model")
+    views = model.get("views") if isinstance(model, dict) else None
+    items = views.get("annotations") if isinstance(views, dict) else None
+    if isinstance(items, list):
+        turned = [{**item, "image": {**item["image"], "angle": 0.0}}
+                  if isinstance(item, dict) and isinstance(item.get("image"), dict) and "angle" not in item["image"]
+                  else item for item in items]
+        document["model"] = {**model, "views": {**views, "annotations": turned}}
+    return document
+
+
 def read_window(data: Any, path: str = "window") -> dict:
     """The block ``window``: an object with the key ``view``, one of the views of the window."""
 
@@ -323,7 +337,7 @@ MIGRATIONS: dict[int, Callable[[dict], dict]] = {1: _add_the_section, 2: _add_th
                                                  10: _add_the_views, 11: _add_the_probabilistic,
                                                  12: _add_the_orientation, 13: _add_the_report,
                                                  14: _add_the_negligible_volume, 15: _add_the_drained_grid,
-                                                 16: _add_the_window}
+                                                 16: _add_the_window, 17: _add_the_angle_of_the_images}
 
 _ENVELOPE = ("format", "format_version", "written_by", "units", "model", "results", "window")
 _RESULT = ("model_fingerprint", "program", "ogr_coreblock", "data")

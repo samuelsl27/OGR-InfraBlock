@@ -54,7 +54,7 @@ def test_the_sample_of_version_5_opens_and_version_4_opens_with_the_wedges_activ
     # spec 012: the probabilistic analysis is registered unticked
     assert sample.converted_from == 5 and dict(sample.project.section("settings").analyses) == {"wedges": True,
                                                                                                  "probabilistic": False}
-    current = (DATA / "format_v17.ogrib").read_bytes()
+    current = (DATA / "format_v18.ogrib").read_bytes()
     assert fileformat.to_bytes(sample.project, sample.results, "0.0.0", "0.0.0") == current
     old = fileformat.from_bytes((DATA / "format_v4.ogrib").read_bytes(), UNIT_KEYS)
     assert old.converted_from == 4 and dict(old.project.section("settings").analyses) == {"wedges": True,

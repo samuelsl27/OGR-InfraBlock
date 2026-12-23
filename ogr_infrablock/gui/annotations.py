@@ -18,12 +18,13 @@ import math
 from pathlib import Path
 
 from PySide6.QtCore import QPointF, QRectF, Qt
-from PySide6.QtGui import QBrush, QColor, QFont, QFontMetricsF, QImage, QPainter, QPainterPath, QPen, QPolygonF
+from PySide6.QtGui import QBrush, QColor, QFont, QFontMetricsF, QImage, QImageReader, QPainter, QPainterPath, QPen, QPolygonF
 
 from ogr_ui.i18n import tr
 from ogr_ui.numbers import format_number
 from ogr_ui.themes import theme_color
 
+from ogr_infrablock.core.views.image import box_of, image_size, resolved_image
 from ogr_infrablock.core.views.model import DIMENSIONS, FILLED, KINDS, Annotation, dimension_value, length_of
 from ogr_infrablock.gui.section_commands import Command, prompt_text
 
@@ -45,20 +46,42 @@ PROMPTS = {
 }
 
 
-def resolved_image(annotation: Annotation, folder: Path | None) -> Path | None:
-    """Decision 28: the file of an image annotation: its path relative to the folder of the project first, then its
-    own path; None when neither is there."""
+#: decision 74 (R01-35): the most memory (MB) a picture may take when it is read (Qt allows 256: a scanned plan of a
+#: large format takes more), and how many are kept
+PICTURE_MB = 1024
+PICTURES_KEPT = 4
+_pictures: dict[tuple, QImage] = {}
 
-    image = annotation.image or {}
-    candidates = []
-    if folder is not None and image.get("relative"):
-        candidates.append(Path(folder) / image["relative"])
-    if image.get("path"):
-        candidates.append(Path(image["path"]))
-    for path in candidates:
-        if path.is_file():
-            return path
-    return None
+
+def picture(path: Path) -> QImage:
+    """The picture of ``path``, read once while the file does not change (it was read again at each repaint); null when
+    it cannot be read."""
+
+    try:
+        state = path.stat()
+    except OSError:
+        return QImage()
+    key = (str(path), state.st_mtime_ns, state.st_size)
+    image = _pictures.pop(key, None)
+    if image is None:
+        before = QImageReader.allocationLimit()
+        QImageReader.setAllocationLimit(PICTURE_MB)
+        try:
+            image = QImage(str(path))
+        finally:
+            QImageReader.setAllocationLimit(before)
+        for old in [k for k in _pictures if k[0] == key[0]]:
+            del _pictures[old]  # an earlier state of the same file
+        while len(_pictures) >= PICTURES_KEPT:
+            del _pictures[next(iter(_pictures))]
+    _pictures[key] = image  # the last used, last
+    return image
+
+
+def image_box(annotation: Annotation):
+    """The box of an image annotation: its corners and its angle (decision 71)."""
+
+    return box_of(annotation.points, (annotation.image or {}).get("angle", 0.0))
 
 
 def missing_image(annotation: Annotation, folder: Path | None) -> bool:
@@ -147,10 +170,15 @@ def paint_annotation(painter: QPainter, view, annotation: Annotation, length: tu
         r = math.dist((s[0].x(), s[0].y()), (s[1].x(), s[1].y()))
         painter.drawEllipse(s[0], r, r)
     elif kind == "image":
-        rect = QRectF(s[0], s[1]).normalized()
+        box = image_box(annotation)
+        width, height = box.width * view.scale, box.height * view.scale
+        rect = QRectF(-width / 2.0, -height / 2.0, width, height)
+        painter.translate(view.to_screen(*box.centre))
+        painter.rotate(-box.angle)  # the screen has y down
         path = resolved_image(annotation, folder)
-        image = QImage(str(path)) if path is not None else QImage()
+        image = picture(path) if path is not None else QImage()
         if not image.isNull():
+            painter.setRenderHint(QPainter.RenderHint.SmoothPixmapTransform, True)
             painter.drawImage(rect, image)
         else:  # decision 28: the frame, and what is missing
             painter.setPen(QPen(QColor(theme_color("error")), 1.2, Qt.PenStyle.DashLine))
@@ -158,7 +186,8 @@ def paint_annotation(painter: QPainter, view, annotation: Annotation, length: tu
             painter.drawRect(rect)
             name = Path((annotation.image or {}).get("path", "")).name
             painter.drawText(rect, int(Qt.AlignmentFlag.AlignCenter) | int(Qt.TextFlag.TextWordWrap),
-                             tr("Image not found: {name}").format(name=name))
+                             (tr("Image not found: {name}") if path is None
+                              else tr("The image cannot be read: {name}")).format(name=name))
     elif kind in DIMENSIONS:
         _paint_dimension(painter, view, annotation, s, length)
     elif kind == "axes":
@@ -303,6 +332,8 @@ def touches(view, annotation: Annotation, point: QPointF, font: QFont | None = N
     if kind in ("rectangle", "image", "axes"):
         (x0, y0), (x1, y1) = s
         ring = [(x0, y0), (x1, y0), (x1, y1), (x0, y1)]
+        if kind == "image":
+            ring = [(q.x(), q.y()) for q in (view.to_screen(x, y) for x, y in image_box(annotation).corners())]
         if kind != "axes" and (annotation.style.fill or kind == "image") and _inside(p, ring):
             return True
         return min(_to_segment(p, ring[k], ring[(k + 1) % 4]) for k in range(4)) <= TOUCH_PX
@@ -339,9 +370,11 @@ def annotation_font(annotation: Annotation, base: QFont) -> QFont:
 
 def annotation_at(view, items, point: QPointF):
     """The index (in the project) of the visible annotation of ``items`` (index, annotation) under the screen point
-    ``point``, the last drawn first; None if none."""
+    ``point``, the last drawn first; None if none. The images are drawn under the rest (decision 72): last here."""
 
-    for index, annotation in reversed(list(items)):
+    items = list(items)
+    order = [i for i in items if i[1].kind == "image"] + [i for i in items if i[1].kind != "image"]
+    for index, annotation in reversed(order):
         if annotation.hidden:
             continue
         if touches(view, annotation, point, annotation_font(annotation, view.font())):
@@ -377,6 +410,53 @@ def annotation_tip(annotation: Annotation, length: tuple, full: bool) -> str:
 
 
 # ------------------------------------------------------------ the commands (RF-20)
+
+
+class ScaleImage(Command):
+    """RF-28: two points clicked on the image ``annotation`` (drawn in ``box``, of ``size`` pixels), then
+    ``done(pixels, marks)``, with the command still running so that the two points show, numbered, while their
+    coordinates are written. The points are not snapped (``free``): they are read on the drawing scanned, and the grid
+    or a vertex would move them."""
+
+    #: the points are taken where they are clicked
+    free = True
+
+    def __init__(self, window, box, size: tuple[int, int], done) -> None:
+        super().__init__(window)
+        self.box, self.size, self.done = box, size, done
+        self.pixels: list[tuple[float, float]] = []
+        self.marks: list[tuple[float, float]] = []
+
+    def prompt(self) -> str:
+        if len(self.marks) >= 2:
+            return prompt_text(tr("Write the coordinates of the two points"), ())
+        return prompt_text(tr("Click the second known point on the image") if self.marks
+                           else tr("Click a known point on the image"), ())
+
+    def labels(self) -> list:
+        """The points marked, numbered ((x, y, text))."""
+
+        return [(x, y, str(k + 1)) for k, (x, y) in enumerate(self.marks)]
+
+    def typed(self, x: float, y: float) -> None:
+        self.window.statusBar().showMessage(
+            tr("Click the point on the image: its coordinates are asked after the two points"), 8000)
+
+    def point(self, x: float, y: float) -> None:
+        if len(self.marks) >= 2:
+            return
+        pixel = self.box.pixel(x, y, self.size)
+        if pixel is None or not self.box.contains(x, y):
+            self.window.statusBar().showMessage(tr("That point is outside the image"), 8000)
+            return
+        if pixel in self.pixels:
+            self.window.statusBar().showMessage(tr("The two points are the same: they give no scale"), 8000)
+            return
+        self.pixels.append(pixel)
+        self.marks.append((x, y))
+        self.changed()
+        if len(self.marks) == 2:
+            self.done(list(self.pixels), list(self.marks))
 
 
 class AddAnnotation(Command):

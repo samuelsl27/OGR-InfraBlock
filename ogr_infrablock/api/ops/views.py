@@ -38,7 +38,7 @@ from ogr_infrablock.core.views.model import (
 
 #: the names of the steps of this spec (texts of the interface)
 STEPS: dict[str, str] = {"display": "Display options", "add": "Add annotation", "edit": "Edit annotation",
-                         "delete": "Delete annotations", "show": "Show annotations", "hide": "Hide annotations",
+                         "delete": "Delete annotations", "show": "Show annotations", "hide": "Hide annotations", "scale_image": "Scale image",
                          "probability": "Probability display options"}
 
 
@@ -87,22 +87,29 @@ def probability_display_set(workspace: Workspace, project_id: str, **options: An
     return _put(workspace, project_id, "probability", replace(views, probability=read_probability(data, "probability")))
 
 
-def _image(workspace: Workspace, project_id: str, image: Any) -> Any:
-    """An image as the API takes it (a path, or ``{"path"}``) with its path relative to the folder of the project."""
+def _image(workspace: Workspace, project_id: str, image: Any, angle: float = 0.0) -> Any:
+    """An image as the API takes it (a path, or ``{"path", "angle"}``) with its path relative to the folder of the
+    project; without an ``angle`` it keeps the one it had (decision 71)."""
 
     if image is None:
         return None
     path = image if isinstance(image, str) else (image.get("path") if isinstance(image, Mapping) else None)
     if not isinstance(path, str):
         return image  # refused by its path when read
+    if isinstance(image, Mapping):
+        for key in image:
+            if key not in ("path", "relative", "angle"):
+                raise FieldError("field.unknown", "annotation.image." + str(key))
     relative = image.get("relative", "") if isinstance(image, Mapping) else ""
+    if isinstance(image, Mapping):
+        angle = image.get("angle", angle)
     folder = workspace.get(project_id).path
     if folder is not None and path:
         try:
             relative = os.path.relpath(path, Path(folder).parent)
         except ValueError:  # another drive: no relative path
             relative = ""
-    return {"path": path, "relative": relative}
+    return {"path": path, "relative": relative, "angle": angle}
 
 
 def _annotation_data(workspace: Workspace, project_id: str, item: Mapping[str, Any],
@@ -121,7 +128,8 @@ def _annotation_data(workspace: Workspace, project_id: str, item: Mapping[str, A
                 style[name] = given
             data["style"] = style
         elif key == "image":
-            data["image"] = _image(workspace, project_id, value)
+            had = data["image"] if isinstance(data["image"], Mapping) else {}
+            data["image"] = _image(workspace, project_id, value, had.get("angle", 0.0))
         elif key in data:
             data[key] = [list(p) for p in value] if key == "points" and isinstance(value, (list, tuple)) else value
         else:
@@ -163,6 +171,54 @@ def annotation_edit(workspace: Workspace, project_id: str, number: int, **fields
     items = list(views.annotations)
     items[index] = annotation
     return {**_put(workspace, project_id, "edit", replace(views, annotations=tuple(items))), "number": index + 1}
+
+
+def _two_points(data: Any, path: str) -> list[tuple[float, float]]:
+    from ogr_infrablock.core.project.sections import expect_number
+
+    if not isinstance(data, (list, tuple)) or len(data) != 2 or not all(
+            isinstance(p, (list, tuple)) and len(p) == 2 for p in data):
+        raise FieldError("image.two_points", path)
+    out = [(expect_number(p[0], f"{path}[{k}][0]"), expect_number(p[1], f"{path}[{k}][1]"))
+           for k, p in enumerate(data)]
+    if out[0] == out[1]:
+        raise FieldError("image.same_point", path)
+    return out
+
+
+def image_scale(workspace: Workspace, project_id: str, number: int, pixels: Sequence[Sequence[float]],
+                section_points: Sequence[Sequence[float]]) -> dict:
+    """RF-28: the image annotation ``number`` (from 1) placed at scale by two known points, in one step «Scale image»:
+    ``pixels`` [[column, row], [column, row]] of its file, from its top left corner, go to ``section_points`` [[x, y],
+    [x, y]] of the section in metres. It is scaled, moved and turned, never deformed; its metres_per_pixel and its angle
+    (degrees, anticlockwise) are given back. It changes no result."""
+
+    from ogr_infrablock.core.views.image import image_size, place, resolved_image
+
+    views = _views(workspace, project_id)
+    index = _number(views, number)
+    annotation = views.annotations[index]
+    if annotation.kind != "image":
+        raise ProjectError(say("image.not_image", number=number))
+    marks, targets = _two_points(pixels, "pixels"), _two_points(section_points, "section_points")
+    project = workspace.get(project_id).path
+    file = resolved_image(annotation, None if project is None else Path(project).parent)
+    name = Path((annotation.image or {}).get("path", "")).name
+    if file is None:
+        raise ProjectError(say("image.not_found", name=name))
+    size = image_size(file)
+    if size is None:
+        raise ProjectError(say("image.unreadable", name=name))
+    for k, (column, row) in enumerate(marks):
+        if not (0.0 <= column <= size[0] and 0.0 <= row <= size[1]):
+            raise FieldError("image.outside", f"pixels[{k}]", width=size[0], height=size[1])
+    placed = place(size, marks, targets)
+    if placed is None:
+        raise FieldError("image.same_point", "section_points")
+    items = list(views.annotations)
+    items[index] = replace(annotation, points=placed.points, image={**annotation.image, "angle": placed.angle})
+    return {**_put(workspace, project_id, "scale_image", replace(views, annotations=tuple(items))),
+            "number": index + 1, "metres_per_pixel": placed.scale, "angle": placed.angle}
 
 
 def annotation_delete(workspace: Workspace, project_id: str, numbers: Sequence[int]) -> dict:

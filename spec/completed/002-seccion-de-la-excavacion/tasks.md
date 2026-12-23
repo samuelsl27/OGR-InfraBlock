@@ -162,6 +162,15 @@ completar la spec).
     vértices a 1e-9 m) y `Failed: 0` (o solo tiempos con la máquina cargada, explicados); la tabla de evidencias, en la
     validación de R01-09 de la revisión.
 
+## Cambio del 2026-12-23 (decisiones 35–37; Revisión 01, R01-35)
+
+- [x] **T40** La unión de las líneas por una tabla de extremos, con el mismo resultado — RF-27 (decisión 37)
+- [x] **T41** `dxf_guides` y el destino «Drawing guides» del diálogo — RF-38 (decisión 35)
+- [x] **T42** Los enganches a las anotaciones — RF-39 (decisión 36)
+- [x] **T43** Validación del cambio (`tests/test_tracing.py`): el DXF del tutorial 06 del programa de referencia como guía,
+  con sus coordenadas exactas leídas línea a línea, y calcado con el ratón, la sección con esas mismas coordenadas — RF-38,
+  RF-39
+
 ## Validación (2026-12-08, `/sdd-validate`)
 
 **Paso 0.** La única dependencia dura, I-001, está en `spec/completed/` y «Hecho» en el roadmap, con

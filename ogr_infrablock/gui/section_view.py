@@ -21,8 +21,9 @@ from __future__ import annotations
 
 import math
 
+import numpy as np
 from PySide6.QtCore import QPointF, QRectF, Qt, Signal
-from PySide6.QtGui import QColor, QImage, QPainter, QPainterPath, QPen, QPolygonF
+from PySide6.QtGui import QColor, QFont, QImage, QPainter, QPainterPath, QPen, QPolygonF
 from PySide6.QtWidgets import QWidget
 
 from ogr_ui.canvas import SnapEngine, SnapKind, SnapSettings, SnapShape
@@ -39,6 +40,8 @@ WATER_OPACITY = 0.55
 WATER_LEGEND = (112, 240, 8)
 #: one notch of the wheel zooms by this factor
 WHEEL_STEP = 1.2
+#: spec 002, RF-39 (R01-35): the annotations whose vertices and segments points snap to
+SNAPPED_KINDS = ("line", "polyline", "polygon", "rectangle")
 #: a press that moves more than this (pixels) draws a window instead of picking a point
 DRAG_PX = 4
 #: a click this near a vertex (pixels) is on it
@@ -163,6 +166,14 @@ class SectionView(QWidget):
         self.rubber = False
         #: whether a press and drag draws a window (choosing vertices)
         self.windows_enabled = False
+        #: spec 011, RF-28: the points are taken where they are clicked, without snapping, and the numbered points of the
+        #: command running ((x, y, text))
+        self.free_points = False
+        self.labels: list = []
+        #: spec 002, RF-39: the vertices and the segments of the annotations that points snap to, and the list they
+        #: were taken from
+        self._guides = None
+        self._guides_of = None
         self.engine = SnapEngine(SnapSettings(snap=True, ortho=False, osnap=False))
         #: the grid (RF-23): shown, «dots» or «lines», spacing (None: automatic) and colour (None: the theme's)
         self.grid_visible = True
@@ -299,6 +310,9 @@ class SectionView(QWidget):
         points += list(self.water_points)  # spec 007, RF-15: the grid is part of the model shown
         if self.scene is not None:  # spec 009: the wedges and the bolts of a designer
             points += list(self.scene.extent())
+        for _index, annotation in self.annotations:  # spec 011, decision 72: and what is traced
+            if not annotation.hidden:
+                points += self._annotation_extent(annotation)
         if points:
             xs, ys = [p[0] for p in points], [p[1] for p in points]
             x0, y0, x1, y1 = min(xs), min(ys), max(xs), max(ys)
@@ -310,6 +324,14 @@ class SectionView(QWidget):
         self._auto_frame = True
         self._apply_frame()
         self.update()
+
+    @staticmethod
+    def _annotation_extent(annotation) -> list:
+        if annotation.kind != "image":
+            return list(annotation.points)
+        from ogr_infrablock.gui.annotations import image_box
+
+        return list(image_box(annotation).corners())
 
     def follow(self, points) -> None:
         """Spec 002, decision 32 (Revision 01, R01-09, RF-3): when the last of ``points`` (what a command is drawing) is
@@ -386,10 +408,59 @@ class SectionView(QWidget):
             shapes.append(SnapShape.polyline([SnapPoint(*p) for p in self.preview], closed=False))
         return shapes
 
+    def _guide_arrays(self) -> tuple:
+        """The vertices (n, 2) and the ends (m, 4) of the segments of the lines, polylines, polygons and rectangles
+        shown in this view, made once for each list of annotations."""
+
+        if self._guides_of is not self.annotations:
+            vertices, segments = [], []
+            for _index, annotation in self.annotations:
+                if annotation.hidden or annotation.kind not in SNAPPED_KINDS:
+                    continue
+                points = list(annotation.points)
+                if annotation.kind == "rectangle":
+                    (x0, y0), (x1, y1) = points
+                    points = [(x0, y0), (x1, y0), (x1, y1), (x0, y1)]
+                vertices += points
+                if annotation.kind in ("polygon", "rectangle"):
+                    points = points + points[:1]
+                segments += [(*a, *b) for a, b in zip(points, points[1:])]
+            self._guides = (np.array(vertices, float).reshape(-1, 2), np.array(segments, float).reshape(-1, 4))
+            self._guides_of = self.annotations
+        return self._guides
+
+    def guide_shape(self, world: tuple[float, float]) -> SnapShape | None:
+        """Spec 002, RF-39: the vertices and the segments of the annotations near ``world`` for the snap engine, or None:
+        only what it could snap to, as a drawing of guides may have thousands and the engine looks at each one."""
+
+        vertices, segments = self._guide_arrays()
+        if not len(vertices):
+            return None
+        settings, (x, y) = self.engine.settings, world
+        reach = max(settings.vertex_tolerance_px, settings.line_tolerance_px,
+                    3.0 * settings.extension_tolerance_px) / self.scale
+        near = vertices[np.hypot(vertices[:, 0] - x, vertices[:, 1] - y) <= reach]
+        ax, ay, bx, by = segments.T
+        in_x = (np.minimum(ax, bx) - reach <= x) & (x <= np.maximum(ax, bx) + reach)
+        in_y = (np.minimum(ay, by) - reach <= y) & (y <= np.maximum(ay, by) + reach)
+        # with ORTHO the engine looks for the segment that crosses the axis, which may be far along the other axis
+        found = segments[(in_x | in_y) if settings.ortho else (in_x & in_y)]
+        if not len(near) and not len(found):
+            return None
+        return SnapShape(tuple(SnapPoint(*p) for p in near.tolist()),
+                         tuple((SnapPoint(p[0], p[1]), SnapPoint(p[2], p[3])) for p in found.tolist()))
+
     def snapped(self, world: tuple[float, float]) -> SnapPoint:
         """The point the engine gives for ``world`` with the indicators as they are; the grid is
         snapped to only while it is drawn."""
 
+        if self.free_points:
+            self.snap_kind, self.extension_lines = SnapKind.NONE, []
+            return SnapPoint(*world)
+        shapes = self.snap_shapes()
+        guides = self.guide_shape(world)
+        if guides is not None:
+            shapes.append(guides)
         settings = self.engine.settings
         step = self.grid_step()
         settings.grid_h = settings.grid_v = step
@@ -397,7 +468,7 @@ class SectionView(QWidget):
         if not self.grid_shown():
             settings.grid_tolerance_px = 0.0
         try:
-            result = self.engine.resolve(SnapPoint(*world), self.snap_shapes(), self.scale)
+            result = self.engine.resolve(SnapPoint(*world), shapes, self.scale)
         finally:
             settings.grid_tolerance_px = keep
         self.snap_kind = result.kind
@@ -521,6 +592,7 @@ class SectionView(QWidget):
         painter.fillRect(self.rect(), QColor(theme_color("canvas_bg")))
         if self.grid_shown():
             self._paint_grid(painter)
+        self._paint_annotations(painter, images=True)
         self._paint_water_pressure(painter)
         ink = QColor(theme_color("ink"))
         accent = QColor(theme_color("accent"))
@@ -528,6 +600,11 @@ class SectionView(QWidget):
             polygon = QPolygonF([self.to_screen(x, y) for x, y in self.section])
             fill = QColor(ink)
             fill.setAlpha(24)
+            if self.over_image():
+                painter.setPen(self.halo_pen())
+                painter.drawPolygon(polygon)
+                for vertex in polygon:
+                    painter.drawRect(QRectF(vertex.x() - 2.5, vertex.y() - 2.5, 5.0, 5.0))
             painter.setBrush(fill)
             painter.setPen(QPen(ink, 1.6))
             painter.drawPolygon(polygon)
@@ -549,12 +626,15 @@ class SectionView(QWidget):
             from ogr_infrablock.gui.support_drawing import paint_scene
 
             paint_scene(painter, self, self.scene)
-        self._paint_annotations(painter)
+        self._paint_annotations(painter, images=False)
         if self.preview:
-            painter.setPen(QPen(accent, 1.6))
             path = QPainterPath(self.to_screen(*self.preview[0]))
             for x, y in self.preview[1:]:
                 path.lineTo(self.to_screen(x, y))
+            if self.over_image():
+                painter.setPen(self.halo_pen())
+                painter.drawPath(path)
+            painter.setPen(QPen(accent, 1.6))
             painter.drawPath(path)
             for x, y in self.preview:
                 at = self.to_screen(x, y)
@@ -563,6 +643,7 @@ class SectionView(QWidget):
                 painter.setPen(QPen(accent, 1.0, Qt.PenStyle.DashLine))
                 painter.drawLine(self.to_screen(*self.preview[-1]), self.to_screen(self.cursor.x, self.cursor.y))
         self._paint_markers(painter)
+        self._paint_labels(painter, accent)
         self._paint_snap(painter, accent)
         if self._band is not None:
             painter.setPen(QPen(accent, 1.0, Qt.PenStyle.DashLine))
@@ -574,9 +655,45 @@ class SectionView(QWidget):
             self._paint_rulers(painter)
         painter.end()
 
-    def _paint_annotations(self, painter: QPainter) -> None:
+    def _paint_labels(self, painter: QPainter, accent: QColor) -> None:
+        """Spec 011, RF-28: the numbered points marked on an image: a cross, so that the point itself is seen, over
+        its halo (decision 72)."""
+
+        font = QFont(painter.font())
+        font.setBold(True)
+        for x, y, text in self.labels:
+            at = self.to_screen(x, y)
+            mark = QPainterPath()
+            for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                mark.moveTo(at + QPointF(3 * dx, 3 * dy))
+                mark.lineTo(at + QPointF(12 * dx, 12 * dy))
+            number = QPainterPath()
+            number.addText(at + QPointF(8.0, -8.0), font, text)
+            painter.setBrush(Qt.BrushStyle.NoBrush)
+            painter.setPen(self.halo_pen())
+            painter.drawPath(mark)
+            painter.drawPath(number)
+            painter.setPen(QPen(accent, 1.6))
+            painter.drawPath(mark)
+            painter.fillPath(number, accent)
+
+    def over_image(self) -> bool:
+        """Whether an image is shown in this view: what is traced over it needs its halo."""
+
+        return any(annotation.kind == "image" and not annotation.hidden for _, annotation in self.annotations)
+
+    @staticmethod
+    def halo_pen() -> QPen:
+        """Spec 011, decision 72: the wide stroke in the colour of the canvas under a line over an image. The lines
+        are chosen to be read on the canvas: in the dark theme they are light, and are lost on a scanned plan."""
+
+        return QPen(QColor(theme_color("canvas_bg")), 5.0, Qt.PenStyle.SolidLine, Qt.PenCapStyle.RoundCap,
+                    Qt.PenJoinStyle.RoundJoin)
+
+    def _paint_annotations(self, painter: QPainter, images: bool) -> None:
         """Spec 011, RF-20, RF-21: the annotations of this view, the one being dragged where it goes, and the control
-        points of the one chosen."""
+        points of the one chosen. Decision 72: the ``images`` first, under the section and the rest of the model, so
+        that what is traced over them shows; the control points of one, over it."""
 
         from ogr_infrablock.gui.annotations import paint_annotation, paint_handles
 
@@ -585,6 +702,15 @@ class SectionView(QWidget):
             if dragging is not None and dragging[0] == index:
                 annotation = dragging[1]
             if annotation.hidden:
+                continue
+            if annotation.kind == "image" and not images:
+                if index == self.chosen_annotation:
+                    paint_handles(painter, self, annotation)
+                continue
+            if images:
+                if annotation.kind == "image":
+                    paint_annotation(painter, self, annotation, self.length_unit, self.annotation_folder,
+                                     self.shown_colour)
                 continue
             paint_annotation(painter, self, annotation, self.length_unit, self.annotation_folder, self.shown_colour)
             if index == self.chosen_annotation:
@@ -684,13 +810,16 @@ class SectionView(QWidget):
                                     ("truncation", self.truncation, self.truncation_closed)):
             if not points:
                 continue
-            painter.setPen(pens[key])
             painter.setBrush(Qt.BrushStyle.NoBrush)
             path = QPainterPath(self.to_screen(*points[0]))
             for x, y in points[1:]:
                 path.lineTo(self.to_screen(x, y))
             if closed:
                 path.closeSubpath()
+            if self.over_image():
+                painter.setPen(self.halo_pen())
+                painter.drawPath(path)
+            painter.setPen(pens[key])
             painter.drawPath(path)
             dot = QPen(pens[key].color(), 1.2)
             painter.setPen(dot)

@@ -64,7 +64,7 @@ ACTIONS: tuple[ActionSpec, ...] = (
     ActionSpec("save", "Save", "file", "Ctrl+S", "Save the project", toolbar=True, separator_before=True),
     ActionSpec("save_as", "Save As...", "file", "Ctrl+Shift+S", "Save the project in another file"),
     # spec 002: the section in 2D DXF (RF-26 to RF-30)
-    ActionSpec("import_dxf", "Import DXF...", "file", "", "Take the section from a closed contour of a 2D DXF",
+    ActionSpec("import_dxf", "Import DXF...", "file", "", "Take the section, a surface or drawing guides from a 2D DXF",
                separator_before=True),
     # spec 001, RF-38 (R01-34): the properties of another project
     ActionSpec("import_properties", "Import Properties...", "file", "",
@@ -429,6 +429,8 @@ ACTIONS: tuple[ActionSpec, ...] = (
     ActionSpec("hide_annotation", "Hide Annotation", "tools", "", "Hide the annotation chosen"),
     ActionSpec("delete_annotation", "Delete Annotation", "tools", "",
                "Delete the annotation chosen (Undo brings it back)"),
+    ActionSpec("scale_image", "Scale Image...", "tools", "",
+               "Place the image chosen at scale: click two points far apart on it and give their coordinates"),
     ActionSpec("relink_image", "Relink Image...", "tools", "", "Look again for the file of the image chosen"),
     ActionSpec("show_all_annotations", "Show All Annotations", "tools", "", "Show every annotation hidden",
                separator_before=True),

@@ -162,7 +162,7 @@ def test_decision20_a_file_of_version_14_opens_with_1e_4_and_its_results_out_of_
     del document["model"]["excavation"]["negligible_volume"]
     document["results"][KEY]["model_fingerprint"] = _fingerprint_before(KEY, project)
     loaded = fileformat.from_bytes(json.dumps(document).encode("utf-8"), UNIT_KEYS)
-    assert loaded.converted_from == 14 and fileformat.CURRENT_VERSION == 17  # R01-11 raised it to 17 (spec 001, decision 63)
+    assert loaded.converted_from == 14 and fileformat.CURRENT_VERSION == 18  # R01-11 raised it to 17 (spec 001, decision 63)
     assert loaded.project.section("excavation").negligible_volume == NEGLIGIBLE_VOLUME
     assert loaded.project == project
     assert Document(loaded.project, results=dict(loaded.results)).state_of(KEY) is State.STALE
@@ -171,7 +171,7 @@ def test_decision20_a_file_of_version_14_opens_with_1e_4_and_its_results_out_of_
     # the sample of version 14 is saved as that of the current version (16 since R01-20), with the volume
     again = fileformat.to_bytes(fileformat.from_bytes((DATA / "format_v14.ogrib").read_bytes(), UNIT_KEYS).project, {},
                                 "0.0.0", "0.0.0")
-    assert again == (DATA / "format_v17.ogrib").read_bytes()
+    assert again == (DATA / "format_v18.ogrib").read_bytes()
     assert b'"negligible_volume": 0.0001' in again and b'"negligible_volume"' not in (DATA / "format_v14.ogrib").read_bytes()
 
 

@@ -147,6 +147,14 @@ diálogos y las coordenadas).
 
 Textos nuevos en `i18n/es_section.py` y `i18n/es_messages.py`.
 
+## Cambio del 2026-12-23 (Revisión 01, R01-35): guías (RF-38, RF-39; decisiones 35 a 37)
+
+| Decisión | Alternativa descartada y por qué | RF |
+|---|---|---|
+| Una operación propia, `dxf_guides` (`api/ops/dxf.py`) | Un destino más de `dxf_import`: toma una pieza y su contrato está congelado | RF-38 |
+| Los enganches se filtran cerca del cursor con NumPy (`SectionView.guide_shape`) | Dar todas al motor en cada movimiento del ratón: se nota con miles de vértices | RF-39 |
+| Unir por una tabla de extremos (`core/section/dxf.py`) | Limitar el número de líneas: el dibujo complejo es el que se calca | RF-27 |
+
 ## Riesgos
 
 - **Tamaño de la spec.** Unos 37 RF con dibujo interactivo: muchas tareas. Se ordenan para que cada una

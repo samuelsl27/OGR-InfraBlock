@@ -15,6 +15,8 @@ Spec 006, decision 19 (Revision 01, R01-09, RF-6): it opens with the target the 
 reading's ``target_proposed``: a polyline in a layer «GROUNDSURFACE» is the ground), and with a surface as the target
 the only piece of the list whose layer says that surface is chosen; both can be changed. The section is still chosen by
 the user among several contours (spec 002, RF-28).
+
+Spec 002, RF-38 (R01-35): «Drawing guides» lists every piece with a box, all ticked: annotations to trace over.
 """
 
 from __future__ import annotations
@@ -25,7 +27,7 @@ from typing import Callable
 from PySide6.QtCore import QPointF, QSize, Qt
 from PySide6.QtGui import QColor, QPainter, QPainterPath, QPen
 from PySide6.QtWidgets import QComboBox, QDialog, QDialogButtonBox, QFormLayout, QHBoxLayout, QLabel, \
-    QListWidget, QVBoxLayout, QWidget
+    QListWidget, QPushButton, QVBoxLayout, QWidget
 
 from ogr_coreblock.ui.editors import Units, ValueBox
 from ogr_coreblock.units import Quantity
@@ -49,6 +51,8 @@ class DrawingPreview(QWidget):
         self.open: list = []
         #: the piece chosen: («closed» or «open», its index), or None
         self.chosen: tuple[str, int] | None = None
+        #: spec 002, RF-38: the pieces ticked as guides
+        self.ticked: set[tuple[str, int]] = set()
 
     def paintEvent(self, event) -> None:  # noqa: N802 (Qt API)
         painter = QPainter(self)
@@ -71,6 +75,8 @@ class DrawingPreview(QWidget):
                     width = 1.0
                     if (kind, index) == self.chosen:
                         colour, width = theme_color("accent"), 2.2
+                    elif (kind, index) in self.ticked:
+                        colour, width = theme_color("accent"), 1.2
                     painter.setPen(QPen(QColor(colour), width))
                     path = QPainterPath(at(piece[0]))
                     for p in piece[1:]:
@@ -82,7 +88,8 @@ class DrawingPreview(QWidget):
 
 
 #: what an import may be (spec 006, RF-30), with the English of the combo box
-TARGET_TEXTS = {"section": "Section", "ground": "Ground surface", "truncation": "Truncation surface"}
+TARGET_TEXTS = {"section": "Section", "ground": "Ground surface", "truncation": "Truncation surface",
+                "guide": "Drawing guides"}
 
 
 class DxfImportDialog(QDialog):
@@ -99,7 +106,7 @@ class DxfImportDialog(QDialog):
         self.entries: list[tuple[str, int, list, str]] = []
         self.target = QComboBox()
         for key, text in TARGET_TEXTS.items():
-            if key == "section" or check is not None:
+            if key in ("section", "guide") or check is not None:
                 self.target.addItem(tr(text), key)
         proposed = self.target.findData(first.get("target_proposed"))
         if proposed >= 0:
@@ -122,19 +129,30 @@ class DxfImportDialog(QDialog):
         form.addRow(tr("Unit of the drawing"), self.unit)
         form.addRow(tr("Tolerance to join ends"), self.tolerance)
         form.addRow(tr("Import as"), self.target)
+        self.all, self.none = QPushButton(tr("Select All")), QPushButton(tr("Clear All"))
+        self.all.clicked.connect(lambda: self._tick(True))
+        self.none.clicked.connect(lambda: self._tick(False))
         middle = QHBoxLayout()
         middle.addWidget(self.contours, 1)
         middle.addWidget(self.preview, 1)
         layout = QVBoxLayout(self)
         layout.addLayout(form)
         self.list_label = QLabel(tr("Closed contours"))
-        layout.addWidget(self.list_label)
+        above = QHBoxLayout()
+        above.addWidget(self.list_label, 1)
+        for button in (self.all, self.none):
+            above.addWidget(button)
+            keep = button.sizePolicy()  # spec 001, decision 53: nothing moves when the target changes
+            keep.setRetainSizeWhenHidden(True)
+            button.setSizePolicy(keep)
+        layout.addLayout(above)
         layout.addLayout(middle, 1)
         layout.addWidget(self.message)
         layout.addWidget(self.buttons)
         self.unit.currentIndexChanged.connect(self._read_again)
         self.tolerance.editingFinished.connect(self._read_again)
         self.contours.currentRowChanged.connect(self._chosen)
+        self.contours.itemChanged.connect(self._ticks)
         self.target.currentIndexChanged.connect(lambda *_: self._fill())
         self._fill()
         self._sized = False
@@ -161,16 +179,21 @@ class DxfImportDialog(QDialog):
         blocked = self.contours.blockSignals(True)
         self.contours.clear()
         self.entries = []
-        if target in ("section", "truncation"):
+        guide = target == "guide"
+        self.all.setVisible(guide)
+        self.none.setVisible(guide)
+        if target in ("section", "truncation", "guide"):
             for index, contour in enumerate(result["contours"]):
                 if target == "section":
                     why = "" if contour["valid"] else text_of(said_of(contour["message"]))
+                elif guide:
+                    why = ""
                 else:
                     why = self._why(target, contour["vertices"], True)
                 self.entries.append(("closed", index, contour["vertices"], why))
-        if target in ("ground", "truncation"):
+        if target in ("ground", "truncation", "guide"):
             for index, chain in enumerate(result["open"]):
-                self.entries.append(("open", index, chain, self._why(target, chain, False)))
+                self.entries.append(("open", index, chain, "" if guide else self._why(target, chain, False)))
         for kind, index, points, why in self.entries:
             template = tr("Contour {number}: {count} vertices") if kind == "closed" \
                 else tr("Polyline {number}: {count} vertices")
@@ -178,12 +201,16 @@ class DxfImportDialog(QDialog):
             if why:
                 text += " — " + why
             self.contours.addItem(text)
+            if guide:  # RF-38: all of them, until some are unticked
+                self.contours.item(self.contours.count() - 1).setCheckState(Qt.CheckState.Checked)
         self.list_label.setText({"section": tr("Closed contours"), "ground": tr("Open polylines"),
-                                 "truncation": tr("Closed contours and open polylines")}[target])
+                                 "truncation": tr("Closed contours and open polylines"),
+                                 "guide": tr("Closed contours and open polylines")}[target])
         self.preview.closed = [c["vertices"] for c in result["contours"]]
         self.preview.open = result["open"]
         self.preview.chosen = None
-        chosen = 0 if len(self.entries) == 1 else self._of_target(target)
+        self.preview.ticked = {entry[:2] for entry in self.entries} if guide else set()
+        chosen = None if guide else 0 if len(self.entries) == 1 else self._of_target(target)
         if chosen is not None:
             self.contours.setCurrentRow(chosen)
             self.preview.chosen = self.entries[chosen][:2]
@@ -206,6 +233,23 @@ class DxfImportDialog(QDialog):
             said.append(tr("{count} entities were not read: {kinds}").format(
                 count=sum(result["skipped"].values()), kinds=kinds))
         self.message.setText("\n".join(said))
+        self.preview.update()
+        self._gate()
+
+    def _tick(self, on: bool) -> None:
+        state = Qt.CheckState.Checked if on else Qt.CheckState.Unchecked
+        blocked = self.contours.blockSignals(True)
+        for row in range(self.contours.count()):
+            self.contours.item(row).setCheckState(state)
+        self.contours.blockSignals(blocked)
+        self.contours.viewport().update()
+        self._ticks()
+
+    def _ticks(self, *_args) -> None:
+        if self.target.currentData() != "guide":
+            return
+        self.preview.ticked = {entry[:2] for row, entry in enumerate(self.entries)
+                               if self.contours.item(row).checkState() == Qt.CheckState.Checked}
         self.preview.update()
         self._gate()
 
@@ -245,6 +289,8 @@ class DxfImportDialog(QDialog):
             if target == "section":
                 return tr("There is no closed contour to import")
             return tr("There is no open polyline to import") if target == "ground" else tr("There is nothing to import")
+        if target == "guide":
+            return "" if self.preview.ticked else tr("Choose at least one polyline")
         row = self.contours.currentRow()
         if row < 0:
             return tr("Choose the contour that is the section") if target == "section" \
@@ -262,6 +308,11 @@ class DxfImportDialog(QDialog):
             super().accept()
 
     def values(self) -> dict:
+        if self.target.currentData() == "guide":
+            ticked = {kind: sorted(index + 1 for k, index in self.preview.ticked if k == kind)
+                      for kind in ("closed", "open")}
+            return {"path": self.path, "unit": self.unit.currentData(), "tolerance": self.result["tolerance"],
+                    "target": "guide", "contours": ticked["closed"], "chains": ticked["open"]}
         kind, index, _, _ = self.entries[self.contours.currentRow()]
         values = {"path": self.path, "unit": self.unit.currentData(), "tolerance": self.result["tolerance"],
                   "target": self.target.currentData()}

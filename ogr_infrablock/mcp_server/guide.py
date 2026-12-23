@@ -47,6 +47,8 @@ Rules that change the number:
   (perimeter and near end; the guide gives the far end).
 - properties_import brings joint, bolt and shotcrete properties of another project file; when a name is
   taken by a property with other data, say if_same_name (replace or add). properties_import_read lists them.
+- To trace a section: dxf_guides puts the polylines of a drawing as annotations; image_scale places an image
+  annotation by two known points (pixels of its file, metres of the section). Neither enters the calculation.
 - Edits do not compute by themselves unless compute=true (or the window's Autocompute); results read
   with wedges_get are computed when out of date. compute(everything=true) computes all.
 - compute, orientation_compute, combinations_compute, batch_run and automation_run may answer a job:

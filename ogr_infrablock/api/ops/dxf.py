@@ -2,12 +2,13 @@
 # Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
 """Read a 2D DXF, import one of its closed contours as the section, and export the section (spec 002,
 RF-26 to RF-30, RF-36); import a polyline as the ground or the truncation surface and export them in their
-layers (spec 006, RF-24, RF-30). Coordinates go and come in metres; ``unit`` is that of the drawing."""
+layers (spec 006, RF-24, RF-30); its polylines as drawing guides (RF-38). Coordinates go and come in metres; ``unit`` is that of the drawing."""
 
 from __future__ import annotations
 
 from pathlib import Path
 
+from ogr_infrablock.api.ops.project import project_summary
 from ogr_infrablock.api.ops.section import STEPS, put, section_in
 from ogr_infrablock.api.workspace import ApiError, Workspace
 from ogr_infrablock.core.messages import FieldError, say
@@ -124,6 +125,48 @@ def dxf_import(workspace: Workspace, project_id: str, path: str, contour: int | 
     checked = check(points)
     section = section_of(points) if checked.section is None else checked.section
     return put(workspace, project_id, STEPS["dxf"], section, compute, checked.notes)
+
+
+#: spec 002, decision 35 (R01-35): how a guide is drawn: thin and gray, legible on both themes and apart from the section
+GUIDE_STYLE = {"colour": "#808080", "width": 1.0}
+
+
+def _chosen(numbers, count: int, path: str, code: str) -> list[int]:
+    if not isinstance(numbers, (list, tuple)):
+        raise FieldError(code, path, number=numbers)
+    return [_number(value, count, f"{path}[{k}]", code) - 1 for k, value in enumerate(numbers)]
+
+
+def dxf_guides(workspace: Workspace, project_id: str, path: str, contours: list[int] | None = None,
+               chains: list[int] | None = None, unit: str = "m", tolerance: float | None = None) -> dict:
+    """RF-38: the polylines of the DXF at ``path`` as drawing guides: annotations of the view of the section that
+    points snap to and no analysis uses, in one step «Import DXF guides»; ``contours`` and ``chains`` are the numbers
+    (from 1) of the closed contours and open chains of dxf_read to take, all of them when neither is given."""
+
+    from dataclasses import replace
+
+    from ogr_infrablock.core.views.model import Annotation, Style
+
+    document = workspace.get(project_id)
+    _, found = _contours(path, unit, tolerance)
+    if not found.closed and not found.open:
+        raise ApiError(say("dxf.no_guides"))
+    if contours is None and chains is None:
+        contours, chains = range(1, len(found.closed) + 1), range(1, len(found.open) + 1)
+        contours, chains = list(contours), list(chains)
+    closed = _chosen(contours or [], len(found.closed), "contours", "dxf.no_contour")
+    opened = _chosen(chains or [], len(found.open), "chains", "dxf.no_chain")
+    if not closed and not opened:
+        raise ApiError(say("dxf.guides_none"))
+    style = Style(**GUIDE_STYLE)
+    guides = tuple(Annotation("polygon", found.closed[k], style=style) for k in dict.fromkeys(closed))
+    guides += tuple(Annotation("polyline", found.open[k], style=style) for k in dict.fromkeys(opened))
+    views = document.project.section("views")
+    document.edit(STEPS["dxf_guides"], document.project.with_section(
+        "views", replace(views, annotations=views.annotations + guides)))
+    first = len(views.annotations) + 1
+    return {**project_summary(workspace, project_id), "count": len(guides),
+            "numbers": list(range(first, first + len(guides)))}
 
 
 def dxf_export(workspace: Workspace, project_id: str, path: str) -> dict:

@@ -267,6 +267,15 @@ Cambio (3) del 2026-12-20 (Revisión 01, R01-08; decisiones 59 a 62):
   - Hecho cuando: `test_view3d_labels.py::test_decision68_…` en verde.
 - [x] **T49** Validación del cambio — RF-17, RF-26, RF-27
 - [x] **T50** Las caras sin valores en gris mientras hay contornos — RF-17 (decisión 69)
+
+Cambio (6) del 2026-12-23 (Revisión 01, R01-35):
+
+- [x] **T51** La semejanza, la caja y el tamaño del fichero en el núcleo; `image_scale` — RF-28 (decisión 70)
+- [x] **T52** El giro y el formato 18 — RF-28 (decisión 71)
+- [x] **T53** Pintar y tocar la imagen girada, debajo de la sección y leída una vez — RF-28 (decisiones 72 a 74)
+- [x] **T54** La orden «Scale Image...» y su diálogo — RF-28 (decisión 70)
+- [x] **T55** Validación del cambio (`tests/test_tracing.py`): la sección del tutorial 06 del programa de referencia,
+  dibujada girada en una imagen y calcada con el ratón, a menos de un píxel de sus coordenadas — RF-28
   - Hecho cuando: `test_view3d_contours.py::test_decision69_…` en verde (en rojo con los colores de antes).
 
 ## Validación del cambio del 2026-12-11 (2)
