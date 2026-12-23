@@ -301,13 +301,15 @@ def test_rf18_wedge_information_has_a_row_of_the_field_stress():
         assert "Field Stress" not in labels
         _stressed(window)
         info.refresh()
-        last = table.rowCount() - 1
-        assert table.verticalHeaderItem(last).text() == "Field Stress"
+        # after the fields, and before the area of the joints that opens (decision 31)
+        last = table.rowCount() - 2
+        assert [table.verticalHeaderItem(r).text() for r in (last, last + 1)] == ["Field Stress", "Open Joint Area"]
         columns = {table.horizontalHeaderItem(c).text(): c for c in range(table.columnCount())}
         roof = next(c for title, c in columns.items() if title.endswith("[8]"))
         near = next(c for title, c in columns.items() if title.endswith("[9]"))
         assert table.item(last, roof).text() == "FS 1.166 with it, 0.000 without it"
         assert table.item(last, near).text() == "Not applied: end wedge"
+        assert table.item(last + 1, roof).text() == "0 %" and table.item(last + 1, near).text() == "—"
         # the factor of safety given is the one with stresses
         window.app.set_wedge_fields(["fs"])
         info.refresh()

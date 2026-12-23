@@ -95,6 +95,9 @@ from ogr_infrablock.core.wedges.water import DRY, wedge_water
 MIN_VOLUME = 1e-9
 #: spec 006: a face of a cut with less area than this (m²) is no face: the cut does not touch the wedge
 MIN_CUT_AREA = 1e-12
+#: spec 008, RF-26 (decision 31): the % of the joints that opens, as written, above which a wedge warns: up to it, passing
+#: on the tension released lowers the factor of safety by 7 % at most (a plane contact model)
+OPEN_JOINT_WARNING = 25
 #: the keys of the failure modes in the data of a wedge (RF-15)
 MODE_KEYS = {FailureMode.STABLE: "stable", FailureMode.FALLS: "falling", FailureMode.LIFTS: "lifting",
              FailureMode.SLIDING_ONE: "sliding_one", FailureMode.SLIDING_TWO: "sliding_two"}
@@ -165,7 +168,10 @@ class Wedge:
     Spec 005, decision 20, and spec 010, decision 32 (R01-06): ``position_range``, where else it is as large
     (``position.Range.data()``: its kind, the centre of its face at the limits and a length), None when that is the only
     place; ``position_bolts``, a spot bolt reaches it somewhere in that range (its factor of safety depends on where it
-    is)."""
+    is).
+
+    Spec 008, change (2) of 2026-12-23 (RF-25, decision 31): ``open_joint_area``, the part of the area of its three
+    joints that opens in tension with the field stress, % (None for an end wedge and without the stresses)."""
 
     number: int
     kind: str
@@ -212,6 +218,22 @@ class Wedge:
     pressure_with_stress: bool = False
     position_range: dict | None = None
     position_bolts: bool = False
+    open_joint_area: float | None = None
+
+    @property
+    def open_joint_warning(self) -> bool:
+        """Spec 008, RF-26 (decision 31): its factor of safety is the one with the field stress and may be too high,
+        because more than :data:`OPEN_JOINT_WARNING` % of its joints, as written (without decimals), opens in
+        tension."""
+
+        return (self.valid and self.stress_governs and self.open_joint_area is not None
+                and round(self.open_joint_area) > OPEN_JOINT_WARNING)
+
+    @property
+    def lower_without_stress(self) -> bool:
+        """Spec 008, RF-26: its factor of safety without the field stress is lower than the one given."""
+
+        return self.fs_without_stress is not None and _higher(self.fs, self.fs_without_stress)
 
     @property
     def code_text(self) -> str:
@@ -244,7 +266,9 @@ class Wedge:
                 "scaled_by": None if self.scaled_by is None else dict(self.scaled_by),
                 "faces": [dict(face) for face in self.faces], "angle_limited": list(self.angle_limited),
                 "position_range": None if self.position_range is None else dict(self.position_range),
-                "position_bolts": self.position_bolts}
+                "position_bolts": self.position_bolts, "open_joint_area": self.open_joint_area,
+                "open_joint_warning": self.open_joint_warning,
+                "lower_without_stress": self.lower_without_stress}
 
 
 @dataclass(frozen=True)
@@ -717,7 +741,8 @@ def _stress_notes(stress: StressContext, wedges: list[Wedge]) -> list[Said]:
     """Spec 008, decision 20: what the field says (RF-7, RF-22, the cover, a short excavation, the elements) and,
     when it acts, that the end wedges have none (RF-17) and that the required pressure is without it (RF-23); with
     «only stressed», the larger of that and the one with it, and the wedges that take the second (change of 2026-12-21,
-    decision 28)."""
+    decision 28). RF-26 (decision 31): the wedges whose joints open so much that their factor of safety may be too
+    high, and those of them that should be designed with the one without the field stress."""
 
     notes = list(stress.notes)
     if stress.acts:
@@ -730,6 +755,13 @@ def _stress_notes(stress: StressContext, wedges: list[Wedge]) -> list[Said]:
             numbers = sorted(w.number for w in wedges if w.valid and w.pressure_with_stress)
             if numbers:
                 notes.append(say("stress.pressure_stressed", wedges=", ".join(str(n) for n in numbers)))
+        warned = sorted((w for w in wedges if w.open_joint_warning), key=lambda w: w.number)
+        if warned:
+            notes.append(say("stress.opened", percent=OPEN_JOINT_WARNING,
+                             wedges=", ".join(str(w.number) for w in warned)))
+        lower = [w for w in warned if w.lower_without_stress]
+        if lower:
+            notes.append(say("stress.opened_design", wedges=", ".join(str(w.number) for w in lower)))
     return notes
 
 
@@ -915,7 +947,8 @@ def _equilibrium(project, shapes: list[_Shape], joints, frame, trend, plunge, ce
             angle_limited=tuple(joints.numbers[k] for k in range(3) if eq.angle_limited[i, k]) if reason is None
             else (), placed_on=shape.placed_on,
             pressure_with_stress=reason is None and eq.pressure_with_stress(i, result.required_pressure[i]),
-            position_range=None if shape.position_range is None or shape.extra else shape.position_range.data()))
+            position_range=None if shape.position_range is None or shape.extra else shape.position_range.data(),
+            open_joint_area=eq.open_area(i, reason)))
         if reason is None and loads[i] is not None and loads[i].bolts is not None and not shape.extra:
             moving = eq.movement[i] if moves else np.full(3, np.nan)  # the one its force was found with
             bolts += bolt_data(shape.number, loads[i].bolts, moving)
@@ -993,6 +1026,8 @@ class _Governing:
         self.stressed_pressure = np.full(n, np.nan)
         self.asked = np.zeros(n, dtype=bool)
         self.only = False
+        #: spec 008, RF-25 (decision 31): the part of the joints that opens, %
+        self.opened = np.full(n, np.nan)
 
     def _settle(self, result) -> None:
         """Decision 26 (R01-15): the failure of the factor of safety that governs, with the forces of that one, and no
@@ -1046,6 +1081,7 @@ class _Governing:
         for k, i in enumerate(rows):
             stressed = float(runs[0].fs[k])
             self.stressed[i] = stressed
+            self.opened[i] = float(runs[0].open_area[k])
             if asked:
                 self.stressed_pressure[i] = float(runs[0].required_pressure[k])
                 self.asked[i] = True
@@ -1085,6 +1121,11 @@ class _Governing:
         if math.isnan(with_stress):
             return not math.isnan(without)
         return not math.isnan(without) and with_stress > without
+
+    def open_area(self, i: int, reason) -> float | None:
+        """RF-25 (decision 31): the part of the joints of wedge ``i`` that opens, %; None where it has no field stress."""
+
+        return None if reason is not None or math.isnan(self.opened[i]) else float(self.opened[i])
 
     def stress_values(self, i: int, reason, stress: StressContext | None) -> tuple[float | None, float | None]:
         """RF-15, RF-18: the factors of safety with and without the field stress of wedge ``i`` (None without it;

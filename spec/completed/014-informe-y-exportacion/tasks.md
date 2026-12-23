@@ -152,3 +152,7 @@ Cambio del 2026-12-19 (T30; spec, decisión 40): `test_report_content.py::test_d
 - [x] **T31** La fila «Position» en la tabla de cuñas del informe — RF-4 (decisión 41)
 
 Cambio del 2026-12-21 (T31; spec, decisión 41): `test_wedge_position.py::test_decision41_the_table_of_the_report_has_a_row_for_the_position` — en el tutorial de truncamiento, «Not unique: along 4.77 m; its FS depends on it (spot bolt)» en [9], «… 2.34 m …» en [10] y «—» en [8]; sin cuñas de posición no única, sin fila. `test_report_content.py::test_decision40_…` pasa a esperar «Position» detrás de «Barton-Bandis Angle» (las cuñas de frente del tutorial de inicio deslizan entre sus hastiales): misma intención.
+
+- [x] **T32** La fila «Open Joint Area» en la tabla de cuñas del informe — RF-4 (decisión 42)
+
+Cambio del 2026-12-23 (T32; spec, decisión 42): `test_open_joint_area.py::test_decision42_the_table_of_the_report_has_a_row_with_the_open_area_and_its_warning` — en un túnel circular, «79 %: FS may be too high; design with 0.000» en [8], y en español; en el tutorial de tensiones, solo los porcentajes; sin tensiones, sin fila. La suite, en la validación de la 008.

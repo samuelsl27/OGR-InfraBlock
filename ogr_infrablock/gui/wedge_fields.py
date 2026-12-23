@@ -23,6 +23,7 @@ from ogr_infrablock.api.report.fields import (  # noqa: F401 (the names the wind
     FIELD_KEYS,
     FIELDS,
     LIMITED_TEXTS,
+    OPEN_TEXTS,
     POSITION_TEXTS,
     SCALED_BY_TEXTS,
     STRESS_TEXTS,
@@ -80,6 +81,18 @@ def stress_text(wedge: dict, data: dict | None, words: Callable[[str], str] = tr
     """Spec 008, RF-17, RF-18: the factors of safety of ``wedge`` with and without the field stress."""
 
     return _written.stress_text(wedge, data, words, cell)
+
+
+def open_warning_text(wedge: dict, words: Callable[[str], str] = tr) -> str:
+    """Spec 008, RF-26 (B11): that the factor of safety of ``wedge`` with the field stress may be too high."""
+
+    return _written.open_warning_text(wedge, words)
+
+
+def open_area_text(wedge: dict, words: Callable[[str], str] = tr) -> str:
+    """Spec 008, RF-25: the part of the joints of ``wedge`` that opens in tension, and its warning."""
+
+    return _written.open_area_text(wedge, words)
 
 
 def support_text(wedge: dict, words: Callable[[str], str] = tr, cell: bool = False) -> str:

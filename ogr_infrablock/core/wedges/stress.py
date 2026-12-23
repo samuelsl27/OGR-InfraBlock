@@ -58,7 +58,8 @@ class Stressed:
     ``driving_force`` and ``resisting_force`` (N,), ``governing`` (:class:`FsDefinition`) and ``valid``; spec 005,
     change of 2026-12-17 (decision 12): ``angle_limited`` (N, 3), a triangle of the joint had its angle of
     Barton-Bandis limited; spec 008, change of 2026-12-21 (decision 28): ``required_pressure`` (N,), kPa, the support
-    pressure that brings ``fs`` to the design factor of safety, None when it was not asked."""
+    pressure that brings ``fs`` to the design factor of safety, None when it was not asked; change (2) of 2026-12-23
+    (decision 31): ``open_area`` (N,), the part of the area of the three joints that opens in tension, %."""
 
     fs: np.ndarray
     mode: np.ndarray
@@ -76,6 +77,7 @@ class Stressed:
     governing: np.ndarray
     valid: np.ndarray
     angle_limited: np.ndarray
+    open_area: np.ndarray
     required_pressure: np.ndarray | None = None
 
 
@@ -147,6 +149,9 @@ def stressed_equilibrium(normals, areas, samples, tensors, model, params, wavine
         normal_force[i] = np.bincount(joint, sigma * sample.areas, minlength=3)
         strength[i] = np.bincount(joint, tau * sample.areas, minlength=3)
         resultant[i] = normal_force[i] @ inward[i]
+    # decision 31: of the three joints together, the same area that gives no strength
+    total = areas.sum(axis=1)
+    open_area = 100.0 * (areas - closed).sum(axis=1) / np.where(total > 0.0, total, 1.0)
     move = sliding_direction(normals, np.asarray(weight, dtype=float), np.asarray(active, dtype=float) + resultant,
                              seismic=seismic, seismic_direction=seismic_direction)
     mode = np.asarray(move.mode)
@@ -202,7 +207,7 @@ def stressed_equilibrium(normals, areas, samples, tensors, model, params, wavine
     resisting = np.where(still, 0.0, resisting)
     return Stressed(fs, mode, np.asarray(move.faces), np.asarray(move.direction), np.asarray(move.trend),
                     np.asarray(move.plunge), force, resultant, normal_force, shear, tensile, driving, resisting,
-                    governing, np.asarray(move.valid, dtype=bool), limited, pressure)
+                    governing, np.asarray(move.valid, dtype=bool), limited, open_area, pressure)
 
 
 def required_pressure(fs, design_fs, moves, *lines) -> np.ndarray:

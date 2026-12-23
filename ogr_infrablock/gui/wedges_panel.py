@@ -30,8 +30,8 @@ from ogr_infrablock.api.report.fields import number_text
 from ogr_infrablock.gui.said import said_of as message_of
 from ogr_infrablock.gui.said import text_of
 from ogr_infrablock.gui.wedge_colours import wedge_colour
-from ogr_infrablock.gui.wedge_fields import (angle_limited_text, field_tip, position_bolts_text, position_text,
-                                             stress_text, support_text, truncated_text, value_text, wedge_title)
+from ogr_infrablock.gui.wedge_fields import (angle_limited_text, field_tip, open_warning_text, position_bolts_text,
+                                             position_text, stress_text, support_text, truncated_text, value_text, wedge_title)
 
 #: the side of the square of colour of each wedge, in pixels
 SWATCH = 12
@@ -340,6 +340,9 @@ class WedgesPanel(QDockWidget):
         stressed = stress_text(wedge, data)
         if stressed:  # spec 008, RF-17, RF-18: always in view (B11)
             lines.append(stressed)
+        opens = open_warning_text(wedge)
+        if opens:  # spec 008, RF-26 (decision 31): always in view, next to the line above (B11)
+            lines.append(opens)
         supported = support_text(wedge)
         if supported:  # spec 009, RF-26: always in view (B11)
             lines.append(supported)

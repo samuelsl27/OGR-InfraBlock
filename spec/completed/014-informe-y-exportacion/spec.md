@@ -16,6 +16,9 @@
 >
 > **Cambio del 2026-12-21** (R01-06 de la Revisión 01, a petición de la propietaria): la tabla de cuñas dice qué cuñas no
 > tienen una posición única (decisión 41, T31).
+>
+> **Cambio del 2026-12-23** (R01-38 de la Revisión 01, aprobado por la propietaria): la tabla de cuñas dice qué parte de las
+> juntas se abre con tensiones y avisa si es mucha (decisión 42, T32).
 
 ## Dependencias
 
@@ -418,6 +421,13 @@ en la tabla), B11 (lo favorable marcado: RF-5), B12 (unidad en cada fila y colum
     una posición única, con el texto corto de «Wedge Information» («Not unique: along 4.77 m; its FS depends on it (spot
     bolt)»; «—» en las demás), de `api/report/fields.py` (`position_text`). El dato, en los datos de cada cuña de la API
     (`position_range`, `position_bolts`); la hoja de cálculo y el CSV, que exportan campos, no cambian.
+
+**Cambio del 2026-12-23 (R01-38 de la Revisión 01)**
+
+42. **El área de junta que se abre, en la tabla de cuñas (spec 008, RF-25, RF-26, decisión 31).** Una fila «Open Joint
+    Area»/«Área de junta abierta» detrás de «Truncated by» y antes de la de Barton-Bandis, solo con tensiones, con el % de cada
+    cuña y el aviso corto en las que lo llevan, de `api/report/fields.py` (`open_area_text`), como en «Wedge Information». Las
+    notas del resultado, que el informe ya repite, dicen el porqué. La hoja de cálculo y el CSV, que exportan campos, no cambian.
 
 ## Dudas abiertas
 

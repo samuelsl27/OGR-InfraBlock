@@ -655,6 +655,11 @@ def _wedges(c: _Context, fields_keys: Sequence[str]) -> tuple:
         truncated = [written.truncated_text(w, tr) for w in wedges]
         if any(truncated):
             rows.append((tr("Truncated by"),) + tuple(t or "—" for t in truncated))
+        # decision 42 (R01-38; spec 008, RF-25, RF-26): the part of the joints that opens with the field stress and its
+        # warning, a row of its own only with the stresses, as in «Wedge Information»
+        opened = [written.open_area_text(w, tr) for w in wedges]
+        if any(opened):
+            rows.append((tr("Open Joint Area"),) + tuple(t or "—" for t in opened))
         # decision 40 (R01-17; spec 005, decision 12): the joints whose angle of Barton-Bandis the limit of 70° cut, a
         # row of its own only when it cut some, as in «Wedge Information»
         limited = [written.angle_limited_text(w, tr, cell=True) for w in wedges]

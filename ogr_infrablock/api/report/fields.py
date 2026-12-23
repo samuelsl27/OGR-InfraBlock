@@ -189,6 +189,45 @@ def stress_text(wedge: dict, data: dict | None, tr: Words = _same, cell: bool = 
         with_stress=fs_text(wedge["fs_with_stress"], tr), without=fs_text(wedge["fs_without_stress"], tr))
 
 
+#: spec 008, RF-25, RF-26 (decision 31): the part of the joints that opens with the field stress (English texts)
+OPEN_TEXTS = {
+    "line": "{percent} % of its joint area opens in tension: its factor of safety with field stress may be too high.",
+    "line_design": "{percent} % of its joint area opens in tension: its factor of safety with field stress may be too "
+                   "high. Design with the one without field stress, {fs}.",
+    "cell": "{percent} %: FS may be too high",
+    "cell_design": "{percent} %: FS may be too high; design with {fs}"}
+
+
+def _open_warning(wedge: dict, tr: Words, kind: str) -> str:
+    """The warning of RF-26 of ``wedge`` in the text ``kind`` («line», «cell»), "" when it has none."""
+
+    if not wedge.get("open_joint_warning") or not wedge.get("valid"):
+        return ""
+    percent = f"{wedge['open_joint_area']:.0f}"
+    if not wedge.get("lower_without_stress"):
+        return tr(OPEN_TEXTS[kind]).format(percent=percent)
+    return tr(OPEN_TEXTS[kind + "_design"]).format(percent=percent, fs=fs_text(wedge["fs_without_stress"], tr))
+
+
+def open_warning_text(wedge: dict, tr: Words = _same) -> str:
+    """Spec 008, RF-26 (decision 31, B11): that so much of the joints of ``wedge`` opens that its factor of safety with
+    the field stress may be too high, and the one without it where it is lower; "" otherwise (a result written before
+    the change has no such datum)."""
+
+    return _open_warning(wedge, tr, "line")
+
+
+def open_area_text(wedge: dict, tr: Words = _same) -> str:
+    """Spec 008, RF-25: the part of the joints of ``wedge`` that opens, for a row of a table: «12 %», «< 1 %» for a little
+    that is not 0, and the warning of RF-26 where it has it; "" without the datum."""
+
+    area = wedge.get("open_joint_area")
+    if area is None or not wedge.get("valid"):
+        return ""
+    little = area > 0.0 and round(area) == 0
+    return _open_warning(wedge, tr, "cell") or ("< 1 %" if little else f"{area:.0f} %")
+
+
 #: spec 009, RF-26: what a wedge says of its support (English texts of the interface)
 SUPPORT_TEXTS = {"line": "Support: FS {with_support} with it, {without} without it",
                  "cell": "FS {with_support} with it, {without} without it"}

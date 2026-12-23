@@ -167,6 +167,11 @@ MESSAGES: dict[str, str] = {
     "stress.pressure_stressed": "The required support pressure of wedges {wedges} is that with the field stress: the "
                                 "stresses do not clamp a wedge harder as the pressure grows, so the pressure holds "
                                 "their push by itself",
+    # spec 008, RF-26 (decision 31): the wedges whose joints open so much that their factor of safety may be too high
+    "stress.opened": "Wedges with more than {percent} % of their joint area open in tension: {wedges}. Their factor of "
+                     "safety with field stress may be too high, because the tension that is released is not passed on "
+                     "to the rest of the joints",
+    "stress.opened_design": "Wedges to design with the factor of safety without field stress, which is lower: {wedges}",
     "stress.plunge": "The axis plunges {plunge}°: the depth of the gravitational field stress is taken in the "
                      "section as in a horizontal excavation; its change along the axis is not represented",
     "stress.shaft": "The gravitational field stress does not apply to a vertical shaft, whose section gives no "
