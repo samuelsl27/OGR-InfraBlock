@@ -63,9 +63,13 @@ ES: dict[str, str] = {
     "Water pressure": "Presión de agua",
     "Zero pressure on the boundary": "Presión nula en el contorno",
     "The excavation drains: no pressure on its boundary, growing with the distance from it up to the hydrostatic "
-    "one at the farthest point of each joint":
+    "one at the farthest point of each joint. It is an assumption, usually conservative: it gives more water than the "
+    "seepage towards the excavation. In a wedge that goes into the rock deeper than the excavation is wide it can "
+    "give less":
         "La excavación drena: presión nula en su contorno, que crece con la distancia a él hasta la hidrostática en "
-        "el punto más alejado de cada junta",
+        "el punto más alejado de cada junta. Es una hipótesis, prudente por lo general: da más agua que la "
+        "filtración hacia la excavación. En una cuña que entra en la roca más que el ancho de la excavación puede "
+        "dar menos",
     "Pressure": "Presión",
     "Elevation of the water table (Y)": "Cota del nivel freático (Y)",
     "Phreatic surface above the roof end": "Freático sobre el frente de techo",

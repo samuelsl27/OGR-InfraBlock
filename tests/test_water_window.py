@@ -130,6 +130,21 @@ def test_rf5_zero_pressure_on_the_boundary_and_the_elevation_go_to_the_project()
         assert (water.type, water.elevation, water.zero_on_boundary) == ("elevation", 12.5, True)
 
 
+def test_decision31_the_zero_pressure_on_the_boundary_says_it_is_an_assumption_and_where_it_falls_short():
+    """R01-21: with its limit (``test_water_drained``, against the closed form), in English and in Spanish."""
+
+    from ogr_ui.i18n import set_language
+
+    for language, said in (("en", ("up to the hydrostatic one", "an assumption, usually conservative",
+                                   "deeper than the excavation is wide it can give less")),
+                           ("es", ("hasta la hidrostática", "una hipótesis, prudente por lo general",
+                                   "más que el ancho de la excavación puede dar menos"))):
+        with program() as app:
+            set_language(language)
+            _dialog, page = _properties(_window(app))
+            assert all(text in page.zero.toolTip() for text in said), page.zero.toolTip()
+
+
 def test_the_page_in_spanish_and_dark_and_a_shaft_without_length_says_so():
     from ogr_ui.i18n import set_language
 

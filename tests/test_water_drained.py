@@ -281,6 +281,79 @@ def test_rf23_rf24_with_the_excavation_draining_the_force_of_the_joints_is_that_
     assert _errors(False).mean() > 100.0
 
 
+# ------------------------------------------------------------ T22: «zero pressure on the boundary» (decision 31, R01-21)
+
+
+def _below_a_table(c: float):
+    """The pore pressure (kPa) of the steady seepage towards the drained tunnel of radius R (centre at the origin) from
+    a horizontal water table held at y = c: u/γw = (c − y) + φ, φ harmonic, nil at y = c and −(c − y) on the circle. The
+    map w = (z + ia)/(z − ia), z = x + i(y − c), a = √(c² − R²), takes the rock below the table to the ring α ≤ |w| ≤ 1
+    and φ is there its Fourier series (Harr 1962: seepage by conformal mapping)."""
+
+    a = (c * c - R * R) ** 0.5
+    alpha = abs((R - 1j * c + 1j * a) / (R - 1j * c - 1j * a))
+    q = alpha * np.exp(2j * np.pi * np.arange(1024) / 1024)
+    f = np.fft.rfft((1j * a * (q + 1.0) / (q - 1.0)).imag) / 1024
+
+    def pressure(x, y):
+        z = np.asarray(x, dtype=float) + 1j * (np.asarray(y, dtype=float) - c)
+        w = (z + 1j * a) / (z - 1j * a)
+        r, t = np.clip(np.abs(w), alpha, 1.0), np.angle(w)
+        phi = f[0].real * np.log(r) / np.log(alpha)
+        for n in range(1, 41):
+            phi = phi + 2.0 * (f[n] * np.exp(1j * n * t)).real * (r ** n - r ** -n) / (alpha ** n - alpha ** -n)
+        return GW * (c - np.asarray(y, dtype=float) + phi)
+
+    return pressure
+
+
+def test_decision31_the_seepage_from_a_water_table_meets_its_conditions():
+    exact, t, h = _below_a_table(15.0), np.linspace(0.0, 2.0 * np.pi, 50), 0.02
+    assert np.abs(exact(R * np.cos(t), R * np.sin(t))).max() < 1e-9
+    assert np.abs(exact(np.array([-40.0, 0.0, 25.0]), np.full(3, 15.0))).max() < 1e-9
+    for x, y in ((7.0, 0.0), (0.0, -8.0), (-6.0, 4.0), (3.0, 9.0)):
+        laplacian = (exact(x + h, y) + exact(x - h, y) + exact(x, y + h) + exact(x, y - h) - 4 * exact(x, y)) / h ** 2
+        assert abs(laplacian) < 1e-3, (x, y, laplacian)
+
+
+def _ratios(dip: float) -> list:
+    """(depth of the wedge into the rock in widths of the tunnel, water force of the program over that of the closed
+    form) of each joint of the perimeter wedges of three joints of this dip, the water table 10 m above the crown."""
+
+    t = np.linspace(0.0, 2.0 * np.pi, 37)[:-1]
+    circle = tuple(zip(R * np.cos(t), R * np.sin(t)))
+    prop = replace(joint_property("p1", 0.0, 35.0), water=WaterPressure("elevation", elevation=15.0,
+                                                                        zero_on_boundary=True))
+    project = project_with(circle, [(dip, 180, "p1"), (dip, 60, "p1"), (dip, 300, "p1")], properties=(prop,),
+                           end_wedges=False)
+    exact, frame, out = _below_a_table(15.0), axes(*axis_of(project)), []
+    for number in range(1, 9):
+        faces = wedge_face_pressures(project, number, 1500)
+        if not faces:
+            continue
+        corners = np.concatenate([np.asarray(f["vertices"]).reshape(-1, 3) for f in faces if f["areas"]]) @ frame.T
+        depth = (np.hypot(corners[:, 0], corners[:, 1]).max() - R) / (2.0 * R)
+        for face in faces:
+            if face["areas"]:
+                at, area = np.asarray(face["centroids"]) @ frame.T, np.asarray(face["areas"])
+                true = np.where(at[:, 1] < 15.0, np.maximum(exact(at[:, 0], at[:, 1]), 0.0), 0.0)
+                if (true * area).sum() > 1.0:  # kN
+                    out.append((depth, float((np.asarray(face["pressure"]) * area).sum() / (true * area).sum())))
+    return out
+
+
+def test_decision31_it_gives_more_water_than_the_seepage_in_a_wedge_shallower_than_the_tunnel_is_wide():
+    ratios = _ratios(45.0) + _ratios(75.0)
+    assert max(depth for depth, _q in ratios) > 0.5
+    shallow = [q for depth, q in ratios if depth < 1.0]
+    assert len(shallow) >= 9 and min(shallow) > 1.0, ratios
+
+
+def test_decision31_it_can_give_less_in_a_deeper_wedge():
+    deep = [q for depth, q in _ratios(85.0) if depth > 1.0]
+    assert deep and min(deep) < 0.9, deep
+
+
 # ------------------------------------------------------------ T19: the API and the report (RF-27, decisions 29, 30)
 
 
