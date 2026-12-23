@@ -67,6 +67,11 @@
 > combinaciones enseña siempre las columnas de sus dos criterios, su resumen es el de la lista que se ve, puede dar una
 > fila por terna, y usar una terna ya no deja la lista desfasada; cambiar una junta de fuera de la terna, que no la
 > marcaba, sí (RF-28, RF-29, RF-31, RF-32; decisiones 22 y 23; tareas T52 a T55).
+>
+> **Cambio (4) del 2026-12-23** (tras cerrarla, a petición de la propietaria): Revisión 01, R01-15. Con un sostenimiento
+> pasivo, una cuña podía decir que deslizaba sobre una junta con la fuerza normal negativa. La normal de una junta que no
+> está en contacto es 0, y la cuña cuyo FS es el de caída cae (RF-11, RF-15; decisión 26; tareas T61 a T63). Ningún FS
+> cambia.
 
 ## Dependencias
 
@@ -199,7 +204,8 @@ juntas cuando hay más de tres.
   010.
 - **RF-11** (ubicuo): EL SISTEMA dará por cada junta de cada cuña: área, persistencia (mayor
   distancia entre dos puntos de la cara), longitud de traza (la suma de sus aristas sobre la superficie
-  3D de la excavación, no proyectada), fuerza normal, fuerza de agua (cero hasta la spec 007) y
+  3D de la excavación, no proyectada), fuerza normal (0 en una junta que no está en contacto, nunca negativa:
+  decisión 26; con las tensiones in situ, la de la spec 008), fuerza de agua (cero hasta la spec 007) y
   resistencia al corte.
 - **RF-12** (ubicuo): EL SISTEMA definirá la altura de vértice de una cuña de perímetro como la menor
   distancia, en el plano de la sección, del vértice de la cuña al contorno de la excavación, y la de una
@@ -217,7 +223,9 @@ juntas cuando hay más de tres.
   al FS de diseño, y será cero si la cuña ya lo alcanza; si ninguna presión la alcanza, lo dirá.
 - **RF-15** (ubicuo): EL SISTEMA expresará los modos con los nombres de OGR-CoreBlock: estable sin
   condiciones, cae, se levanta, desliza sobre la junta i, desliza por la intersección de las juntas
-  i y j (i y j, los números de las juntas: J1…).
+  i y j (i y j, los números de las juntas: J1…). SI una cuña que desliza por sus fuerzas activas tiene como FS el de
+  caída, ENTONCES EL SISTEMA dirá que cae (o que se levanta), en la dirección de su fuerza activa y sin juntas de
+  deslizamiento (decisión 26).
 - **RF-16** (ubicuo): EL SISTEMA mostrará el FS de una cuña infinitamente estable como «Stable»/
   «Estable», nunca como un número grande, y la dejará fuera de medias y estadísticas.
 - **RF-17** (no deseado): SI una cuña no es válida (de volumen menor que 1e-9 m³, menor que el de una cuña
@@ -850,6 +858,31 @@ la `v0.1.24` fijada lo trae (spec 001, decisión 60).
     - **Límite conocido**: la regla salta de s a 180° − s cuando ese producto escalar cambia de signo.
     - **Desfasado**: la huella de toda sección lleva `wedge_apex_angle` (1), como `wedge_position`; los resultados
       guardados antes salen desfasados. El formato no cambia.
+
+## Decisión del cambio (4) del 2026-12-23 (R01-15 de la Revisión 01)
+
+26. **La fuerza normal y el modo con un sostenimiento pasivo (RF-11, RF-15).** El modo sale de las fuerzas activas A
+    (Goodman y Shi 1985) y el FS con sostenimiento usa las normales de A + P. Una P que tira de la cuña hacia fuera de una
+    junta dejaba en ella una normal negativa: −997 kN en una cuña del tutorial de combinaciones del programa de referencia.
+    Su resistencia ya era 0 (OGR-CoreBlock 005, RF-7) y el FS, el correcto.
+    - **Normal**: 0 donde sale negativa, como el programa de referencia. OGR-CoreBlock sigue dando la del equilibrio (su
+      spec 006, «Casos límite»); el dato se corrige aquí, donde se enseña. Con las tensiones in situ no se toca: es la
+      integral de las tensiones y puede ser de tracción si la junta la resiste (spec 008, RF-13 y RF-14).
+    - **Modo**: el del FS que manda. El FS es el mayor de tres: sin sostenimiento, con él y de caída. Si manda el de caída,
+      las juntas no cuentan: la cuña cae o se levanta en la dirección de A, con la fuerza motora |A| y sin fuerza de corte.
+      Antes se daban la resistencia y la motora de esa caída con el modo de deslizar. Para una junta sin resistencia al
+      corte, el de caída pasa al otro justo cuando FS·A + P tira de la cuña hacia fuera de la junta.
+    - **Una normal negativa sola no cambia el modo**: con FS mayor que 1, A crece hasta FS·A en el límite y puede volver a
+      apretar la junta. El programa de referencia tampoco lo cambia: tres cuñas con una de sus dos juntas a 0 siguen
+      deslizando por la intersección.
+    - **Empate**: con una junta sin resistencia y FS·A + P sin componente normal a ella (una presión cuya parte horizontal
+      va según el rumbo de la junta), los dos FS son el mismo número y el redondeo elegía. Si ninguna junta de deslizamiento está
+      apretada, cae. En dos cuñas del tutorial en ese caso el programa de referencia da «cae» en una y «desliza» en la
+      otra; aquí caen las dos.
+    - **La fuerza de un bulón** sigue siendo la de la dirección del movimiento por las fuerzas activas (spec 009, RF-30).
+    - **Evidencia** (regla 1): FS, modo, fuerzas motora, resistente y de corte de todas las cuñas de perímetro con
+      sostenimiento de las diez ternas del tutorial, a 1e-6, salvo el modo y las fuerzas de la del empate.
+    - **Desfasado**: la huella de toda sección lleva `wedge_failure` (1). El formato no cambia.
 
 ## Dudas abiertas
 

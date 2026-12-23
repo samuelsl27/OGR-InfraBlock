@@ -51,6 +51,10 @@ given in the middle of them (an end face that slides between two walls, a scaled
 face: ``core.wedges.position``), and says where else it may be (``Wedge.position_range``) and whether a spot bolt reaches
 it somewhere there, its factor of safety depending on where it is (``Wedge.position_bolts``).
 
+Spec 005, decision 26 (R01-15): a joint that a passive support parts from the wedge has no normal force (0, never
+negative), and a wedge whose factor of safety is the falling one falls (or lifts), with the direction of its active
+force and no sliding joint (``_failure_of``): its data were already those of that factor of safety.
+
 Units: forces and weights in kN, pressures and stresses in kPa, lengths in m, areas in m², volumes in m³,
 angles in degrees; directions in the global axes x East, y North, z up.
 """
@@ -62,8 +66,8 @@ from dataclasses import dataclass, field, replace
 from typing import Any
 
 import numpy as np
-from ogr_coreblock.mechanics import FailureMode, block_equilibrium, sliding_direction
-from ogr_coreblock.orientation import Code
+from ogr_coreblock.mechanics import FailureMode, FsDefinition, block_equilibrium, sliding_direction
+from ogr_coreblock.orientation import Code, line_from_vector
 from ogr_coreblock.strength import StrengthModel, shear_strength
 
 from ogr_infrablock.core.excavation.calculation import (design_water_force, equilibrium_arguments, rock_weight,
@@ -95,13 +99,17 @@ MIN_CUT_AREA = 1e-12
 MODE_KEYS = {FailureMode.STABLE: "stable", FailureMode.FALLS: "falling", FailureMode.LIFTS: "lifting",
              FailureMode.SLIDING_ONE: "sliding_one", FailureMode.SLIDING_TWO: "sliding_two"}
 SLIDING = (FailureMode.SLIDING_ONE, FailureMode.SLIDING_TWO)
+#: decision 26: two factors of safety closer than this (relative) are the same one: a tie the rounding would break
+TIE_TOL = 1e-9
 
 
 @dataclass(frozen=True)
 class JointFace:
     """A joint of a wedge (RF-11): its number and orientation; the ``area`` (m²), ``persistence`` and
     ``trace`` (m) of its face; the ``normal_force``, ``water_force`` (0 until spec 007) and
-    ``shear_strength`` (the resisting force of its shear strength, J = S·A·cos θ) in kN."""
+    ``shear_strength`` (the resisting force of its shear strength, J = S·A·cos θ) in kN. The
+    normal force is 0 on a joint that is not in contact, never negative (decision 26); with the field stress it is that
+    of the stresses, tension too if the joint resists it (spec 008, RF-13)."""
 
     number: int
     dip: float
@@ -909,9 +917,43 @@ def _equilibrium(project, shapes: list[_Shape], joints, frame, trend, plunge, ce
             pressure_with_stress=reason is None and eq.pressure_with_stress(i, result.required_pressure[i]),
             position_range=None if shape.position_range is None or shape.extra else shape.position_range.data()))
         if reason is None and loads[i] is not None and loads[i].bolts is not None and not shape.extra:
-            moving = eq.direction[i] if moves else np.full(3, np.nan)
+            moving = eq.movement[i] if moves else np.full(3, np.nan)  # the one its force was found with
             bolts += bolt_data(shape.number, loads[i].bolts, moving)
     return wedges, said, bolts
+
+
+def _failure_of(result) -> dict[str, np.ndarray]:
+    """Decision 26 (R01-15): how each wedge of ``result`` (of OGR-CoreBlock 006 or of ``wedges.stress``) fails with the
+    factor of safety that governs: the ``mode``, ``faces``, ``direction``, ``trend`` and ``plunge`` of its active
+    forces, but where a wedge that slides has the falling factor of safety as its own (the joints do not count in it), it falls
+    or, with an active force upwards, lifts along that force. On one joint with no shear strength left, the falling
+    factor is larger than the supported one, FS, where FS·A + P points off the joint, and the same number where it has
+    no component normal to it (a pressure whose horizontal part goes along the strike): in that tie the wedge falls if
+    no joint it slides on is pressed, whatever the last figures say."""
+
+    mode, faces = np.array(result.mode, dtype=int), np.array(result.faces, dtype=int)
+    direction = np.array(result.direction, dtype=float)
+    trend, plunge = np.array(result.trend, dtype=float), np.array(result.plunge, dtype=float)
+    out = {"mode": mode, "faces": faces, "direction": direction, "trend": trend, "plunge": plunge}
+    rows = np.asarray(result.valid, dtype=bool) & np.isin(mode, [int(m) for m in SLIDING])
+    falls = rows & (np.asarray(result.governing) == int(FsDefinition.FALLING))
+    falling = getattr(result, "fs_falling", None)
+    if falling is not None:  # with the field stress the normal forces are not those of the equilibrium: no tie
+        on = np.zeros(np.shape(result.normal_force), dtype=bool)
+        for column in (0, 1):
+            k = np.flatnonzero(faces[:, column] >= 0)
+            on[k, faces[k, column]] = True
+        parted = ((np.asarray(result.normal_force) < 0.0) | ~on).all(axis=1)
+        with np.errstate(invalid="ignore"):
+            falls |= rows & parted & (np.asarray(falling) >= np.asarray(result.fs) * (1.0 - TIE_TOL))
+    if falls.any():
+        force = np.asarray(result.force, dtype=float)[falls]
+        direction[falls] = force / np.linalg.norm(force, axis=1, keepdims=True)
+        line = line_from_vector(direction[falls])
+        trend[falls], plunge[falls] = line.trend, line.plunge
+        mode[falls] = np.where(force[:, 2] > 0.0, int(FailureMode.LIFTS), int(FailureMode.FALLS))
+        faces[falls] = -1
+    return out
 
 
 def _invalid_reason(volume: float, areas, dropped: float, numbers=(1, 2, 3)) -> Said:
@@ -937,6 +979,9 @@ class _Governing:
     def __init__(self, result, dry, limited) -> None:
         for name in self.FIELDS:
             setattr(self, name, np.array(getattr(result, name), dtype=float if name != "faces" else int))
+        #: the direction each wedge moves with its active forces: that of the force of its bolts (spec 009, RF-30)
+        self.movement = self.direction.copy()
+        self._settle(result)
         #: (N, 3): the joints whose angle of Barton-Bandis was limited (decision 12)
         self.angle_limited = np.array(limited, dtype=bool)
         n = len(self.fs)
@@ -948,6 +993,19 @@ class _Governing:
         self.stressed_pressure = np.full(n, np.nan)
         self.asked = np.zeros(n, dtype=bool)
         self.only = False
+
+    def _settle(self, result) -> None:
+        """Decision 26 (R01-15): the failure of the factor of safety that governs, with the forces of that one, and no
+        normal force on a joint the support has parted from the wedge (its shear strength is 0 already)."""
+
+        failure = _failure_of(result)
+        tied = (failure["mode"] != np.asarray(result.mode)) & (np.asarray(result.governing) != int(FsDefinition.FALLING))
+        size = np.linalg.norm(np.asarray(result.force, dtype=float), axis=1)
+        self.driving_force = np.where(tied, size, self.driving_force)
+        self.resisting_force = np.where(tied, self.fs * size, self.resisting_force)
+        for name, value in failure.items():
+            setattr(self, name, value)
+        self.normal_force = np.where(self.normal_force < 0.0, 0.0, self.normal_force)
 
     def add_stress(self, stress: StressContext, shapes, reasons, normals, areas, joints, design, weights, water,
                    wet: bool, load, loads=None, exposed=None) -> None:
@@ -984,6 +1042,7 @@ class _Governing:
                 for c, active in enumerate(cases)]
         only = stress.value.stressed_only
         self.only = bool(only)
+        failure = _failure_of(runs[0])  # decision 26
         for k, i in enumerate(rows):
             stressed = float(runs[0].fs[k])
             self.stressed[i] = stressed
@@ -993,7 +1052,8 @@ class _Governing:
             if only or _higher(stressed, self.unstressed[i]):
                 self.governs[i] = True
                 for name in self.FIELDS:
-                    getattr(self, name)[i] = getattr(runs[0], name)[k]
+                    getattr(self, name)[i] = failure.get(name, getattr(runs[0], name))[k]
+                self.movement[i] = runs[0].direction[k]
                 self.angle_limited[i] = runs[0].angle_limited[k]
             if wet:  # spec 007, RF-18 with the field stress: the factors of safety given, wet and dry (decision 25)
                 dry_stressed = float(runs[1].fs[k])
