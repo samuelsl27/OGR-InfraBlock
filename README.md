@@ -2,6 +2,8 @@
 
 <div align="center">
 
+<img src="docs/images/ogr-infrablock.svg" alt="OGR InfraBlock logo" width="96">
+
 # OGR InfraBlock
 
 ### part of the **OpenGeoRock** suite
@@ -13,7 +15,7 @@ axis and vertical shafts) formed by three joint sets. Written in Python,
 readable, tested and free.
 
 [![status](https://img.shields.io/badge/status-in%20development%20(0.0.0)-orange)](#where-it-is-reliable-and-where-not-yet)
-[![tests](https://img.shields.io/badge/tests-1062%20passing-brightgreen)](#tests)
+[![tests](https://img.shields.io/badge/tests-1566%20pass%20%C2%B7%201%20fails-orange)](#tests)
 [![specs](https://img.shields.io/badge/specs-15%20of%2015%20done-blue)](#how-it-is-built)
 [![licence](https://img.shields.io/badge/licence-AGPL--3.0--or--later-blue)](LICENSE)
 [![python](https://img.shields.io/badge/python-3.11%2B-informational)](#from-the-source-code)
@@ -21,13 +23,16 @@ readable, tested and free.
 **English** · [Español](README.es.md)
 
 [opengeorock.org](https://opengeorock.org) ·
+[Documentation](https://opengeorock.org/docs/infrablock/index.html) ·
+[What it is for](#what-it-is-for-and-what-it-is-not-for) ·
+[Where it is reliable](#where-it-is-reliable-and-where-not-yet) ·
 [What it does](#what-ogr-infrablock-does) ·
 [Validation](#validation) ·
 [Install](#from-the-source-code) ·
 [Tests](#tests) ·
 [Licence](#licence)
 
-<img src="docs/images/wedges-3d-en.png" alt="The 3D wedge view of a horseshoe tunnel: plan, perspective, front and side, with the perimeter and end wedges in colour, the rock bolts in blue and the side panels for the tunnel axis, wedge visibility and the wedge list" width="860">
+<img src="docs/images/wedges-3d-en.png" alt="3D view of a ramp in four panels: plan, perspective, front and side. The roof wedge is green, the floor wedge pink, and there are smaller wedges on the walls and ends, with the bolts in blue. The side panel lists each wedge with its factor of safety, weight and pressure" width="860">
 
 </div>
 
@@ -52,6 +57,172 @@ of safety and the support pressure they need, and lets the support be
 designed, checked and reported. Every calculation is checked against a
 published case, a closed-form solution or a verification case, never against
 a snapshot of what the code prints today.
+
+How to use it is explained step by step in the
+[documentation](https://opengeorock.org/docs/infrablock/index.html).
+
+---
+
+## What it is for, and what it is not for
+
+**Use it to**
+
+- find the largest wedges that three joint sets can free around a **tunnel,
+  gallery, ramp or cavern**, or a **vertical shaft**, and which of them fall or
+  slide;
+- size and check the **support** that holds them: a bolt pattern, spot bolts,
+  shotcrete, or the support pressure needed for a design factor of safety;
+- see what **water**, a **seismic** force or the **in-situ stress** does to those
+  wedges;
+- cut the wedges down to what is seen on site (trace length, persistence), or
+  against the **ground surface** or another plane;
+- with more than three joint sets, find out **which triplet** is the critical one;
+- choose the **direction of a tunnel** before driving it;
+- turn scatter in the joint data into a **probability of failure** on each part
+  of the perimeter;
+- check a result from another program: here every step can be read.
+
+**Do not use it for**
+
+- failure of the **rock mass itself** (squeezing, spalling, plastic zones) or
+  deformations: that needs a stress analysis;
+- blocks with **more than three joint planes**, or several blocks that push on
+  each other. Each wedge is computed alone;
+- wedges that **rotate**: only falling, sliding and lifting are considered;
+- **water flow** or a dynamic earthquake calculation. Water is a given pressure
+  and the earthquake a constant force;
+- support design by convergence-confinement;
+- slopes: that is OGR SupraBlock.
+
+---
+
+## Where it is reliable, and where not yet
+
+InfraBlock was compared with **the reference program** (a commercial program for
+underground wedges, not named here by a rule of the project) in an evaluation
+finished on **2026-12-24**. It covers 24 cases (the seven examples and seventeen
+tutorials that come with that program), 40 intermediate steps of the tutorials
+and 70 new models made for the purpose.
+
+**In short:** the geometry of the wedges, their weight and their factor of safety
+can be relied on in the situations below. Take care with **bolts that start
+exactly at a corner**, **shafts with water**, the **required pressure on vertical
+walls** and **long probabilistic runs**.
+
+### How well it agrees
+
+A *field* is one number of one wedge: a volume, a factor of safety, a force. Two
+values *agree* when they differ by less than 0.1 %.
+
+| Group | Fields compared | Agree | Where the rest comes from |
+|---|---:|---:|---|
+| Installed examples and tutorials | 8,508 | 97.1 % | A trace limit of 3 m that the reference exceeds (3.010 m); in-situ stress, where the reference leaves out the weight of the wedge; the place of wedges that fit in several places |
+| Intermediate steps of the tutorials (40) | 5,766 | 93.7 % | The same trace limits and in-situ stress |
+| Geometry (24 new models) | 203,031 | 98.6 % | The apex angle in rising tunnels; end wedges slightly larger here |
+| Support (18 new models) | 27,384 | 97.8 % | Bolts that start at a corner (**a defect here**, below); sections with recesses |
+| Water and seismic (16 new models) | 49,455 | 94.8 % | Joints partly under water, where the reference overestimates the water force |
+| Vertical shaft (12 new models) | 29,934 | 82.8 % | The depth at which each wedge is placed (**a defect here**, below) |
+
+In the four groups of new models, no wedge appears in one program and not in the
+other. Not every difference is a defect of InfraBlock: each one was looked into,
+and those that could not be explained are listed below.
+
+**Probabilistic analysis.** Mean of the largest support pressure of each sample,
+in MPa. The reference has two calculations, its probabilistic engine and its batch
+table, which computes each sample apart, and they do not always agree with each
+other.
+
+| Tutorial | Samples (reference / here) | Reference, engine | Reference, table | InfraBlock | Time here |
+|---|---:|---:|---:|---:|---:|
+| Joint orientations | 1,000 / 1,000 | 0.01137 | 0.01133 | 0.01134 | 9 s |
+| Imported joint sets, limited persistence | 1,000 / 1,000 | 0.03923 | 0.03125 | 0.03121 | 518 s |
+| With bolts | 10,000 / 2,000 | 0.00623 | 0.00508 | 0.00767 | 421 s |
+| Several triplets | 4,000 / 4,000 | 0.01775 | 0.01769 | 0.01737 | 383 s |
+
+- Three of the four agree with the table within chance.
+- With bolts, InfraBlock gives **23 % more** than the engine and 51 % more than the
+  table. Most of it is on purpose: it looks for the worst place of the wedge
+  between the bolts. About 1.7 % comes from the defect on vertical walls below.
+- With the same input data in each sample, the factors of safety of the perimeter
+  agree in 2,638 of 2,638 wedges in one tutorial and 2,998 of 2,998 in another.
+
+### A published example you can repeat
+
+The screenshots on this page are the ramp in the chapter *Structurally controlled
+stability in tunnels* of Hoek's *Practical Rock Engineering*: a 7 × 6.7 m section,
+an axis plunging 15° to the south, joints at 70/036, 85/144 and 55/262 (dip/dip
+direction), friction 30° and no cohesion.
+
+| Wedge | Weight, t: published | Here | FS: published | Here | FS with in-situ stress: published | Here |
+|---|---:|---:|---:|---:|---:|---:|
+| Roof | 44.2 | 44.2 | 0 | 0 | 1.23 | 1.23 |
+| Right wall | 5.2 | 5.2 | 0.36 | 0.36 | 0.70 | 0.69 |
+| Left wall | 3.6 (3.3 in its figure) | 3.3 | 0.40 | 0.40 | 0.68 | 0.68 |
+| Floor | 182 | 181.9 | stable | stable | not given | stable |
+
+The chapter does not give the unit weight of the rock; 2.7 t/m³ is used here. With
+3 m, 10 t bolts at 1.5 × 1.5 m it publishes FS 1.40, 3.77 and 4.77 for roof, right
+and left wall. InfraBlock gives 1.27, 3.86 and 4.77 with the pattern of the
+screenshots, but the chapter does not say where its bolts start, so this is not a
+check of the support.
+
+### Known defects, and what to do meanwhile
+
+| What happens | Effect | What to do |
+|---|---|---|
+| **Bolts that start exactly at a corner** of the section may not be counted | The FS comes out wrong: 1.105 instead of 1.210 in one case. It was on the safe side in the cases seen | Start the pattern a few centimetres from the corner and check that the FS does not jump |
+| **Shaft with a water table:** the wedges are placed by their apex, so a long one can end up outside the shaft | Wrong water pressure and FS, too low or too high: 0.48 instead of 1.58 for one wedge, and "stable" instead of 15.9 for another | Do not use the water table with wedges that are long compared with the shaft. Give a constant pressure, worked out by hand for the depth of the wedge |
+| **The required support pressure on vertical or nearly vertical faces** can come out far too large because of a rounding error | Up to 17 times too much. It never asks for too little and does not change the FS. In a probabilistic run a few samples can dominate the maximum: 0.230 MPa where the reference does not go over 0.014 | Apply a smaller pressure and read the FS it gives. In the probability view, look at a percentile below 100 as well |
+| **The statistics dialogs of bolts, shotcrete and in-situ stress open only once** per window. After that, none of the three opens, and there is no message | The distributions cannot be finished | Save, close the project window and open it again for each dialog, or use `probabilistic_set` from Python |
+| **Probabilistic analysis with variable persistence is slow** | 1,000 samples took about 9 minutes in one tutorial. The reference takes seconds | Try 100 to 200 samples first and leave the full run for the end. "Cancel" works |
+| **The MCP server can hang or stop** after many long calculations, because of the threads of a library it uses | The agent loses the connection, and whatever was not saved | Save often and start it again. A fix is written, but not in this version |
+
+**Differences not explained yet**
+
+- One wall wedge with bolts, in a T-shaped section: FS 4.478 in one program and
+  4.829 in the other.
+- Two wedges in shafts with water that do not follow the rule found for the others.
+- Three models in which the bolts lift the wedge: the two programs give different
+  modes of failure, falling and sliding, and which one is right has not been
+  checked.
+
+**Not there yet:** a project template for the intersection of galleries, an axis
+that rises (the plunge goes from 0° to 90°; turn the trend by 180° and draw the
+section mirrored), scaling, rotating or mirroring the section, choosing the axes and
+the legend of the charts, charts with every wedge of several segments, repeating a
+random-seed run, and the samples of each case in the batch and spreadsheet results.
+In the combination analyzer, sorting by factor of safety puts the worst wedge
+**last** until the order is changed to ascending.
+
+### Fixed on 2026-12-24
+
+- **The window froze** in long probabilistic calculations. It now keeps answering.
+- **The Fisher K changed by itself** when *Input Data* was accepted (from 78 to
+  1.08 in one case). **Check the K of every joint set in probabilistic projects
+  saved before this date**: the file may hold a wrong value. Compare it with your
+  original data, correct it and compute again.
+
+### Limits of the evaluation
+
+- It compares two programs. Agreement does not prove that both are right; the
+  [external references](#validation) below cover part of that.
+- The reference program was driven by commands, not followed by hand step by step.
+- Part of the cases were followed in the real window without showing it, with
+  simulated mouse and keyboard, so how it feels to use was judged only in part.
+- The tutorial with bolts was computed with 2,000 of its 10,000 samples, and some
+  cases with fewer.
+- Three of the five automatic sweeps over the commands of the window were cut short
+  by time.
+- Six new support models with a rising axis were not compared.
+- In the tutorial with imported joint sets, the sample-by-sample comparison covers
+  84 samples. The 584 factors of safety agree, but half of the volumes and a third
+  of the pressures do not (up to 10 % in the pressure). The persistence of each
+  sample had to be estimated, so this does not say which program is right.
+
+There is **no release** yet: the version is 0.0.0, there are no installers and it
+runs from the source code. As the licence says, **there is no warranty**. Check the
+results with an independent calculation before basing a design on them. A project
+is signed by a person, not by a program.
 
 ---
 
@@ -89,6 +260,14 @@ a snapshot of what the code prints today.
 - **Import of properties**: the joint, bolt and shotcrete properties of
   another project, with their distributions.
 
+<img src="docs/images/input-data-en.png" alt="Input Data dialog, Joint Orientations tab: a table with the joints 70/36, 85/144 and 55/262 and their property, the joint combination below and the stereonet on the right" width="820">
+
+*The joints of the example in "Input Data".*
+
+<img src="docs/images/combinations-en.png" alt="Combination analyzer: a table of wedges sorted by required pressure, with the joints, factor of safety, weight, volume and apex height of each, and the stereonet of the selected triplet" width="820">
+
+*The combination analyzer. The published example has three sets; a fourth one, 30/090, was added here only to show it.*
+
 ### Wedges
 
 - The **maximum wedge** of each joint code (000–111): up to six **perimeter
@@ -104,7 +283,9 @@ a snapshot of what the code prints today.
   along the axis), for all wedges or one; **filters** of failure modes and of
   joint codes.
 
-<img src="docs/images/wedges-multi-en.png" alt="The multi-perspective view: one panel per wedge, each with its factor of safety, weight, required support pressure and failure mode" width="820">
+<img src="docs/images/wedges-multi-en.png" alt="Six panels, one per wedge, each with the tunnel, the wedge and, below, its weight, required support pressure and failure mode; the factor of safety is in the title of each panel" width="820">
+
+*One panel per wedge. With the bolts, the roof wedge goes from FS 0 to 1.27.*
 
 ### Water and in-situ stress
 
@@ -122,6 +303,10 @@ a snapshot of what the code prints today.
   greater of the values with and without the stresses, because a wedge that
   moves loses that clamping (Hoek & Brown 1980).
 
+<img src="docs/images/field-stress-en.png" alt="In-situ stress dialog: constant field with principal stresses of 30, 21 and 15 t/m² and their directions, gravitational field disabled, and the advanced options" width="380">
+
+*The stress field of the published example. With it, the roof wedge goes from FS 0 to 1.23.*
+
 ### Support
 
 - Two **designers**: the perimeter one (the section with the outline of each
@@ -137,7 +322,9 @@ a snapshot of what the code prints today.
 - The maximum apex height as a guide for the bolt length, and the
   information of each bolt (where it crosses, how much it carries).
 
-<img src="docs/images/support-perimeter-en.png" alt="The perimeter support designer: the horseshoe section with the outline of each wedge in its joint colour and the bolts in blue" width="820">
+<img src="docs/images/support-perimeter-en.png" alt="Section of the ramp on a grid with the outline of the roof, wall and floor wedges, and the bolts drawn in blue around the walls and the arch" width="820">
+
+*The perimeter support designer. The side panel gives the FS of each wedge with and without support.*
 
 ### Views
 
@@ -148,7 +335,9 @@ one selector. Wedge and bolt visibility, a slider that moves the wedges out of
 the rock, animation, **measurement** of lengths and angles in 3D, **contours**
 over the joint faces and annotation tools.
 
-<img src="docs/images/stereonet-en.png" alt="The stereonet view: great circles and poles of the three joint sets and the tunnel axis, with the joint table beside it for editing" width="820">
+<img src="docs/images/stereonet-en.png" alt="Stereonet with the great circles and poles of the joints 70/036, 85/144 and 55/262 and the tunnel axis at 180/15, next to the table where they are edited" width="820">
+
+*The three joint sets of the example and the axis of the ramp.*
 
 ### Probabilistic analysis
 
@@ -162,6 +351,14 @@ of failure of the end wedges, mean wedges, histograms, cumulative curves and
 scatter plots with distribution fitting, data export and a deterministic
 model built from a chosen sample.
 
+<img src="docs/images/probability-view-en.png" alt="Probability view: bars normal to the outline of the section with the maximum support pressure of each segment, longest on the arch; above, the probability of failure of the near end, 0.990, and the far end, 0.590" width="820">
+
+*Maximum support pressure of each segment with 400 samples. The scatter of the joints takes the ± ranges of the published example as standard deviations, which is our reading. Few samples: this is a picture of the view, not a result to use.*
+
+<img src="docs/images/histogram-en.png" alt="Histogram of the weight of the wedges in one segment of the crown: most are under 60 t, with a tail up to 262 t; mean 28.8 t" width="820">
+
+*Weight of the wedges that reach one segment of the crown in the same run.*
+
 ### Tunnel orientation
 
 A sweep of the axis over trend and plunge for the current triplet or all of
@@ -172,7 +369,9 @@ plot**: that quantity against trend and plunge as contours, 3D bars or a
 curve, with the current axis marked and draggable and **user data** defined
 as expressions.
 
-<img src="docs/images/tunnel-axis-plot-en.png" alt="The tunnel axis plot: contours of the maximum support pressure for the design factor of safety against trend and plunge, the current axis as a dashed line" width="820">
+<img src="docs/images/tunnel-axis-plot-en.png" alt="Coloured contours of the support pressure against trend (0 to 360°) and plunge (0 to 45°), with dashed lines at the current axis, 180° and 15°" width="820">
+
+*370 orientations of the ramp, with its bolts in place: the pressure needed for FS 1.5 goes from 0.03 to 7.65 t/m² depending on the direction.*
 
 ### Report and export
 
@@ -185,7 +384,9 @@ whole project as a spreadsheet workbook (`.xlsx`), the 3D geometry
 (excavation, surfaces, wedges, bolts) to **3D DXF** in local or global
 coordinates, and a JSON exchange file for the other programs of the suite.
 
-<img src="docs/images/report-en.png" alt="The report view: project summary, general data and the section, with the report actions in the side panel" width="820">
+<img src="docs/images/report-en.png" alt="Report with the project summary, the lowest factor of safety, the largest required pressure and the general data, and the report buttons in the side panel" width="820">
+
+*The report, inside the window.*
 
 ### And also
 
@@ -283,46 +484,17 @@ transcribed into the tests with their source.
 | Report, CSV and 3D DXF | the reference's text of every cell; its batch volumes | equal; volumes to 1e-9 |
 | API, window, MCP and batch | the same project computed by the four routes | identical |
 | Automation | a tutorial redone from a sheet (water table from 0 to 90 m) | water forces within half a unit of the third decimal |
-| Project format | one sample file of each of the 14 format versions | all open |
+| Project format | one sample file of each of the 18 format versions | all open |
 
 The tests that read the reference program's own example files are skipped,
 saying why, where those private files are not present; the numbers
 transcribed into `tests/_reference.py` run everywhere.
 
-### Where it is reliable, and where not yet
-
-**What is done.** The fifteen specifications of the 0.x series are
-implemented and validated, each with the owner's approval: window and project
-file, section, axis, joints, wedges, ground and truncation surfaces, water,
-in-situ stress, support, scaling and filters, views, probabilistic analysis,
-tunnel orientation, report and export, API, MCP, batch and automation.
-
-**What is not yet.**
-
-- There is **no release**: the version is 0.0.0, there are no installers and
-  the repository is private for now. It runs from the source code.
-- **Out of scope** in the 0.x series: stress-strain analysis of the rock mass
-  (that is OGR FEM2D), support design by convergence-confinement, and general
-  blocks of more than three joint planes.
-- The project template for an **intersection** of galleries is postponed and
-  needs its own specification.
-- The 20 timing tests measure wall time against limits set on the
-  development PC; with the machine heavily loaded by other work, the tightest
-  ones can fail. They run at the end of the suite, on their own.
-- In the probabilistic tutorial, the standard deviation of one segment is
-  7.2 % above the published one with 1000 samples; the mean agrees.
-
-As the licence says, **there is no warranty**: check the results against an
-independent calculation before basing a design on them. A project is signed
-by a person, not by a program.
-
----
-
 ## From the source code
 
 Python **3.11 or newer** and **git**. The shared core `ogr-coreblock` is
 installed from its GitHub repository at the tag that `pyproject.toml` pins
-(today `v0.1.27`), so the install needs access to that repository.
+(today `v0.1.27`). The repositories are public: no account is needed.
 
 ```bash
 git clone https://github.com/samuelsl27/OGR-InfraBlock.git
@@ -363,6 +535,8 @@ In PowerShell: `$env:QT_QPA_PLATFORM='offscreen'; .venv\Scripts\python tests\_ru
   `--dev-core` with `PYTHONPATH` pointing at an OGR-CoreBlock tree tests an
   unreleased change of the core; it says `DEV CORE` and is never evidence for
   a version.
+- The 20 timing tests compare wall time with limits set on the development PC;
+  on a heavily loaded machine the tightest ones can fail.
 - Preferences go to a folder of the run (`OGR_SETTINGS_DIR`), and every test
   puts back what it changes: language, theme, settings, seeds, caches.
 
@@ -372,9 +546,12 @@ every action is reachable from a menu and from the command search, every
 Python file carries its SPDX licence header, and no versioned file names the
 reference program or its company.
 
-At this commit: **1062 tests** in 131 files, all passing, about 45,000 lines of program
-and 24,000 of tests; the full suite takes about 2 minutes 20 seconds with 15
-processes on the development PC.
+**Last full run of `main` (2026-12-24): 1566 tests pass and 1 fails.** The one that
+fails is about the process of the MCP server (see the
+[known defects](#known-defects-and-what-to-do-meanwhile)); its fix is written but not
+in this version. The tests are in 183 files, about 38,000 lines for about 54,000 of
+program. That run took about 23 minutes on the development PC with other work going
+on at the same time.
 
 ---
 
