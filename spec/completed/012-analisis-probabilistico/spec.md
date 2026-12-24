@@ -427,7 +427,10 @@ revisión.]
    tabla («none», «dip_dip_direction», «fisher») y si la dispersión es σ o K; la referencia lo elige junta a junta («Use
    Fisher Distribution»). Se sigue la tabla común (una junta con Fisher y otra con buzamiento y dirección no se puede
    hacer **[SIN FUENTE]** de que haga falta). σ y K se relacionan por K = (81°/σ)² (Butler 1992; ayuda «Fisher
-   Statistical Distribution»; `fisher_k` de OGR-CoreBlock). Una dispersión vacía es una junta fija.
+   Statistical Distribution»; `fisher_k` de OGR-CoreBlock). Una dispersión vacía es una junta fija. **Cambio del 2026-12-24** (R02-16): «Datos de
+   entrada» enseña la dispersión guardada tal cual y aceptarlo sin tocar nada deja el modelo idéntico; solo se convierte
+   cuando el usuario cambia entre σ y K. La tabla se llenaba antes de saber que era una K y la convertía como si fuera
+   una σ: 78,06 pasaba a 1,08.
 8. **La K de Fisher al importar (RF-4).** `joints_import` gana `fisher`: con él, cada familia importada lleva su K
    (`set_statistics` de OGR-CoreBlock 011) y la tabla pasa a Fisher con K; las demás juntas quedan sin dispersión.
 9. **Las variables de una propiedad de junta (RF-5).** Las de la ayuda («Phi, Tensile Strength, Cohesion, Water
