@@ -3,7 +3,8 @@
 """Spec 011, decisions 65 and 68, and spec 005, decision 21 (Revision 01, R01-10): the number of each wedge by its apex
 in the four views, whole wedges in «Multi Perspective» and wedges that never have the colour of a joint. The apex is
 checked against its definition, the point where the planes of the three joints meet; the colour difference, against the
-data of Sharma, Wu and Dalal (2005)."""
+data of Sharma, Wu and Dalal (2005). Since OGR-CoreBlock ``v0.1.26`` (decision 75) the numbers are placed and drawn by its
+3D view, by the point this program gives; these tests measure the same as with the local copy."""
 
 from __future__ import annotations
 
@@ -12,14 +13,30 @@ import itertools
 import numpy as np
 from _gui import program, qapp
 from ogr_coreblock.ui.view3d.camera import orbit, project
+from ogr_coreblock.ui.view3d.mesh import LABEL_REACH as REACH
+from ogr_coreblock.ui.view3d.mesh import place_by_points
 from PySide6.QtCore import QRectF
 from PySide6.QtGui import QFontMetricsF
 from test_view3d_pages import _widget, _window
 
-from ogr_infrablock.gui.view3d_local import REACH, _covered, panel_labels, place
 from ogr_infrablock.gui.view3d_pages import set_camera
 
 PANELS = ("plan", "perspective", "front", "side")
+
+
+def panel_labels(widget, panel: str) -> list:
+    return widget.canvas.point_labels(panel)
+
+
+def _covered(box: QRectF, others) -> float:
+    """How much of ``box`` the ``others`` cover, px²."""
+
+    parts = [box.intersected(other) for other in others]
+    return sum(p.width() * p.height() for p in parts if not p.isEmpty())
+
+
+def place(anchors, sizes, area: QRectF, furniture=()) -> list[QRectF]:
+    return [QRectF(*box) for box in place_by_points(anchors, sizes, area.getRect(), [f.getRect() for f in furniture])]
 
 
 def _meeting_point(wedge) -> np.ndarray:
@@ -162,25 +179,19 @@ def test_decision65_the_number_is_painted_where_it_is_placed_with_a_halo():
             assert changed and min(abs(c.lightness() - ink.lightness()) for c in changed) < 60, text
 
 
-def test_the_local_copy_is_still_needed_ogr_coreblock_puts_the_numbers_away_from_the_apex():
-    # when this fails OGR-CoreBlock has brought labels by a point of the program: gui/view3d_local.py goes
-    from dataclasses import fields
-
-    from ogr_coreblock.ui.view3d.mesh import label_anchors
-    from ogr_coreblock.ui.view3d.model import Block3D
-
-    assert {f.name for f in fields(Block3D)} == {"key", "name", "vertices", "faces", "colour", "face_colours",
-                                                 "direction", "tip", "draggable"}  # none for the place of its label
+def test_decision75_with_contours_the_faces_of_a_wedge_do_not_hide_its_own_apex_and_no_number_is_lost():
     with program() as app:
         window = _window(app)
+        window.run("stress_set", use=True)
+        window.recompute()
         widget = _widget(window)
-        canvas, scene = widget.canvas, window.scene()
-        rect = next(r for k, _v, r in canvas.panels() if k == "front")
-        anchors = label_anchors(canvas.camera("front"), rect.width(), rect.height(), canvas.mesh, canvas.offsets(),
-                                canvas.visible())
-        far = [np.hypot(*(xy - _pixel(widget, "front", scene.wedge(int(canvas.mesh.keys[b][1:])).apex)))
-               for b, xy, _out in anchors]
-        assert max(far) > REACH
+        before = {panel: {(text, behind) for _k, text, _b, behind in panel_labels(widget, panel)} for panel in PANELS}
+        window.set_contour("normal_stress")
+        qapp().processEvents()
+        points = {b.key: b.label_point for b in widget.data().blocks}
+        assert {"w8", "c8"} <= set(points) and all(np.array_equal(points["w" + k[1:]], points[k]) for k in points)
+        for panel in PANELS:  # the wedge is drawn in two pieces, and its apex is seen or hidden as when it was one
+            assert {(text, behind) for _k, text, _b, behind in panel_labels(widget, panel)} == before[panel], panel
 
 
 def test_decision65_the_metrics_of_a_scaled_number_keep_it_near():

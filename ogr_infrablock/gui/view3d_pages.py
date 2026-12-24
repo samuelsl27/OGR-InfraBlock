@@ -203,7 +203,8 @@ def view_data(host, scene, state: ViewState, numbers=None, title: str = "", tip=
         faces = tuple(polygons)
         blocks.append(Block3D(block_key(wedge.number), wedge_number(wedge.data), wedge.vertices, faces,
                               paint(colour), tuple(colours), wedge.direction, tip(wedge) if tip else "",
-                              draggable=wedge.number not in contoured))
+                              draggable=wedge.number not in contoured,
+                              label_point=wedge.apex))  # decision 65 (R01-10): its number goes by its apex
         shown_numbers.append(wedge.number)
     for layer in contours:
         if layer["number"] in shown_numbers:
@@ -515,10 +516,8 @@ def new_view(host, layout: str = "quad", view: str = "perspective", controls: bo
     # change of 2026-12-17 (OGR-CoreBlock v0.1.12, RF-39): the first image and the views frame the tunnel with its
     # wedges («frame all»); «Zoom to fit» frames the wedges, «Zoom to fit all» everything again
     widget = View3DWidget(options=View3DOptions(layout=layout, view=view, frame="all",
-                                                opacity=host.display().excavation_opacity))
-    from ogr_infrablock.gui import view3d_local
-
-    view3d_local.install(widget)  # decisions 65 and 66 (R01-10): until OGR-CoreBlock brings them
+                                                opacity=host.display().excavation_opacity,
+                                                flat_fields=True))  # decision 66: the exact colours of the legend
     widget.set_controls_visible(controls)
     widget.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Expanding)
     if hasattr(host, "watch_view"):
@@ -585,8 +584,6 @@ class View3DPage(QWidget):
                 data = view_data(self.host, scene, self.state(), self.numbers_of(index), self.title_of(index, scene),
                                  self.host.wedge_tip, contours, layers)
                 widget.bolt_layers = layers  # which bolt each segment is (decision 43)
-                # decision 65 (R01-10): where the number of each wedge goes
-                widget.canvas.label_points = {block_key(w.number): w.apex for w in scene.wedges if w.apex is not None}
                 give_data(widget, data, refit)
         self._geometry_key, self._look_key, self._scene = geometry, look, scene
         self.apply_options()

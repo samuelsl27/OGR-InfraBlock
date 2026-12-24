@@ -121,8 +121,8 @@ ES: dict[str, str] = {
     "Split Set": "Split Set",
     "Swellex": "Swellex",
     "User Defined": "Definido por el usuario",
-    # spec 009, decision 43 (R01-28, RF-6): in Spanish, also in OGR-CoreBlock's bolt editor of this program (this
-    # catalogue is registered after the core's); asked of OGR-CoreBlock
+    # spec 009, decision 43 (R01-28, RF-6): as OGR-CoreBlock's bolt editor since v0.1.26; here too because the report of
+    # the API and of the MCP server is translated without the interface, with this catalogue alone (``i18n.words``)
     "Cosine Tension/Shear": "Coseno (tracción/corte)",
     "Linear Tension/Shear": "Lineal (tracción/corte)",
     "Binary (1 in modes A–D, 0 in E and F)": "Binaria (1 en los modos A–D, 0 en E y F)",

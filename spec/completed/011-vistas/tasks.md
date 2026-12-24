@@ -278,6 +278,13 @@ Cambio (6) del 2026-12-23 (Revisión 01, R01-35):
   dibujada girada en una imagen y calcada con el ratón, a menos de un píxel de sus coordenadas — RF-28
   - Hecho cuando: `test_view3d_contours.py::test_decision69_…` en verde (en rojo con los colores de antes).
 
+Cambio (7) del 2026-12-24 (OGR-CoreBlock `v0.1.27`):
+
+- [x] **T56** `label_point` y `flat_fields` del núcleo, sin `gui/view3d_local.py` — RF-17, RF-26 (decisión 75)
+  - Hecho cuando: `test_view3d_labels.py::test_decision65_…` y `::test_decision75_…` y
+    `test_view3d_contours.py::test_decision66_…` en verde.
+- [x] **T57** Validación del cambio, en la de la spec 001 (T69) — RF-17, RF-26
+
 ## Validación del cambio del 2026-12-11 (2)
 
 Con OGR-CoreBlock `v0.1.4` (fijada en `4449d97`). Suite entera: **Passed: 899  Failed: 0** (3 tests nuevos).

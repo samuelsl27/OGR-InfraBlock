@@ -383,6 +383,15 @@ tareas se hacen una tras otra, cada una con la suite en verde antes de la siguie
   - Hecho cuando: el FS publicado del tutorial de sostenimiento, con las propiedades llevadas de MPa a kPa y al revés;
     `Failed: 0`.
 
+## Cambio del 2026-12-24 (decisión 72; OGR-CoreBlock `v0.1.27`, OGR-GUI 0.2.8)
+
+- [x] **T68** Fijar OGR-CoreBlock `v0.1.27`, reinstalar el entorno desde la etiqueta y adaptar `test_i18n.py` y
+  `test_probabilistic_window.py` — UX, RF-33 (decisión 72)
+  - Hecho cuando: `pyproject.toml`, `test_runner.py`, `AGENTS.md` y los README dicen la `0.1.27`; el `.venv` lleva
+    `ogr-coreblock` 0.1.27 y `ogr-gui` 0.2.8, no editables; el informe de la API sigue en español.
+- [x] **T69** Validación del cambio, con el de la spec 011 (T56 y T57): suite entera — decisión 72
+  - Hecho cuando: `Failed: 0` sin `--dev-core` (o solo tiempos con la máquina cargada, explicados).
+
 ## Cobertura
 
 | RF | Tareas |
@@ -472,6 +481,21 @@ pestaña a 3:1 (y la de al lado sin ella, con el mismo alto), los rótulos apaga
 tema anterior tras cambiarlo. Visto de paso (regla 6): `test_decision55_a_numeric_field_…` falla si antes, en el mismo
 proceso, se abrió una ventana del programa (el botón de `windows11` sin pantalla mide 0 px); igual con la copia de
 antes; es el primero de su archivo y en la suite no ha fallado.
+
+## Validación del cambio del 2026-12-24 (T68 y T69; spec 011, T56 y T57; OGR-CoreBlock `v0.1.27`)
+
+Con la `v0.1.27` instalada desde la etiqueta (`ogr-coreblock` 0.1.27, `ogr-gui` 0.2.8, `mcp` 2.3.0; `pip check` sin
+problemas) y sin `--dev-core`. **Hecha por partes, no en una sola corrida**: 1564 pruebas y ningún fallo que venga del cambio.
+
+- Suite con `-j 16`: 1538 bien y 0 fallos; no terminó, porque `test_mcp_server.py` se quedó parado y hubo que cortarla.
+- `test_mcp_server.py`, aparte: sus 5 pruebas, bien. **Se atasca a veces**: con este cambio, en la suite y en 1 de 8
+  repeticiones; con el código y el núcleo de antes (`HEAD` y `v0.1.25`), en 1 de 29. La pila de uno de los atascos está en el
+  arranque de un hilo (`threading.Thread.start`, desde `anyio`, desde `mcp`). La causa de fondo, sin averiguar.
+- Las 21 de tiempos, de una en una y con otras tres suites en el equipo: 20 bien y 1 fallo, la vista 3D redibujada
+  (0,42 s, límite 0,40). Alternada cuatro veces con el código de antes: las dos versiones fallan en las dos primeras
+  (0,56–0,60 s antes, 0,54–0,59 s ahora) y pasan en las dos últimas. Es la carga del equipo.
+
+Control de la decisión 75: sin `label_point` en los bloques de los contornos, `test_view3d_labels.py::test_decision75_…` falla.
 
 ## Validación del cambio (2) del 2026-12-21 (T53 a T55; OGR-CoreBlock `v0.1.24`)
 

@@ -176,7 +176,9 @@ def contour_layers(host, scene) -> list:
         tip = tr("{what} on the joints of wedge [{number}]: {low} to {high}").format(
             what=tr(_label(key)), number=number, low=unit_systems.write(float(values.min()), QUANTITY, units),
             high=unit_systems.write(float(values.max()), QUANTITY, units))
-        block = Block3D(f"c{number}", "", vertices, polygons, None, None, wedge.direction, tip)
+        # the point of its wedge (decision 75): the two are pieces of one, and neither hides the apex of the other
+        block = Block3D(f"c{number}", "", vertices, polygons, None, None, wedge.direction, tip,
+                        label_point=wedge.apex)
         field = ScalarField3D(f"f{number}", title, f"c{number}", shown, "face",
                               _shown_settings(settings, units), title)
         layers.append({"number": number, "block": block, "field": field})

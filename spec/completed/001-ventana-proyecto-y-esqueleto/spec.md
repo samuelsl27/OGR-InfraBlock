@@ -59,6 +59,10 @@
 > «File ▸ Import Properties...» trae las propiedades de junta, bulón y gunita de otro proyecto, con sus distribuciones
 > (RF-38 a RF-41, decisiones 68 a 71). Tareas T64 a T67. Con el mismo cambio, las propiedades de las specs 004, 009 y
 > 012 se leen y se ponen sin cambiar su modelo ni el formato del fichero.
+>
+> **Cambio del 2026-12-24** (tras cerrarla, a petición de la propietaria, por los avisos de OGR-CoreBlock de la
+> `v0.1.26` y la `v0.1.27`): se fija la `v0.1.27`, con OGR-GUI 0.2.8 (decisión 72). Tareas T68 y T69. Con el mismo
+> cambio, la spec 011 (decisión 75: los números y los contornos en 3D, del núcleo) y la 009 (nota en la decisión 43).
 
 ## Dependencias
 
@@ -823,6 +827,29 @@ del 2026-12-22). Tareas T57 a T63.
     con la misma distribución.
 71. **Un paso, «Import properties»** (RF-41). `properties_import_read` y `properties_import`; la ventana importa con la
     segunda y saca los avisos de la misma importación sin aplicarla, para no repetir las reglas.
+
+## Decisiones del cambio del 2026-12-24 (OGR-CoreBlock `v0.1.27`, OGR-GUI `0.2.8`)
+
+Por el aviso de OGR-CoreBlock de la `v0.1.27` (`Promps/2026_12_23_coreblock_avisa_suprablock_e_infrablock_v0.1.27.md`),
+que incluye el de la `v0.1.26`. Dependencias comprobadas (regla 10): la etiqueta `v0.1.27` existe (PR #91, sobre
+`16b8097`) y su `[gui]` fija `ogr-gui` `v0.2.8`. Tareas T68 y T69.
+
+72. **Se fija la `v0.1.27` de OGR-CoreBlock** (desde la `v0.1.25`): `pyproject.toml`, `test_runner.py`, `AGENTS.md` y los
+    dos README; el entorno, reinstalado desde las etiquetas. Lo que cambia aquí:
+    - **Los números y los contornos de las vistas 3D** los hace el núcleo: se quita `gui/view3d_local.py` (spec 011,
+      decisión 75).
+    - **Los métodos de eficiencia** ya están en español en el núcleo, con las mismas palabras: salen de la lista de
+      diferencias de `test_i18n.py`. Las dos claves se quedan en `i18n/es_report.py`: el informe de la API y del servidor
+      MCP se traduce sin interfaz, solo con el catálogo del programa (`i18n.words`), y sin ellas saldrían en inglés.
+    - **La fila de la estadística** de la tabla de juntas está siempre en su sitio, en gris con su motivo en el análisis
+      determinista (antes, escondida).
+    - **Las casillas numéricas** (OGR-GUI 0.2.8): una coma, una cifra que saca el número del rango o un decimal de más
+      no entran, y un aviso bajo la casilla dice por qué.
+    Ni el formato ni el modelo ni el cálculo cambian; los resultados guardados con la `v0.1.25` se marcan desfasados al
+    abrir por la versión del núcleo (decisión 3). Sin adoptar, por ser opcional: `bolt_diagram` en lugar de
+    `core/views/diagrams.py`, `Decimals.of_system` en lugar de la cuenta de la decisión 54 y `NumberBox` en los
+    `QDoubleSpinBox` de `gui/annotation_dialogs.py`, `gui/charts.py` y `gui/view_panel.py`. `gui/text_buttons.py`
+    (decisión 67) sigue: su borde llega con OGR-GUI 0.2.9, que esta etiqueta no trae.
 
 ## Dudas abiertas
 
