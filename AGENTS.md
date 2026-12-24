@@ -75,6 +75,7 @@ paralelo por defecto, en serie cada 100 commits (`--serial`, `--parallel`,
 | `ogr_infrablock/core/water/, core/support/` | Agua y sostenimiento (specs 007, 009) |
 | `ogr_infrablock/core/probabilistic/` | Probabilístico (spec 012) |
 | `ogr_infrablock/core/orientation/` | Orientación del túnel: barrido del eje, datos, expresiones de usuario (spec 013) |
+| `ogr_infrablock/core/linear.py` | Los programas lineales de las cuñas, en un único hilo que no termina (spec 005, decisión 28) |
 | `ogr_infrablock/core/processes.py` | El grupo de procesos del probabilístico y del barrido de orientaciones: hilos de BLAS, memoria, un proceso que falla, «Cancelar» (spec 012, decisión 45) |
 | `ogr_infrablock/core/report/` | Resumen del proyecto, ajustes del informe y hoja de cálculo (.xlsx) propia (spec 014); el informe lo arma `api/report/` |
 | `ogr_infrablock/core/automation/` | Variables de la automatización desde hoja de cálculo: rutas en el modelo escrito (spec 015) |

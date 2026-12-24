@@ -31,8 +31,8 @@ from dataclasses import dataclass
 from typing import Sequence
 
 import numpy as np
-from scipy.optimize import linprog
 
+from ogr_infrablock.core.linear import linprog
 from ogr_infrablock.core.section import geometry
 from ogr_infrablock.core.wedges.ends import INSIDE_TOL, Triangle, _cutting_side, _inside, _sides, convex_hull
 

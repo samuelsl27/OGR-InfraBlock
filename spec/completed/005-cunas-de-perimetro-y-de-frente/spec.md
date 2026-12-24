@@ -76,6 +76,10 @@
 > **Cambio (5) del 2026-12-23** (tras cerrarla, a petición de la propietaria): Revisión 01, R01-24. Con una norma de diseño,
 > el peso y la fuerza de agua que se enseñan son característicos y las demás fuerzas, de cálculo, y nada lo decía. Ahora se
 > dice, con el coeficiente (RF-10, RF-11; decisión 27; tareas T64 a T66). Ningún número cambia.
+>
+> **Cambio del 2026-12-24** (tras cerrarla, a petición de la propietaria): el proceso podía cerrarse con una violación de
+> acceso, o dejar de responder, al calcular cuñas desde hilos que terminan, como los del servidor MCP. Los programas
+> lineales se resuelven en un único hilo que no termina (requisitos no funcionales; decisión 28). Ningún número cambia.
 
 ## Dependencias
 
@@ -343,6 +347,7 @@ juntas cuando hay más de tres.
 - Rendimiento: las cuñas de perímetro y de frente de una sección circular de 200 vértices se calculan
   en menos de 600 ms, y las de una de 40 vértices en menos de 100 ms (decisión 2). Los 100 ms para 200
   vértices llegan con la dependencia blanda de OGR-CoreBlock.
+- Estabilidad: calcular cuñas desde hilos que terminan no cierra ni bloquea el proceso (decisión 28).
 - Por lotes: el analizador calcula cada terna con la misma función que la terna del modelo (igualdad
   exacta); las specs 012 y 013 reusan esa función.
 - API: «calcular cuñas» es `compute` y «datos de la cuña n» `wedge_get` (spec 015 las expone). Idiomas
@@ -908,6 +913,21 @@ la `v0.1.24` fijada lo trae (spec 001, decisión 60).
       recalcula; los datos emergentes sí lo dicen, porque salen de la norma del proyecto.
     - **Evidencia** (regla 1): peso × 1,35 y agua × 1,3 dan los valores del programa de referencia a 1e-4.
     - Fuera: las gráficas del probabilístico y de la orientación, que no lo dicen.
+
+## Decisión del cambio del 2026-12-24 (programas lineales e hilos)
+
+28. **Los programas lineales, en un hilo que no termina.** HiGHS (el de SciPy, `linprog`) crea un grupo de hilos propio por
+    cada hilo que lo llama, y cuando ese hilo termina los suelta sin esperarlos. En Windows eso acababa a veces en una
+    violación de acceso (0xC0000005) o en un bloqueo de la siguiente llamada. El servidor MCP hace cada cálculo largo en un
+    hilo que termina.
+    - **Arreglo.** `core/linear.py` resuelve todo programa lineal en un único hilo, creado con el primero y vivo hasta el
+      final del proceso. Ningún otro módulo llama a `linprog` de SciPy (lo comprueba un test).
+    - **Evidencia** (Windows, SciPy 1.18.1, HiGHS 1.12.0). 20 llamadas desde hilos que terminan: 9 procesos de 20 acababan
+      bien; con el hilo único, 40 de 40. Servidor MCP por stdio, 110 cálculos: 3 de 10 dejaban de responder. Coste: 1,48 ms
+      por llamada frente a 1,46.
+    - **Los valores no cambian**: es la misma llamada con los mismos argumentos.
+    - **Descartado:** reiniciar los hilos de HiGHS tras cada llamada (19,8 ms y API privada de SciPy); esperar a una versión
+      nueva (no hay SciPy posterior, y HiGHS cerró sin arreglo su incidencia 3826, el mismo mecanismo en Linux).
 
 ## Dudas abiertas
 
