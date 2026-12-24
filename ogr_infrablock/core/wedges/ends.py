@@ -34,8 +34,8 @@ from typing import Sequence
 
 import numpy as np
 from ogr_coreblock.geometry import BlockLayout, FaceKind
-from scipy.optimize import linprog
 
+from ogr_infrablock.core.linear import linprog
 from ogr_infrablock.core.wedges.perimeter import ANGLE_TOL, Pyramid, pyramid
 from ogr_infrablock.core.wedges.solid import Solid, joint_half_spaces, to_global
 from ogr_infrablock.core.wedges.truncation import SOURCES
