@@ -444,7 +444,10 @@ ACTIONS: tuple[ActionSpec, ...] = (
     ActionSpec("tile_side_by_side", "Tile Side by Side", "window", "",
                "Every project window beside the others, filling the screen"),
     ActionSpec("tile_stacked", "Tile Stacked", "window", "", "Every project window above the others, filling the screen"),
-    ActionSpec("about", "About OGR InfraBlock", "help", "", "The versions of the program and of its parts"),
+    # spec 001, decision 74: the documentation on the site of the suite
+    ActionSpec("help_topics", "Help Topics", "help", "F1", "Open the documentation of the program in the browser"),
+    ActionSpec("about", "About OGR InfraBlock", "help", "",
+               "The versions of the program and of its parts, its author and its licence", separator_before=True),
 )
 
 ACTION_KEYS = tuple(spec.key for spec in ACTIONS)

@@ -64,14 +64,37 @@ ES: dict[str, str] = {
     "Units, analyses, mode, end wedges and design of the project":
         "Unidades, análisis, modo, cuñas de frente y diseño del proyecto",
     "About OGR InfraBlock": "Acerca de OGR InfraBlock",
-    "The versions of the program and of its parts": "Las versiones del programa y de sus partes",
+    "The versions of the program and of its parts, its author and its licence":
+        "Las versiones del programa y de sus partes, su autor y su licencia",
+    # decision 74: the documentation in the browser and the dialog «About»
+    "Help Topics": "Temas de ayuda",
+    "Open the documentation of the program in the browser": "Abre la documentación del programa en el navegador",
+    "Opening in your browser: {url}": "Se abre en el navegador: {url}",
+    "No browser could be opened; the address is {url}":
+        "No se ha podido abrir ningún navegador; la dirección es {url}",
+    "OpenGeoRock suite": "Suite OpenGeoRock",
+    "Version": "Versión",
+    "Core": "Núcleo",
+    "Interface": "Interfaz",
+    "Licence": "Licencia",
+    "Institution": "Institución",
+    "Website": "Sitio web",
+    "OGR InfraBlock is an open-source program for the stability of the wedges that three joint sets form around "
+    "underground excavations: tunnels of any axis and vertical shafts. It is part of OpenGeoRock, a suite of "
+    "geotechnical programs.":
+        "OGR InfraBlock es un programa de código abierto para la estabilidad de las cuñas que forman tres familias de "
+        "juntas alrededor de las excavaciones subterráneas: túneles de eje cualquiera y pozos verticales. Forma parte "
+        "de OpenGeoRock, una suite de programas geotécnicos.",
+    "© 2026 Samuel Sáez López. Released under the GNU Affero General Public License v3.0 or later.":
+        "© 2026 Samuel Sáez López. Publicado con la licencia GNU Affero General Public License v3.0 o posterior.",
+    "You may use it freely, also for professional engineering work. If you modify it and let others use your version "
+    "remotely over a network, you must offer them its source.":
+        "Se puede usar libremente, también para trabajo profesional de ingeniería. Quien lo modifique y deje que otros "
+        "usen su versión a distancia por una red tiene que ofrecerles su código.",
+    "There is no warranty of any kind: check the results against independent calculations before relying on them.":
+        "No hay garantía de ningún tipo: los resultados deben comprobarse con cálculos independientes antes de basar "
+        "nada en ellos.",
     "Bring this project's window to the front": "Trae al frente la ventana de este proyecto",
-    "OGR InfraBlock {program}\nOGR-CoreBlock {core}\nOGR-GUI {gui}\n\n"
-    "Stability of the wedges that joints form around underground excavations.\n"
-    "© 2026 Samuel Sáez López (UPCT). AGPL-3.0-or-later.":
-        "OGR InfraBlock {program}\nOGR-CoreBlock {core}\nOGR-GUI {gui}\n\n"
-        "Estabilidad de las cuñas que forman las juntas alrededor de las excavaciones subterráneas.\n"
-        "© 2026 Samuel Sáez López (UPCT). AGPL-3.0-or-later.",
     # the title and the status bar (RF-32)
     "{name}[*] — OGR InfraBlock": "{name}[*] — OGR InfraBlock",
     "Ready": "Listo",

@@ -23,8 +23,8 @@ from test_combination_analyzer import five_joints
 from ogr_coreblock.ui.editors import ValueBox
 from ogr_coreblock.units import Quantity
 
-#: actions that open no dialog of their own, close the window, ask for a file or run a long task
-SKIP = {"new", "open", "open_location", "close", "exit", "preferences", "save", "save_as", "about", "print_report",
+#: actions that open no dialog of their own (or a browser), close the window, ask for a file or run a long task
+SKIP = {"new", "open", "open_location", "close", "exit", "preferences", "save", "save_as", "help_topics", "print_report",
         "find_command", "new_view_window", "open_report_browser", "batch_compute", "automate", "copy_view",
         "copy_report", "compute_orientations", "export_samples", "tool_image", "relink_image", "compute",
         "import_dxf", "export_dxf", "save_report", "export_wedge_table", "export_workbook", "export_exchange",

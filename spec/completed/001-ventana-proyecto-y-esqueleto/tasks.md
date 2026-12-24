@@ -399,6 +399,15 @@ tareas se hacen una tras otra, cada una con la suite en verde antes de la siguie
   - Hecho cuando: cada archivo existe y carga con su tamaño; la aplicación, la ventana de proyecto, la de vistas y un
     diálogo tienen el icono; el paquete lleva todos los archivos. La suite entera, al fusionar la rama.
 
+## Cambio (3) del 2026-12-24 (decisión 74; menú «Ayuda»)
+
+- [x] **T71** «Help Topics» (F1) abre la documentación en el idioma de la interfaz (`tests/test_help_menu.py`) — RF-31
+  - Hecho cuando: la acción está en «Help», en el inventario y en el buscador; cada idioma abre su página; sin navegador, la
+    barra de estado da la dirección; ningún test abre un navegador.
+- [x] **T72** «About OGR InfraBlock» como el de OGR Slip2D (`tests/test_help_menu.py`) — RF-31
+  - Hecho cuando: el diálogo dice sus datos en los dos idiomas, con el icono de la aplicación o sin él, y sus textos se
+    leen a 4,5:1 en los dos temas, también si el tema cambia con el diálogo abierto.
+
 ## Cobertura
 
 | RF | Tareas |
@@ -430,7 +439,7 @@ tareas se hacen una tras otra, cada una con la suite en verde antes de la siguie
 | RF-28 | T31 |
 | RF-29 | T13, T31 |
 | RF-30 | T14 |
-| RF-31 | T13, T14 |
+| RF-31 | T13, T14, T71, T72 |
 | RF-32 | T20, T51 |
 | RF-33 | T24, T48–T52 |
 | RF-34 | T13, T23, T31 |
@@ -497,6 +506,16 @@ Solo los archivos de tests afectados, sin `--dev-core`; **la suite entera queda 
 `test_single_instance.py`. `test_start.py` (la primera ventana en menos de 5 s) falla con el equipo cargado, con el
 cambio (9,07 y 5,65 s) y sin él (12,12 y 7,48 s), alternados. El paquete construido lleva los 13 archivos. Sin
 comprobar en pantalla: la barra de tareas de Windows.
+
+## Validación del cambio (3) del 2026-12-24 (T71 y T72)
+
+Solo los archivos de tests afectados, sin `--dev-core`; **la suite entera queda para después de fusionar**. En verde:
+`test_help_menu.py` (9), `test_i18n.py`, `test_actions.py`, `test_inventory.py`, `test_window.py`,
+`test_command_search.py`, `test_steady_dialogs.py` (que ahora recorre también «About»), `test_rules.py`,
+`test_view_menu.py`, `test_text_buttons.py`, `test_theme_r01_28.py`, `test_toolbars_r01_11.py`, `test_package.py` y
+`test_single_instance.py`. `test_start.py` (la primera ventana en menos de 5 s) falló una vez corrido a la vez que otros
+(9,51 s) y pasó solo; alternado tres veces, 8,1, 4,5 y 4,8 s antes y 4,4, 5,9 y 4,9 s ahora. El diálogo, visto en capturas
+en los dos idiomas y los dos temas. Sin comprobar: que el navegador se abre de verdad al pulsar F1.
 
 ## Validación del cambio del 2026-12-24 (T68 y T69; spec 011, T56 y T57; OGR-CoreBlock `v0.1.27`)
 
