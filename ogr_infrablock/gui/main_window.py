@@ -17,7 +17,7 @@ from PySide6.QtGui import QAction, QKeySequence
 from PySide6.QtWidgets import QMainWindow, QMenu, QMessageBox, QToolButton
 
 from ogr_ui import command_search, disabled_reasons, file_folders
-from ogr_ui.background import TaskCancelled, run_task
+from ogr_ui.background import TaskCancelled
 from ogr_ui.i18n import tr
 from ogr_ui.widgets import StatusLabel
 from ogr_ui.widgets.status_bar import OgrStatusBar
@@ -29,7 +29,7 @@ from ogr_infrablock.gui import questions
 from ogr_infrablock.gui.actions import ACTIONS, SEPARATED_SUBMENUS, VIEW_SUBMENUS, gate, menus_in_use
 from ogr_infrablock.gui.annotations_window import AnnotationsWindow
 from ogr_infrablock.gui.automation_window import AutomationWindow
-from ogr_infrablock.gui.calculation_notice import noticed
+from ogr_infrablock.gui.calculation_notice import run_noticed
 from ogr_infrablock.gui.boundaries_window import BoundariesWindow
 from ogr_infrablock.gui.excavation_window import ExcavationWindow
 from ogr_infrablock.gui.history_dialog import HistoryDialog, step_names
@@ -363,8 +363,8 @@ class MainWindow(ViewsWindow, AnnotationsWindow, SupportWindow, SectionWindow, B
         if long:
             try:
                 # spec 012, decision 45: what the calculation says while it runs, in the progress dialog
-                run_task(self, lambda progress: noticed(self, lambda: call(
-                    self.app.workspace, "compute", project_id=self.project_id, analyses=long, progress=progress)),
+                run_noticed(self, lambda progress: call(
+                    self.app.workspace, "compute", project_id=self.project_id, analyses=long, progress=progress),
                     tr("Computing"))
             except TaskCancelled:
                 self.statusBar().showMessage(text_of(say("compute.cancelled")), 10000)

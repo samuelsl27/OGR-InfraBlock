@@ -12,6 +12,7 @@ from __future__ import annotations
 
 from typing import Callable
 
+from ogr_ui.background import run_task
 from PySide6.QtCore import QObject, Signal
 from PySide6.QtWidgets import QLabel
 
@@ -57,7 +58,9 @@ class NoticeRelay(QObject):
 
 
 def relay_of(window) -> NoticeRelay:
-    """The relay of ``window``, made the first time."""
+    """The relay of ``window``, made the first time: on the thread of the window, never on that of a calculation. A
+    relay belongs to the thread it is made on, and one made by the calculation wrote on the dialog from there, which
+    stopped the window for ever."""
 
     relay = getattr(window, "_notice_relay", None)
     if relay is None:
@@ -70,3 +73,11 @@ def noticed(window, compute: Callable):
 
     with notices_to(relay_of(window)):
         return compute()
+
+
+def run_noticed(window, compute: Callable, title: str = ""):
+    """``ogr_ui.background.run_task`` for a calculation that says things: ``compute(progress)`` in the background, with
+    what it says written in the progress dialog. The relay is made here, before the thread starts."""
+
+    relay_of(window)
+    return run_task(window, lambda progress: noticed(window, lambda: compute(progress)), title)
