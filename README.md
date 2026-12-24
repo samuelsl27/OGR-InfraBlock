@@ -15,7 +15,7 @@ axis and vertical shafts) formed by three joint sets. Written in Python,
 readable, tested and free.
 
 [![status](https://img.shields.io/badge/status-in%20development%20(0.0.0)-orange)](#where-it-is-reliable-and-where-not-yet)
-[![tests](https://img.shields.io/badge/tests-1566%20pass%20%C2%B7%201%20fails-orange)](#tests)
+[![tests](https://img.shields.io/badge/tests-1574%20pass%20%C2%B7%204%20fail-orange)](#tests)
 [![specs](https://img.shields.io/badge/specs-15%20of%2015%20done-blue)](#how-it-is-built)
 [![licence](https://img.shields.io/badge/licence-AGPL--3.0--or--later-blue)](LICENSE)
 [![python](https://img.shields.io/badge/python-3.11%2B-informational)](#from-the-source-code)
@@ -175,7 +175,6 @@ check of the support.
 | **The required support pressure on vertical or nearly vertical faces** can come out far too large because of a rounding error | Up to 17 times too much. It never asks for too little and does not change the FS. In a probabilistic run a few samples can dominate the maximum: 0.230 MPa where the reference does not go over 0.014 | Apply a smaller pressure and read the FS it gives. In the probability view, look at a percentile below 100 as well |
 | **The statistics dialogs of bolts, shotcrete and in-situ stress open only once** per window. After that, none of the three opens, and there is no message | The distributions cannot be finished | Save, close the project window and open it again for each dialog, or use `probabilistic_set` from Python |
 | **Probabilistic analysis with variable persistence is slow** | 1,000 samples took about 9 minutes in one tutorial. The reference takes seconds | Try 100 to 200 samples first and leave the full run for the end. "Cancel" works |
-| **The MCP server can hang or stop** after many long calculations, because of the threads of a library it uses | The agent loses the connection, and whatever was not saved | Save often and start it again. A fix is written, but not in this version |
 
 **Differences not explained yet**
 
@@ -201,6 +200,9 @@ In the combination analyzer, sorting by factor of safety puts the worst wedge
   1.08 in one case). **Check the K of every joint set in probabilistic projects
   saved before this date**: the file may hold a wrong value. Compare it with your
   original data, correct it and compute again.
+- **The MCP server hung or stopped** at times after many long calculations, because
+  of the threads of a library it uses. With the fix, 10 out of 10 runs of 110
+  calculations in a row finished well; before, 3 out of 10 hung.
 
 ### Limits of the evaluation
 
@@ -535,7 +537,7 @@ In PowerShell: `$env:QT_QPA_PLATFORM='offscreen'; .venv\Scripts\python tests\_ru
   `--dev-core` with `PYTHONPATH` pointing at an OGR-CoreBlock tree tests an
   unreleased change of the core; it says `DEV CORE` and is never evidence for
   a version.
-- The 20 timing tests compare wall time with limits set on the development PC;
+- The 21 timing tests compare wall time with limits set on the development PC;
   on a heavily loaded machine the tightest ones can fail.
 - Preferences go to a folder of the run (`OGR_SETTINGS_DIR`), and every test
   puts back what it changes: language, theme, settings, seeds, caches.
@@ -546,12 +548,14 @@ every action is reachable from a menu and from the command search, every
 Python file carries its SPDX licence header, and no versioned file names the
 reference program or its company.
 
-**Last full run of `main` (2026-12-24): 1566 tests pass and 1 fails.** The one that
-fails is about the process of the MCP server (see the
-[known defects](#known-defects-and-what-to-do-meanwhile)); its fix is written but not
-in this version. The tests are in 183 files, about 38,000 lines for about 54,000 of
-program. That run took about 23 minutes on the development PC with other work going
-on at the same time.
+**Last full run (2026-12-24): 1574 tests pass, 4 fail and 5 are skipped.** Three of
+the failures are timing tests, and pass when repeated on their own. The fourth,
+`test_decision55_a_numeric_field_has_its_arrows_with_every_style_and_theme`, measures
+the arrows of the numeric fields: it passes on its own and fails when a window was
+opened before in the same process; it is not solved. Of the skipped ones, four need
+files that are not published and one needs an OGR-CoreBlock tree. The tests are in 186
+files, about 38,000 lines for about 54,000 of program. That run, in series, took about
+17 minutes on the development PC with other work going on at the same time.
 
 ---
 

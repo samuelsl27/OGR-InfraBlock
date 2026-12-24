@@ -15,7 +15,7 @@ cualquiera y pozos verticales) formadas por tres familias de juntas. En
 Python, legible, probado y libre.
 
 [![estado](https://img.shields.io/badge/estado-en%20desarrollo%20(0.0.0)-orange)](#dónde-es-fiable-y-dónde-todavía-no)
-[![tests](https://img.shields.io/badge/tests-1566%20pasan%20%C2%B7%201%20falla-orange)](#tests)
+[![tests](https://img.shields.io/badge/tests-1574%20pasan%20%C2%B7%204%20fallan-orange)](#tests)
 [![specs](https://img.shields.io/badge/specs-15%20de%2015%20hechas-blue)](#cómo-se-construye)
 [![licencia](https://img.shields.io/badge/licencia-AGPL--3.0--or--later-blue)](LICENSE)
 [![python](https://img.shields.io/badge/python-3.11%2B-informational)](#desde-el-código-fuente)
@@ -176,7 +176,6 @@ sostenimiento.
 | **La presión de sostenimiento necesaria en caras verticales o casi** puede salir muy exagerada por un redondeo | Hasta 17 veces de más. Nunca pide de menos y no cambia el FS. En un probabilístico, unas pocas muestras pueden dominar el máximo: 0,230 MPa donde la referencia no pasa de 0,014 | Aplicar una presión menor y leer el FS que da. En la vista de probabilidad, mirar también un percentil menor que 100 |
 | **Los diálogos de estadística de bulones, gunita y tensiones in situ solo se abren una vez** por ventana. Después no se abre ninguno de los tres, y no hay aviso | No se pueden terminar de definir las distribuciones | Guardar, cerrar la ventana del proyecto y volver a abrirla para cada diálogo, o usar `probabilistic_set` desde Python |
 | **El probabilístico con persistencia variable es lento** | 1000 muestras tardaron unos 9 minutos en un tutorial. La referencia tarda segundos | Probar antes con 100 o 200 muestras y dejar el cálculo completo para el final. «Cancelar» funciona |
-| **El servidor MCP puede quedarse bloqueado o cerrarse** tras muchos cálculos largos, por los hilos de una biblioteca que usa | El agente pierde la conexión, y lo que no se hubiera guardado | Guardar a menudo y arrancarlo de nuevo. El arreglo está escrito, pero no en esta versión |
 
 **Diferencias aún sin explicar**
 
@@ -202,6 +201,9 @@ seguridad deja la peor cuña **la última** hasta que se cambia el orden a ascen
   caso). **Revisa la K de cada familia en los proyectos probabilistas guardados
   antes de esta fecha**: el fichero puede llevar un valor malo. Compárala con tus
   datos originales, corrígela y vuelve a calcular.
+- **El servidor MCP se bloqueaba o se cerraba** a veces tras muchos cálculos largos,
+  por los hilos de una biblioteca que usa. Con el arreglo, 10 de 10 pruebas de 110
+  cálculos seguidos terminaron bien; antes se bloqueaban 3 de cada 10.
 
 ### Límites de la evaluación
 
@@ -544,7 +546,7 @@ En PowerShell: `$env:QT_QPA_PLATFORM='offscreen'; .venv\Scripts\python tests\_ru
   con `PYTHONPATH` apuntando a un árbol de OGR-CoreBlock, prueba un cambio del
   núcleo aún sin etiqueta; dice `DEV CORE` y nunca vale como evidencia de una
   versión.
-- Los 20 tests de tiempos comparan tiempo real con límites fijados en el PC de
+- Los 21 tests de tiempos comparan tiempo real con límites fijados en el PC de
   desarrollo; con la máquina muy cargada, los más justos pueden fallar.
 - Las preferencias van a una carpeta de la corrida (`OGR_SETTINGS_DIR`) y cada
   test deja como estaba lo que cambia: idioma, tema, ajustes, semillas,
@@ -556,12 +558,15 @@ clave), toda acción es alcanzable desde un menú y desde el buscador de
 órdenes, todo fichero Python lleva su cabecera de licencia SPDX y ningún
 fichero versionado nombra al programa de referencia ni a su empresa.
 
-**Última corrida completa de `main` (2026-12-24): 1566 tests pasan y 1 falla.** El
-que falla es del proceso del servidor MCP (véanse los
-[defectos conocidos](#defectos-conocidos-y-qué-hacer-mientras-tanto)); su arreglo está
-escrito, pero no en esta versión. Los tests están en 183 ficheros, unas 38 000 líneas
-para unas 54 000 de programa. Esa corrida tardó unos 23 minutos en el PC de
-desarrollo, con otros trabajos en marcha a la vez.
+**Última corrida completa (2026-12-24): 1574 tests pasan, 4 fallan y 5 se saltan.**
+Tres de los que fallan son de tiempos y pasan al repetirlos solos. El cuarto,
+`test_decision55_a_numeric_field_has_its_arrows_with_every_style_and_theme`, mide las
+flechas de los campos numéricos: pasa solo y falla cuando antes se ha abierto una
+ventana en el mismo proceso; está sin resolver. De los que se saltan, cuatro
+necesitan ficheros que no se publican y uno, un árbol de OGR-CoreBlock. Los tests
+están en 186 ficheros, unas 38 000 líneas para unas 54 000 de programa. Esa corrida,
+en serie, tardó unos 17 minutos en el PC de desarrollo, con otros trabajos en marcha
+a la vez.
 
 ---
 
