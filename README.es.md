@@ -2,6 +2,8 @@
 
 <div align="center">
 
+<img src="docs/images/ogr-infrablock.svg" alt="Logotipo de OGR InfraBlock" width="96">
+
 # OGR InfraBlock
 
 ### parte de la suite **OpenGeoRock**
@@ -13,7 +15,7 @@ cualquiera y pozos verticales) formadas por tres familias de juntas. En
 Python, legible, probado y libre.
 
 [![estado](https://img.shields.io/badge/estado-en%20desarrollo%20(0.0.0)-orange)](#dónde-es-fiable-y-dónde-todavía-no)
-[![tests](https://img.shields.io/badge/tests-1062%20en%20verde-brightgreen)](#tests)
+[![tests](https://img.shields.io/badge/tests-1566%20pasan%20%C2%B7%201%20falla-orange)](#tests)
 [![specs](https://img.shields.io/badge/specs-15%20de%2015%20hechas-blue)](#cómo-se-construye)
 [![licencia](https://img.shields.io/badge/licencia-AGPL--3.0--or--later-blue)](LICENSE)
 [![python](https://img.shields.io/badge/python-3.11%2B-informational)](#desde-el-código-fuente)
@@ -21,13 +23,16 @@ Python, legible, probado y libre.
 [English](README.md) · **Español**
 
 [opengeorock.org](https://opengeorock.org) ·
+[Documentación](https://opengeorock.org/es/docs/infrablock/index.html) ·
+[Para qué sirve](#para-qué-sirve-y-para-qué-no) ·
+[Dónde es fiable](#dónde-es-fiable-y-dónde-todavía-no) ·
 [Qué hace](#qué-hace-ogr-infrablock) ·
 [Validación](#validación) ·
 [Instalar](#desde-el-código-fuente) ·
 [Tests](#tests) ·
 [Licencia](#licencia)
 
-<img src="docs/images/wedges-3d-es.png" alt="La vista 3D de cuñas de un túnel en herradura: planta, perspectiva, alzado y perfil, con las cuñas de perímetro y de frente en color, los bulones en azul y los paneles del eje del túnel, de visibilidad de cuñas y de la lista de cuñas" width="860">
+<img src="docs/images/wedges-3d-es.png" alt="Vista 3D de una rampa en cuatro paneles: planta, perspectiva, alzado y perfil. La cuña de techo en verde, la de solera en rosa y otras menores en hastiales y frentes, con los bulones en azul. El panel lateral lista cada cuña con su factor de seguridad, peso y presión" width="860">
 
 </div>
 
@@ -53,6 +58,172 @@ y Brown 1980), calcula su factor de seguridad y la presión de sostenimiento
 que necesitan, y permite diseñar, comprobar e informar el sostenimiento. Cada
 cálculo se contrasta con un caso publicado, una solución cerrada o un caso de
 verificación, nunca con una instantánea de lo que el código imprime hoy.
+
+Cómo se usa está explicado paso a paso en la
+[documentación](https://opengeorock.org/es/docs/infrablock/index.html).
+
+---
+
+## Para qué sirve, y para qué no
+
+**Úsalo para**
+
+- encontrar las mayores cuñas que tres familias de juntas pueden liberar
+  alrededor de un **túnel, galería, rampa o caverna**, o de un **pozo vertical**,
+  y saber cuáles caen o deslizan;
+- dimensionar y comprobar el **sostenimiento** que las sujeta: malla de bulones,
+  bulones sueltos, gunita, o la presión necesaria para un FS de diseño;
+- ver qué hacen en esas cuñas el **agua**, una fuerza **sísmica** o las
+  **tensiones in situ**;
+- reducir las cuñas a lo que se ve en obra (longitud de traza, persistencia) o
+  recortarlas con la **superficie del terreno** u otro plano;
+- con más de tres familias de juntas, saber **qué terna** es la crítica;
+- elegir la **dirección de un túnel** antes de excavarlo;
+- convertir la dispersión de los datos de juntas en una **probabilidad de rotura**
+  en cada parte del perímetro;
+- contrastar el resultado de otro programa: aquí se puede leer cada paso.
+
+**No lo uses para**
+
+- la rotura del **propio macizo** (fluencia, lajado, zonas plásticas) ni para
+  deformaciones: eso pide un cálculo tensional;
+- bloques de **más de tres planos de junta**, o varios bloques que se empujan entre
+  sí. Cada cuña se calcula sola;
+- cuñas que **giran**: solo se consideran la caída, el deslizamiento y el
+  levantamiento;
+- **flujo de agua** o un cálculo sísmico dinámico. El agua es una presión dada y el
+  sismo, una fuerza constante;
+- diseñar el sostenimiento por convergencia-confinamiento;
+- taludes: eso es OGR SupraBlock.
+
+---
+
+## Dónde es fiable, y dónde todavía no
+
+InfraBlock se ha comparado con **el programa de referencia** (un programa comercial
+de cuñas en excavaciones subterráneas, que por regla del proyecto no se nombra) en
+una evaluación terminada el **2026-12-24**. Abarca 24 casos (los siete ejemplos y
+los diecisiete tutoriales que trae ese programa), 40 pasos intermedios de los
+tutoriales y 70 modelos nuevos hechos para ello.
+
+**En resumen:** la geometría de las cuñas, su peso y su factor de seguridad son
+fiables en las situaciones de abajo. Hay que tener cuidado con los **bulones que
+nacen justo en una esquina**, los **pozos con agua**, la **presión necesaria en
+hastiales verticales** y los **cálculos probabilísticos largos**.
+
+### Cuánto coincide
+
+Un *campo* es un número de una cuña: un volumen, un factor de seguridad, una
+fuerza. Dos valores *coinciden* cuando difieren menos del 0,1 %.
+
+| Grupo | Campos comparados | Coinciden | De dónde sale el resto |
+|---|---:|---:|---|
+| Ejemplos y tutoriales instalados | 8508 | 97,1 % | Un límite de traza de 3 m que la referencia rebasa (3,010 m); las tensiones in situ, donde la referencia no cuenta el peso de la cuña; la posición de cuñas que caben en varios sitios |
+| Pasos intermedios de los tutoriales (40) | 5766 | 93,7 % | Los mismos límites de traza y las tensiones in situ |
+| Geometría (24 modelos nuevos) | 203 031 | 98,6 % | El ángulo del vértice en túneles ascendentes; cuñas de frente algo mayores aquí |
+| Sostenimiento (18 modelos nuevos) | 27 384 | 97,8 % | Bulones que nacen en una esquina (**defecto de aquí**, abajo); secciones con entrantes |
+| Agua y sismo (16 modelos nuevos) | 49 455 | 94,8 % | Juntas a medio sumergir, donde la referencia sobrestima la fuerza del agua |
+| Pozo vertical (12 modelos nuevos) | 29 934 | 82,8 % | La profundidad a la que se pone cada cuña (**defecto de aquí**, abajo) |
+
+En los cuatro grupos de modelos nuevos no hay ninguna cuña que aparezca en un
+programa y no en el otro. No toda diferencia es un defecto de InfraBlock: se ha
+mirado cada una, y las que no se han podido explicar están más abajo.
+
+**Probabilístico.** Media de la mayor presión de sostenimiento de cada muestra, en
+MPa. La referencia tiene dos cálculos, su motor probabilístico y su tabla de lotes,
+que calcula cada muestra por separado, y no siempre coinciden entre sí.
+
+| Tutorial | Muestras (referencia / aquí) | Referencia, motor | Referencia, tabla | InfraBlock | Tiempo aquí |
+|---|---:|---:|---:|---:|---:|
+| Orientación de las juntas | 1000 / 1000 | 0,01137 | 0,01133 | 0,01134 | 9 s |
+| Familias importadas, persistencia limitada | 1000 / 1000 | 0,03923 | 0,03125 | 0,03121 | 518 s |
+| Con bulones | 10 000 / 2000 | 0,00623 | 0,00508 | 0,00767 | 421 s |
+| Varias ternas | 4000 / 4000 | 0,01775 | 0,01769 | 0,01737 | 383 s |
+
+- Tres de los cuatro coinciden con la tabla dentro del azar.
+- Con bulones, InfraBlock da un **23 % más** que el motor y un 51 % más que la
+  tabla. Casi todo es a propósito: busca la peor posición de la cuña entre los
+  bulones. Cerca de un 1,7 % viene del defecto en hastiales verticales, abajo.
+- Con los mismos datos de entrada en cada muestra, los FS de perímetro coinciden en
+  2638 de 2638 cuñas en un tutorial y en 2998 de 2998 en otro.
+
+### Un ejemplo publicado que se puede repetir
+
+Las capturas de esta página son la rampa del capítulo *Structurally controlled
+stability in tunnels* de *Practical Rock Engineering*, de Hoek: sección de
+7 × 6,7 m, eje con 15° de inmersión hacia el sur, juntas 70/036, 85/144 y 55/262
+(buzamiento/dirección), rozamiento de 30° y sin cohesión.
+
+| Cuña | Peso, t: publicado | Aquí | FS: publicado | Aquí | FS con tensiones in situ: publicado | Aquí |
+|---|---:|---:|---:|---:|---:|---:|
+| Techo | 44,2 | 44,2 | 0 | 0 | 1,23 | 1,23 |
+| Hastial derecho | 5,2 | 5,2 | 0,36 | 0,36 | 0,70 | 0,69 |
+| Hastial izquierdo | 3,6 (3,3 en su figura) | 3,3 | 0,40 | 0,40 | 0,68 | 0,68 |
+| Solera | 182 | 181,9 | estable | estable | no lo da | estable |
+
+El capítulo no da el peso específico de la roca; aquí se usan 2,7 t/m³. Con bulones
+de 3 m y 10 t a 1,5 × 1,5 m publica FS 1,40, 3,77 y 4,77 en techo, hastial derecho y
+hastial izquierdo. InfraBlock da 1,27, 3,86 y 4,77 con la malla de las capturas,
+pero el capítulo no dice dónde empiezan sus bulones, así que esto no comprueba el
+sostenimiento.
+
+### Defectos conocidos, y qué hacer mientras tanto
+
+| Qué pasa | Efecto | Qué hacer |
+|---|---|---|
+| **Los bulones que nacen justo en una esquina** de la sección pueden no contarse | El FS sale mal: 1,105 en lugar de 1,210 en un caso. En los casos vistos queda del lado de la seguridad | Empezar la malla a unos centímetros de la esquina y comprobar que el FS no da un salto |
+| **Pozo con nivel freático:** las cuñas se colocan por su vértice, y una larga puede quedar fuera del pozo | Presión de agua y FS equivocados, por debajo o por encima: 0,48 en lugar de 1,58 en una cuña, y «estable» en lugar de 15,9 en otra | No usar el nivel freático con cuñas largas en comparación con el pozo. Dar una presión constante, calculada a mano para la profundidad de la cuña |
+| **La presión de sostenimiento necesaria en caras verticales o casi** puede salir muy exagerada por un redondeo | Hasta 17 veces de más. Nunca pide de menos y no cambia el FS. En un probabilístico, unas pocas muestras pueden dominar el máximo: 0,230 MPa donde la referencia no pasa de 0,014 | Aplicar una presión menor y leer el FS que da. En la vista de probabilidad, mirar también un percentil menor que 100 |
+| **Los diálogos de estadística de bulones, gunita y tensiones in situ solo se abren una vez** por ventana. Después no se abre ninguno de los tres, y no hay aviso | No se pueden terminar de definir las distribuciones | Guardar, cerrar la ventana del proyecto y volver a abrirla para cada diálogo, o usar `probabilistic_set` desde Python |
+| **El probabilístico con persistencia variable es lento** | 1000 muestras tardaron unos 9 minutos en un tutorial. La referencia tarda segundos | Probar antes con 100 o 200 muestras y dejar el cálculo completo para el final. «Cancelar» funciona |
+| **El servidor MCP puede quedarse bloqueado o cerrarse** tras muchos cálculos largos, por los hilos de una biblioteca que usa | El agente pierde la conexión, y lo que no se hubiera guardado | Guardar a menudo y arrancarlo de nuevo. El arreglo está escrito, pero no en esta versión |
+
+**Diferencias aún sin explicar**
+
+- Una cuña de hastial con bulones, en una sección en T: FS 4,478 en un programa y
+  4,829 en el otro.
+- Dos cuñas en pozos con agua que no siguen la regla hallada para las demás.
+- Tres modelos en los que los bulones levantan la cuña: los dos programas dan modos
+  de rotura distintos, caída y deslizamiento, y no se ha comprobado cuál acierta.
+
+**Lo que aún no hay:** una plantilla de proyecto para la intersección de galerías,
+un eje ascendente (la inmersión va de 0° a 90°; hay que girar la dirección 180° y
+dibujar la sección reflejada), escalar, girar o reflejar la sección, elegir los ejes
+y la leyenda de las gráficas, gráficas con todas las cuñas de varios tramos, repetir
+un cálculo con semilla aleatoria, y las muestras de cada caso en los resultados por
+lotes y de hoja de cálculo. En el analizador de combinaciones, ordenar por factor de
+seguridad deja la peor cuña **la última** hasta que se cambia el orden a ascendente.
+
+### Arreglado el 2026-12-24
+
+- **La ventana se bloqueaba** en los cálculos probabilísticos largos. Ahora sigue
+  respondiendo.
+- **La K de Fisher cambiaba sola** al aceptar *Datos de entrada* (de 78 a 1,08 en un
+  caso). **Revisa la K de cada familia en los proyectos probabilistas guardados
+  antes de esta fecha**: el fichero puede llevar un valor malo. Compárala con tus
+  datos originales, corrígela y vuelve a calcular.
+
+### Límites de la evaluación
+
+- Compara dos programas. Que coincidan no demuestra que los dos acierten; las
+  [referencias externas](#validación) de más abajo cubren una parte de eso.
+- El programa de referencia se manejó con órdenes, no se siguió a mano paso a paso.
+- Parte de los casos se siguió en la ventana real sin mostrarla, con ratón y teclado
+  simulados, así que la comodidad de uso solo se ha juzgado en parte.
+- El tutorial con bulones se calculó con 2000 de sus 10 000 muestras, y algunos casos
+  con menos.
+- Tres de los cinco barridos automáticos de las órdenes de la ventana se cortaron por
+  tiempo.
+- Seis modelos nuevos de sostenimiento con el eje ascendente no se compararon.
+- En el tutorial de familias importadas, la comparación muestra a muestra lleva 84
+  muestras. Los 584 FS coinciden, pero la mitad de los volúmenes y un tercio de las
+  presiones no (hasta un 10 % en la presión). La persistencia de cada muestra tuvo
+  que estimarse, así que esto no dice qué programa acierta.
+
+Todavía **no hay versión publicada**: es la 0.0.0, no hay instaladores y se ejecuta
+desde el código fuente. Como dice la licencia, **no hay garantía**. Contrasta los
+resultados con un cálculo independiente antes de basar un diseño en ellos. Un
+proyecto lo firma una persona, no un programa.
 
 ---
 
@@ -92,6 +263,14 @@ verificación, nunca con una instantánea de lo que el código imprime hoy.
 - **Importación de propiedades**: las de junta, bulón y gunita de otro
   proyecto, con sus distribuciones.
 
+<img src="docs/images/input-data-es.png" alt="Diálogo de datos de entrada, pestaña de orientación de las juntas: una tabla con las juntas 70/36, 85/144 y 55/262 y su propiedad, la combinación de juntas debajo y la estereográfica a la derecha" width="820">
+
+*Las juntas del ejemplo en «Datos de entrada».*
+
+<img src="docs/images/combinations-es.png" alt="Analizador de combinaciones: una tabla de cuñas ordenadas por presión necesaria, con las juntas, el factor de seguridad, el peso, el volumen y la altura del vértice de cada una, y la estereográfica de la terna elegida" width="820">
+
+*El analizador de combinaciones. El ejemplo publicado tiene tres familias; aquí se ha añadido una cuarta, 30/090, solo para enseñarlo.*
+
 ### Cuñas
 
 - La **cuña máxima** de cada código de juntas (000–111): hasta seis **cuñas de
@@ -108,7 +287,9 @@ verificación, nunca con una instantánea de lo que el código imprime hoy.
   longitud a lo largo del eje), para todas o para una; **filtros** de modos de
   rotura y de códigos de juntas.
 
-<img src="docs/images/wedges-multi-es.png" alt="La vista de perspectiva múltiple: un panel por cuña, cada uno con su factor de seguridad, peso, presión de sostenimiento necesaria y modo de rotura" width="820">
+<img src="docs/images/wedges-multi-es.png" alt="Seis paneles, uno por cuña, cada uno con el túnel, la cuña y, debajo, su peso, la presión de sostenimiento necesaria y el modo de rotura; el factor de seguridad va en el título de cada panel" width="820">
+
+*Un panel por cuña. Con los bulones, la cuña de techo pasa de FS 0 a 1,27.*
 
 ### Agua y tensiones in situ
 
@@ -127,6 +308,10 @@ verificación, nunca con una instantánea de lo que el código imprime hoy.
   FS es el mayor del calculado con y sin tensiones, porque una cuña que se
   mueve pierde ese apriete (Hoek y Brown 1980).
 
+<img src="docs/images/field-stress-es.png" alt="Diálogo de tensiones in situ: campo constante con tensiones principales de 30, 21 y 15 t/m² y sus direcciones, el campo gravitacional desactivado y las opciones avanzadas" width="380">
+
+*El campo de tensiones del ejemplo publicado. Con él, la cuña de techo pasa de FS 0 a 1,23.*
+
 ### Sostenimiento
 
 - Dos **diseñadores**: el de perímetro (la sección con el contorno de cada
@@ -142,7 +327,9 @@ verificación, nunca con una instantánea de lo que el código imprime hoy.
 - La altura máxima de vértice como guía de la longitud de bulón, y la
   información de cada bulón (dónde cruza, cuánto carga).
 
-<img src="docs/images/support-perimeter-es.png" alt="El diseñador de sostenimiento de perímetro: la sección en herradura con el contorno de cada cuña en el color de su junta y los bulones en azul" width="820">
+<img src="docs/images/support-perimeter-es.png" alt="Sección de la rampa sobre una rejilla con el contorno de las cuñas de techo, hastiales y solera, y los bulones en azul alrededor de los hastiales y la bóveda" width="820">
+
+*El diseñador de sostenimiento de perímetro. El panel lateral da el FS de cada cuña con y sin sostenimiento.*
 
 ### Vistas
 
@@ -154,7 +341,9 @@ bulones, un deslizador que saca las cuñas de la roca, animación, **medida** de
 longitudes y ángulos en 3D, **contornos** sobre las caras de junta y
 herramientas de anotación.
 
-<img src="docs/images/stereonet-es.png" alt="La vista estereográfica: círculos máximos y polos de las tres familias de juntas y el eje del túnel, con la tabla de juntas al lado para editarlas" width="820">
+<img src="docs/images/stereonet-es.png" alt="Estereográfica con los círculos máximos y los polos de las juntas 70/036, 85/144 y 55/262 y el eje del túnel en 180/15, junto a la tabla donde se editan" width="820">
+
+*Las tres familias de juntas del ejemplo y el eje de la rampa.*
 
 ### Análisis probabilístico
 
@@ -169,6 +358,14 @@ frente, cuñas medias, histogramas, acumuladas y gráficos de dispersión con
 ajuste de distribución, exportación de los datos y un modelo determinista
 creado desde una muestra elegida.
 
+<img src="docs/images/probability-view-es.png" alt="Vista de probabilidad: barras normales al contorno de la sección con la presión de sostenimiento máxima de cada tramo, más largas en la bóveda; arriba, la probabilidad de rotura del frente cercano, 0,990, y del lejano, 0,590" width="820">
+
+*Presión de sostenimiento máxima de cada tramo con 400 muestras. La dispersión de las juntas toma los intervalos ± del ejemplo publicado como desviaciones típicas, que es nuestra interpretación. Son pocas muestras: enseña la vista, no es un resultado para usar.*
+
+<img src="docs/images/histogram-es.png" alt="Histograma del peso de las cuñas en un tramo de la clave: la mayoría pesa menos de 60 t, con una cola hasta 262 t; media, 28,8 t" width="820">
+
+*Peso de las cuñas que alcanzan un tramo de la clave en el mismo cálculo.*
+
 ### Orientación del túnel
 
 Un barrido del eje en trend y plunge para la terna actual o para todas, que
@@ -178,7 +375,9 @@ diseño), y el **gráfico del eje del túnel**: ese dato frente a trend y plunge
 como contornos, barras 3D o curva, con el eje actual marcado y arrastrable y
 **datos de usuario** definidos como expresiones.
 
-<img src="docs/images/tunnel-axis-plot-es.png" alt="El gráfico del eje del túnel: contornos de la presión de sostenimiento máxima para el FS de diseño frente a trend y plunge, con el eje actual en línea discontinua" width="820">
+<img src="docs/images/tunnel-axis-plot-es.png" alt="Contornos de color de la presión de sostenimiento frente a la dirección (0 a 360°) y la inmersión (0 a 45°) del eje, con líneas discontinuas en el eje actual, 180° y 15°" width="820">
+
+*370 orientaciones de la rampa, con sus bulones puestos: la presión necesaria para FS 1,5 va de 0,03 a 7,65 t/m² según la dirección.*
 
 ### Informe y exportación
 
@@ -192,7 +391,9 @@ hoja de cálculo (`.xlsx`), la geometría 3D (excavación, superficies, cuñas,
 bulones) a **DXF 3D** en coordenadas locales o globales, y un fichero JSON de
 intercambio con los otros programas de la suite.
 
-<img src="docs/images/report-es.png" alt="La vista del informe: resumen del proyecto, datos generales y la sección, con las acciones del informe en el panel lateral" width="820">
+<img src="docs/images/report-es.png" alt="Informe con el resumen del proyecto, el menor factor de seguridad, la mayor presión necesaria y los datos generales, con los botones del informe en el panel lateral" width="820">
+
+*El informe, dentro de la ventana.*
 
 ### Y además
 
@@ -220,9 +421,20 @@ api.joints_set(p, joints=[
     {"dip": 55.0, "dip_direction": 270.0, "property": "p1"},
 ])
 for w in api.wedges_get(p)["wedges"]["wedges"]:
-    print(w["number"], w["name"], w["mode"], w["fs"], w["weight"])
+    print(f'{w["name"]:>12} [{w["number"]}]  FS {w["fs"]:7.3f}  {w["weight"]:8.1f} kN  {w["mode"]}')
 api.project_save(p, path="tunel.ogrib")
 print(api.help("automation_run"))                # cada operación se documenta sola
+```
+
+```text
+       Floor [1]  FS     inf     931.6 kN  stable
+  Lower Left [2]  FS  44.611       6.6 kN  sliding_two
+ Lower Right [3]  FS  59.918       3.3 kN  sliding_two
+  Upper Left [6]  FS  13.156       5.1 kN  sliding_one
+ Upper Right [7]  FS  12.627       7.7 kN  sliding_one
+        Roof [8]  FS   0.000     131.0 kN  falling
+    Near End [9]  FS   4.378     711.0 kN  sliding_one
+     Far End [10]  FS   7.195     489.0 kN  sliding_two
 ```
 
 El **servidor MCP** (extra `[mcp]`) da a un agente de IA una herramienta por
@@ -281,48 +493,18 @@ proyecto); sus números están transcritos en los tests con su fuente.
 | Informe, CSV y DXF 3D | el texto de la referencia en cada celda; sus volúmenes por lotes | iguales; volúmenes a 1e-9 |
 | API, ventana, MCP y lotes | el mismo proyecto calculado por los cuatro caminos | idénticos |
 | Automatización | un tutorial rehecho desde una hoja (freático de 0 a 90 m) | fuerzas de agua a media unidad del tercer decimal |
-| Formato de proyecto | un fichero de muestra de cada una de las 14 versiones del formato | todos abren |
+| Formato de proyecto | un fichero de muestra de cada una de las 18 versiones del formato | todos abren |
 
 Los tests que leen los ficheros de ejemplo del propio programa de referencia
 se saltan, diciendo por qué, donde esos ficheros privados no están; los
 números transcritos en `tests/_reference.py` se ejecutan en cualquier sitio.
 
-### Dónde es fiable, y dónde todavía no
-
-**Lo hecho.** Las quince specs de la serie 0.x están implementadas y
-validadas, cada una con la aprobación de la propietaria: ventana y fichero de
-proyecto, sección, eje, juntas, cuñas, superficies del terreno y de
-truncamiento, agua, tensiones in situ, sostenimiento, escalado y filtros,
-vistas, probabilístico, orientación del túnel, informe y exportación, API,
-MCP, lotes y automatización.
-
-**Lo que falta.**
-
-- **No hay versión publicada**: la versión es la 0.0.0, no hay instaladores y
-  el repositorio es privado de momento. Se ejecuta desde el código fuente.
-- **Fuera de alcance** en la serie 0.x: el cálculo tensión-deformación del
-  macizo (eso es OGR FEM2D), el sostenimiento por convergencia-confinamiento y
-  los bloques generales de más de tres planos de junta.
-- La plantilla de proyecto de **intersección** de galerías está pospuesta y
-  necesita su propia spec.
-- Los 20 tests de tiempos miden tiempo real contra límites fijados en el PC
-  de desarrollo; con la máquina muy cargada por otros trabajos, los más justos
-  pueden fallar. Van al final de la batería, solos.
-- En el tutorial probabilístico, la desviación típica de un tramo sale un
-  7,2 % por encima de la publicada con 1000 muestras; la media coincide.
-
-Como dice la licencia, **no hay garantía**: contrasta los resultados con un
-cálculo independiente antes de basar un diseño en ellos. Un proyecto lo firma
-una persona, no un programa.
-
----
-
 ## Desde el código fuente
 
 Python **3.11 o posterior** y **git**. El núcleo compartido `ogr-coreblock` se
 instala desde su repositorio de GitHub en la etiqueta que fija
-`pyproject.toml` (hoy la `v0.1.27`), así que la instalación necesita acceso a
-ese repositorio.
+`pyproject.toml` (hoy la `v0.1.27`). Los repositorios son públicos: no hace falta
+ninguna cuenta.
 
 ```bash
 git clone https://github.com/samuelsl27/OGR-InfraBlock.git
@@ -362,6 +544,8 @@ En PowerShell: `$env:QT_QPA_PLATFORM='offscreen'; .venv\Scripts\python tests\_ru
   con `PYTHONPATH` apuntando a un árbol de OGR-CoreBlock, prueba un cambio del
   núcleo aún sin etiqueta; dice `DEV CORE` y nunca vale como evidencia de una
   versión.
+- Los 20 tests de tiempos comparan tiempo real con límites fijados en el PC de
+  desarrollo; con la máquina muy cargada, los más justos pueden fallar.
 - Las preferencias van a una carpeta de la corrida (`OGR_SETTINGS_DIR`) y cada
   test deja como estaba lo que cambia: idioma, tema, ajustes, semillas,
   cachés.
@@ -372,9 +556,12 @@ clave), toda acción es alcanzable desde un menú y desde el buscador de
 órdenes, todo fichero Python lleva su cabecera de licencia SPDX y ningún
 fichero versionado nombra al programa de referencia ni a su empresa.
 
-En este commit: **1062 tests** en 131 ficheros, todos en verde, unas 45 000 líneas de programa
-y 24 000 de tests; la batería entera tarda unos 2 minutos y 20 segundos con
-15 procesos en el PC de desarrollo.
+**Última corrida completa de `main` (2026-12-24): 1566 tests pasan y 1 falla.** El
+que falla es del proceso del servidor MCP (véanse los
+[defectos conocidos](#defectos-conocidos-y-qué-hacer-mientras-tanto)); su arreglo está
+escrito, pero no en esta versión. Los tests están en 183 ficheros, unas 38 000 líneas
+para unas 54 000 de programa. Esa corrida tardó unos 23 minutos en el PC de
+desarrollo, con otros trabajos en marcha a la vez.
 
 ---
 
