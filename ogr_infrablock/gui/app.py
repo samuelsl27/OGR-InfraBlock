@@ -32,6 +32,7 @@ from ogr_infrablock.api.workspace import Workspace
 from ogr_infrablock.core.excavation.model import ANALYSIS
 from ogr_infrablock.core.messages import ProjectError, say
 from ogr_infrablock.gui import questions, theme
+from ogr_infrablock.gui.app_icon import app_icon
 from ogr_infrablock.gui.main_window import MainWindow, text_of
 
 APPLICATION = "OGR InfraBlock"
@@ -96,6 +97,8 @@ def preferences() -> Preferences:
 class InfraBlockApp:
     def __init__(self, qapp, prefs: Preferences | None = None) -> None:
         self.qapp = qapp
+        # spec 001, decision 73: the program's icon for every window and dialog, those without a parent too
+        qapp.setWindowIcon(app_icon())
         self.prefs = prefs or preferences()
         # the window decides when to compute (quick here, long in the background: RF-22)
         self.workspace = Workspace(auto_compute=False)

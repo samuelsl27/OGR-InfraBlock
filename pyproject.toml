@@ -42,3 +42,7 @@ version = { attr = "ogr_infrablock.__version__" }
 
 [tool.setuptools.packages.find]
 include = ["ogr_infrablock*"]
+
+[tool.setuptools.package-data]
+# spec 001, decision 73: the icon set of the suite, as it comes
+ogr_infrablock = ["gui/icons/app/*.png", "gui/icons/app/*.ico", "gui/icons/app/*.svg"]

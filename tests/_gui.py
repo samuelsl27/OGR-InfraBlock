@@ -42,6 +42,7 @@ def program():
     from ogr_infrablock.gui import text_buttons
 
     framing = text_buttons.installed()
+    icon = application.windowIcon()  # the controller puts the program's (spec 001, decision 73)
     prefs = preferences()
     prefs.settings().clear()
     controller = InfraBlockApp(application, prefs)
@@ -68,6 +69,7 @@ def program():
         if text_buttons.installed() and not framing:  # spec 001, decision 67 (R01-11)
             text_buttons.remove(application)
         theme.forget_scheme(application)
+        application.setWindowIcon(icon)
 
 
 @contextmanager

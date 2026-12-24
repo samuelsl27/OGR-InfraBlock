@@ -24,6 +24,10 @@ def main(argv: list[str] | None = None) -> int:
     args = list(sys.argv[1:] if argv is None else argv)
     files = [a for a in args if not a.startswith("-")]
 
+    from ogr_infrablock.gui.app_icon import set_windows_app_id
+
+    set_windows_app_id()  # spec 001, decision 73: before the first window, so the taskbar groups them as ours
+
     from PySide6.QtCore import QTimer
     from PySide6.QtWidgets import QApplication
 
