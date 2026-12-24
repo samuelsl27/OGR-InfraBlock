@@ -15,7 +15,7 @@ axis and vertical shafts) formed by three joint sets. Written in Python,
 readable, tested and free.
 
 [![status](https://img.shields.io/badge/status-in%20development%20(0.0.0)-orange)](#where-it-is-reliable-and-where-not-yet)
-[![tests](https://img.shields.io/badge/tests-1574%20pass%20%C2%B7%204%20fail-orange)](#tests)
+[![tests](https://img.shields.io/badge/tests-1583%20pass-brightgreen)](#tests)
 [![specs](https://img.shields.io/badge/specs-15%20of%2015%20done-blue)](#how-it-is-built)
 [![licence](https://img.shields.io/badge/licence-AGPL--3.0--or--later-blue)](LICENSE)
 [![python](https://img.shields.io/badge/python-3.11%2B-informational)](#from-the-source-code)
@@ -548,14 +548,10 @@ every action is reachable from a menu and from the command search, every
 Python file carries its SPDX licence header, and no versioned file names the
 reference program or its company.
 
-**Last full run (2026-12-24): 1574 tests pass, 4 fail and 5 are skipped.** Three of
-the failures are timing tests, and pass when repeated on their own. The fourth,
-`test_decision55_a_numeric_field_has_its_arrows_with_every_style_and_theme`, measures
-the arrows of the numeric fields: it passes on its own and fails when a window was
-opened before in the same process; it is not solved. Of the skipped ones, four need
-files that are not published and one needs an OGR-CoreBlock tree. The tests are in 186
-files, about 38,000 lines for about 54,000 of program. That run, in series, took about
-17 minutes on the development PC with other work going on at the same time.
+**Last full run (2026-12-24): all 1583 tests pass.** Four of them need files that are
+not published; in a copy without them they are skipped. The tests are in 186 files,
+about 38,000 lines for about 54,000 of program. That run, in parallel, took about 5
+minutes on the development PC; in series it takes about 17.
 
 ---
 

@@ -15,7 +15,7 @@ cualquiera y pozos verticales) formadas por tres familias de juntas. En
 Python, legible, probado y libre.
 
 [![estado](https://img.shields.io/badge/estado-en%20desarrollo%20(0.0.0)-orange)](#dónde-es-fiable-y-dónde-todavía-no)
-[![tests](https://img.shields.io/badge/tests-1574%20pasan%20%C2%B7%204%20fallan-orange)](#tests)
+[![tests](https://img.shields.io/badge/tests-1583%20pasan-brightgreen)](#tests)
 [![specs](https://img.shields.io/badge/specs-15%20de%2015%20hechas-blue)](#cómo-se-construye)
 [![licencia](https://img.shields.io/badge/licencia-AGPL--3.0--or--later-blue)](LICENSE)
 [![python](https://img.shields.io/badge/python-3.11%2B-informational)](#desde-el-código-fuente)
@@ -558,15 +558,10 @@ clave), toda acción es alcanzable desde un menú y desde el buscador de
 órdenes, todo fichero Python lleva su cabecera de licencia SPDX y ningún
 fichero versionado nombra al programa de referencia ni a su empresa.
 
-**Última corrida completa (2026-12-24): 1574 tests pasan, 4 fallan y 5 se saltan.**
-Tres de los que fallan son de tiempos y pasan al repetirlos solos. El cuarto,
-`test_decision55_a_numeric_field_has_its_arrows_with_every_style_and_theme`, mide las
-flechas de los campos numéricos: pasa solo y falla cuando antes se ha abierto una
-ventana en el mismo proceso; está sin resolver. De los que se saltan, cuatro
-necesitan ficheros que no se publican y uno, un árbol de OGR-CoreBlock. Los tests
+**Última corrida completa (2026-12-24): pasan los 1583 tests.** Cuatro de ellos
+necesitan ficheros que no se publican; en una copia sin ellos se saltan. Los tests
 están en 186 ficheros, unas 38 000 líneas para unas 54 000 de programa. Esa corrida,
-en serie, tardó unos 17 minutos en el PC de desarrollo, con otros trabajos en marcha
-a la vez.
+en paralelo, tardó unos 5 minutos en el PC de desarrollo; en serie son unos 17.
 
 ---
 
