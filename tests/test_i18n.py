@@ -94,6 +94,7 @@ EXCEPTIONS: dict[tuple[str, str], str] = {
     ("core/section/model.py", "{}.vertices"): _PATH,
     ("core/section/coordinates.py", "X ({}),Y ({})"): "the header of a text file of coordinates: a file format, "
                                                        "the same in every language",
+    ("gui/app_icon.py", "ogr-infrablock-{}.png"): "the name of a file of the icon (spec 001, decision 73)",
     ("gui/main_window.py", "do_{}"): "the name of the method an action calls",
     ("gui/coordinate_table.py", "X ({})"): "the letter of an axis and the symbol of its unit, the same in every language",
     ("gui/coordinate_table.py", "Y ({})"): "the letter of an axis and the symbol of its unit, the same in every language",

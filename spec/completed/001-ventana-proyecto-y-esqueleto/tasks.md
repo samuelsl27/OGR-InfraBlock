@@ -392,6 +392,13 @@ tareas se hacen una tras otra, cada una con la suite en verde antes de la siguie
 - [x] **T69** Validación del cambio, con el de la spec 011 (T56 y T57): suite entera — decisión 72
   - Hecho cuando: `Failed: 0` sin `--dev-core` (o solo tiempos con la máquina cargada, explicados).
 
+## Cambio (2) del 2026-12-24 (decisión 73; icono de la aplicación)
+
+- [x] **T70** El icono en `gui/app_icon.py`, la aplicación y las ventanas, y sus archivos en el paquete
+  (`tests/test_app_icon.py`) — decisión 73
+  - Hecho cuando: cada archivo existe y carga con su tamaño; la aplicación, la ventana de proyecto, la de vistas y un
+    diálogo tienen el icono; el paquete lleva todos los archivos. La suite entera, al fusionar la rama.
+
 ## Cobertura
 
 | RF | Tareas |
@@ -481,6 +488,15 @@ pestaña a 3:1 (y la de al lado sin ella, con el mismo alto), los rótulos apaga
 tema anterior tras cambiarlo. Visto de paso (regla 6): `test_decision55_a_numeric_field_…` falla si antes, en el mismo
 proceso, se abrió una ventana del programa (el botón de `windows11` sin pantalla mide 0 px); igual con la copia de
 antes; es el primero de su archivo y en la suite no ha fallado.
+
+## Validación del cambio (2) del 2026-12-24 (T70)
+
+Solo los archivos de tests afectados, sin `--dev-core`; **la suite entera queda para después de fusionar**. En verde:
+`test_app_icon.py` (5), `test_i18n.py`, `test_rules.py`, `test_layers.py`, `test_package.py`, `test_window.py`,
+`test_views_window.py`, `test_windows_r01_11.py`, `test_theme_r01_28.py`, `test_toolbars_r01_11.py` y
+`test_single_instance.py`. `test_start.py` (la primera ventana en menos de 5 s) falla con el equipo cargado, con el
+cambio (9,07 y 5,65 s) y sin él (12,12 y 7,48 s), alternados. El paquete construido lleva los 13 archivos. Sin
+comprobar en pantalla: la barra de tareas de Windows.
 
 ## Validación del cambio del 2026-12-24 (T68 y T69; spec 011, T56 y T57; OGR-CoreBlock `v0.1.27`)
 

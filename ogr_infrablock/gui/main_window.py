@@ -28,6 +28,7 @@ from ogr_infrablock.core.project.document import State
 from ogr_infrablock.gui import questions
 from ogr_infrablock.gui.actions import ACTIONS, SEPARATED_SUBMENUS, VIEW_SUBMENUS, gate, menus_in_use
 from ogr_infrablock.gui.annotations_window import AnnotationsWindow
+from ogr_infrablock.gui.app_icon import app_icon
 from ogr_infrablock.gui.automation_window import AutomationWindow
 from ogr_infrablock.gui.calculation_notice import run_noticed
 from ogr_infrablock.gui.boundaries_window import BoundariesWindow
@@ -61,6 +62,8 @@ class MainWindow(ViewsWindow, AnnotationsWindow, SupportWindow, SectionWindow, B
         super().__init__()
         self.app = app
         self.project_id = project_id
+        # spec 001, decision 73: also in a window built without the controller (its dialogs take their parent's)
+        self.setWindowIcon(app_icon())
         #: True while the controller closes this window itself (exit, a new language): no question
         self.closing_quietly = False
         #: True when the window was closed during a calculation: it closes once that has stopped (RF-16)

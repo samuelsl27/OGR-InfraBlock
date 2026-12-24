@@ -16,6 +16,8 @@ from PySide6.QtWidgets import QComboBox, QMainWindow, QStackedWidget, QStatusBar
 
 from ogr_ui.i18n import tr
 
+from ogr_infrablock.gui.app_icon import app_icon
+
 #: the views of a window of views (decision 4)
 VIEWS = ("stereonet", "wedges3d", "multi", "ends", "front_perspective")
 
@@ -28,6 +30,7 @@ class ViewWindow(QMainWindow):
         from ogr_infrablock.gui.view3d_pages import ViewState
 
         self.setWindowFlag(Qt.WindowType.Window, True)
+        self.setWindowIcon(app_icon())  # spec 001, decision 73
         self.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose)
         self.main = main
         self.view_state = ViewState()

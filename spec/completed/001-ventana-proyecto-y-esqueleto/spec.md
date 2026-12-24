@@ -63,6 +63,9 @@
 > **Cambio del 2026-12-24** (tras cerrarla, a petición de la propietaria, por los avisos de OGR-CoreBlock de la
 > `v0.1.26` y la `v0.1.27`): se fija la `v0.1.27`, con OGR-GUI 0.2.8 (decisión 72). Tareas T68 y T69. Con el mismo
 > cambio, la spec 011 (decisión 75: los números y los contornos en 3D, del núcleo) y la 009 (nota en la decisión 43).
+>
+> **Cambio (2) del 2026-12-24** (tras cerrarla, a petición de la propietaria): el logo del programa como icono de la
+> aplicación y de sus ventanas (decisión 73). Tarea T70.
 
 ## Dependencias
 
@@ -850,6 +853,18 @@ que incluye el de la `v0.1.26`. Dependencias comprobadas (regla 10): la etiqueta
     `core/views/diagrams.py`, `Decimals.of_system` en lugar de la cuenta de la decisión 54 y `NumberBox` en los
     `QDoubleSpinBox` de `gui/annotation_dialogs.py`, `gui/charts.py` y `gui/view_panel.py`. `gui/text_buttons.py`
     (decisión 67) sigue: su borde llega con OGR-GUI 0.2.9, que esta etiqueta no trae.
+
+## Decisiones del cambio (2) del 2026-12-24 (icono de la aplicación)
+
+73. **El logo de OGR InfraBlock es el icono de la aplicación**, como en OGR SupraBlock. El juego es el de la suite, sin
+    redibujar: 11 PNG de 16 a 512 px (los de 16, 24 y 32, dibujos ajustados a su tamaño, no el grande reducido), el
+    `.ico` y el SVG, en `gui/icons/app/` y dentro del paquete instalado (`package-data` de `pyproject.toml`).
+    - `gui/app_icon.py` da el icono con todos sus tamaños (`app_icon()`). El controlador lo pone en la aplicación
+      (`QApplication.setWindowIcon`), de donde lo toman los diálogos y las ventanas sin padre; la ventana de proyecto y
+      la de vistas lo ponen además ellas mismas.
+    - **En Windows**, `__main__.py` da al proceso su identificador (`OpenGeoRock.OGRInfraBlock`,
+      `set_windows_app_id()`) antes de crear la primera ventana; sin él, la barra de tareas enseña el icono de Python. Si
+      falla, el programa arranca igual. En otros sistemas no hace nada.
 
 ## Dudas abiertas
 
