@@ -18,14 +18,11 @@ import json
 import math
 from pathlib import Path
 
-import ogr_coreblock
-import ogr_ui
 from ogr_ui import file_folders, qt_catalog, themes, window_places
 from ogr_ui.dialogs.preferences_dialog import PreferencesDialog
 from ogr_ui.i18n import current_language, set_language, tr
 from ogr_ui.user_prefs import Preferences
 
-import ogr_infrablock
 from ogr_infrablock.api.ops import call
 from ogr_infrablock.api.ops.settings import analysis_data
 from ogr_infrablock.api.workspace import Workspace
@@ -564,12 +561,6 @@ class InfraBlockApp:
                 self._used = new
             if old is active:
                 self.activate(new)
-
-    def about_text(self) -> str:
-        return tr("OGR InfraBlock {program}\nOGR-CoreBlock {core}\nOGR-GUI {gui}\n\n"
-                  "Stability of the wedges that joints form around underground excavations.\n"
-                  "© 2026 Samuel Sáez López (UPCT). AGPL-3.0-or-later.").format(
-            program=ogr_infrablock.__version__, core=ogr_coreblock.__version__, gui=ogr_ui.__version__)
 
 
 def apply_saved_look(qapp, prefs: Preferences) -> None:

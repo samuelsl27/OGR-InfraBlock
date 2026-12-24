@@ -220,5 +220,6 @@ INVENTORY: dict[str, Entry] = {
     "snap_wedges": Entry(interface_only="where a point of the measure goes in the view; it changes nothing"),
     "snap_excavation": Entry(interface_only="where a point of the measure goes in the view; it changes nothing"),
     "snap_bolts": Entry(interface_only="where a point of the measure goes in the view; it changes nothing"),
+    "help_topics": Entry(interface_only="hands the address of the documentation to the browser; it reads no project"),
     "about": Entry(interface_only="a dialog with the versions; the API has them in the package"),
 }

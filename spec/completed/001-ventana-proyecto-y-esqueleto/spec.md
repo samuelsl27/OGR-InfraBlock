@@ -63,6 +63,10 @@
 > **Cambio del 2026-12-24** (tras cerrarla, a petición de la propietaria, por los avisos de OGR-CoreBlock de la
 > `v0.1.26` y la `v0.1.27`): se fija la `v0.1.27`, con OGR-GUI 0.2.8 (decisión 72). Tareas T68 y T69. Con el mismo
 > cambio, la spec 011 (decisión 75: los números y los contornos en 3D, del núcleo) y la 009 (nota en la decisión 43).
+>
+> **Cambio (3) del 2026-12-24** (tras cerrarla, a petición de la propietaria): el menú «Help» / «Ayuda» abre la
+> documentación en el navegador (F1) y «About OGR InfraBlock» pasa a un diálogo como el de OGR Slip2D (RF-31, decisión
+> 74). Tareas T71 y T72.
 
 ## Dependencias
 
@@ -209,7 +213,7 @@ Ventana:
 - **RF-28** (ubicuo): EL SISTEMA tendrá un buscador de órdenes (Ctrl+K, «Find Command...» / «Buscar orden...» en «View» / «Ver» y su botón en la barra de herramientas; el texto es el de OGR-GUI) que encuentra por su nombre, en el idioma activo y en inglés, sin distinguir mayúsculas ni tildes, toda acción de los menús (también las dinámicas, como los recientes) y la ejecuta; una acción deshabilitada aparece con su motivo y no se ejecuta; Escape cierra solo el buscador.
 - **RF-29** (estado): MIENTRAS una orden esté deshabilitada, EL SISTEMA dirá por qué en la barra de estado al pasar sobre ella (`ogr_ui.disabled_reasons`) y en el buscador de órdenes.
 - **RF-30** (ubicuo): EL SISTEMA tendrá una ventana principal por proyecto con barra de menús, barra de herramientas (Nuevo, Abrir, Guardar, Deshacer con su historial, Rehacer, Calcular, Ajustes del proyecto, Buscar orden; cada uno con el icono de la suite y su nombre y atajo en la sugerencia — cambio del 2026-12-22, decisión 65; antes, «todos con su texto, sin iconos») y la barra de estado de OGR-GUI; sin cinta. El área de vistas y el panel lateral los trae la spec 011.
-- **RF-31** (ubicuo): EL SISTEMA ordenará los menús según el flujo: «File» / «Archivo», «Edit» / «Editar», «View» / «Ver», «Analysis» / «Análisis», «Geometry» / «Geometría», «Joints» / «Juntas», «Support» / «Sostenimiento», «Statistics» / «Estadística», «Tools» / «Herramientas», «Window» / «Ventana», «Help» / «Ayuda»; un menú aparece con la spec que trae su primera orden, nunca vacío ni con entradas «llegará más tarde». Esta spec trae Archivo, Editar, Ver, Análisis, Ventana (los proyectos abiertos) y Ayuda («About» / «Acerca de», con las versiones del programa, de OGR-CoreBlock y de OGR-GUI).
+- **RF-31** (ubicuo): EL SISTEMA ordenará los menús según el flujo: «File» / «Archivo», «Edit» / «Editar», «View» / «Ver», «Analysis» / «Análisis», «Geometry» / «Geometría», «Joints» / «Juntas», «Support» / «Sostenimiento», «Statistics» / «Estadística», «Tools» / «Herramientas», «Window» / «Ventana», «Help» / «Ayuda»; un menú aparece con la spec que trae su primera orden, nunca vacío ni con entradas «llegará más tarde». Esta spec trae Archivo, Editar, Ver, Análisis, Ventana (los proyectos abiertos) y Ayuda («Help Topics» / «Temas de ayuda», F1, que abre en el navegador la documentación en el idioma de la interfaz, y «About» / «Acerca de», con las versiones del programa, de OGR-CoreBlock y de OGR-GUI, el autor y la licencia — cambio del 2026-12-24, decisión 74).
 - **RF-32** (ubicuo): EL SISTEMA mostrará en la barra de estado el estado del cálculo («Ready» / «Listo», «Computing...» / «Calculando...», «Results not computed» / «Resultados sin calcular», el error de RF-21) y los avisos de esta spec, y dejará en ella el sitio de lo que traen otras specs (las tres juntas en su color, spec 004; el FS mínimo con su criterio, spec 005; coordenadas y entrada X,Y, specs 002 y 011).
 - **RF-33** (evento): CUANDO el usuario cambie el idioma (inglés o español) o el tema (claro u oscuro) en «Preferencias...» (`ogr_ui` `PreferencesDialog`), EL SISTEMA aplicará el tema al momento y el idioma sin reiniciar, rehaciendo las ventanas con los mismos proyectos, historiales y resultados, y recordará los dos en la siguiente sesión (`ogr_ui.Preferences`).
 - **RF-34** (ubicuo): EL SISTEMA no tendrá ninguna orden que dependa de dónde esté el foco: todas responden desde el menú, el buscador y su atajo con el foco en cualquier parte de la ventana, también justo después de cerrar un diálogo.
@@ -850,6 +854,28 @@ que incluye el de la `v0.1.26`. Dependencias comprobadas (regla 10): la etiqueta
     `core/views/diagrams.py`, `Decimals.of_system` en lugar de la cuenta de la decisión 54 y `NumberBox` en los
     `QDoubleSpinBox` de `gui/annotation_dialogs.py`, `gui/charts.py` y `gui/view_panel.py`. `gui/text_buttons.py`
     (decisión 67) sigue: su borde llega con OGR-GUI 0.2.9, que esta etiqueta no trae.
+
+## Decisiones del cambio (3) del 2026-12-24 (menú «Ayuda»)
+
+A petición de la propietaria. Tareas T71 y T72.
+
+74. **La documentación en el navegador, y «Acerca de» como en OGR Slip2D** (RF-31).
+    - **«Help Topics» / «Temas de ayuda» (F1, que estaba libre)** abre la página de este programa en el sitio de la suite:
+      `https://opengeorock.org/es/docs/infrablock/index.html` con la interfaz en español y
+      `https://opengeorock.org/docs/infrablock/index.html` en inglés y en cualquier otro idioma. Las dos direcciones están
+      solo en `gui/documentation.py`. La barra de estado dice qué dirección se abre; sin navegador, la da para escribirla
+      a mano, sin diálogo.
+    - **Por qué no es la llamada de red que prohíbe `AGENTS.md`.** El programa no envía ni recibe nada: entrega una
+      dirección pública al navegador del sistema, y solo cuando el usuario lo pide. Al arrancar no se abre nada, y la
+      dirección no lleva datos del usuario ni del proyecto. Es el criterio de OGR Slip2D.
+    - **«About OGR InfraBlock»** (`gui/about_dialog.py`) era un aviso con cuatro líneas. Ahora: el icono de la aplicación
+      (si lo hay; sin él no queda hueco), el nombre, la suite, la versión, el núcleo, la interfaz, la licencia, el autor,
+      la institución y el sitio web con su enlace, qué hace el programa, qué permite la licencia y el aviso de que los
+      resultados deben comprobarse. No lleva fecha de compilación: el repositorio no guarda ninguna. Se abre con
+      `open()`. El enlace pasa por la misma función que la ayuda, y se vuelve a escribir al cambiar de tema, porque Qt le
+      da el color al leer el texto.
+    - Descartado: la documentación dentro del programa (la ayuda va en la web) y un `QTextBrowser` como el de OGR
+      Slip2D, que mete el texto en un recuadro con su propia barra de desplazamiento.
 
 ## Dudas abiertas
 

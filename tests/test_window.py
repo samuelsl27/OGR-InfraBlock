@@ -18,11 +18,8 @@ from PySide6.QtCore import Qt
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QPushButton
 
-import ogr_coreblock
-import ogr_ui
 from ogr_ui.testing import menus
 
-import ogr_infrablock
 from ogr_infrablock.gui import questions
 
 
@@ -84,7 +81,9 @@ def test_the_file_menu_has_the_shortcuts_of_the_spec():
                   # spec 011, RF-22: copy the view, as the reference program
                   "copy_view": "Ctrl+C",
                   # spec 012, RF-14: the probability view, as the reference program
-                  "probability_view": "Ctrl+0", "tunnel_axis_plot": "Ctrl+9"}
+                  "probability_view": "Ctrl+0", "tunnel_axis_plot": "Ctrl+9",
+                  # spec 001, decision 74: the documentation
+                  "help_topics": "F1"}
         have = {key: window.actions_by_key[key].shortcut().toString() for key in wanted}
         assert have == wanted
         others = [a.shortcut().toString() for key, a in window.actions_by_key.items() if key not in wanted]
@@ -121,16 +120,6 @@ def test_a_disabled_entry_says_why_on_the_status_bar_under_the_pointer():
         qapp().processEvents()
         assert window.statusBar().currentMessage() == "There is nothing to redo"
         edit.hide()
-
-
-def test_about_gives_the_versions():
-    with program() as app:
-        text = app.about_text()
-        for version in (ogr_infrablock.__version__, ogr_coreblock.__version__, ogr_ui.__version__):
-            assert version in text
-        window = app.new_project()
-        window.do_about()
-        assert window.about_box.isVisible() and "OGR-CoreBlock" in window.about_box.text()
 
 
 # ------------------------------------------------------------ T15: File

@@ -14,7 +14,7 @@ from pathlib import Path
 
 from PySide6.QtCore import QByteArray, QEvent, Qt
 from PySide6.QtGui import QAction, QKeySequence
-from PySide6.QtWidgets import QMainWindow, QMenu, QMessageBox, QToolButton
+from PySide6.QtWidgets import QMainWindow, QMenu, QToolButton
 
 from ogr_ui import command_search, disabled_reasons, file_folders
 from ogr_ui.background import TaskCancelled
@@ -25,7 +25,8 @@ from ogr_infrablock.api.ops import call
 from ogr_infrablock.core.messages import ProjectError, Said, Term, say
 from ogr_infrablock.core.project.compute import ANALYSES
 from ogr_infrablock.core.project.document import State
-from ogr_infrablock.gui import questions
+from ogr_infrablock.gui import documentation, questions
+from ogr_infrablock.gui.about_dialog import AboutDialog
 from ogr_infrablock.gui.actions import ACTIONS, SEPARATED_SUBMENUS, VIEW_SUBMENUS, gate, menus_in_use
 from ogr_infrablock.gui.annotations_window import AnnotationsWindow
 from ogr_infrablock.gui.automation_window import AutomationWindow
@@ -593,12 +594,13 @@ class MainWindow(ViewsWindow, AnnotationsWindow, SupportWindow, SectionWindow, B
                 entry.setStatusTip(tr("Bring this window of views to the front"))
                 entry.triggered.connect(lambda _=False, v=view_window: (v.show(), v.raise_(), v.activateWindow()))
 
+    def do_help_topics(self) -> None:
+        documentation.open_documentation(self)  # spec 001, decision 74
+
     def do_about(self) -> None:
-        box = QMessageBox(QMessageBox.Icon.Information, tr("About OGR InfraBlock"), self.app.about_text(),
-                          QMessageBox.StandardButton.Ok, self)
-        box.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose)
-        self.about_box = box
-        box.open()
+        self.about_dialog = AboutDialog(self)
+        self.about_dialog.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose)
+        self.about_dialog.open()
 
     # -------------------------------------------------------- closing (RF-15)
 
