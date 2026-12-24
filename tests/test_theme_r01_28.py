@@ -16,13 +16,17 @@ of decision 55: these tests measure the same, now on what OGR-GUI gives.
 
 from __future__ import annotations
 
+import os
 import re
 from contextlib import contextmanager
+from pathlib import Path
 
 from _gui import program, qapp
 from PySide6.QtCore import QPoint, QRect, Qt
+from PySide6.QtGui import QFontDatabase
 from PySide6.QtWidgets import (QDoubleSpinBox, QListWidget, QStyle, QStyleFactory, QStyleOptionSpinBox, QTabWidget,
                                QVBoxLayout, QWidget, QLabel)
+from ogr_ui.testing.columns import interface_fonts
 
 THEMES = ("light", "dark")
 
@@ -91,10 +95,32 @@ def _shown(widget, size) -> None:
     qapp().processEvents()
 
 
+@contextmanager
+def _icon_font_of_windows():
+    """The icon font of Windows 11 while a numeric field is measured, as in the real program; taken off after (rule 5).
+
+    «windows11» makes the buttons of the field as wide as a glyph of that font. Off screen Qt has no fonts, and once a
+    window has loaded the icon fonts of the program one of them stands in for it, without the glyph: buttons 0 px wide,
+    seen only when another test opened a window before in the same process (a serial run).
+
+    Always inside ``interface_fonts``: with this font alone, the text of the field would be measured with it, and Qt
+    would keep a font without letters for the tests after."""
+
+    path = Path(os.environ.get("SystemRoot", r"C:\Windows")) / "Fonts" / "SegoeIcons.ttf"
+    qapp()
+    missing = "Segoe Fluent Icons" not in QFontDatabase.families()
+    font = QFontDatabase.addApplicationFont(str(path)) if missing and path.is_file() else -1
+    try:
+        yield
+    finally:
+        if font != -1:
+            QFontDatabase.removeApplicationFont(font)
+
+
 def _arrow_pixels(base: str, theme_name: str, program_style: bool = True) -> int:
     """The pixels of the button «up» of a numeric field, without its edge, at 3:1 or more from its background."""
 
-    with _look(theme_name, base, program_style):
+    with interface_fonts(), _icon_font_of_windows(), _look(theme_name, base, program_style):
         page = QWidget()
         box = QDoubleSpinBox(page)
         box.setValue(4.5)
