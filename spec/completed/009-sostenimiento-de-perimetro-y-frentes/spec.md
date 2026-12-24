@@ -643,7 +643,8 @@ Dependencias comprobadas (regla 10): 009 y 015 en `spec/completed/` y «Hecho»;
     que se registra después del del núcleo y lo sustituye aquí (el editor y el informe). Pedido a OGR-CoreBlock
     (`Promps/2026_12_21_infrablock_pide_coreblock_metodos_de_eficiencia_en_espanol.md`, blanda); un test compara el
     español del programa con el del núcleo en las claves comunes y solo admite las diferencias que dice, con su
-    porqué (seis de antes, que la propietaria tiene anotadas).
+    porqué (seis de antes, que la propietaria tiene anotadas). [Cambio del 2026-12-24: el núcleo los trae en español
+    desde la `v0.1.26`; las dos claves siguen aquí para el informe de la API (spec 001, decisión 72).]
 
 ## Decisiones del cambio (5) del 2026-12-21 (OGR-CoreBlock `v0.1.24`)
 

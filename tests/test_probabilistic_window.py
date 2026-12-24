@@ -149,7 +149,9 @@ def test_rf4_a_deterministic_input_data_keeps_the_distributions_it_does_not_show
         window.changed()
         window.do_input_data("joints")
         dialog = window.input_dialog
-        assert not dialog.joints_tab.table.method_combo.isVisible()
+        # in its place and grey, with its reason (OGR-CoreBlock v0.1.26, its spec 016, RF-39)
+        combo = dialog.joints_tab.table.method_combo
+        assert combo.isVisible() and not combo.isEnabled() and combo.toolTip()
         dialog.accept()
         joints = call(app.workspace, "joints_get", project_id=window.project_id)["joints"]
         assert [j["dispersion"] for j in joints["joints"]] == [7.0, 7.0, 10.0]

@@ -62,6 +62,10 @@
 > se mueve por descuido ni tapa los menús de lo calcado (decisión 73) y que se lee una sola vez (decisión 74). Tareas T51
 > a T55. Las guías de un DXF son de la spec 002 (decisiones 35 a 37). Dependencias comprobadas ese día (regla 10): las de
 > la tabla, sin cambios, con la `v0.1.25` fijada.
+>
+> **Cambio (7) del 2026-12-24** (tras cerrarla, a petición de la propietaria, por el aviso de OGR-CoreBlock de la
+> `v0.1.27`): los números junto al vértice y los contornos sin luz los dibuja el núcleo; se quita la copia local
+> (decisión 75). RF-17 y RF-26 no cambian. Tareas T56 y T57.
 
 ## Dependencias
 
@@ -997,7 +1001,8 @@ en la spec 009 (decisiones 34 a 39). Tareas T39 a T42.
     programa de referencia.
 
 Los dos primeros son una copia local (`gui/view3d_local.py`) sobre la vista de OGR-CoreBlock hasta que él los traiga
-(petición del 2026-12-22, blanda): un test falla cuando deje de hacer falta.
+(petición del 2026-12-22, blanda): un test falla cuando deje de hacer falta. [Cambio del 2026-12-24: llegó con la
+`v0.1.26` del núcleo y la copia se quitó, decisión 75.]
 
 Dependencias comprobadas el 2026-12-22 (regla 10): las de la tabla, sin cambios, con la `v0.1.25` fijada; reevaluada ese
 día contra ella y contra el código. Nada nuevo es duro.
@@ -1026,6 +1031,16 @@ día contra ella y contra el código. Nada nuevo es duro.
 74. **La imagen se lee una vez** mientras su fichero no cambia (antes, en cada repintado), con hasta 1 GB de memoria (Qt
     admite 256 MB: un plano grande escaneado pasa de ahí). La que está pero no se puede leer lo dice así, y no «Image not
     found».
+
+## Cambio (7) del 2026-12-24 (OGR-CoreBlock `v0.1.27`): sin la copia local de la vista 3D
+
+75. **Los números y los contornos, del núcleo** (RF-17, RF-26). OGR-CoreBlock trae desde la `v0.1.26` lo que se le pidió
+    (su spec 015, RF-42 y RF-43): cada cuña da su vértice (`Block3D.label_point`, de `WedgeSolid.apex`) y las vistas
+    piden `flat_fields`. Se borra `gui/view3d_local.py`, que tocaba partes privadas del núcleo. Las caras con contornos
+    de una cuña son otro bloque («c8» de «w8») y llevan el mismo vértice: así el núcleo sabe que son trozos de una y
+    ninguna tapa el vértice de la otra. Los tests de las decisiones 65 y 66 se quedan y miden lo mismo sobre lo que
+    dibuja el núcleo; el centinela de la copia se va con ella. Descartado: dar el vértice solo a la cuña (con contornos,
+    sus propias caras harían pálido su número).
 
 ## Dudas abiertas
 

@@ -378,11 +378,6 @@ def test_a_message_of_the_core_without_its_spanish_is_named():
 #: R01-28: the keys whose Spanish here is not OGR-CoreBlock's. This catalogue is registered after the core's and wins in
 #: this program, also in the pieces of the core (its editors, its 3D view); each one with why
 NOT_AS_THE_CORE = {
-    # spec 009, decision 43 (R01-28, RF-6): asked of OGR-CoreBlock
-    # (Promps/2026_12_21_infrablock_pide_coreblock_metodos_de_eficiencia_en_espanol.md); when the core translates
-    # them, its Spanish must be this one or this list says otherwise
-    "Cosine Tension/Shear": "pending in OGR-CoreBlock",
-    "Linear Tension/Shear": "pending in OGR-CoreBlock",
     # found by this test (R01-28, anomaly for the owner, rule 6): they change the text of a piece of the core here
     "Bottom": "the bottom of a shaft here; the face of the view cube of the core reads «Fondo» too",
     "CSV files (*.csv)": "«Ficheros» here, «Archivos» in the core",
@@ -408,6 +403,11 @@ def test_r01_28_a_key_of_the_core_has_its_spanish_here_or_says_why_not():
         assert tr("Cosine Tension/Shear") == "Coseno (tracción/corte)"
     finally:
         set_language("en")
+    # the report of the API has no interface, so no catalogue of the core: these two stay in this one
+    from ogr_infrablock.i18n import words
+
+    assert [words("es")(f"{name} Tension/Shear") for name in ("Cosine", "Linear")] == [
+        "Coseno (tracción/corte)", "Lineal (tracción/corte)"]
 
 
 def test_installing_the_spanish_changes_no_key_of_ogr_gui():
