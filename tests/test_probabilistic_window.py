@@ -142,6 +142,44 @@ def test_rf4_rf5_input_data_shows_the_statistics_and_the_distributions_and_keeps
             "kind": "normal", "std": 5.0, "relative_minimum": 10.0, "relative_maximum": 10.0}
 
 
+def test_rf4_accepting_input_data_without_a_change_keeps_the_model_with_every_statistics():
+    """R02-16 (spec 012, decision 7): the table shows the dispersion stored and accepting twice, with nothing touched,
+    leaves the model as it was. A K was taken for a deviation when the table was filled, and converted: 78.0566 came
+    out as (81/78.0566)² = 1.0768. The choice of the user still converts it, K = (81°/σ)² (Butler 1992)."""
+
+    stats = {"kind": "normal", "std": 4.0, "relative_minimum": 12.0, "relative_maximum": 12.0}
+    fisher = [{"dispersion": d} for d in (78.0566, 50.7021, None)]
+    both = [{"dip_stats": stats, "dip_direction_stats": stats, "dispersion": 20.0}, {}, {}]
+    cases = (("fisher", "k", fisher, "probabilistic"), ("fisher", "std", fisher, "probabilistic"),
+             ("dip_dip_direction", "k", both, "probabilistic"), ("dip_dip_direction", "std", both, "probabilistic"),
+             ("fisher", "k", fisher, "deterministic"))
+    for method, option, given, kind in cases:
+        with program() as app:
+            window = _tutorial(app, compute=False)
+            call(app.workspace, "joints_set", project_id=window.project_id, compute=False,
+                 joints=[{"dip": 45.0, "dip_direction": d, "property": "p1", **g}
+                         for d, g in zip((180.0, 60.0, 300.0), given)],
+                 statistics={"method": method, "fisher_option": option})
+            call(app.workspace, "probabilistic_set", project_id=window.project_id, type=kind, compute=False)
+            window.changed()
+            before = window.document.project.section("joints")
+            for _ in range(2):
+                window.do_input_data("joints")
+                table = window.input_dialog.joints_tab.table
+                shown = [None if math.isnan(r.dispersion) else r.dispersion for r in table.rows()]  # no value: NaN
+                assert shown == [g.get("dispersion") for g in given], (method, option, kind, shown)
+                window.input_dialog.accept()
+                assert window.document.project.section("joints") == before, (method, option, kind)
+            if (method, option, kind) == ("fisher", "k", "probabilistic"):  # RF-3: the user's choice converts
+                window.do_input_data("joints")
+                table = window.input_dialog.joints_tab.table
+                table.fisher_combo.setCurrentIndex(table.fisher_combo.findData("std"))
+                window.input_dialog.accept()
+                after = window.document.project.section("joints")
+                assert after.fisher_option == "std"
+                assert abs(after.joints[0].dispersion - 81.0 / math.sqrt(78.0566)) < 1e-9
+
+
 def test_rf4_a_deterministic_input_data_keeps_the_distributions_it_does_not_show():
     with program() as app:
         window = _tutorial(app, compute=False)

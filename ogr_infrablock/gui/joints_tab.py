@@ -164,7 +164,11 @@ class JointsTab(QWidget):
             return
         statistics = statistics or {"method": "none", "fisher_option": "std"}
         method = statistics["method"] if statistics["method"] != "none" else "fisher"
+        # decision 7 (R02-16): the dispersions are already what the option says; the table took them for deviations and
+        # converts them when the option changes, which is only for the user's choice: they are put back as they were
+        rows = self.table.rows()
         self.table.set_statistics(method, statistics["fisher_option"])
+        self.table.set_rows(rows)
 
     def problem(self) -> str:
         """Why the joints cannot be accepted, or ""."""
