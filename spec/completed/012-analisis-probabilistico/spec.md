@@ -661,7 +661,9 @@ revisión.]
        segundo como mucho. El motor lo dice por `notice` del anfitrión del cálculo (`notices_to`, como `cancelled` y
        `progress`); la ventana lo escribe en una línea propia bajo la barra del diálogo de OGR-GUI
        (`gui/calculation_notice.py`), porque su «fase» solo admite textos fijos. Si OGR-GUI llega a tener un texto libre
-       en su diálogo, esa línea pasa a ser suya (blanda). El resultado lo dice además en sus notas: procesos perdidos y
+       en su diálogo, esa línea pasa a ser suya (blanda). **Cambio del 2026-12-24** (R02-12): quien pasa el mensaje a la
+       ventana se crea en el hilo de la ventana, antes de lanzar el cálculo (`run_noticed`); creado en el del cálculo,
+       escribía en el diálogo desde allí y la ventana dejaba de responder para siempre. El resultado lo dice además en sus notas: procesos perdidos y
        por qué, el grupo que no pudo seguir y por qué, y menos procesos de los pedidos por la memoria. Las notas viejas
        (`probabilistic.serial`) siguen en el catálogo: los proyectos guardados las llevan.
     6. **Al acabar**, cada proceso recibe la orden de terminar y el que siga vivo a los 2 s se termina; el resultado ya
