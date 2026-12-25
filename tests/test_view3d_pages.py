@@ -976,3 +976,47 @@ def test_change2_the_front_looks_along_the_axis_and_turns_with_it_so_every_ortho
         front = canvas.camera("front")
         assert np.allclose(front.direction, view_direction("front", 120.0)[0], atol=1e-9)
         assert all(canvas.has_rulers(canvas.camera(k)) for k in ("plan", "front", "side"))
+
+
+# ------------------------------------------------------------ turning with the mouse (spec 001, decision 75)
+
+
+def _drag(canvas, start, dy: float) -> None:
+    from PySide6.QtCore import QEvent, QPointF, Qt
+    from PySide6.QtGui import QMouseEvent
+
+    left, none = Qt.MouseButton.LeftButton, Qt.MouseButton.NoButton
+    end = QPointF(start.x(), start.y() + dy)
+    for kind, pos, button, held in ((QEvent.Type.MouseButtonPress, start, left, left),
+                                    (QEvent.Type.MouseMove, (start + end) / 2.0, none, left),
+                                    (QEvent.Type.MouseMove, end, none, left),
+                                    (QEvent.Type.MouseButtonRelease, end, left, none)):
+        qapp().sendEvent(canvas, QMouseEvent(kind, pos, QPointF(canvas.mapToGlobal(pos.toPoint())), button, held,
+                                             Qt.KeyboardModifier.NoModifier))
+    qapp().processEvents()
+
+
+def test_decision75_dragging_down_shows_the_model_from_above_and_up_from_below():
+    """The scene follows the cursor: dragging down, the near side of the model goes down on the screen and the eye
+    rises (it looks more downwards); dragging up, the opposite."""
+
+    from PySide6.QtCore import QPointF
+    from ogr_coreblock.ui.view3d.camera import project
+
+    with program() as app:
+        window = _window(app)
+        canvas = _widget(window).canvas
+        (key, rect), = [(k, r) for k, _view, r in canvas.panels() if k == "perspective"]
+        before = canvas.camera(key).copy()
+        near = before.focal - before.direction * (before.distance / 4.0)  # a point on the near side
+        for dy in (60.0, -60.0):
+            canvas.set_camera(key, before)
+            # an empty corner of the panel: no wedge to pick, no cube
+            start = QPointF(rect.left() + 12.0, rect.center().y())
+            assert canvas.key_at(start) is None
+            _drag(canvas, start, dy)
+            after = canvas.camera(key)
+            size = (rect.width(), rect.height())
+            moved = project(after, near[None], *size)[0][0][1] - project(before, near[None], *size)[0][0][1]
+            assert np.sign(moved) == np.sign(dy), (dy, moved)
+            assert np.sign(before.direction[2] - after.direction[2]) == np.sign(dy), (dy, after.direction)

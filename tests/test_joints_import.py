@@ -13,7 +13,7 @@ from __future__ import annotations
 import math
 
 import numpy as np
-from _joint_files import archive, around, data_text, folder, normal, plane, views_text, write
+from _joint_files import archive, around, data_text, folder, normal, plane, pole, results, views_text, write
 
 from ogr_infrablock.core.joints.importing import imported_joints, planes_of, read, report
 from ogr_infrablock.core.joints.model import JOINTS, Joint, Joints, default_property
@@ -97,7 +97,7 @@ def test_a_csv_table_is_read_when_the_file_is_not_of_the_stereonet_program():
 def test_a_file_that_is_not_of_joints_is_refused_with_its_reason():
     cases = {
         "picture.png": (b"\x89PNG\r\n\x1a\n\x00\x00", "import.unknown"),
-        "old.txt": (data_text([["40", "250"]], version="7.004"), "import.version_unknown"),
+        "old.txt": (data_text([["40", "250"]], version="6.004"), "import.version_unknown"),
         "table.csv": ("Name;Value\nA;1\n", "import.csv_columns_unknown"),
     }
     with folder() as where:
@@ -123,6 +123,100 @@ def test_what_the_file_brings_and_is_not_imported_is_said():
     assert [s.name for s in imported.sets] == ["Bedding", "Joint set B", "Empty"]
     assert told.not_imported, "the archive brings views that are not imported"
     assert all(s.code.startswith("import.not.") for s in told.not_imported)
+
+
+# ------------------------------------------------------------ versions 7 and 9 (decision 17)
+
+
+def _refusal(name: str, content) -> ProjectError:
+    with folder() as where:
+        try:
+            read(write(where, name, content))
+        except ProjectError as error:
+            return error
+    raise AssertionError(f"{name} was read")
+
+
+def test_decision17_a_project_of_version_7_is_read_as_one_of_version_8():
+    found = []
+    for version in ("7.004", "8.027"):
+        with folder() as where:
+            imported = read(write(where, "x.txt", data_text(_set_rows(), columns=COLUMNS, traverses=TRAVERSES,
+                                                            version=version)))
+        found.append(planes_of(imported, ("sets", "planes"), weighted=True, duplicates=True))
+    assert found[0] == found[1] and len(found[0].planes) == 7
+
+
+def test_decision17_a_results_file_gives_its_sets_with_its_own_weights():
+    """The weighted mean is the sum of the normals with the weights of the file (Terzaghi 1965; Fisher 1953)."""
+
+    poles = [pole(d, a, "Bedding") for d, a in around(50.0, 100.0, 12.0)]
+    poles += [pole(40.0, 0.0, "B", weight=1.0), pole(60.0, 30.0, "B", weight=3.0)]
+    with folder() as where:
+        imported = read(write(where, "r.zzz", results(poles, sets=("Bedding", "B"))))
+    plain = planes_of(imported, ("sets",), weighted=False, duplicates=True)
+    weighted = planes_of(imported, ("sets",), weighted=True, duplicates=True)
+    assert _close(plain.planes[0], (50.0, 100.0)) and _close(weighted.planes[0], (50.0, 100.0))
+    assert _close(weighted.planes[1], plane(normal(40.0, 0.0) + 3.0 * normal(60.0, 30.0)))
+    assert _close(plain.planes[1], plane(normal(40.0, 0.0) + normal(60.0, 30.0)))
+
+
+def test_decision17_a_version_that_is_not_read_or_not_said_and_a_damaged_file_have_their_reason():
+    sample = results([pole(40.0, 250.0)])
+    said = _refusal("r.zzz", results([pole(40.0, 250.0)], version=(10, 2))).said
+    assert said.code == "import.version_unknown" and "version 10.2 of" in said.english
+    assert "versions 7 and 8" in said.english and "version 9" in said.english
+    for name, content in (("r.zzz", results([pole(40.0, 250.0)], version=None)),
+                          ("p.txt", data_text([["40", "250"]], version=""))):
+        assert _refusal(name, content).said.code == "import.version_missing", name
+    whole = archive([("a", data_text([["40", "250"]] * 50))])
+    for name, content in (("cut.zzz", sample[:700]), ("project.zzz", whole[:len(whole) // 2])):
+        said = _refusal(name, content).said
+        assert said.code == "import.archive_damaged" and "«»" not in said.english, (name, said.english)
+
+
+def test_decision17_the_notices_of_a_results_file_say_the_pole_and_their_own_reason():
+    poles = [pole(40.0, 250.0, "A"), pole(41.0, 250.0, "Twice"), pole(42.0, 250.0, "A", weight=0.0),
+             pole(43.0, 250.0, 7), pole(math.nan, 250.0, "A")]
+    with folder() as where:
+        imported = read(write(where, "r.zzz", results(
+            poles, sets=("A", "Twice", "Twice"), UserPlanes=[1], Traverses=[1], SpacingStatistics=[1],
+            PersistenceStatistics=[1], Unheard=[1])))
+        text = read(write(where, "d.txt", data_text([["40", "250", "x"]], columns=("Dip", "Dip Direction", "Set"))))
+    told = report(imported)
+    assert [s.english for s in told.skipped] == ["Pole 5: the orientation is not a number"]
+    assert [s.english for s in told.notices] == [
+        "Pole 2: several sets have the name of its set: the plane has no set",
+        "Pole 3: the weight of Terzaghi is not a number greater than 0: weighted, its set has no mean plane",
+        "Pole 4: the set is not given by a name: the plane has no set"]
+    assert {s.code for s in told.not_imported} == {"import.not." + key for key in (
+        "user_planes", "traverses", "spacing_statistics", "persistence_statistics", "other_data")}
+    # in a text the line is a line, and the set a number
+    (notice,) = report(text).notices
+    assert notice.code == "import.row" and notice.fields["reason"].code == "import.code.set_id_invalid"
+
+
+def test_decision17_everything_the_core_can_say_of_a_file_has_its_message():
+    """What OGR-CoreBlock may answer, read in its code, has a message of its own here and never the general one."""
+
+    import re
+    from pathlib import Path
+
+    import ogr_coreblock.io as core
+
+    from ogr_infrablock.core.joints import importing
+
+    code = "".join(p.read_text(encoding="utf-8") for p in Path(core.__file__).parent.glob("*.py"))
+    reasons = set(re.findall(r'JointImportError\(\s*"(\w+)"', code))
+    assert "archive_damaged" in reasons
+    # the first is tried as a CSV table; the second needs an argument this program does not give
+    assert reasons - {"not_a_joint_file", "option_not_applicable"} <= set(importing.ERRORS)
+    codes = set(re.findall(r"RowIssue\([^\n]*?Code\.(\w+)", code))
+    assert "SET_NAME_AMBIGUOUS" in codes
+    assert codes <= {c.name for c in importing.ROW_MESSAGES}, codes - {c.name for c in importing.ROW_MESSAGES}
+    keys = set(re.findall(r'not_imported(?:\.add\(| = \{| \|= \{)"(\w+)"', code))
+    keys |= {"user_planes", "traverses", "spacing_statistics", "persistence_statistics", "other_data"}
+    assert "set_statistics" in keys and keys <= set(importing.NOT_IMPORTED), keys - set(importing.NOT_IMPORTED)
 
 
 def _joints(*orientations, combination=(1, 2, 3)) -> Joints:

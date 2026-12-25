@@ -103,11 +103,6 @@ class InfraBlockApp:
         #: spec 001, decision 62 (R01-11, RF-1): the project window activated last, which the next one follows
         self._used: MainWindow | None = None
         self._preferences_dialog = None
-        # spec 001, decision 67 (R01-11, RF-8): a border on the buttons of text out of a tool bar (local copy until the
-        # themes of OGR-GUI give it)
-        from ogr_infrablock.gui import text_buttons
-
-        text_buttons.install(qapp)
 
     # -------------------------------------------------------- preferences (RF-17, RF-20, RF-26)
 
@@ -525,9 +520,6 @@ class InfraBlockApp:
         # keeps coloured (its status bar, its sheet) takes the colours of the new theme
         for window in self.windows():
             window.apply_theme_colours()
-        from ogr_infrablock.gui import text_buttons
-
-        text_buttons.retheme()  # spec 001, decision 67 (R01-11, RF-8)
         self.prefs.save_theme(name)
 
     def change_language(self, code: str) -> None:

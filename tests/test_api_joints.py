@@ -10,9 +10,10 @@ was."""
 from __future__ import annotations
 
 import copy
+import json
 
 from _fakes import CALLS, PERIMETER, analyses
-from _joint_files import archive, data_text, folder, views_text, write
+from _joint_files import archive, data_text, folder, pole, results, views_text, write
 
 from ogr_infrablock.api.ops import OPERATIONS, call
 from ogr_infrablock.api.workspace import Workspace
@@ -180,6 +181,24 @@ def test_a_file_of_joints_is_read_without_a_project():
     assert [s["message"] for s in read["skipped"]] == ["Line " + s["fields"]["line"] + ": the orientation is not a number"
                                                        for s in read["skipped"]]
     assert read["not_imported"] and read["source"] == "archive"
+
+
+def test_decision17_a_results_file_is_read_and_imported_and_the_answer_is_strict_json():
+    """The minimum bias angle and a bad weight are NaN in OGR-CoreBlock: neither gets out to the answers or the file."""
+
+    workspace, pid = _new()
+    poles = [pole(40.0, 250.0, "A"), pole(42.0, 252.0, "A", weight=0.0), pole(70.0, 10.0, "B"), pole(72.0, 14.0, "B")]
+    with folder() as where:
+        path = str(write(where, "r.zzz", results(poles, sets=("A", "B"))))
+        for weighted in (False, True):
+            read = call(workspace, "joints_import_read", path=path, weighted=weighted)
+            json.dumps(read, allow_nan=False)
+            assert read["source"] == "results" and read["declination"] == 0.0 and read["planes"] == 4
+            assert [s["dip"] is None for s in read["sets"]] == [weighted, False]
+            assert [n["message"][:7] for n in read["notices"]] == ["Pole 2:"]
+        done = call(workspace, "joints_import", project_id=pid, path=path, kinds=["sets"], weighted=True, fisher=True)
+        assert done["added"] == 1
+        json.dumps(call(workspace, "joints_get", project_id=pid), allow_nan=False)
 
 
 def test_importing_is_one_step_with_what_was_added_and_left_out():

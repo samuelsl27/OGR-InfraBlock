@@ -531,7 +531,7 @@ transcribed into `tests/_reference.py` run everywhere.
 
 Python **3.11 or newer** and **git**. The shared core `ogr-coreblock` is
 installed from its GitHub repository at the tag that `pyproject.toml` pins
-(today `v0.1.27`). The repositories are public: no account is needed.
+(today `v0.1.31`). The repositories are public: no account is needed.
 
 ```bash
 git clone https://github.com/samuelsl27/OGR-InfraBlock.git

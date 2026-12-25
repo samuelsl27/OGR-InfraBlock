@@ -12,6 +12,10 @@
 > **Cambio del 2026-12-23** (tras cerrarla, a petición de la propietaria): Revisión 01, R01-23. El editor de propiedades
 > dice, bajo la resistencia a tracción, qué da una junta que se abre (RF-35). Ningún número cambia. Decisión 16; tareas
 > T15 y T16.
+>
+> **Cambio del 2026-12-25** (tras cerrarla, a petición de la propietaria, por el aviso de OGR-CoreBlock de la `v0.1.31`):
+> «Importar juntas» lee también los proyectos de la versión 7 y el fichero de resultados de la versión 9, con sus motivos
+> y avisos (RF-27). Decisión 17; tarea T17.
 
 ## Dependencias
 
@@ -170,15 +174,17 @@ su spec 011.
 **Importación**
 
 - **RF-27** (evento): CUANDO el usuario elija «Import Joints...»/«Importar juntas...», EL SISTEMA leerá el
-  fichero con la importación de OGR-CoreBlock (C-011: el proyecto o el texto de datos de la versión 8
-  del programa de redes estereográficas, reconocidos por su contenido, o una tabla CSV) y ofrecerá qué
+  fichero con la importación de OGR-CoreBlock (C-011: el proyecto o el texto de datos de las versiones 7 y 8
+  del programa de redes estereográficas o el fichero de resultados de su versión 9, reconocidos por su
+  contenido, o una tabla CSV) y ofrecerá qué
   importar («Sets»/«Familias»: la orientación media de cada familia; «Individual planes»/«Planos
   sueltos»: cada plano medido; «User planes»/«Planos del usuario»), «Weighted»/«Ponderado» (la media de
   las familias con los pesos de Terzaghi), «Replace»/«Sustituir» o «Append»/«Añadir» a las juntas que hay,
   y «Add duplicate planes»/«Añadir planos repetidos» (desmarcada: un plano igual a otro del fichero o, al
   añadir, a una junta que ya está, no entra); las juntas importadas toman la primera propiedad, entran en
   un paso «Import joints»/«Importar juntas» y se dice lo que entró y lo que no (filas omitidas con su
-  línea y su motivo, avisos y lo que el fichero trae y no se importa).
+  línea —en un fichero de resultados, el número del polo— y su motivo, avisos y lo que el fichero trae y no
+  se importa).
 - **RF-28** (pasa a la spec 012): importar también la dispersión de cada familia (K de Fisher) para el
   análisis probabilístico.
 
@@ -362,6 +368,18 @@ desde el panel de la estereográfica (B3) son de la spec 011.
     decirlo la frase sería falsa. Es una nota
     visible y no un dato emergente porque la caja de un número usa el suyo para el motivo de un valor malo y lo borra
     al teclear.
+17. **Los ficheros de las versiones 7 y 9** (RF-27, 2026-12-25; OGR-CoreBlock `v0.1.28` y `v0.1.29`). Los lee el núcleo por
+    su contenido; aquí, lo que se dice:
+    - El motivo de una versión que no se lee nombra las que sí. Si el fichero no dice la suya, se dice eso, sin un
+      hueco donde iría el número. Un fichero cortado o dañado tiene su motivo (`archive_damaged`), también si es un
+      proyecto.
+    - En un fichero de resultados, «Pole {n}» / «Polo {n}» y no «Line {n}»: es la posición del polo en la lista, no una
+      línea de texto. Allí la familia se cita por su nombre, y el aviso de una que no vale lo dice así.
+    - Avisos nuevos: varias familias con el mismo nombre (el polo queda sin familia) y un peso de Terzaghi que no vale
+      (ponderada, su familia se queda sin plano medio). Seis claves nuevas de lo que no se importa.
+    - El ángulo mínimo de sesgo no viene en un fichero de resultados (NaN en el núcleo): este programa no lo lee, no lo
+      enseña ni lo guarda. La API sigue dando JSON estricto, sin NaN.
+    - `option_not_applicable` no se traduce: solo sale al pasar `views` o `min_bias`, y aquí no se pasan.
 
 ## Dudas abiertas
 

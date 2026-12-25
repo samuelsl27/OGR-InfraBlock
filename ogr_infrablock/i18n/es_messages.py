@@ -126,13 +126,21 @@ ES: dict[str, str] = {
     "{name} is neither a file of joints of the stereonet program nor a table of joints with the columns of an "
     "orientation": "{name} no es un fichero de juntas del programa de redes estereográficas ni una tabla de juntas "
                    "con las columnas de una orientación",
-    "The file is of version {found} of the stereonet program: only version 8 is read":
-        "El fichero es de la versión {found} del programa de redes estereográficas: solo se lee la versión 8",
+    "The file is of version {found} of the stereonet program: what is read are the projects of versions 7 and 8 and "
+    "the results file of version 9": "El fichero es de la versión {found} del programa de redes estereográficas: se "
+                                     "leen los proyectos de las versiones 7 y 8 y el fichero de resultados de la "
+                                     "versión 9",
+    "The file does not say its version of the stereonet program: what is read are the projects of versions 7 and 8 "
+    "and the results file of version 9": "El fichero no dice de qué versión del programa de redes estereográficas es: "
+                                         "se leen los proyectos de las versiones 7 y 8 y el fichero de resultados de "
+                                         "la versión 9",
     "The file gives its orientations as «{found}», a format that is not known":
         "El fichero da sus orientaciones como «{found}», un formato que no se conoce",
     "The archive has a member whose name is not safe: «{found}»":
         "El archivo comprimido tiene un miembro cuyo nombre no es seguro: «{found}»",
     "The archive is too large to be read": "El archivo comprimido es demasiado grande para leerlo",
+    "The file is cut short or damaged and cannot be read («{found}»)":
+        "El fichero está cortado o dañado y no se puede leer («{found}»)",
     "The archive has no data of joints": "El archivo comprimido no tiene datos de juntas",
     "The table has no columns of an orientation (dip and dip direction, strike and dip, or trend and plunge of "
     "the pole): its first line is «{found}»": "La tabla no tiene las columnas de una orientación (buzamiento y "
@@ -163,6 +171,7 @@ ES: dict[str, str] = {
     "With what is imported there would be {count} joints: at least three are needed":
         "Con lo importado quedarían {count} juntas: hacen falta al menos tres",
     "Line {line}: {reason}": "Línea {line}: {reason}",
+    "Pole {line}: {reason}": "Polo {line}: {reason}",
     "the orientation is not a number": "la orientación no es un número",
     "the quantity is not a number of 0 or more": "la cantidad no es un número de 0 o más",
     "its traverse is not among those of the file": "su línea de muestreo no está entre las del fichero",
@@ -171,6 +180,11 @@ ES: dict[str, str] = {
     "the orientation was out of its range and was normalised": "la orientación estaba fuera de rango y se ha normalizado",
     "the set is not a whole number from 1: the plane has no set":
         "la familia no es un número entero desde 1: el plano queda sin familia",
+    "the set is not given by a name: the plane has no set": "la familia no viene por su nombre: el plano queda sin familia",
+    "several sets have the name of its set: the plane has no set":
+        "varias familias se llaman como la suya: el plano queda sin familia",
+    "the weight of Terzaghi is not a number greater than 0: weighted, its set has no mean plane":
+        "el peso de Terzaghi no es un número mayor que 0: ponderada, su familia no tiene plano medio",
     "code {code} of OGR-CoreBlock": "código {code} de OGR-CoreBlock",
     "Columns besides those of the orientation, the quantity, the traverse and the set":
         "Columnas además de las de la orientación, la cantidad, la línea de muestreo y la familia",
@@ -187,6 +201,11 @@ ES: dict[str, str] = {
     "The report": "El informe",
     "Pictures": "Imágenes",
     "Other files of the archive": "Otros ficheros del archivo comprimido",
+    "The statistics of the sets: they are calculated here": "La estadística de las familias: se calcula aquí",
+    "Traverses": "Líneas de muestreo",
+    "Statistics of spacing": "Estadística de espaciado",
+    "Statistics of persistence": "Estadística de persistencia",
+    "Other data that are not known": "Otros datos que no se conocen",
     "Something else: {key}": "Otra cosa: {key}",
     # the API
     "There is no open project «{project_id}»": "No hay ningún proyecto abierto «{project_id}»",

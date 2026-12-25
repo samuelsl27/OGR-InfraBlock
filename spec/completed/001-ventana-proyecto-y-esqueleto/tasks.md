@@ -408,6 +408,16 @@ tareas se hacen una tras otra, cada una con la suite en verde antes de la siguie
   - Hecho cuando: el diálogo dice sus datos en los dos idiomas, con el icono de la aplicación o sin él, y sus textos se
     leen a 4,5:1 en los dos temas, también si el tema cambia con el diálogo abierto.
 
+## Cambio del 2026-12-25 (decisión 75; OGR-CoreBlock `v0.1.31`, OGR-GUI 0.2.11)
+
+- [x] **T73** Fijar OGR-CoreBlock `v0.1.31`, reinstalar el entorno desde la etiqueta y quitar `gui/text_buttons.py`
+  (`tests/test_text_buttons.py`, `tests/test_view3d_pages.py`) — UX (decisión 75)
+  - Hecho cuando: `pyproject.toml`, `test_runner.py`, `AGENTS.md` y los README dicen la `0.1.31`; el `.venv` lleva
+    `ogr-coreblock` 0.1.31 y `ogr-gui` 0.2.11, no editables; los botones de texto tienen su borde a 3:1 en los dos temas
+    sin la copia local; arrastrar hacia abajo en la vista 3D levanta el ojo, y hacia arriba lo baja.
+- [x] **T74** Validación del cambio, con el de la spec 004 (T17): suite entera — decisión 75
+  - Hecho cuando: `Failed: 0` sin `--dev-core` (o solo tiempos con la máquina cargada, explicados).
+
 ## Cobertura
 
 | RF | Tareas |
@@ -516,6 +526,28 @@ Solo los archivos de tests afectados, sin `--dev-core`; **la suite entera queda 
 `test_single_instance.py`. `test_start.py` (la primera ventana en menos de 5 s) falló una vez corrido a la vez que otros
 (9,51 s) y pasó solo; alternado tres veces, 8,1, 4,5 y 4,8 s antes y 4,4, 5,9 y 4,9 s ahora. El diálogo, visto en capturas
 en los dos idiomas y los dos temas. Sin comprobar: que el navegador se abre de verdad al pulsar F1.
+
+## Validación del cambio del 2026-12-25 (T73 y T74; spec 004, T17; OGR-CoreBlock `v0.1.31`)
+
+Con la `v0.1.31` instalada desde la etiqueta (`ogr-coreblock` 0.1.31, `ogr-gui` 0.2.11, `mcp` 2.3.0; `pip check` sin
+problemas) y sin `--dev-core`:
+
+- En paralelo: **Passed: 1623  Failed: 0**, con los 21 de tiempos.
+- En serie, que tocaba por los 100 commits: **Passed: 1620  Failed: 3**, los tres de tiempos (el escalado por traza,
+  1160 ms con límite de 1000; la vista 3D redibujada, 0,55 s con límite de 0,40; las cuñas de 40 vértices, 109 ms con
+  límite de 100). Solos, los dos primeros fallaron en tres repeticiones seguidas. Después, alternando tres veces el código
+  y el núcleo de antes (`6a6e7ca`, `v0.1.27`) con los de ahora: ahora, los dos bien las tres veces; antes, el escalado
+  falla en una (1097 ms). Es la carga del equipo.
+
+- **El giro**, con eventos de ratón sobre la vista de cuñas 3D de la ventana, fuera de pantalla: arrastrando 60 px hacia
+  abajo, el lado cercano baja y el ojo mira más desde arriba; hacia arriba, lo contrario. Control: con el sentido de antes,
+  el test falla.
+- **El borde de los botones de texto**, medido en la ventana, «Datos de entrada» y los ajustes, en los dos temas: ninguno
+  por debajo de 3:1 (el de la distribución, 4,0:1 en claro y 4,1:1 en oscuro).
+
+Anomalía sin corregir: con «Ponderado», una familia cuyos polos no tienen todos un peso válido no tiene plano medio, y al
+importarla la nota dice que «no tiene polos» (`import.set_without_mean`). Ya pasaba con una línea de muestreo sin
+orientación.
 
 ## Validación del cambio del 2026-12-24 (T68 y T69; spec 011, T56 y T57; OGR-CoreBlock `v0.1.27`)
 

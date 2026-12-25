@@ -70,6 +70,11 @@
 > **Cambio (3) del 2026-12-24** (tras cerrarla, a petición de la propietaria): el menú «Help» / «Ayuda» abre la
 > documentación en el navegador (F1) y «About OGR InfraBlock» pasa a un diálogo como el de OGR Slip2D (RF-31, decisión
 > 74). Tareas T71 y T72.
+>
+> **Cambio del 2026-12-25** (tras cerrarla, a petición de la propietaria, por el aviso de OGR-CoreBlock de la
+> `v0.1.31`): se fija la `v0.1.31`, con OGR-GUI 0.2.11, y se quita la copia local del borde de los botones de texto
+> (decisión 75). Tareas T73 y T74. Con el mismo cambio, la spec 004 (decisión 17: los ficheros de juntas de las versiones
+> 7 y 9).
 
 ## Dependencias
 
@@ -891,6 +896,24 @@ A petición de la propietaria. Tareas T71 y T72.
       da el color al leer el texto.
     - Descartado: la documentación dentro del programa (la ayuda va en la web) y un `QTextBrowser` como el de OGR
       Slip2D, que mete el texto en un recuadro con su propia barra de desplazamiento.
+
+## Decisiones del cambio del 2026-12-25 (OGR-CoreBlock `v0.1.31`, OGR-GUI `0.2.11`)
+
+Por el aviso de OGR-CoreBlock de la `v0.1.31` (`Promps/2026_12_25_coreblock_avisa_suprablock_e_infrablock_v0.1.31.md`), que
+incluye los de la `v0.1.28` a la `v0.1.30`. Dependencias comprobadas (regla 10): la etiqueta `v0.1.31` existe (PR #95,
+sobre `0e11f84`) y su `[gui]` fija `ogr-gui` `v0.2.11`. Tareas T73 y T74.
+
+75. **Se fija la `v0.1.31` de OGR-CoreBlock** (desde la `v0.1.27`): `pyproject.toml`, `test_runner.py`, `AGENTS.md` y los
+    dos README; el entorno, reinstalado desde las etiquetas. Lo que cambia aquí:
+    - **El giro vertical de las vistas 3D sigue al cursor**: arrastrar hacia abajo levanta el ojo y enseña el modelo desde
+      arriba; hacia arriba, lo baja. Antes iba al revés. Lo hace el núcleo; aquí, un test en la ventana del programa.
+    - **El borde de los botones de texto lo dan los temas** (OGR-GUI 0.2.9): se quita `gui/text_buttons.py` (decisión 67)
+      con su filtro de la aplicación. Sus tests se quedan, midiendo el borde dibujado: a 3:1 o más en los dos temas, y sin
+      él los botones de la barra y las flechas.
+    - **La importación de juntas** lee también las versiones 7 y 9 (spec 004, decisión 17).
+    Ni el formato ni el modelo ni el cálculo cambian; los resultados guardados con la `v0.1.27` se marcan desfasados al
+    abrir por la versión del núcleo (decisión 3). Sin adoptar, por ser opcional: el grosor de las aristas en 3D. Los
+    símbolos de la estereográfica y la orden «Wireframe» salen ya en el diálogo y en el menú del núcleo.
 
 ## Dudas abiertas
 

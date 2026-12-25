@@ -1,9 +1,10 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 # Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
-"""Spec 001, decision 67, and spec 012, decision 50 (Revision 01, R01-11, RF-8): the buttons of text have a border,
-and the fields of a page of the probabilistic analysis do not move when the type of analysis changes.
+"""Spec 001, decisions 67 and 75, and spec 012, decision 50 (Revision 01, R01-11, RF-8): the buttons of text have a
+border, which the themes of OGR-GUI give since its 0.2.9, and the fields of a page of the probabilistic analysis do not
+move when the type of analysis changes.
 
-Before: the sheet of the themes gives every tool button a transparent border, so «Copy», «Paste» or «Assign property to
+Before: the sheet of the themes gave every tool button a transparent border, so «Copy», «Paste» or «Assign property to
 selected rows:» read as labels; and the reason of a page of the probabilistic analysis went away and the fields moved
 up a line."""
 
@@ -13,8 +14,6 @@ from _gui import program, qapp
 from PySide6.QtCore import QPoint, Qt
 from PySide6.QtGui import QColor
 from PySide6.QtWidgets import QToolButton
-
-from ogr_infrablock.gui.text_buttons import framed
 
 
 def _contrast(a: QColor, b: QColor) -> float:
@@ -57,7 +56,6 @@ def test_decision67_the_buttons_of_text_of_input_data_have_a_border_at_3_to_1_in
             texts = {b.text() for b in buttons}
             assert {"Copy", "Paste", "Assign property to selected rows:", "Previous", "Next"} <= texts, texts
             for button in buttons:
-                assert framed(button), button.text()
                 assert _border_contrast(button) >= 3.0, (theme_name, button.text(), _border_contrast(button))
             dialog.reject()
             qapp().processEvents()
@@ -67,12 +65,15 @@ def test_decision67_the_buttons_of_text_of_input_data_have_a_border_at_3_to_1_in
 def test_decision67_the_buttons_of_the_tool_bar_and_the_arrows_have_no_border():
     with program() as app:
         window = app.new_project()
-        qapp().processEvents()
-        for action in window.toolbar.actions():
-            button = window.toolbar.widgetForAction(action)
-            if isinstance(button, QToolButton):
-                assert not framed(button), action.text()
-        assert not framed(window.wedges_panel.fold)  # an arrow that folds, auto-raised
+        for theme_name in ("light", "dark"):
+            app.change_theme(theme_name)
+            qapp().processEvents()
+            buttons = {action.text(): window.toolbar.widgetForAction(action) for action in window.toolbar.actions()}
+            buttons["fold"] = window.wedges_panel.fold  # an arrow that folds, auto-raised
+            for name, button in buttons.items():
+                if isinstance(button, QToolButton):
+                    assert _border_contrast(button) < 1.5, (theme_name, name, _border_contrast(button))
+        app.change_theme("light")
 
 
 def test_decision67_the_button_of_a_distribution_has_a_border():
@@ -80,14 +81,20 @@ def test_decision67_the_button_of_a_distribution_has_a_border():
         window = app.new_project()
         window.run("settings_set", analyses={"probabilistic": True}, compute=False)
         window.refresh()
-        window.do_input_data("properties")
-        dialog = window.input_dialog
-        page = dialog.water_page
-        dialog.properties_editor.tabs.setCurrentWidget(page)
-        page.type_combo.setCurrentIndex(page.type_combo.findData("constant"))
-        qapp().processEvents()
-        assert framed(page.distribution) and page.distribution.text() == "No distribution"
-        dialog.reject()
+        for theme_name in ("light", "dark"):
+            app.change_theme(theme_name)
+            window.do_input_data("properties")
+            dialog = window.input_dialog
+            page = dialog.water_page
+            dialog.properties_editor.tabs.setCurrentWidget(page)
+            page.type_combo.setCurrentIndex(page.type_combo.findData("constant"))
+            qapp().processEvents()
+            assert page.distribution.text() == "No distribution"
+            contrast = _border_contrast(page.distribution)
+            assert contrast >= 3.0, (theme_name, contrast)
+            dialog.reject()
+            qapp().processEvents()
+        app.change_theme("light")
 
 
 # ------------------------------------------------------------ spec 012, decision 50
