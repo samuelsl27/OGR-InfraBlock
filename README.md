@@ -14,9 +14,10 @@ Stability of rock wedges around underground excavations (tunnels of any
 axis and vertical shafts) formed by three joint sets. Written in Python,
 readable, tested and free.
 
-[![status](https://img.shields.io/badge/status-in%20development%20(0.0.0)-orange)](#where-it-is-reliable-and-where-not-yet)
-[![tests](https://img.shields.io/badge/tests-1583%20pass-brightgreen)](#tests)
-[![specs](https://img.shields.io/badge/specs-15%20of%2015%20done-blue)](#how-it-is-built)
+[![release](https://img.shields.io/badge/release-0.1.0-blue)](#download-and-install)
+[![platforms](https://img.shields.io/badge/Windows%20%C2%B7%20macOS%20%C2%B7%20Linux-installers-informational)](#download-and-install)
+[![tests](https://img.shields.io/badge/tests-1612%20pass-brightgreen)](#tests)
+[![specs](https://img.shields.io/badge/specs-16%20of%2016%20done-blue)](#how-it-is-built)
 [![licence](https://img.shields.io/badge/licence-AGPL--3.0--or--later-blue)](LICENSE)
 [![python](https://img.shields.io/badge/python-3.11%2B-informational)](#from-the-source-code)
 
@@ -28,7 +29,7 @@ readable, tested and free.
 [Where it is reliable](#where-it-is-reliable-and-where-not-yet) ·
 [What it does](#what-ogr-infrablock-does) ·
 [Validation](#validation) ·
-[Install](#from-the-source-code) ·
+[Download](#download-and-install) ·
 [Tests](#tests) ·
 [Licence](#licence)
 
@@ -60,6 +61,41 @@ a snapshot of what the code prints today.
 
 How to use it is explained step by step in the
 [documentation](https://opengeorock.org/docs/infrablock/index.html).
+
+---
+
+## Download and install
+
+Ready-to-run installers, with everything inside (no Python needed), in
+[**Releases**](https://github.com/samuelsl27/OGR-InfraBlock/releases/latest):
+
+| System | File | How to install it |
+|---|---|---|
+| Windows 10/11 (x64) | `OGR-InfraBlock-0.1.0-windows-x64-setup.exe` | **Recommended.** Run it and follow the wizard. |
+| Windows 10/11 (x64) | `OGR-InfraBlock-0.1.0-windows-x64.msi` | The same program, for administrators who deploy it on many PCs. |
+| macOS 14+ (Apple Silicon) | `OGR-InfraBlock-0.1.0-macos-arm64.pkg` | The macOS Installer; the app goes to Applications. |
+| Debian, Ubuntu (x86_64) | `ogr-infrablock_0.1.0_amd64.deb` | `sudo apt install ./ogr-infrablock_0.1.0_amd64.deb` |
+| Fedora, RHEL, openSUSE (x86_64) | `ogr-infrablock-0.1.0-1.x86_64.rpm` | `sudo dnf install ./ogr-infrablock-0.1.0-1.x86_64.rpm` |
+
+The program goes into the menu with its icon, and `.ogrib` projects open with a
+double click. On Windows the wizard asks whether to install it for all users or
+only for you; the second needs no administrator rights. Use the `.exe` or the
+`.msi`, not both.
+
+**The installers are not signed.** The first time, Windows SmartScreen may say
+"Windows protected your PC" (choose *More info* → *Run anyway*), and macOS may
+refuse to open the package (System Settings → Privacy & Security → *Open
+Anyway*).
+
+A newer version installs over the old one. To uninstall: on Windows, *Settings →
+Apps*; on Linux, `apt remove ogr-infrablock` or `dnf remove ogr-infrablock`; on
+macOS, `sudo "/Applications/OGR InfraBlock.app/Contents/Resources/uninstall.sh"`.
+Your projects and settings stay.
+
+The MCP server for AI agents and the Python API are not in the installers:
+install them [from the source code](#from-the-source-code). Read
+[where it is reliable, and where not yet](#where-it-is-reliable-and-where-not-yet)
+before relying on a result.
 
 ---
 
@@ -221,8 +257,7 @@ In the combination analyzer, sorting by factor of safety puts the worst wedge
   of the pressures do not (up to 10 % in the pressure). The persistence of each
   sample had to be estimated, so this does not say which program is right.
 
-There is **no release** yet: the version is 0.0.0, there are no installers and it
-runs from the source code. As the licence says, **there is no warranty**. Check the
+As the licence says, **there is no warranty**. Check the
 results with an independent calculation before basing a design on them. A project
 is signed by a person, not by a program.
 
@@ -548,8 +583,8 @@ every action is reachable from a menu and from the command search, every
 Python file carries its SPDX licence header, and no versioned file names the
 reference program or its company.
 
-**Last full run (2026-12-24): all 1583 tests pass.** Four of them need files that are
-not published; in a copy without them they are skipped. The tests are in 186 files,
+**Last full run (2026-12-25): all 1612 tests pass.** Four of them need files that are
+not published; in a copy without them they are skipped. The tests are in 187 files,
 about 38,000 lines for about 54,000 of program. That run, in parallel, took about 5
 minutes on the development PC; in series it takes about 17.
 
@@ -577,6 +612,7 @@ minutes on the development PC; in series it takes about 17.
 | `ogr_infrablock/mcp_server/` | MCP server (OGR-CoreBlock's): one tool per operation, its guide and its own tools |
 | `ogr_infrablock/gui/` | PySide6 window, dialogs and views; `actions.py` is the table of every action and menu |
 | `ogr_infrablock/i18n/` | Spanish dictionaries and the translator, without Qt |
+| `packaging/` | Installers: PyInstaller, Inno Setup, WiX, macOS `.pkg`, `.deb` and `.rpm` (spec 016) |
 | `tests/` | One file per area, helpers, a sample of each project format version |
 | `spec/` | Constitution and the specifications, done ones in `spec/completed/` |
 
@@ -611,6 +647,7 @@ each requirement to its test. Each phase waits for the owner's approval.
 | 013 | Tunnel orientation | 2026-12-11 |
 | 014 | Report and export | 2026-12-12 |
 | 015 | API, MCP, batch and automation | 2026-12-12 |
+| 016 | First version (0.1.0) with installers for Windows, macOS and Linux | 2026-12-25 |
 
 The specifications are in Spanish, in [`spec/completed/`](spec/completed/).
 

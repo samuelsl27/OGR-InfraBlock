@@ -1,0 +1,15 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# The menu entry of OGR InfraBlock on Linux (spec 016 RF-7): its name, icon and the .ogrib type it opens.
+[Desktop Entry]
+Type=Application
+Name=OGR InfraBlock
+GenericName=Underground wedge stability
+GenericName[es]=Estabilidad de cuñas subterráneas
+Comment=Stability of rock wedges around tunnels and shafts, with support, water and stress
+Comment[es]=Estabilidad de cuñas de roca en túneles y pozos, con sostenimiento, agua y tensiones
+Exec=ogr-infrablock %f
+Icon=ogr-infrablock
+Terminal=false
+Categories=Science;Engineering;Education;
+Keywords=tunnel;shaft;wedge;rock;joint;geotechnical;bolt;túnel;pozo;cuña;roca;geotecnia;
+MimeType=application/x-ogr-infrablock;

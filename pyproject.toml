@@ -31,6 +31,9 @@ Repository = "https://github.com/samuelsl27/OGR-InfraBlock"
 # Below 2.4, as OGR-CoreBlock v0.1.19: the SDK 2.4.0 no longer writes the «title» keys of the input
 # schema of each tool, and tests/data/mcp_contract.json, the frozen contract (spec 015), keeps them.
 mcp = ["mcp>=2.1,<2.4"]
+# spec 016: the tool that freezes the program for the installers (GPL-2.0 with a distribution exception, compatible with
+# AGPL; as OGR Slip2D and OGR SupraBlock). Not needed to run the program.
+build = ["pyinstaller>=6.16"]
 
 [project.scripts]
 ogr-infrablock = "ogr_infrablock.__main__:main"
