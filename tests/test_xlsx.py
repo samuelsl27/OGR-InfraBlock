@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """Spec 014: the spreadsheet written with the standard library (RF-10, RF-11, RF-16; decisions 17, 18, 34)."""
 
 from __future__ import annotations

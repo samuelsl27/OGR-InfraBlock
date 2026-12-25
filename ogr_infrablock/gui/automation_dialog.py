@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """«Automate from Spreadsheet...» (spec 015, RF-17 to RF-23; decisions 23 to 33).
 
 The data of the project that can vary, by groups, with their value and unit (those the project does not use now in

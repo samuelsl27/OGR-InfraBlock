@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """Spec 004, RF-35, decision 16 (R01-23): what a joint that opens gives, and what the editor says of it.
 
 On a joint the wedge leaves only its tensile strength acts, σt·A·sin θ with θ the angle between the movement and the

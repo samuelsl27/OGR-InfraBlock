@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """Spec 005, change of 2026-12-17 (decision 13; R01-31 of the Revision 01): the factor of the water pressure of the
 design standard multiplies the water of every wedge before its equilibrium, as OGR-CoreBlock 009 (``design_water``)
 defines it. It could be written, saved and shown, and it moved no number (rule 7).

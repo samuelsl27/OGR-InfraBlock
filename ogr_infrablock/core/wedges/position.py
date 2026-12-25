@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """Where a wedge may be when it is not the only place it fits as large (spec 005, decision 20; spec 010, decision 32;
 R01-06 of the first review).
 

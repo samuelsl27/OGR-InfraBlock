@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """Spec 002, decision 29 (Revision 01, R01-27, RF-2): while a drawing command runs, what is typed with the focus on
 the drawing goes to the X,Y entry; starting a command gives the focus to the drawing.
 

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """Spec 006, RF-3, RF-10, RF-12, RF-15, RF-18, RF-20, RF-21, RF-22, RF-23, RF-26, RF-29: the wedges cut by the
 surfaces and planes, against the tutorials of the ground surface and of truncation of the reference program
 (the weights its captures give, three decimals in MN) and the closed solutions of ``test_truncation.py``."""

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """Spec 011, non-functional requirements (decision 32): on the machine of the owner (that of the tests), a picture of
 the 3D view with six wedges, the excavation and 500 bolts is painted in less than 33 ms (30 a second), and the 3D view
 is redrawn after a change of the model that recomputes in less than 400 ms (B2).

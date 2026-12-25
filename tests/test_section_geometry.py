@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """Spec 002: the plane geometry of the section (``core.section.geometry``), without Qt.
 
 T1 (RF-1, RF-2, RF-20, RF-22, non-functional validation): measures relative to the centre and the

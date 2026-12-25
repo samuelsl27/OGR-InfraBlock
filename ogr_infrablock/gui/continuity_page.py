@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """The page «Joint Structure» of the editor of joint properties of «Input Data» (spec 010, RF-1; plan, «Página
 "Joint Structure"»).
 

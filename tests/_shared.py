@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """What several test files share that is not about the window (spec 001).
 
 The checks of rule 9 and of the licence header are OGR-CoreBlock's, imported from

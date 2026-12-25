@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """What the main window does with the axis of the excavation and the mode of analysis (spec 003): the
 panel of the axis, «Input Data» and what they show.
 

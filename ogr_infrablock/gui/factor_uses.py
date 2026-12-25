@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """What each partial factor of a design standard acts on in this program (spec 003, decision 25; spec 009, decision 45;
 R01-24 of the Revision 01, RF-2).
 

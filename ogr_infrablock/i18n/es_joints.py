@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """Spanish of the joints and the combination (spec 004): the steps of the history, the menu «Joints», the
 tabs of «Input Data», the import of joints and the status bar."""
 

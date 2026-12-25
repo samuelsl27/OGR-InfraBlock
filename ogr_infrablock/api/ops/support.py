@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """Read and change the support, and read the bolts that act (spec 009, RF-19, RF-28, RF-31, RF-33; plan, «API»).
 
 The support is the part ``support`` of the model: the bolt and shotcrete properties and what is installed, of six

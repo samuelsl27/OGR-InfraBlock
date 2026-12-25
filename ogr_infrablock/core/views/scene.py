@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """The 3D scene of an excavation and its wedges (spec 011, RF-6, RF-10 to RF-14, RF-16; plan, «La escena 3D en el
 núcleo»). No Qt here: the window turns a :class:`Scene3D` into the data of the 3D view of OGR-CoreBlock 015.
 

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """R01-12 of the review: what the combination analyzer (spec 005, decisions 22 and 23) and the charts and the view of the
 probabilistic analysis (spec 012, decisions 51 to 54) say.
 

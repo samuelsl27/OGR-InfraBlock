@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """Read the wedges of a project and run the combination analyzer (spec 005, RF-25, RF-27 to RF-32).
 
 ``wedges_get`` gives the result of the analysis «wedges» (spec 005, RF-21) for the model in use, computing it

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """Spec 004, RF-8, RF-13, RF-27, RF-29, RF-31: the operations of the API on the joints, the combination,
 the joint properties and the import of joints, without a window.
 

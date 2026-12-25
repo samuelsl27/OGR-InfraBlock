@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """The drawing of a dialog of a bolt: where it points with the values typed (spec 009, RF-34; decision 41).
 
 Two views, one above the other (side by side when the widget is wide), of what ``core/support/preview.py`` gives

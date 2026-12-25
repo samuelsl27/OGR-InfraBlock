@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """Spec 013, RF-1, RF-2, RF-4, RF-6, RF-7, RF-15, RF-17: the data of the sweep counted by hand, the selection, the
 points without a wedge or without a pressure, the combinations, the critical list, the symmetry of 180° and the safe
 evaluator of the data of the user (decisions 4 to 8, 11, 12, 15, 33)."""

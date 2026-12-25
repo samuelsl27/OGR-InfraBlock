@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """The plane geometry of the section of the excavation (spec 002; plan, «La geometría 2D se escribe
 aquí» and «Cálculos relativos al centro»).
 

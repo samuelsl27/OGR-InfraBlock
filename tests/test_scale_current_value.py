@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """Spec 010, decision 33 (Revision 01, R01-11, RF-9): «Scale Wedges» shows the current value in a limit not ticked
 that has no value of its own; ticked, the limit is that value; the model does not change for it.
 

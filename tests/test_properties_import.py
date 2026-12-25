@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """Spec 001, RF-38 to RF-41 (decisions 68 to 71; R01-34): the properties of another project, without a window.
 
 The number is checked outside the program: the cases of the support tutorial of the reference, whose factors of safety

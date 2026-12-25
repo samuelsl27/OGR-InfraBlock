@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """A spreadsheet of tables written with the standard library (spec 014, RF-10, RF-11, RF-16; decision 17; plan, «Hoja
 de cálculo propia»).
 

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """Spec 015, RF-17 to RF-23 (decisions 23 to 32): the automation from a spreadsheet through the API."""
 
 from __future__ import annotations

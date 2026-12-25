@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """Spec 007: the water pressure of each joint property at the points of a joint (``core.water.pressure``) and
 the force on the joints of a wedge (``core.wedges.water``), without Qt.
 

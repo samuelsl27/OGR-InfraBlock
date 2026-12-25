@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """How each datum of a wedge is written (spec 005, RF-10, RF-11, RF-16; spec 010, RF-8; spec 014, decision 3; plan of
 spec 014, «El formato de un valor pasa a la API»).
 

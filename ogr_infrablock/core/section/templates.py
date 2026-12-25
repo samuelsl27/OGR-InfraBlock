@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """Circles and the section templates (spec 002, RF-8, RF-31, RF-32; plan, «Plantillas en el núcleo»).
 
 A circle, and the arc of a template, is the polygon inscribed in it, with its vertices on the

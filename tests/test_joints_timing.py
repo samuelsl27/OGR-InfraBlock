@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """Spec 004, RF-10 and its non-functional requirement: with 30 joints, editing an orientation in the table
 of «Joint Orientations» redraws the stereonet of the dialog in less than 100 ms (B2).
 

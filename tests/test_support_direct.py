@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """Spec 009, decisions 34 to 39 (R01-08 of the Revision 01): working on the support itself in the designers, off
 screen — every bolt drawn (RF-7), the wedge cut as in 3D (RF-9), the data tip of a bolt (RF-6), the menus and the double
 click (RF-1, RF-2), «Apply» (RF-5) and what the status bar says of a bolt that does not act (RF-8) — with the tutorials

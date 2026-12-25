@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """Specs 012 and 013, change of 2026-12-17 (OGR-CoreBlock 018, ``watch_parent``): the processes of the groups of the
 probabilistic analysis and of the sweep of orientations end with the program, however it ends. The watch itself is
 tested by OGR-CoreBlock; here, that each initializer installs it first, before reading the project (a process that

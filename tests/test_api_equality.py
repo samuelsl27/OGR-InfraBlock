@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """Spec 015, RF-4 and the non-functional requirement of validation: the Tutorial 01 gives the same wedges through the
 API, the window, the MCP server and the batch."""
 

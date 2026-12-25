@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """Spec 003, RF-4–RF-6, RF-8: the panel of the axis, off screen.
 
 Each arrow is one step of the history and recomputes; Shift makes it 10°; the trend goes round

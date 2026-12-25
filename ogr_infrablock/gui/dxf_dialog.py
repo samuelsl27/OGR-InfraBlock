@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """«Import DXF...»: what a 2D DXF gives and which of its closed contours is the section (spec 002,
 RF-26 to RF-29), or which of its pieces is the ground or the truncation surface (spec 006, RF-30).
 

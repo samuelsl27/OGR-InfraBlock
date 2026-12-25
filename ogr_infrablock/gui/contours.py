@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """The contours on the joint faces of the wedges in 3D (spec 011, RF-17; decision 24; from spec 007, RF-15, and spec
 008, RF-19, RF-20).
 

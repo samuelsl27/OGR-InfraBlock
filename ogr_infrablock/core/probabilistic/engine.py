@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """The engine of the probabilistic analysis (spec 012, RF-9 to RF-13, RF-26; plan, «El motor» and «El resultado»).
 
 The samples of the variables of the project are drawn with OGR-CoreBlock 010 (``Sampling.draw``: Monte Carlo or Latin

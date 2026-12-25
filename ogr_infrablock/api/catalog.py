@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """What each operation of the API is and an example of each (spec 015, RF-1, RF-5, RF-6, RF-8; decisions 6, 13).
 
 ``KINDS`` says what an operation does to a project: ``read`` changes nothing; ``edit`` changes it in one step of the

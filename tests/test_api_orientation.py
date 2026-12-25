@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """Spec 013, RF-1 to RF-21: the orientation of the tunnel through the API, without a window (decision 29). Every edit is
 one named step that undoes; a refused one leaves the project as it was; the sweep is computed only when asked."""
 

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """The parts ``summary`` and ``report`` of the project model (spec 014, RF-4, RF-7, RF-15; decisions 6, 7, 9, 12, 30;
 plan, «Partes summary y report»).
 

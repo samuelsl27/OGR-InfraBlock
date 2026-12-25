@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """Spec 003, RF-4, RF-6, RF-8, RF-26, RF-28: the operations of the API on the axis, the data of the
 excavation and the settings of the analysis, without a window.
 

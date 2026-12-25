@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """The commands of the support designers (spec 009, RF-5, RF-11 to RF-13, RF-15, RF-17, RF-18, RF-28; plan,
 «Órdenes de sostenimiento»), on the commands of the section of spec 002 (``section_commands.Command``).
 

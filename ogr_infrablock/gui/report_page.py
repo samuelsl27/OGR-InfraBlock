@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """The view «Info Viewer» of the selector (spec 014, RF-1; decision 5; plan, «La vista del informe»).
 
 A rich text browser, read only, that shows the report the window asks of the API (``report_html``) in the colours of

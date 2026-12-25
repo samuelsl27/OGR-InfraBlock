@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """The view «Probability View» (spec 012, RF-14 to RF-16; decisions 21 to 24).
 
 The section with a bar normal to each segment, outward (or into the excavation), whose length is in proportion to the

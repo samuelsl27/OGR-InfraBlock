@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """Spec 006, decision 19 (Revision 01, R01-09, RF-6): the layer of a DXF proposes what it is.
 
 The reading keeps the layers of each closed contour and open polyline; a layer whose name says ground, truncation or

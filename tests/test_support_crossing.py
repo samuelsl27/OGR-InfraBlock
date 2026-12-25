@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """Spec 009, decision 37 (R01-08, RF-8): why a bolt put in does not act, read in the section, without a window.
 
 The quick-start tutorial of the reference program with its pattern of the support tutorial (which acts on the roof,

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """Spec 012, validation and non-functional requirements: the tutorial of the probabilistic analysis of the reference
 program (rule 1; its numbers in its captures 092 and 097, ``../Referencias/``) with its 1000 samples, and the analytic
 distribution of the factor of safety with only φ random, both with the group of processes; 1000 samples of the

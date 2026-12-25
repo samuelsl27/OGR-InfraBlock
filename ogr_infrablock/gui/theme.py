@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """The theme of the program in one place (spec 001, decisions 55, 60 and 61; Revision 01, R01-28).
 
 OGR-GUI gives the themes (``ogr_ui.themes``): palette, sheet, the colours by role, the colour scheme of the theme told

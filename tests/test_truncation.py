@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """Spec 006: how a wedge is cut (``core.wedges.truncation`` and ``core.wedges.solid``), without Qt.
 
 T3: RF-3, RF-10 — the region of a wedge cut by polylines in the plane of the section: the pieces that touch

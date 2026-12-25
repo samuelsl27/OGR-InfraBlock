@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """The field stress and its settings as a part of the model (spec 008, RF-2 to RF-6, RF-9, RF-16, RF-21; plan, «El
 campo es una parte nueva del modelo» and «El tensor de un campo»).
 

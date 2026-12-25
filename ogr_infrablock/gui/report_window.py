@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """What the main window does with the report and the exports (spec 014, RF-1 to RF-16; decisions 4, 5, 9, 12 to 14,
 19 to 22, 24, 28, 29; plan, «Salidas desde la ventana»).
 

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """The view of the section (spec 002, RF-19, RF-23 to RF-25, RF-35; plan, «La vista de la sección es
 un QWidget pintado con QPainter»).
 

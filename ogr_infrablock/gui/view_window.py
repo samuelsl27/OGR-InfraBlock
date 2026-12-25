@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """A window of views of a project (spec 011, RF-23; decision 4).
 
 «Window → New View Window» opens one: another window of the same project with its own drop-down of the views that

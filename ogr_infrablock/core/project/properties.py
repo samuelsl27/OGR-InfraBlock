@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """The joint, bolt and shotcrete properties of another project, imported into this one (spec 001, RF-38 to RF-41,
 decisions 68 to 71; Revision 01, R01-34).
 

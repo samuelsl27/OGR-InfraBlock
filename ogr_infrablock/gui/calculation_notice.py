@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """What a long calculation says while it runs, in its progress dialog (spec 012, decision 45; spec 013, decision 38):
 «Computing in this process only (why): about … left».
 

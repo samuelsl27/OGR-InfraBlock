@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """The support of the excavation as a part of the model (spec 009, RF-5, RF-12, RF-13, RF-15 to RF-18, RF-31, RF-32;
 plan, «El sostenimiento es una parte nueva del modelo»).
 

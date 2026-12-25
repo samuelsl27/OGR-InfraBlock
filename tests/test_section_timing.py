@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """Spec 002, non-functional requirement: moving a vertex of a section of 400 vertices puts the change
 in the project and redraws the view in less than 400 ms (B2). The wedges are measured by spec 005
 (``test_wedges_timing.py``): here Auto Compute is off, so the move is the section's alone.

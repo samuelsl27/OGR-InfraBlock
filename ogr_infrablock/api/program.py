@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """OGR InfraBlock as OGR-CoreBlock's automation sees it (spec 015, change of 2026-12-14; decision 46).
 
 The automation shared by the programs of Block (OGR-CoreBlock C-017) takes a program as data: its name, its table of

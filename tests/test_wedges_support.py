@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """Spec 009, RF-16, RF-20 to RF-24, RF-26, RF-29, RF-30: the support on the wedges, against the example of §7 of the
 theory manual of the reference program, its tutorial of perimeter support (its pictures), the required pressure of its
 quick-start tutorial and closed forms (rule 1)."""

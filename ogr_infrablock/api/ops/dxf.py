@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """Read a 2D DXF, import one of its closed contours as the section, and export the section (spec 002,
 RF-26 to RF-30, RF-36); import a polyline as the ground or the truncation surface and export them in their
 layers (spec 006, RF-24, RF-30); its polylines as drawing guides (RF-38). Coordinates go and come in metres; ``unit`` is that of the drawing."""

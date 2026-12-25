@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """The report of a project (spec 014, RF-1 to RF-9; decisions 4, 7 to 9, 12, 15).
 
 ``report_get`` gives what the report shows (the part ``report``), the headings, data and views there are, and which

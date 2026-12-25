@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """Spec 011, change of 2026-12-20 (R01-07 of the review), decisions 56 to 58: the column of the panels gives the list
 of the wedges the height the others do not use, the panel of the view offers the wedges and the bolts of the support
 designers, and the window remembers how its panels are laid out. Off screen, with the quick-start tutorial."""

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """Spec 009, change (3) of 2026-12-21 (decisions 40 to 42; R01-19 of the Revision 01): the sense of the angles of a
 bolt, as the dialogs draw it and their data tips say it (RF-34, RF-35).
 

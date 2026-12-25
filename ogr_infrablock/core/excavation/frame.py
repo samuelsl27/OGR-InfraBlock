@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """The axes of the excavation and the points of the section in the global axes (spec 003, RF-2, RF-3,
 RF-8; plan, «Los ejes son los de OGR-CoreBlock»).
 

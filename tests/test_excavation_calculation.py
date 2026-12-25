@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """Spec 003, RF-13, RF-16–RF-20, RF-24: what turns the data of the excavation into the arguments of the
 calculations of OGR-CoreBlock, proved on synthetic blocks (rule 7: each datum moves a number before
 spec 005 applies it to its wedges).

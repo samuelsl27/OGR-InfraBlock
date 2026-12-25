@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """Spec 001, RF-23 to RF-27: «Analysis > Project Settings...», off screen.
 
 The pages come from a registry; a page with no field is not shown; accepting makes one step of the

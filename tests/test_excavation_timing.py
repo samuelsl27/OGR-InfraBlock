@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """Spec 003, non-functional requirement: one step of the arrow of the panel of the axis puts the change in
 the project, recomputes and redraws in less than 400 ms without field stresses (B2; the wedges, which
 spec 005 brings, are measured there).

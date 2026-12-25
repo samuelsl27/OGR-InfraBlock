@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """Spec 014: the parts ``summary`` and ``report`` of the model and the format 14 (RF-4, RF-7, RF-15; decisions 6, 7,
 9, 12, 30)."""
 
@@ -39,7 +39,7 @@ def test_rf15_rf4_the_parts_are_registered_with_their_defaults():
 
 
 def test_the_parts_are_read_and_written_and_bad_values_refused_by_their_path():
-    summary = Summary("Cavern 3", "S. S.", "UPCT", "2026-12-11", "Line one\nLine two")
+    summary = Summary("Cavern 3", "S. S.", "Acme", "2026-12-11", "Line one\nLine two")
     assert SUMMARY.read(SUMMARY.write(summary), "x") == summary
     assert _refused(SUMMARY, {**SUMMARY.write(summary), "title": 3}) == "model.x.title"
     assert _refused(SUMMARY, {**SUMMARY.write(summary), "client": ""}) == "model.x.client"

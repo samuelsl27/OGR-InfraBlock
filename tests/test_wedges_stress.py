@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """Spec 008, T4 and T5: the triangles of the joint faces (``core.stress.sampling``), the factor of safety with the
 field stress (``core.wedges.stress``) and the field stress in the wedges of a project (``compute_wedges``), without
 Qt — RF-12 to RF-17, RF-23.

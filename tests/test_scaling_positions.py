@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """Spec 012, decision 46 (the change of 2026-12-18; RF-12): the scaled wedges at the positions sought along the face
 (``scaling.place``), each segment with the least favourable datum of those that rest on it (point 14) — against the
 weights per segment of three variants of the scaling tutorial of the reference program (rule 1), a dense grid of

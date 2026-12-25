@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """The parts of the model of the report and the spreadsheet writer (spec 014).
 
 ``model``: the parts ``summary`` (the summary of the project) and ``report`` (the headings, wedge data and images of

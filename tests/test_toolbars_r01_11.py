@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """Spec 001, decision 65, and spec 009, decision 44 (Revision 01, R01-11, RF-6): the icons of the tool bar and the
 bars of the two support designers.
 

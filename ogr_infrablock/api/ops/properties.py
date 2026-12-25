@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """Import the joint, bolt and shotcrete properties of another project (spec 001, RF-38 to RF-41).
 
 ``properties_import_read`` says what the other file has and how it stands against the project; ``properties_import``

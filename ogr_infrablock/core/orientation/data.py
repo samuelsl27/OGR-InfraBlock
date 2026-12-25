@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """The data of the sweep of orientations (spec 013, RF-1, RF-2, RF-4, RF-6, RF-7, RF-15, RF-17; decisions 4 to 8, 11,
 12, 15; plan, «Los datos»).
 

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """«Statistics → Bolt Properties... / Shotcrete Properties... / Field Stress...» (spec 012, RF-6 to RF-8; decision 12).
 
 As the dialogs of the reference program (its captures 098, 099): the properties on the left («Show only used» leaves

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """Spec 012, decision 45, and spec 013, decision 38 (R01-30 of the Revision 01): the group of processes of the long
 calculations cannot stop for ever. One thread of BLAS in each process and not in this one (RF-1); only the processes
 the memory allows (RF-2); a process that does not start, dies, hangs or dies before it reads its start gives its work

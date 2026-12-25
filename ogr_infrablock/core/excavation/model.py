@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """The two parts of the project model that spec 003 brings (RF-1, RF-6–RF-8, RF-12, RF-14,
 RF-16–RF-20, RF-23, RF-27; plan, «Dos partes registradas del modelo»).
 

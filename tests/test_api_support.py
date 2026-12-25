@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """Spec 009, T7: the operations of the API on the support (RF-19, RF-28, RF-31, RF-33), without a window.
 
 Every edit is one named step of the history and recomputes; a refused one leaves the project as it was."""

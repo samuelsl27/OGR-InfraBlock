@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """Spec 005, change of 2026-12-17 (decision 12; R01-17 of the Revision 01): the angle of Barton-Bandis,
 JRC·log₁₀(JCS/σn) + φr, is limited to 70° (Barton and Choubey 1977; Hoek 2007, ch. 4) whenever it goes beyond, not
 only from 90° on, and the data of a wedge say on which of its joints the limit cut.

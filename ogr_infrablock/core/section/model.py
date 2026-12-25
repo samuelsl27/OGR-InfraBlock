@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """The section as a value of the project model and its check (spec 002, RF-18 to RF-22, RF-34;
 plan, «Forma canónica al aceptar» and «Comprobar es una función que devuelve el motivo»).
 

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """Spec 012, RF-4 to RF-8, RF-19: the random variables of a project (only what acts) and the project of a sample."""
 
 from __future__ import annotations

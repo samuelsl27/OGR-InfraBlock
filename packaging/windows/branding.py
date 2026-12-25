@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """The OGR InfraBlock icon in the installer wizards (spec 016, RF-3), as OGR Data does (its spec 045).
 
 Drawn on every build from the icon of the program (spec 001, decision 73), so they never fall behind

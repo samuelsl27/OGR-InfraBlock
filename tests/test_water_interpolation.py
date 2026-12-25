@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """Spec 007, T2: the interpolation of the grid of water pressures (``core.water.interpolation``) — RF-12, RF-13.
 
 Validated against closed solutions (rule 1): a linear field is reproduced by every method that reproduces it

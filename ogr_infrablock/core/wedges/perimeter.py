@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """Where the largest perimeter wedge of a code sits, in the plane of the section (spec 005, RF-1 to RF-5;
 plan, «El vértice de la cuña máxima de perímetro se halla en 2D» and «La región de la cuña en la sección»).
 

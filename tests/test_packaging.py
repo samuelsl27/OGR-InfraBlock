@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """Spec 016: the version, the self-test, the executable and the Windows installers, as declared in their sources.
 
 The executable and the installers themselves are built by ``packaging/build.py`` (which runs the self-test on the
@@ -461,6 +461,16 @@ def test_rf10_both_readmes_say_what_to_download():
             assert file in text, (name, file)
         assert "SmartScreen" in text, name
         assert "https://github.com/samuelsl27/OGR-InfraBlock/releases" in text, name
+
+
+def test_the_publisher_is_the_author_and_no_institution_is_named():
+    """Spec 001, decision 76: nothing the user reads in an installer names the university."""
+
+    build = _build()
+    assert build.PUBLISHER == "Samuel Sáez López" == _setup()["AppPublisher"] == _package().get("Manufacturer")
+    for path in (PACKAGING / "macos" / "welcome.html", PACKAGING / "README.txt"):
+        text = path.read_text(encoding="utf-8")
+        assert "Cartagena" not in text and "UPCT" not in text, path.name
 
 
 def test_rf6_rf10_the_readmes_offer_this_version_and_the_least_macos_of_the_package():

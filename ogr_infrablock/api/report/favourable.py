@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """The factors of safety without what can only raise them (spec 014, RF-5, B11; decision 10).
 
 Without the field stress and without the support the result already says (``fs_without_stress`` of spec 008,

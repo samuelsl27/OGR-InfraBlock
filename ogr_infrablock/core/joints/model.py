@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """The part ``joints`` of the project model (spec 004, RF-1–RF-5, RF-7, RF-8, RF-32; plan, «Una parte
 registrada ``joints``»).
 

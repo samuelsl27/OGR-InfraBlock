@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """The dialogs of the orientation of the tunnel (spec 013, RF-3, RF-4, RF-6 to RF-9, RF-17, RF-18, RF-20, RF-21;
 decisions 9 to 15, 19, 30; plan, «Diálogos»).
 

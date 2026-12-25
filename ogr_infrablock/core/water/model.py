@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """The water pressure of a joint property and the grid of pressures of the project, as values of the model
 (spec 007, RF-1, RF-10, RF-19, RF-21; plan, «El agua es un campo de la propiedad de junta» and «La malla es una
 parte nueva del modelo»).

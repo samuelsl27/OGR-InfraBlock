@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """Spec 005, decision 27; spec 003, decision 25; spec 009, decision 45; spec 014, decision 43 (R01-24 of the
 Revision 01): with a design standard, which of the values of a wedge are characteristic and which come from the design
 values, and what each partial factor acts on.

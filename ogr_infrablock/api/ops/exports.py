@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """The exports of a project (spec 014, RF-10 to RF-14; decisions 16 to 24).
 
 Every file is written atomically (spec 001, RF-10): a file another program has open cannot be replaced, the old one

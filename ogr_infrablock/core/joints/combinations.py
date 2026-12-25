@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """The combinations of three joints (spec 004, RF-12, RF-13, RF-29; plan, «Ternas»).
 
 With n joints there are C(n, 3) = n! / (3!·(n − 3)!) combinations of three (the help of the reference

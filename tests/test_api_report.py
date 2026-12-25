@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """Spec 014: the operations of the API of the report and of the summary of the project (RF-1 to RF-4, RF-9, RF-15;
 decisions 4, 6 to 9, 15, 24, 31), without a window."""
 

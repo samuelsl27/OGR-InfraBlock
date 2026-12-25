@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """Spec 011, RF-6, RF-10 to RF-14, RF-16, RF-24: the geometry the views draw, against the quick-start tutorial of
 the reference program (the volume, the exposed area and the joint areas of each wedge come out of the polygons the
 3D view draws) and closed solutions (placement, directions, measure, cursor coordinates)."""

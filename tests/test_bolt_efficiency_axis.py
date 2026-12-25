@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """Spec 009, change of 2026-12-19 (decisions 32 and 33; R01-18 of the Revision 01): the efficiency of a bolt.
 
 - Decision 32: the «Linear» efficiency is f / (f + g), f = −b̂ · ŝ, g = |(b̂ × ẑ) · ŝ|, and the help of the reference

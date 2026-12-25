@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """Spec 003, RF-9 to RF-11: the name of a wedge by its position.
 
 Validated against the table of sectors of the help of the reference program («Wedge Naming»: Upper

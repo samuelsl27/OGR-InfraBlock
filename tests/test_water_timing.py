@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """Spec 007, non-functional requirement: with a water pressure grid of 1000 points and the local thin plate spline,
 recomputing the wedges after an edit stays below 400 ms.
 

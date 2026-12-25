@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """The force diagrams of the bolts and where they cross the wedges, as the 3D views draw them (spec 011, decision 60:
 R01-08 of the Revision 01, RF-3). No Qt here.
 

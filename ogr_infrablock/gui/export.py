@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """Copying and exporting the view in front (spec 011, RF-22; decision 29; plan, «Exportar y copiar»).
 
 The whole view (every panel of a view of several), at a scale of its size on the screen (1× to 4×): the view of the

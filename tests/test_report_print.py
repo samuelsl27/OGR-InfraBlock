@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """Spec 014, T25 (decision 39): the report on paper — the PDF and the printer. Its pages take the width of the text of
 the page (Qt's own printing added 2 cm a side and cut the images), a view never parts from its title and every page
 has its number. Checked on the pixels of the pages drawn."""

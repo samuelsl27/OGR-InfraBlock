@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """Spec 002: the section as a value of the model and its check (``core.section.model``), without Qt.
 
 T3: RF-18 to RF-22 and RF-34 — every reason a section is refused and every note it is accepted with,

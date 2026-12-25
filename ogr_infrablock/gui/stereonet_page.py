@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """The view «Stereonet» (spec 011, RF-4, RF-5; decision 8).
 
 The stereonet of OGR-CoreBlock 014 with the joints of the project as great circles with their number and orientation

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """The expressions of the data of the user (spec 013, RF-17; decision 15): a safe evaluator.
 
 An expression is read with Python's parser (``ast``) and only these are accepted: numbers; the names of the data of

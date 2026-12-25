@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """The normal forces and the failure of a wedge with a passive support (spec 005, RF-10, RF-11, RF-15, decision 26).
 
 The tutorial of joint combinations of the reference program with its support pressure, 0.047 MPa, passive on the whole

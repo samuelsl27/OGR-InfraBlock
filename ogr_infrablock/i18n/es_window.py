@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """Spanish of the window: menus, actions, tool bar, status bar and questions (spec 001)."""
 
 ES: dict[str, str] = {
@@ -77,7 +77,6 @@ ES: dict[str, str] = {
     "Core": "Núcleo",
     "Interface": "Interfaz",
     "Licence": "Licencia",
-    "Institution": "Institución",
     "Website": "Sitio web",
     "OGR InfraBlock is an open-source program for the stability of the wedges that three joint sets form around "
     "underground excavations: tunnels of any axis and vertical shafts. It is part of OpenGeoRock, a suite of "

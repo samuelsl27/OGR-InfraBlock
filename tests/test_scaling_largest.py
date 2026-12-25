@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """Spec 010, decision 31 (R01-36 of the review): the scaled wedge of a curved face is the largest that fits its limits
 — against the batch calculation of the reference program (its quick-start tutorial with a length of 5 m, rule 1) and
 a dense search along the face measured on the wedges given; the wedges set at the vertices of the section, the peaks

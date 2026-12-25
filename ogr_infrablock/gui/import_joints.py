@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """«Joints → Import Joints...» (spec 004, RF-27; plan, «Menú "Juntas"»).
 
 A dialog that is not modal: the file chosen (a file of the stereonet program, recognised by its content, or

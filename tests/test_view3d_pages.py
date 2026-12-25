@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """Spec 011: the 3D views in the window, off screen (RF-2, RF-6 to RF-14, RF-16, RF-17), with the quick-start
 tutorial of the reference program put through the API."""
 

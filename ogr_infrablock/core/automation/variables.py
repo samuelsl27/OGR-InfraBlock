@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """The data of a project a spreadsheet can vary (spec 015, RF-17, RF-20; decisions 23, 24; plan, «Datos variables»).
 
 A datum is a path in the model as the project file writes it (``excavation.trend``, ``joints.joints[0].dip``,

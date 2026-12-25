@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """Spec 005, decision 20, spec 010, decision 32, and spec 014, decision 41 (R01-06 of the review): when a wedge fits
 as large in several places, the central one is taken (RF-1), the wedge says that its place is not unique and between
 which limits it may be (RF-2), and that its factor of safety depends on it when a spot bolt reaches it there (RF-3)."""

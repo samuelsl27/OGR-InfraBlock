@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """The part ``probabilistic`` of the project model and the distribution of a datum (spec 012, RF-2, RF-3, RF-6, RF-7,
 RF-11, RF-12, RF-26; plan, «La parte probabilistic»).
 

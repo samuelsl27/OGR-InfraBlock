@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """The window's side of the channel with the MCP server (spec 015, RF-5, RF-9, RF-12, RF-26, RF-27; decisions 14, 15,
 17, 48).
 

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """What the calculation takes of the three joints of the combination (spec 004, RF-14, RF-15, RF-30; plan,
 «``wedge_joints``»). Spec 005 builds its wedges with them; the joints out of the combination do not take
 part (RF-14).

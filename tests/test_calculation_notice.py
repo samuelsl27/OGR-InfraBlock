@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """Spec 012, decision 45 (R01-30, RF-5): when this process computes alone, the progress dialog says so with the time
 left, in the language of the interface, and the line goes when the calculation ends. The dialog is made and never
 shown (no modal dialog in a test)."""

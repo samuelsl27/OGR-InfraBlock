@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """Spec 012, decision 48 (R01-13 of the Revision 01): fewer calls to the core per sample, with the same result.
 
 The wedges of one layout are measured in one call to ``geometry.block`` (``solid.measures_many``): each comes out as

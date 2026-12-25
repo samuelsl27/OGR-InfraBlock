@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """Spec 011: the views in the window, off screen (RF-1, RF-4, RF-5, RF-11, RF-18, RF-19, RF-22, RF-23): the selector,
 the stereonet, the display options, the data tips, the export and the windows of views."""
 

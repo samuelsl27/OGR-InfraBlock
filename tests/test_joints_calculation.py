@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """Spec 004, RF-14, RF-15, RF-30: what the calculation takes of the three joints of the combination,
 proved with OGR-CoreBlock (rule 7: the combination and the joint property move a number before spec 005
 applies them to its wedges).

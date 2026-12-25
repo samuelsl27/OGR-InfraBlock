@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """What the main window does with the joints (spec 004, RF-6, RF-13, RF-27, RF-33, RF-34): the menu
 «Joints», the three joints of the combination in the status bar, and the import of joints.
 

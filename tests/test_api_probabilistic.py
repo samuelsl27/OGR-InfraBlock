@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """Spec 012, RF-1 to RF-8, RF-10, RF-13 to RF-27: the probabilistic analysis through the API, without a window, on the
 tutorial of the probabilistic analysis of the reference program (``_wedge_projects.probabilistic_tutorial``) built by
 operations. Every edit is one named step that undoes; a refused one leaves the project as it was."""

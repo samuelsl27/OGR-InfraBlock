@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """Read, put, replace and delete the section of the excavation, from a list of vertices or a template,
 and check vertices without a project (spec 002, RF-11, RF-15, RF-18–RF-22, RF-31, RF-34, RF-36).
 

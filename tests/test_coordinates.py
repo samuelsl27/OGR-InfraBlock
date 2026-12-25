@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """Spec 002, T8 (RF-6, RF-7): the table of coordinates as text (``core.section.coordinates``).
 
 Text copied from a spreadsheet or saved by another program: a comma, a semicolon, a tab or spaces

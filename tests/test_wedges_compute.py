@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """Spec 005, RF-7, RF-10 to RF-20, RF-23: the wedges of a project and their equilibrium, against the batch
 results of the quick-start tutorial of the reference program (all their figures) and symmetries."""
 

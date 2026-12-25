@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """«About OGR InfraBlock», with the look of the one of OGR Slip2D (spec 001, RF-31, decision 74)."""
 
 from __future__ import annotations
@@ -46,7 +46,6 @@ class AboutDialog(QDialog):
                 ("interface", tr("Interface"), "OGR-GUI " + ogr_ui.__version__),
                 ("licence", tr("Licence"), "AGPL-3.0-or-later"),
                 ("author", tr("Author"), "Samuel Sáez López"),
-                ("institution", tr("Institution"), "Universidad Politécnica de Cartagena (UPCT)"),
                 ("website", tr("Website"), "")):
             row = table.rowCount()
             table.addWidget(QLabel("<b>" + name + "</b>"), row, 0)

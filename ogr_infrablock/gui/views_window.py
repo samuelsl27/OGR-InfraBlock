@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """What the main window does with its views (spec 011, RF-1, RF-2, RF-6 to RF-8, RF-11 to RF-19, RF-22, RF-23; plan,
 «Selector»).
 

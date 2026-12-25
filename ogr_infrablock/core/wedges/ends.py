@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """The end wedges (spec 005, RF-8, RF-9, RF-12; plan, «Cuña de frente»).
 
 A face of the tunnel is a plane perpendicular to the axis; the rock is beyond it: on the side +Z at the near

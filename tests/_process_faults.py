@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """Faults of the processes of the group, made on purpose for ``test_processes.py`` (spec 012, decision 45). Not a test
 itself. The processes of the group import this module by name: ``tests`` is on the path the parent hands them.
 

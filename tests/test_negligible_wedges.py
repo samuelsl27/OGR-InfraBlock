@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """Spec 005, decision 19, and spec 003, decision 20 (R01-04 of the review): a wedge of less volume than the negligible
 one of the model (1e-4 m³ by default) is not valid, ticked or not the minimum wedge size, and says why; the reference
 program leaves out the same wedges and keeps the others (rule 1); the volume moves the number (rule 7), so that a model at

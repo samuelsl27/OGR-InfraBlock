@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """The support on each wedge (spec 009, RF-16, RF-20 to RF-24, RF-30; plan, «Las cargas del sostenimiento de cada
 cuña»).
 

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """How the ground surface and the truncation surface cut a perimeter wedge (spec 006, RF-3, RF-5, RF-10,
 RF-26, RF-29; plan, «El recorte de una cuña de perímetro es 2D» and «Qué superficies actúan»).
 

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """The dialogs of the annotations (spec 011, RF-20, RF-21): the text of a text box, and «Format» (colour, width and
 style of the line, fill and its colour, opacity, font, text and decimals of a dimension), not modal, with «Apply»; and the coordinates of the two points of «Scale Image»
 (RF-28)."""

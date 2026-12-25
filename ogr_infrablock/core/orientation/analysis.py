@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """The analysis «orientation» of the project (spec 013, RF-19; decision 16; plan, «Análisis a demanda»): registered in
 the host of the calculation **on demand** (no box in «Project Settings», never computed by «Compute» nor after a change:
 the analyzer and the plot of the axis ask for it), long (in the background with Cancel) and stamped with its own

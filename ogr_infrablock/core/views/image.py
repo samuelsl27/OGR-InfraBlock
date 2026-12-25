@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """An image annotation at scale (spec 011, RF-28; decisions 70 and 71): its file, the size of it, its box on the section
 and the box two known points give.
 

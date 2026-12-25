@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """Spec 002, decision 34, and spec 006, decision 18 (Revision 01, R01-09, RF-5): the menu of the right button in the
 view of the section — the options of the drawing command running, or the commands of the surface or of the section
 under the cursor — and the surfaces in the menu of a designer. Every entry is the action of the menu «Geometry»

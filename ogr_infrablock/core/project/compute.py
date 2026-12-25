@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """The host of the calculation (spec 001, RF-12, RF-19, RF-21, RF-22, RF-27).
 
 Each analysis (perimeter and end wedges: spec 005, the field stress of spec 008 included in it; probabilistic:

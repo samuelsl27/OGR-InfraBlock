@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """The annotations of the 2D views (spec 011, RF-20, RF-21; decisions 27 and 28; plan, «Anotaciones en la vista 2D»).
 
 Painting (:func:`paint_annotations`): each annotation of the view in front with its style — a text box, a line, an

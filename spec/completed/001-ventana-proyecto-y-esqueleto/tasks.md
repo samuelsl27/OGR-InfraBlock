@@ -418,13 +418,20 @@ tareas se hacen una tras otra, cada una con la suite en verde antes de la siguie
 - [x] **T74** Validación del cambio, con el de la spec 004 (T17): suite entera — decisión 75
   - Hecho cuando: `Failed: 0` sin `--dev-core` (o solo tiempos con la máquina cargada, explicados).
 
+## Cambio (2) del 2026-12-25 (decisión 76; OGR-CoreBlock `v0.1.32`)
+
+- [x] **T75** Ninguna institución en el cuadro, los instaladores, los README ni las cabeceras (`tests/test_help_menu.py`,
+  `tests/test_packaging.py`) — RF-3, RF-31
+  - Hecho cuando: ningún texto del cuadro ni de los instaladores nombra a la universidad, y cada archivo empieza por la
+    cabecera que da la `v0.1.32` de OGR-CoreBlock.
+
 ## Cobertura
 
 | RF | Tareas |
 |---|---|
 | RF-1 | T1, T28, T30, T32 |
 | RF-2 | T2, T30 |
-| RF-3 | T2, T12, T14, T25 |
+| RF-3 | T2, T12, T14, T25, T75 |
 | RF-4 | T3 |
 | RF-5 | T10, T14, T22, T50 |
 | RF-6 | T4, T5 |
@@ -449,7 +456,7 @@ tareas se hacen una tras otra, cada una con la suite en verde antes de la siguie
 | RF-28 | T31 |
 | RF-29 | T13, T31 |
 | RF-30 | T14 |
-| RF-31 | T13, T14, T71, T72 |
+| RF-31 | T13, T14, T71, T72, T75 |
 | RF-32 | T20, T51 |
 | RF-33 | T24, T48–T52 |
 | RF-34 | T13, T23, T31 |

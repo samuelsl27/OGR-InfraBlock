@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """The view «Tunnel Axis Plot» (spec 013, RF-10 to RF-16, RF-18; decisions 20 to 26; plan, «La vista»).
 
 A page of the selector (Ctrl+9) with a chart of matplotlib: with trend and plunge swept, the contours of the datum over

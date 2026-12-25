@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """The water force on the joints of a wedge (spec 007, RF-5, RF-6; plan, «Los polígonos de las juntas los da la
 medida de la cuña» and «El agua en el cálculo de las cuñas»).
 

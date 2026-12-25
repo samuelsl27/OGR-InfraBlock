@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """Where the bolts of a dialog point, with the values typed (spec 009, RF-34; decision 41).
 
 The dialog of a bolt draws its bolts before it is accepted. What it draws comes from here, with the functions the

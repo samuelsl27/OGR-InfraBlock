@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """Spec 003, RF-12, RF-17–RF-20, RF-25: «Analysis → Input Data...», off screen.
 
 Ctrl+D opens it; accepting puts everything changed in the project in one step «Input data»; each

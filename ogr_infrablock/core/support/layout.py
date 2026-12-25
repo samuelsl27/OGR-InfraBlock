@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """Where the support is in the excavation (spec 009, RF-5 to RF-8, RF-10, RF-12, RF-13, RF-15, RF-17 to RF-19,
 RF-23, RF-28; plan, «La geometría del sostenimiento, sin Qt»).
 

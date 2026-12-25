@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """Automation from a spreadsheet: the data that vary, the template and the run (spec 015, RF-17 to RF-23; decisions
 23 to 34; Revision 01, R01-29: decisions 53 to 58, a value the run would not apply is an error of its row).
 

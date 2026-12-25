@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """The MCP tools: one per operation of the API, made from the operation (spec 015, RF-6 to RF-12, RF-24, RF-25;
 decisions 13, 47).
 

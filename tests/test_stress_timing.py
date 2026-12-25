@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """Spec 008, non-functional requirement: the stress analysis of the section with 200 elements and the wedges of the
 tutorial of field stress with it take less than 1 s; changing a joint with the analysis of the section already made
 (RF-11), less than 400 ms.

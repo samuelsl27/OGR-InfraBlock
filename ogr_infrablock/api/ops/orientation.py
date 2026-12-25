@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """The orientation of the tunnel through the API (spec 013, RF-1 to RF-21; decision 29).
 
 ``orientation_get`` gives the settings of the sweep as the file writes them, the data there are (those of the program

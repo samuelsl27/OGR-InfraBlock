@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """Spec 015, change of 2026-12-14 (decisions 41 to 52; RF-24 to RF-27): the automation of OGR-CoreBlock (C-017) with
 this program's messages, catalogue, tools and window."""
 
