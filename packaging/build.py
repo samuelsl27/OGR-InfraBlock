@@ -51,7 +51,7 @@ SUMMARY = "Stability of rock wedges around underground excavations"
 BUNDLE_ID = "org.opengeorock.infrablock"
 UTI = "org.opengeorock.infrablock.project"
 #: Qt 6.12, the newest requirement of the libraries bundled (its wheels are macosx_14_0)
-MACOS_MINIMUM = "14.0"
+MACOS_MINIMUM = "14.4"
 MIME_TYPE = "application/x-ogr-infrablock"
 ICON_DIR = ROOT / "ogr_infrablock" / "gui" / "icons" / "app"
 ICNS = PACKAGING / "macos" / "ogr-infrablock.icns"

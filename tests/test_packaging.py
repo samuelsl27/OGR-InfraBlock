@@ -49,7 +49,7 @@ def _build():
 def test_rf2_the_version_is_written_once_and_the_package_takes_it():
     import ogr_infrablock
 
-    assert ogr_infrablock.__version__ == "0.1.0"
+    assert ogr_infrablock.__version__ == "0.1.1"
     pyproject = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))
     assert "version" not in pyproject["project"] and "version" in pyproject["project"]["dynamic"]
     assert pyproject["tool"]["setuptools"]["dynamic"]["version"] == {"attr": "ogr_infrablock.__version__"}
@@ -461,6 +461,20 @@ def test_rf10_both_readmes_say_what_to_download():
             assert file in text, (name, file)
         assert "SmartScreen" in text, name
         assert "https://github.com/samuelsl27/OGR-InfraBlock/releases" in text, name
+
+
+def test_rf6_rf10_the_readmes_offer_this_version_and_the_least_macos_of_the_package():
+    import ogr_infrablock
+
+    build, version = _build(), ogr_infrablock.__version__
+    for name in ("README.md", "README.es.md"):
+        text = (ROOT / name).read_text(encoding="utf-8")
+        for system in ("win32", "darwin", "linux"):
+            for file in build.installer_names(version, system):
+                assert f"`{file}`" in text, (name, file)
+        assert f"macOS {build.MACOS_MINIMUM}+" in text, name
+    assert (PACKAGING / "README.txt").read_text(encoding="utf-8").count(f"macOS {build.MACOS_MINIMUM} ") == 2
+    assert float(build.MACOS_MINIMUM) >= 14.4  # what Qt 6.12 supports (its documentation, «Qt for macOS»)
 
 
 # ------------------------------------------------------------ RF-6 to RF-8: macOS and Linux

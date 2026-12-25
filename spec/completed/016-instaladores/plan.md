@@ -12,7 +12,7 @@
 | `freeze_support()` primero en `launcher.py` | Un solo proceso: más lento y distinto de pip | RF-15 |
 | Identificadores propios: `AppId` `41AC819B-…`, `UpgradeCode` `B108D512-…`, `org.opengeorock.infrablock` | Los de otro programa: un instalador quitaría el otro | RF-8, RF-11, RF-12 |
 | Las imágenes de los asistentes se generan del icono en cada compilación | Guardarlas: se quedarían atrás si cambia el icono | RF-3 |
-| Mínimo macOS 14.0, el de las bibliotecas de Qt 6.12 | 12.0: se instalaría en un sistema donde no arranca | RF-6 |
+| Mínimo macOS 14.4, el que da la documentación de Qt 6.12 (la 0.1.0 decía 14.0; cambio del 2026-12-25) | 12.0: se instalaría en un sistema donde no arranca | RF-6 |
 | La aplicación de macOS se vuelve a sellar (ad hoc) después de añadirle archivos, y se verifica | Dejar el sello de PyInstaller: queda roto | RF-6, RF-16 |
 | `FileOpenFilter` recoge el archivo del Finder (`QFileOpenEvent`) | Solo argumentos: en macOS el doble clic no los usa | RF-8, RF-9 |
 | La sonda de OpenGL es la de OGR-CoreBlock (`--opengl-probe`) | Una copia local, como tuvo SupraBlock: el núcleo ya la trae | RF-18 |

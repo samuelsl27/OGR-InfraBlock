@@ -38,7 +38,7 @@ permite usarlo sin Python y citar una versión fija.
   usa Windows Installer.
 - **RF-5** (ubicuo): EL SISTEMA preguntará en Windows si se instala para todos o solo para el usuario actual (solo lo
   primero pide permisos), pondrá el programa en el menú Inicio y, solo si se marca, en el escritorio.
-- **RF-6** (ubicuo): EL SISTEMA dará para macOS 14 o posterior un `.pkg` con bienvenida, licencia y fondo del programa,
+- **RF-6** (ubicuo): EL SISTEMA dará para macOS 14.4 o posterior un `.pkg` con bienvenida, licencia y fondo del programa,
   que deja la aplicación en Aplicaciones con un guion para desinstalarla.
 - **RF-7** (ubicuo): EL SISTEMA dará para Linux un `.deb` y un `.rpm` que el gestor de paquetes instala, actualiza y
   quita, con la entrada del menú, los iconos y la orden `ogr-infrablock`.

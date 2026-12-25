@@ -14,9 +14,9 @@ Estabilidad de cuñas de roca en excavaciones subterráneas (túneles de eje
 cualquiera y pozos verticales) formadas por tres familias de juntas. En
 Python, legible, probado y libre.
 
-[![versión](https://img.shields.io/badge/versi%C3%B3n-0.1.0-blue)](#descargar-e-instalar)
+[![versión](https://img.shields.io/badge/versi%C3%B3n-0.1.1-blue)](#descargar-e-instalar)
 [![plataformas](https://img.shields.io/badge/Windows%20%C2%B7%20macOS%20%C2%B7%20Linux-instaladores-informational)](#descargar-e-instalar)
-[![tests](https://img.shields.io/badge/tests-1612%20pasan-brightgreen)](#tests)
+[![tests](https://img.shields.io/badge/tests-1615%20pasan-brightgreen)](#tests)
 [![specs](https://img.shields.io/badge/specs-16%20de%2016%20hechas-blue)](#cómo-se-construye)
 [![licencia](https://img.shields.io/badge/licencia-AGPL--3.0--or--later-blue)](LICENSE)
 [![python](https://img.shields.io/badge/python-3.11%2B-informational)](#desde-el-código-fuente)
@@ -72,11 +72,11 @@ Instaladores listos para usar, con todo dentro (no hace falta Python), en
 
 | Sistema | Archivo | Cómo se instala |
 |---|---|---|
-| Windows 10/11 (x64) | `OGR-InfraBlock-0.1.0-windows-x64-setup.exe` | **Recomendado.** Ejecútalo y sigue el asistente. |
-| Windows 10/11 (x64) | `OGR-InfraBlock-0.1.0-windows-x64.msi` | El mismo programa, para administradores que lo despliegan en muchos equipos. |
-| macOS 14+ (Apple Silicon) | `OGR-InfraBlock-0.1.0-macos-arm64.pkg` | El Instalador de macOS; la aplicación queda en Aplicaciones. |
-| Debian, Ubuntu (x86_64) | `ogr-infrablock_0.1.0_amd64.deb` | `sudo apt install ./ogr-infrablock_0.1.0_amd64.deb` |
-| Fedora, RHEL, openSUSE (x86_64) | `ogr-infrablock-0.1.0-1.x86_64.rpm` | `sudo dnf install ./ogr-infrablock-0.1.0-1.x86_64.rpm` |
+| Windows 10/11 (x64) | `OGR-InfraBlock-0.1.1-windows-x64-setup.exe` | **Recomendado.** Ejecútalo y sigue el asistente. |
+| Windows 10/11 (x64) | `OGR-InfraBlock-0.1.1-windows-x64.msi` | El mismo programa, para administradores que lo despliegan en muchos equipos. |
+| macOS 14.4+ (Apple Silicon) | `OGR-InfraBlock-0.1.1-macos-arm64.pkg` | El Instalador de macOS; la aplicación queda en Aplicaciones. |
+| Debian, Ubuntu (x86_64) | `ogr-infrablock_0.1.1_amd64.deb` | `sudo apt install ./ogr-infrablock_0.1.1_amd64.deb` |
+| Fedora, RHEL, openSUSE (x86_64) | `ogr-infrablock-0.1.1-1.x86_64.rpm` | `sudo dnf install ./ogr-infrablock-0.1.1-1.x86_64.rpm` |
 
 El programa queda en el menú con su icono, y los proyectos `.ogrib` se abren con
 doble clic. En Windows, el asistente pregunta si se instala para todos los
@@ -594,7 +594,7 @@ clave), toda acción es alcanzable desde un menú y desde el buscador de
 órdenes, todo fichero Python lleva su cabecera de licencia SPDX y ningún
 fichero versionado nombra al programa de referencia ni a su empresa.
 
-**Última corrida completa (2026-12-25): pasan los 1612 tests.** Cuatro de ellos
+**Última corrida completa (2026-12-25): pasan los 1615 tests.** Cuatro de ellos
 necesitan ficheros que no se publican; en una copia sin ellos se saltan. Los tests
 están en 187 ficheros, unas 38 000 líneas para unas 54 000 de programa. Esa corrida,
 en paralelo, tardó unos 5 minutos en el PC de desarrollo; en serie son unos 17.

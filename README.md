@@ -14,9 +14,9 @@ Stability of rock wedges around underground excavations (tunnels of any
 axis and vertical shafts) formed by three joint sets. Written in Python,
 readable, tested and free.
 
-[![release](https://img.shields.io/badge/release-0.1.0-blue)](#download-and-install)
+[![release](https://img.shields.io/badge/release-0.1.1-blue)](#download-and-install)
 [![platforms](https://img.shields.io/badge/Windows%20%C2%B7%20macOS%20%C2%B7%20Linux-installers-informational)](#download-and-install)
-[![tests](https://img.shields.io/badge/tests-1612%20pass-brightgreen)](#tests)
+[![tests](https://img.shields.io/badge/tests-1615%20pass-brightgreen)](#tests)
 [![specs](https://img.shields.io/badge/specs-16%20of%2016%20done-blue)](#how-it-is-built)
 [![licence](https://img.shields.io/badge/licence-AGPL--3.0--or--later-blue)](LICENSE)
 [![python](https://img.shields.io/badge/python-3.11%2B-informational)](#from-the-source-code)
@@ -71,11 +71,11 @@ Ready-to-run installers, with everything inside (no Python needed), in
 
 | System | File | How to install it |
 |---|---|---|
-| Windows 10/11 (x64) | `OGR-InfraBlock-0.1.0-windows-x64-setup.exe` | **Recommended.** Run it and follow the wizard. |
-| Windows 10/11 (x64) | `OGR-InfraBlock-0.1.0-windows-x64.msi` | The same program, for administrators who deploy it on many PCs. |
-| macOS 14+ (Apple Silicon) | `OGR-InfraBlock-0.1.0-macos-arm64.pkg` | The macOS Installer; the app goes to Applications. |
-| Debian, Ubuntu (x86_64) | `ogr-infrablock_0.1.0_amd64.deb` | `sudo apt install ./ogr-infrablock_0.1.0_amd64.deb` |
-| Fedora, RHEL, openSUSE (x86_64) | `ogr-infrablock-0.1.0-1.x86_64.rpm` | `sudo dnf install ./ogr-infrablock-0.1.0-1.x86_64.rpm` |
+| Windows 10/11 (x64) | `OGR-InfraBlock-0.1.1-windows-x64-setup.exe` | **Recommended.** Run it and follow the wizard. |
+| Windows 10/11 (x64) | `OGR-InfraBlock-0.1.1-windows-x64.msi` | The same program, for administrators who deploy it on many PCs. |
+| macOS 14.4+ (Apple Silicon) | `OGR-InfraBlock-0.1.1-macos-arm64.pkg` | The macOS Installer; the app goes to Applications. |
+| Debian, Ubuntu (x86_64) | `ogr-infrablock_0.1.1_amd64.deb` | `sudo apt install ./ogr-infrablock_0.1.1_amd64.deb` |
+| Fedora, RHEL, openSUSE (x86_64) | `ogr-infrablock-0.1.1-1.x86_64.rpm` | `sudo dnf install ./ogr-infrablock-0.1.1-1.x86_64.rpm` |
 
 The program goes into the menu with its icon, and `.ogrib` projects open with a
 double click. On Windows the wizard asks whether to install it for all users or
@@ -583,7 +583,7 @@ every action is reachable from a menu and from the command search, every
 Python file carries its SPDX licence header, and no versioned file names the
 reference program or its company.
 
-**Last full run (2026-12-25): all 1612 tests pass.** Four of them need files that are
+**Last full run (2026-12-25): all 1615 tests pass.** Four of them need files that are
 not published; in a copy without them they are skipped. The tests are in 187 files,
 about 38,000 lines for about 54,000 of program. That run, in parallel, took about 5
 minutes on the development PC; in series it takes about 17.

@@ -10,4 +10,4 @@ The version is written only here: the package takes it from this line (pyproject
 of a release must say the same (spec 016, RF-2).
 """
 
-__version__ = "0.1.0"
+__version__ = "0.1.1"

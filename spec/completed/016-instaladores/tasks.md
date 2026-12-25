@@ -22,3 +22,9 @@
 
 Encontrado al validar: la ventana inicial podía cerrarse al abrir un archivo desde el Finder aunque tuviera un cambio
 sin mostrar aún en el título; ahora se mira el documento, no el título (test de RF-8).
+
+## Validación de la 0.1.1 (2026-12-25)
+
+Cambia el mínimo de macOS (14.4) y lleva R02-20 y R02-21. Suite entera: 1615 tests, ningún fallo. En el PC de desarrollo,
+la 0.1.1 instalada encima de la 0.1.0 publicada, con el `.exe` y con el `.msi`, solo para el usuario actual: una sola
+entrada, la autocomprobación pasa y al desinstalar no queda nada.

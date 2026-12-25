@@ -28,7 +28,7 @@ Installing
   open with a double click, and it is uninstalled from Settings > Apps.
   Neither is signed, so the first time Windows SmartScreen may say
   "Windows protected your PC": choose "More info" and then "Run anyway".
-* macOS 14 or later (Apple Silicon): open OGR-InfraBlock-{version}-macos-arm64.pkg and
+* macOS 14.4 or later (Apple Silicon): open OGR-InfraBlock-{version}-macos-arm64.pkg and
   follow the installer; OGR InfraBlock goes to Applications. It is not signed
   by Apple, so the first time macOS refuses to open the package: go to
   System Settings > Privacy & Security and choose "Open Anyway". To
@@ -58,7 +58,7 @@ Instalar
   Configuracion > Aplicaciones. Ninguno esta firmado: la primera vez
   Windows SmartScreen puede decir "Windows protegio su PC"; elige "Mas
   informacion" y despues "Ejecutar de todas formas".
-* macOS 14 o posterior (Apple Silicon): abre OGR-InfraBlock-{version}-macos-arm64.pkg y
+* macOS 14.4 o posterior (Apple Silicon): abre OGR-InfraBlock-{version}-macos-arm64.pkg y
   sigue el instalador; OGR InfraBlock queda en Aplicaciones. No esta firmado
   por Apple: la primera vez macOS no abre el paquete; ve a Ajustes del
   Sistema > Privacidad y seguridad y elige "Abrir igualmente". Para
