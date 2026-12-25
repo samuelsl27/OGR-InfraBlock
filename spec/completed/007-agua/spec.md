@@ -434,6 +434,8 @@ los métodos dan de tres a cuatro veces la fuerza del agua (del lado seguro). La
     y el fichero); el diálogo, al marcarla, toma Chugh modificado y pone los demás en gris con su motivo (B6).
     Descartado: Chugh también (lo pedía el borrador, que solo tenía la filtración del tutorial, donde los dos dan 5 a
     14 %) y avisar sin impedirlo.
+    **Cambio del 2026-12-25** (R02-20): la ayuda de `water_grid_set` seguía ofreciendo `chugh`; ya solo nombra el que
+    se admite.
 26. **Las cuñas de frente y el d/D** (RF-25). La malla está en el plano de la sección y nada dice a lo largo del eje; el
     contorno rodea a la cuña de frente (está dentro de él, en x, y) y con él su presión saldría casi nula. Con la
     casilla, las cuñas de frente toman la malla sin el contorno por min(1, d/D) desde el plano de su cara, como «Presión

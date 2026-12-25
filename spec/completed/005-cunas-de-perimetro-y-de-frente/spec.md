@@ -737,6 +737,8 @@ la `v0.1.24` fijada lo trae (spec 001, decisión 60).
     números de los que caben, la tabla se desplaza de lado. Descartado: la tabla de cinco columnas (no cabe);
     párrafos, una línea por dato, como el programa de referencia (cada nombre se repite en cada cuña y no se compara
     de un vistazo); quitar la unidad de los valores sin ponerla en la cabecera (B12); plegar todos los avisos (B11).
+    **Cambio del 2026-12-25** (R02-21): las filas se vuelven a medir también cuando cambia el ancho de una columna, no
+    solo el de la tabla. Al pasar a otras unidades, el nombre de una cuña podía quedar cortado o con un hueco debajo.
 
 ## Decisión del cambio del 2026-12-21 (R01-04 de la Revisión 01)
 

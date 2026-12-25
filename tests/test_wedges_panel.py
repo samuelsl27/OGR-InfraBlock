@@ -271,3 +271,30 @@ def test_decision18_the_notes_take_six_lines_at_most_and_scroll_from_the_first()
         qapp().processEvents()
         need = notes.heightForWidth(area.viewport().width())
         assert need <= area.height() <= need + 4 and area.verticalScrollBar().maximum() == 0  # one note, its height
+
+
+def test_decision18_a_name_that_wraps_when_a_column_changes_width_gets_its_height():
+    """R02-21: the columns of the numbers take the width of what they hold, so with other units (or other values) the
+    column of the name changes width with the table as wide as before. Its rows kept the height of the old width: names
+    cut («Lower Right …» without its number), or a gap. The heights are those of a layout made afresh."""
+
+    def heights(table) -> list[int]:
+        qapp().processEvents()
+        rows = [table.topLevelItem(i) for i in range(table.topLevelItemCount())]
+        return [table.visualItemRect(item).height() for row in rows for item in (row, row.child(0)) if item]
+
+    with program() as app:
+        window = quick_start_window(app)
+        table = window.wedges_panel.list
+        changed = 0
+        for width in range(230, 331, 20):
+            window.resizeDocks([window.wedges_panel], [width], Qt.Orientation.Horizontal)
+            for units in ("metric_kpa", "metric_tonnes", "metric_kpa"):
+                before = heights(table)
+                window.run("settings_set", units=units)
+                window.changed()
+                shown = heights(table)
+                table.doItemsLayout()
+                assert shown == heights(table), (width, units)
+                changed += shown != before
+        assert changed, "no name wraps at these widths: the test checks nothing"

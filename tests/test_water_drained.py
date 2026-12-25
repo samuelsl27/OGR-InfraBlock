@@ -111,6 +111,20 @@ def test_rf24_with_the_excavation_draining_only_the_modified_chugh_interpolates(
 # ------------------------------------------------------------ T16: the boundary in the interpolation (decision 24)
 
 
+def test_rf24_the_help_of_the_grid_names_the_methods_of_a_draining_excavation_and_no_other():
+    """R02-20: the docstring is the help of the operation (``api.help``, the MCP server); it still offered ``chugh``,
+    refused since R01-20."""
+
+    import re
+
+    from ogr_infrablock.api.ops import water
+    from ogr_infrablock.core.water.model import METHODS
+
+    for text in (water.water_grid_set.__doc__, water.__doc__):
+        named = set(re.findall(r"``(\w+)``", text)) & set(METHODS)
+        assert named == set(DRAINED_METHODS), named
+
+
 def test_rf23_the_boundary_is_evenly_spaced_at_most_a_metre_apart_however_the_section_is_drawn():
     ring = boundary_points(BOX)
     assert len(ring) == 36 and np.allclose(ring[0], (0.0, 0.0)) and np.allclose(ring[10], (10.0, 0.0))
