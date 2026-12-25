@@ -42,6 +42,12 @@ python -m ogr_infrablock                              # abrir la aplicación
 
 En PowerShell: `$env:QT_QPA_PLATFORM='offscreen'; .venv\Scripts\python tests\_runner.py`.
 
+**Publicar una versión** (spec 016): la versión está solo en `ogr_infrablock/__init__.py` y sus notas en
+`docs/changelog/CHANGELOG_vX.Y.Z.md`. `python -m pip install -e ".[build]"` y `python packaging/build.py` construyen los
+instaladores de este sistema en `build/release/`; `packaging/check_installers.py --scope user` los instala, comprueba y
+quita. La suite entera en verde aquí antes de la etiqueta `vX.Y.Z`; con ella, el workflow `release` construye y comprueba
+los cinco instaladores y publica. A mano (`workflow_dispatch`) hace lo mismo sin publicar.
+
 Cada corrida empieza con `tree:` y `shared:`; se niega con el código 2 si el
 núcleo no es la versión fijada en `pyproject.toml` (hoy la `v0.1.27`), y si no
 hay núcleo lo dice, con cómo seguir, y sale con el mismo código.
@@ -86,6 +92,7 @@ paralelo por defecto, en serie cada 100 commits (`--serial`, `--parallel`,
 | `ogr_infrablock/mcp_server/` | Servidor MCP (`ogr-infrablock-mcp`), el de OGR-CoreBlock (C-017): una herramienta por operación de la API; con la ventana abierta, trabaja en ella; solo escribe dentro de su carpeta de trabajo (spec 015). Aquí, su descripción y sus herramientas propias |
 | `ogr_infrablock/i18n/` | Diccionarios `es_*.py` y traductor, sin Qt |
 | `ogr_infrablock/gui/` | Ventana PySide6, diálogos y vistas; `actions.py` es la tabla de toda acción y menú, `inventory.py` su operación de la API |
+| `packaging/` | Instaladores de Windows, macOS y Linux, y su comprobación (spec 016) |
 | `tests/` | `test_<area>.py`, funciones `test_*` sin argumentos |
 | `spec/constitution/` | Misión, principios, stack, guía de interfaz y roadmap |
 | `spec/features/NNN-nombre/` | Specs en curso: `spec.md`, `plan.md`, `tasks.md`; `000-plantilla/` |

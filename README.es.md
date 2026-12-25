@@ -14,9 +14,10 @@ Estabilidad de cuñas de roca en excavaciones subterráneas (túneles de eje
 cualquiera y pozos verticales) formadas por tres familias de juntas. En
 Python, legible, probado y libre.
 
-[![estado](https://img.shields.io/badge/estado-en%20desarrollo%20(0.0.0)-orange)](#dónde-es-fiable-y-dónde-todavía-no)
-[![tests](https://img.shields.io/badge/tests-1583%20pasan-brightgreen)](#tests)
-[![specs](https://img.shields.io/badge/specs-15%20de%2015%20hechas-blue)](#cómo-se-construye)
+[![versión](https://img.shields.io/badge/versi%C3%B3n-0.1.0-blue)](#descargar-e-instalar)
+[![plataformas](https://img.shields.io/badge/Windows%20%C2%B7%20macOS%20%C2%B7%20Linux-instaladores-informational)](#descargar-e-instalar)
+[![tests](https://img.shields.io/badge/tests-1612%20pasan-brightgreen)](#tests)
+[![specs](https://img.shields.io/badge/specs-16%20de%2016%20hechas-blue)](#cómo-se-construye)
 [![licencia](https://img.shields.io/badge/licencia-AGPL--3.0--or--later-blue)](LICENSE)
 [![python](https://img.shields.io/badge/python-3.11%2B-informational)](#desde-el-código-fuente)
 
@@ -28,7 +29,7 @@ Python, legible, probado y libre.
 [Dónde es fiable](#dónde-es-fiable-y-dónde-todavía-no) ·
 [Qué hace](#qué-hace-ogr-infrablock) ·
 [Validación](#validación) ·
-[Instalar](#desde-el-código-fuente) ·
+[Descargar](#descargar-e-instalar) ·
 [Tests](#tests) ·
 [Licencia](#licencia)
 
@@ -61,6 +62,42 @@ verificación, nunca con una instantánea de lo que el código imprime hoy.
 
 Cómo se usa está explicado paso a paso en la
 [documentación](https://opengeorock.org/es/docs/infrablock/index.html).
+
+---
+
+## Descargar e instalar
+
+Instaladores listos para usar, con todo dentro (no hace falta Python), en
+[**Releases**](https://github.com/samuelsl27/OGR-InfraBlock/releases/latest):
+
+| Sistema | Archivo | Cómo se instala |
+|---|---|---|
+| Windows 10/11 (x64) | `OGR-InfraBlock-0.1.0-windows-x64-setup.exe` | **Recomendado.** Ejecútalo y sigue el asistente. |
+| Windows 10/11 (x64) | `OGR-InfraBlock-0.1.0-windows-x64.msi` | El mismo programa, para administradores que lo despliegan en muchos equipos. |
+| macOS 14+ (Apple Silicon) | `OGR-InfraBlock-0.1.0-macos-arm64.pkg` | El Instalador de macOS; la aplicación queda en Aplicaciones. |
+| Debian, Ubuntu (x86_64) | `ogr-infrablock_0.1.0_amd64.deb` | `sudo apt install ./ogr-infrablock_0.1.0_amd64.deb` |
+| Fedora, RHEL, openSUSE (x86_64) | `ogr-infrablock-0.1.0-1.x86_64.rpm` | `sudo dnf install ./ogr-infrablock-0.1.0-1.x86_64.rpm` |
+
+El programa queda en el menú con su icono, y los proyectos `.ogrib` se abren con
+doble clic. En Windows, el asistente pregunta si se instala para todos los
+usuarios o solo para ti; lo segundo no pide permisos de administrador. Usa el
+`.exe` o el `.msi`, no los dos.
+
+**Los instaladores no están firmados.** La primera vez, SmartScreen puede decir
+«Windows protegió su PC» (elige *Más información* → *Ejecutar de todas formas*) y
+macOS puede negarse a abrir el paquete (Ajustes del Sistema → Privacidad y
+seguridad → *Abrir igualmente*).
+
+Una versión nueva se instala encima de la anterior. Para desinstalar: en Windows,
+*Configuración → Aplicaciones*; en Linux, `apt remove ogr-infrablock` o
+`dnf remove ogr-infrablock`; en macOS,
+`sudo "/Applications/OGR InfraBlock.app/Contents/Resources/uninstall.sh"`. Tus
+proyectos y ajustes se conservan.
+
+El servidor MCP para agentes de IA y la API de Python no van en los instaladores:
+se instalan [desde el código fuente](#desde-el-código-fuente). Lee
+[dónde es fiable y dónde todavía no](#dónde-es-fiable-y-dónde-todavía-no) antes de
+fiarte de un resultado.
 
 ---
 
@@ -222,8 +259,7 @@ seguridad deja la peor cuña **la última** hasta que se cambia el orden a ascen
   presiones no (hasta un 10 % en la presión). La persistencia de cada muestra tuvo
   que estimarse, así que esto no dice qué programa acierta.
 
-Todavía **no hay versión publicada**: es la 0.0.0, no hay instaladores y se ejecuta
-desde el código fuente. Como dice la licencia, **no hay garantía**. Contrasta los
+Como dice la licencia, **no hay garantía**. Contrasta los
 resultados con un cálculo independiente antes de basar un diseño en ellos. Un
 proyecto lo firma una persona, no un programa.
 
@@ -558,9 +594,9 @@ clave), toda acción es alcanzable desde un menú y desde el buscador de
 órdenes, todo fichero Python lleva su cabecera de licencia SPDX y ningún
 fichero versionado nombra al programa de referencia ni a su empresa.
 
-**Última corrida completa (2026-12-24): pasan los 1583 tests.** Cuatro de ellos
+**Última corrida completa (2026-12-25): pasan los 1612 tests.** Cuatro de ellos
 necesitan ficheros que no se publican; en una copia sin ellos se saltan. Los tests
-están en 186 ficheros, unas 38 000 líneas para unas 54 000 de programa. Esa corrida,
+están en 187 ficheros, unas 38 000 líneas para unas 54 000 de programa. Esa corrida,
 en paralelo, tardó unos 5 minutos en el PC de desarrollo; en serie son unos 17.
 
 ---
@@ -587,6 +623,7 @@ en paralelo, tardó unos 5 minutos en el PC de desarrollo; en serie son unos 17.
 | `ogr_infrablock/mcp_server/` | Servidor MCP (el de OGR-CoreBlock): una herramienta por operación, su guía y sus herramientas propias |
 | `ogr_infrablock/gui/` | Ventana PySide6, diálogos y vistas; `actions.py` es la tabla de toda acción y menú |
 | `ogr_infrablock/i18n/` | Diccionarios en español y el traductor, sin Qt |
+| `packaging/` | Instaladores: PyInstaller, Inno Setup, WiX, `.pkg` de macOS, `.deb` y `.rpm` (spec 016) |
 | `tests/` | Un fichero por área, ayudas, una muestra de cada versión del formato de proyecto |
 | `spec/` | Constitución y specs; las terminadas, en `spec/completed/` |
 
@@ -622,6 +659,7 @@ propietaria.
 | 013 | Orientación del túnel | 2026-12-11 |
 | 014 | Informe y exportación | 2026-12-12 |
 | 015 | API, MCP, lotes y automatización | 2026-12-12 |
+| 016 | Primera versión (0.1.0) con instaladores de Windows, macOS y Linux | 2026-12-25 |
 
 Las specs están en [`spec/completed/`](spec/completed/).
 

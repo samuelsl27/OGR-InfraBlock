@@ -75,7 +75,15 @@ PACKAGE = Path(ogr_infrablock.__file__).resolve().parent
 
 #: texts outside ``tr()`` that are not words of the interface, with the reason
 _PATH = "the path of a field in the file: its keys are the file's, the same in every language"
+_SELF_TEST = "the report of the self-test (spec 016, RF-15): a JSON file for whoever builds a version, not the window"
 EXCEPTIONS: dict[tuple[str, str], str] = {
+    ("gui/selftest.py", "V = {} m³, falling; FS = {}, sliding on one joint"): _SELF_TEST,
+    ("gui/selftest.py", "{} samples in {} processes, the same as in one"): _SELF_TEST,
+    ("gui/selftest.py", "{}, {} bytes"): _SELF_TEST,
+    ("gui/selftest.py", "{} files"): _SELF_TEST,
+    ("gui/selftest.py", "{}, 3D view loaded, not drawn: no OpenGL 3.2 here ({})"): _SELF_TEST,
+    ("gui/selftest.py", "{}, 3D view {}x{}"): _SELF_TEST,
+    ("gui/selftest.py", "PDF, {} bytes"): _SELF_TEST,
     ("api/workspace.py", "p{}"): "the id of an open project in the API («p1»), not shown as a word",
     ("core/project/fileformat.py", "written_by.{}"): _PATH,
     ("core/project/fileformat.py", "model.{}"): _PATH,
