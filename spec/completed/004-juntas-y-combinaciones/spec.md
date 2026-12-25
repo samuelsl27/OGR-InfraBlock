@@ -16,6 +16,9 @@
 > **Cambio del 2026-12-25** (tras cerrarla, a petición de la propietaria, por el aviso de OGR-CoreBlock de la `v0.1.31`):
 > «Importar juntas» lee también los proyectos de la versión 7 y el fichero de resultados de la versión 9, con sus motivos
 > y avisos (RF-27). Decisión 17; tarea T17.
+>
+> **Cambio (2) del 2026-12-25** (tras cerrarla, a petición de la propietaria): al importar, la nota de una familia sin
+> plano medio dice su motivo (RF-27). Ningún número cambia. Decisión 18; tarea T18.
 
 ## Dependencias
 
@@ -184,7 +187,7 @@ su spec 011.
   añadir, a una junta que ya está, no entra); las juntas importadas toman la primera propiedad, entran en
   un paso «Import joints»/«Importar juntas» y se dice lo que entró y lo que no (filas omitidas con su
   línea —en un fichero de resultados, el número del polo— y su motivo, avisos y lo que el fichero trae y no
-  se importa).
+  se importa). Una familia sin plano medio no entra, y se dice por qué.
 - **RF-28** (pasa a la spec 012): importar también la dispersión de cada familia (K de Fisher) para el
   análisis probabilístico.
 
@@ -380,6 +383,10 @@ desde el panel de la estereográfica (B3) son de la spec 011.
     - El ángulo mínimo de sesgo no viene en un fichero de resultados (NaN en el núcleo): este programa no lo lee, no lo
       enseña ni lo guarda. La API sigue dando JSON estricto, sin NaN.
     - `option_not_applicable` no se traduce: solo sale al pasar `views` o `min_bias`, y aquí no se pasan.
+18. **Por qué una familia no tiene plano medio** (RF-27, 2026-12-25). La nota decía siempre «no tiene polos», también
+    cuando los tenía. Ahora dice cuál de los tres motivos es: no tiene polos; con los pesos de Terzaghi, alguno de sus polos
+    no tiene un peso válido; o todos tienen cantidad 0. Son los únicos que puede dar un fichero importado: las filas sin
+    orientación o con una cantidad que no vale ya se han omitido.
 
 ## Dudas abiertas
 

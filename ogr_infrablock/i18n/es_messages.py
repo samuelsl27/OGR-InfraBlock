@@ -147,6 +147,10 @@ ES: dict[str, str] = {
                                              "dirección de buzamiento, rumbo y buzamiento, o trend y plunge del "
                                              "polo): su primera línea es «{found}»",
     "The set «{name}» has no poles: it has no mean plane": "La familia «{name}» no tiene polos: no tiene plano medio",
+    "The set «{name}» has no weighted mean plane: some of its poles have no valid weight of Terzaghi":
+        "La familia «{name}» no tiene plano medio ponderado: algunos de sus polos no tienen un peso de Terzaghi válido",
+    "The set «{name}» has no mean plane: the quantity of its poles is 0":
+        "La familia «{name}» no tiene plano medio: la cantidad de sus polos es 0",
     "There is nothing to import": "No hay nada que importar",
     # importing the properties of another project (spec 001, RF-38 to RF-41)
     "The project already has a property «{name}» with other data: replace it, or add this one with another name":

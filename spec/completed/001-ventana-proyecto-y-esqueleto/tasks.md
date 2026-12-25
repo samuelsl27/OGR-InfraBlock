@@ -545,7 +545,7 @@ problemas) y sin `--dev-core`:
 - **El borde de los botones de texto**, medido en la ventana, «Datos de entrada» y los ajustes, en los dos temas: ninguno
   por debajo de 3:1 (el de la distribución, 4,0:1 en claro y 4,1:1 en oscuro).
 
-Anomalía sin corregir: con «Ponderado», una familia cuyos polos no tienen todos un peso válido no tiene plano medio, y al
+Anomalía, corregida el mismo día (spec 004, decisión 18): con «Ponderado», una familia cuyos polos no tienen todos un peso válido no tiene plano medio, y al
 importarla la nota dice que «no tiene polos» (`import.set_without_mean`). Ya pasaba con una línea de muestreo sin
 orientación.
 

@@ -87,6 +87,13 @@ Cambio del 2026-12-25 (decisión 17; OGR-CoreBlock `v0.1.31`):
     clave nuevos tienen su texto en inglés y en español, sin caer en el genérico; una versión que falta se dice sin un
     hueco; el resultado de la API es JSON estricto.
 
+Cambio (2) del 2026-12-25 (decisión 18):
+
+- [x] **T18** La nota de una familia sin plano medio dice su motivo (`tests/test_joints_import.py`,
+  `tests/test_api_joints.py`) — RF-27 (decisión 18)
+  - Hecho cuando: los tres motivos salen cada uno con su texto, en inglés y en español, y sin pesos la familia de un peso
+    que no vale tiene su plano medio.
+
 Todos los RF de la spec aparecen en alguna tarea salvo RF-16 a RF-26 y RF-28, que pasan a otras specs
 (decisiones 1 y 3).
 
@@ -154,3 +161,14 @@ Suite entera: en la validación del mismo día de la spec 001.
 Los ficheros de los tests son sintéticos. Aparte, con los de `Referencias/` de los tres repositorios: 67 proyectos y 3
 ficheros de resultados leídos (uno con 7 familias, todas con su plano medio, y 303 planos), y la respuesta de la API, JSON
 estricto, con los pesos y sin ellos.
+
+## Validación del cambio (2) del 2026-12-25 (decisión 18)
+
+Suite entera, en serie y sin `--dev-core`: **Passed: 1620  Failed: 4**, los cuatro de tiempos (`test_scaling_timing` ×2,
+`test_views_timing` y `test_wedges_timing`), con otro programa ocupando unos 14 núcleos. Alternados con el código de antes
+bajo esa carga, los de escalado y el de vistas fallan también con él; el de las cuñas de 40 vértices (límite 100 ms) da 106
+ahora y dio 109 con el código de antes en la corrida en serie del mismo día. El cambio no toca el cálculo.
+
+| RF | Test que lo cubre | Resultado |
+|---|---|---|
+| RF-27 | `test_joints_import::test_decision18_…` (los tres motivos; en rojo antes del cambio), `test_api_joints` (la nota en la API), `test_i18n` | verde |
