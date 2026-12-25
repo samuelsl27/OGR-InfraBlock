@@ -403,6 +403,7 @@ def test_rf3_the_wizard_images_come_from_the_icon_at_their_sizes():
 
 def test_rf3_both_installers_use_the_images():
     iss = _setup()
+    assert iss["DisableWelcomePage"] == "no"  # the first page shows the large image
     assert iss["WizardImageFile"] == "{#WizardImages}" and iss["WizardSmallImageFile"] == "{#WizardSmallImages}"
     assert iss["SetupIconFile"] == "{#IconFile}"
     variables = {v.get("Id"): v.get("Value") for v in _package().findall(f"{_WXS}WixVariable")}

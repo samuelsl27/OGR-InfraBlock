@@ -66,6 +66,8 @@ ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
 MinVersion=10.0
 WizardStyle=modern
+; RF-3: open on the welcome page, with the large image of the program (Inno skips it by default)
+DisableWelcomePage=no
 SetupIconFile={#IconFile}
 ; RF-3: the program's icon in the wizard, one file per screen scale (Inno picks it)
 WizardImageFile={#WizardImages}
