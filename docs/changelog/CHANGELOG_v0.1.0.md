@@ -70,8 +70,8 @@ Known defects in this version:
 Without OpenGL 3.2 (some virtual machines and remote desktops) the program works,
 and the 3D view says that it cannot draw.
 
-Each installer is installed, checked, upgraded and uninstalled on its own system
-before it is published. There is no warranty: check the results with an independent
+Each installer is installed, checked and uninstalled on its own system before it is
+published; upgrading is checked on Windows only. There is no warranty: check the results with an independent
 calculation before basing a design on them.
 
 ---
@@ -146,6 +146,6 @@ Defectos conocidos de esta versión:
 Sin OpenGL 3.2 (algunas máquinas virtuales y escritorios remotos) el programa funciona, y
 la vista 3D dice que no puede dibujar.
 
-Cada instalador se instala, comprueba, actualiza y desinstala en su sistema antes de
-publicarse. No hay garantía: contrasta los resultados con un cálculo independiente antes
+Cada instalador se instala, comprueba y desinstala en su sistema antes de publicarse; la
+actualización se comprueba solo en Windows. No hay garantía: contrasta los resultados con un cálculo independiente antes
 de basar un diseño en ellos.

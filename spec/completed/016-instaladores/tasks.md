@@ -17,7 +17,8 @@
 | Suite entera | PC de desarrollo | 1612 tests, ningún fallo |
 | Programa congelado, `--self-test` | PC de desarrollo | las seis comprobaciones |
 | `.exe` y `.msi`, solo para el usuario actual: instalar, autocomprobación, doble clic en un `.ogrib` con «ú», actualizar, rechazar una versión anterior y desinstalar | PC de desarrollo, Windows en español | todas |
-| Los cinco instaladores; en Windows, en los dos modos | workflow `release` | condición para publicar: sin ella no hay versión |
+| Los cinco instaladores: instalar, autocomprobación, vínculo de `.ogrib` y desinstalar; en Windows, en los dos modos, con actualización y doble clic | workflow `release`, ejecución 51763621831 (Windows, macOS 15, Ubuntu 22.04, Fedora) | todas; en Fedora, sin OpenGL 3.2, la vista 3D lo dice (RF-18) |
+| Sin comprobar: actualizar en macOS y Linux (lo hacen su Instalador y su gestor de paquetes) y el doble clic del Finder con el programa instalado (solo su test, con el suceso de Qt) | — | pendiente de un uso real |
 
 Encontrado al validar: la ventana inicial podía cerrarse al abrir un archivo desde el Finder aunque tuviera un cambio
 sin mostrar aún en el título; ahora se mira el documento, no el título (test de RF-8).

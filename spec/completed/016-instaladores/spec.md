@@ -58,8 +58,8 @@ permite usarlo sin Python y citar una versión fija.
 - **RF-15** (evento): CUANDO se ejecute con `--self-test INFORME.json`, EL SISTEMA comprobará, sin pantalla ni tocar los
   ajustes, dos soluciones cerradas de cuñas, el probabilístico en procesos, un proyecto, los iconos, la ventana con su
   vista 3D y el informe en PDF, y saldrá con 0 solo si todo pasa.
-- **RF-16** (ubicuo): EL SISTEMA instalará, comprobará con RF-15, actualizará y desinstalará cada instalador en su
-  sistema antes de publicarlo.
+- **RF-16** (ubicuo): EL SISTEMA instalará, comprobará con RF-15 y desinstalará cada instalador en su sistema antes de
+  publicarlo; en Windows, también la actualización y el doble clic.
 - **RF-17** (ubicuo): EL SISTEMA instalará con el programa la licencia, los avisos de las bibliotecas y un README con el
   enlace al código de esa versión.
 - **RF-18** (no deseado): SI el equipo no da OpenGL 3.2, ENTONCES EL SISTEMA abrirá igual y la vista 3D lo dirá.
