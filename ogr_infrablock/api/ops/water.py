@@ -5,7 +5,7 @@ RF-20, RF-21; plan, «API»).
 
 The grid is the part ``water`` of the model: the kind of its values (``pore_pressure`` in kPa, ``total_head`` or
 ``pressure_head`` in m), the method of interpolation, its points ``[x, y, value]`` (x, y in m) and whether the excavation
-drains (``drained``: its boundary goes into the grid with zero pressure, interpolated by ``chugh`` or
+drains (``drained``: its boundary goes into the grid with zero pressure, interpolated by
 ``modified_chugh``; RF-23, RF-24). ``water_grid_set`` is one step «Water pressure grid» and recomputes as every
 operation does; two points at the same place with different values are refused by their rows and the project does
 not change. ``water_at`` gives the pressure the grid puts at points of the section (RF-27). The water of each joint
@@ -55,7 +55,7 @@ def water_grid_set(workspace: Workspace, project_id: str, points: Sequence[Seque
     excavation drains, any of them, in one step «Water pressure grid». A point that repeats another with its value
     is left out; two at the same place with different values are refused. ``drained`` true puts the boundary of the
     excavation in the grid with zero pressure, a point every metre at most, for the perimeter wedges (the end wedges
-    take zero pressure on their face); it needs the method ``chugh`` or ``modified_chugh``."""
+    take zero pressure on their face); it needs the method ``modified_chugh``."""
 
     document = workspace.get(project_id)
     current = document.project.section("water").grid

@@ -173,6 +173,9 @@ class WedgeTable(QTreeWidget):
         header.setStretchLastSection(False)
         header.setDefaultAlignment(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)
         header.setMinimumSectionSize(24)
+        # R02-21: the names wrap at the width of their column, which the columns of the numbers change without the
+        # table changing its own. The height of a row does not change a width, so this does not loop
+        header.sectionResized.connect(lambda *_: self.scheduleDelayedItemsLayout())
 
     def resizeEvent(self, event) -> None:  # noqa: N802 (Qt API)
         super().resizeEvent(event)
