@@ -301,6 +301,9 @@ MESSAGES: dict[str, str] = {
     "import.csv_columns_unknown": "The table has no columns of an orientation (dip and dip direction, strike and "
                                   "dip, or trend and plunge of the pole): its first line is «{found}»",
     "import.set_without_mean": "The set «{name}» has no poles: it has no mean plane",
+    "import.set_weight_invalid": "The set «{name}» has no weighted mean plane: some of its poles have no valid weight "
+                                 "of Terzaghi",
+    "import.set_quantity_zero": "The set «{name}» has no mean plane: the quantity of its poles is 0",
     "import.nothing": "There is nothing to import",
     "import.fisher_stops": "The table goes to Fisher: the distributions of dip and dip direction of the joints already "
                            "there are kept, but stop acting",

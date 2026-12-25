@@ -196,6 +196,23 @@ def test_decision17_the_notices_of_a_results_file_say_the_pole_and_their_own_rea
     assert notice.code == "import.row" and notice.fields["reason"].code == "import.code.set_id_invalid"
 
 
+def test_decision18_a_set_without_a_mean_says_why():
+    """No poles, a weight of Terzaghi that is not valid (only when weighted) or every quantity 0."""
+
+    poles = [pole(40.0, 250.0, "Weight"), pole(42.0, 252.0, "Weight", weight=0.0),
+             {**pole(70.0, 10.0, "Zero"), "Quantity": 0.0}, pole(20.0, 100.0, "Good")]
+    with folder() as where:
+        imported = read(write(where, "r.zzz", results(poles, sets=("Weight", "Zero", "Empty", "Good"))))
+    zero_and_empty = ["The set «Zero» has no mean plane: the quantity of its poles is 0",
+                      "The set «Empty» has no poles: it has no mean plane"]
+    plain = planes_of(imported, ("sets",), weighted=False, duplicates=True)
+    assert [n.english for n in plain.notes] == zero_and_empty and len(plain.planes) == 2
+    weighted = planes_of(imported, ("sets",), weighted=True, duplicates=True)
+    assert [n.english for n in weighted.notes] == [
+        "The set «Weight» has no weighted mean plane: some of its poles have no valid weight of Terzaghi",
+        *zero_and_empty] and len(weighted.planes) == 1
+
+
 def test_decision17_everything_the_core_can_say_of_a_file_has_its_message():
     """What OGR-CoreBlock may answer, read in its code, has a message of its own here and never the general one."""
 

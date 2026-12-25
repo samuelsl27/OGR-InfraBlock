@@ -198,6 +198,7 @@ def test_decision17_a_results_file_is_read_and_imported_and_the_answer_is_strict
             assert [n["message"][:7] for n in read["notices"]] == ["Pole 2:"]
         done = call(workspace, "joints_import", project_id=pid, path=path, kinds=["sets"], weighted=True, fisher=True)
         assert done["added"] == 1
+        assert [n["code"] for n in done["notes"]] == ["import.set_weight_invalid"]  # decision 18
         json.dumps(call(workspace, "joints_get", project_id=pid), allow_nan=False)
 
 

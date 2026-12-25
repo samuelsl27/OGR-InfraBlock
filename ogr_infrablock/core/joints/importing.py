@@ -122,6 +122,14 @@ def set_name(joint_set) -> str:
     return joint_set.name or str(joint_set.id)
 
 
+def _without_mean(imported, joint_set, code: int) -> str:
+    """Decision 18: the message of why a set of the file has no mean plane, by the ``code`` of its statistics."""
+
+    if code == Code.TERZAGHI_WEIGHT_INVALID:
+        return "import.set_weight_invalid"
+    return "import.set_quantity_zero" if np.any(imported.set_id == joint_set.id) else "import.set_without_mean"
+
+
 def planes_of(imported, kinds, weighted: bool, duplicates: bool) -> Planes:
     """RF-27: the planes of ``imported`` (a ``JointImport``) of the ``kinds`` chosen (:data:`KINDS`), in
     that order: the mean plane of each set (``set_statistics`` of OGR-CoreBlock 011, with the Terzaghi
@@ -139,7 +147,7 @@ def planes_of(imported, kinds, weighted: bool, duplicates: bool) -> Planes:
                 k = float(stats.k[index])
                 fisher.append(k if np.isfinite(k) and k > 0.0 else None)  # spec 012, decision 8
             else:
-                notes.append(say("import.set_without_mean", name=set_name(joint_set)))
+                notes.append(say(_without_mean(imported, joint_set, int(stats.code[index])), name=set_name(joint_set)))
     if "planes" in kinds:
         planes += [(float(d), float(a)) for d, a in zip(imported.dip, imported.dip_direction)]
     if "user_planes" in kinds:
