@@ -10,7 +10,7 @@ each option, and a refusal stays said in the dialog."""
 from __future__ import annotations
 
 from _gui import answers, program, qapp
-from _joint_files import archive, data_text, folder, views_text, write
+from _joint_files import archive, data_text, folder, pole, results, views_text, write
 
 
 def _file(where):
@@ -105,6 +105,26 @@ def test_in_spanish_the_reasons_of_the_rows_left_out_are_in_spanish_too():
             text = dialog.summary.toPlainText()
             assert "Filas omitidas:" in text and "la orientación no es un número" in text, text
             assert "orientation" not in text
+            dialog.reject()
+
+
+def test_decision17_in_spanish_a_results_file_says_its_poles_and_its_reasons_in_spanish():
+    poles = [pole(40.0, 250.0, "A"), pole(42.0, 252.0, "A", weight=0.0), pole(70.0, 10.0, "Dos")]
+    with program() as app:
+        app.new_project()
+        app.change_language("es")
+        qapp().processEvents()
+        (window,) = app.windows()
+        with folder() as where:
+            dialog = _open(window, write(where, "r.zzz", results(poles, sets=("A", "Dos", "Dos"), Traverses=[1])))
+            text = dialog.summary.toPlainText()
+            assert "Polo 2: el peso de Terzaghi no es un número mayor que 0" in text, text
+            assert "Polo 3: varias familias se llaman como la suya" in text and "Líneas de muestreo" in text
+            assert "nan" not in text.lower() and dialog.ok_button().isEnabled()
+            dialog.load(str(write(where, "r2.zzz", results(poles, version=None))))
+            assert dialog.reason_label.text().startswith("El fichero no dice de qué versión")
+            dialog.load(str(write(where, "r3.zzz", results(poles)[:700])))
+            assert dialog.reason_label.text().startswith("El fichero está cortado o dañado")
             dialog.reject()
 
 

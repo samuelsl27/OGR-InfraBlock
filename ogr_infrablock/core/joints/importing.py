@@ -2,9 +2,10 @@
 # Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
 """Importing joints (spec 004, RF-27; plan, «Importación»).
 
-OGR-CoreBlock 011 reads the file (``JointImport``): the project archive or the data text of version 8 of
-the stereonet program, recognised by its content, or a CSV table. Here the program chooses what to take,
-as the help of the reference program describes its import («Import Joints»): the mean plane of each set
+OGR-CoreBlock 011 reads the file (``JointImport``): the project archive or the data text of versions 7 and 8
+of the stereonet program, or the results file of its version 9, recognised by their content, or a CSV table.
+Here the program chooses what to take, as the help of the reference program describes its import («Import
+Joints»): the mean plane of each set
 (with the weights of Terzaghi 1965 if asked), every plane measured, or the planes the user drew; and
 whether a plane equal to another (to 1e-9°) is left out. The joints imported take the first property;
 replacing puts the combination back to 1-2-3.
@@ -41,14 +42,19 @@ ROW_MESSAGES = {
     Code.DATA_FORMAT_UNKNOWN: "import.code.data_format_unknown",
     Code.ORIENTATION_NORMALIZED: "import.code.orientation_normalized",
     Code.SET_ID_INVALID: "import.code.set_id_invalid",
+    Code.SET_NAME_AMBIGUOUS: "import.code.set_name_ambiguous",
+    Code.TERZAGHI_WEIGHT_INVALID: "import.code.terzaghi_weight_invalid",
 }
+#: decision 17: in a results file a pole gives its set by its name, not by a number
+RESULTS_MESSAGES = {**ROW_MESSAGES, Code.SET_ID_INVALID: "import.code.set_not_a_name"}
 #: what a file brings and is never imported (OGR-CoreBlock 011, RF-14) → its message
 NOT_IMPORTED = ("extra_columns", "filters", "borehole_surveys", "oriented_core", "curved_borehole", "clinorule",
                 "traverse_type_unknown", "other_view_states", "set_windows", "tools", "views", "report", "images",
-                "other_files")
+                "other_files", "set_statistics", "user_planes", "traverses", "spacing_statistics",
+                "persistence_statistics", "other_data")
 #: the reasons a file is not read at all (``JointImportError.reason``) that this program says
-ERRORS = ("version_unknown", "orientation_format_unknown", "archive_unsafe", "archive_too_large", "no_data",
-          "csv_columns_unknown")
+ERRORS = ("version_unknown", "orientation_format_unknown", "archive_unsafe", "archive_too_large", "archive_damaged",
+          "no_data", "csv_columns_unknown")
 
 
 @dataclass(frozen=True)
@@ -65,8 +71,8 @@ class Planes:
 
 @dataclass(frozen=True)
 class Report:
-    """What a file said besides its joints: the rows ``skipped`` and the ``notices``, with their line, and
-    what it brings and is ``not_imported``."""
+    """What a file said besides its joints: the rows ``skipped`` and the ``notices``, with their line (in a
+    results file, the number of the pole: decision 17), and what it brings and is ``not_imported``."""
 
     skipped: tuple[Said, ...]
     notices: tuple[Said, ...]
@@ -77,6 +83,8 @@ def _refused(error, name: str, csv: bool) -> ProjectError:
     reason = getattr(error, "reason", "")
     if reason == "csv_columns_unknown" and not csv:
         return ProjectError(say("import.unknown", name=name))
+    if reason == "version_unknown" and not error.found:
+        return ProjectError(say("import.version_missing"))
     if reason in ERRORS:
         return ProjectError(say("import." + reason, found=error.found if error.found is not None else ""))
     return ProjectError(say("import.unknown", name=name))
@@ -219,23 +227,27 @@ def fisher_note(joints: Joints, replace: bool) -> Said | None:
     return None
 
 
-def _row(issue) -> Said:
+def _row(issue, results: bool) -> Said:
     try:
         code = Code(int(issue.code))
     except ValueError:
         code = None
-    message = ROW_MESSAGES.get(code)
+    message = (RESULTS_MESSAGES if results else ROW_MESSAGES).get(code)
     reason = say(message) if message else say("import.code.other", code=code.name if code else int(issue.code))
-    return say("import.row", line=int(issue.line), reason=reason)
+    return say("import.row_pole" if results else "import.row", line=int(issue.line), reason=reason)
 
 
 def report(imported) -> Report:
     """RF-27: the rows of ``imported`` left out and noticed, with their line and reason, and what the file
     brings and is not imported (OGR-CoreBlock 011, RF-6 and RF-14)."""
 
+    from ogr_coreblock.io import JointSource  # with scipy: only when a file is read
+
+    results = imported.source == JointSource.RESULTS
     not_imported = tuple(say("import.not." + key) if key in NOT_IMPORTED else say("import.not.other", key=key)
                          for key in imported.not_imported)
-    return Report(tuple(_row(i) for i in imported.skipped), tuple(_row(i) for i in imported.notices), not_imported)
+    return Report(tuple(_row(i, results) for i in imported.skipped),
+                  tuple(_row(i, results) for i in imported.notices), not_imported)
 
 
 def set_means(imported, weighted: bool) -> list[dict]:

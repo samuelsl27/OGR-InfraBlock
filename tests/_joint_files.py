@@ -2,13 +2,16 @@
 # Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
 """Synthetic files of joints that the tests of spec 004 write (RF-27): the data text and the views text of
 version 8 of the project format of the stereonet program, with the sections OGR-CoreBlock 011 reads (as
-its own tests write them), a ZIP archive of the two, and CSV tables. No file of a third party is used."""
+its own tests write them), a ZIP archive of the two, the results file of version 9 (a TAR archive of BSON documents,
+bsonspec.org; decision 17) and CSV tables. No file of a third party is used."""
 
 from __future__ import annotations
 
 import io
 import math
 import shutil
+import struct
+import tarfile
 import tempfile
 import zipfile
 from contextlib import contextmanager
@@ -70,6 +73,52 @@ def archive(members) -> bytes:
     with zipfile.ZipFile(buffer, "w", zipfile.ZIP_DEFLATED) as z:
         for name, content in members:
             z.writestr(name, content.encode("utf-8") if isinstance(content, str) else content)
+    return buffer.getvalue()
+
+
+def bson(document: dict) -> bytes:
+    """A BSON document (bsonspec.org) of the types a results file uses."""
+
+    body = b""
+    for key, value in document.items():
+        name = str(key).encode() + b"\0"
+        if value is None:
+            body += b"\x0a" + name
+        elif isinstance(value, bool):
+            body += b"\x08" + name + bytes([value])
+        elif isinstance(value, int):
+            body += b"\x10" + name + struct.pack("<i", value)
+        elif isinstance(value, float):
+            body += b"\x01" + name + struct.pack("<d", value)
+        elif isinstance(value, str):
+            text = value.encode() + b"\0"
+            body += b"\x02" + name + struct.pack("<i", len(text)) + text
+        elif isinstance(value, dict):
+            body += b"\x03" + name + bson(value)
+        else:
+            body += b"\x04" + name + bson(dict(enumerate(value)))
+    return struct.pack("<i", len(body) + 5) + body + b"\0"
+
+
+def pole(dip: float, direction: float, joint_set=None, weight: float = 1.0, **more) -> dict:
+    """A pole of a results file: its plane in radians."""
+
+    return {"Plane": {"Dip": math.radians(dip), "DipDirection": math.radians(direction)}, "Quantity": 1.0,
+            "Weight": weight, "Traverse": "T", "Set": joint_set, **more}
+
+
+def results(poles, sets=(), version=(9, 1), **more) -> bytes:
+    """The bytes of a results file with ``poles`` and the ``sets`` named; ``version`` None: it does not say it."""
+
+    data = {"_t": "StereonetResults", "IsMetric": True, "Poles": list(poles), "Sets": [{"Name": s} for s in sets],
+            **more}
+    index = {"version": None if version is None else {"major": version[0], "minor": version[1]}}
+    buffer = io.BytesIO()
+    with tarfile.open(fileobj=buffer, mode="w", format=tarfile.USTAR_FORMAT) as tar:
+        for name, content in (("a.x", bson(data)), ("b.y", bson(index))):
+            info = tarfile.TarInfo(name)
+            info.size = len(content)
+            tar.addfile(info, io.BytesIO(content))
     return buffer.getvalue()
 
 

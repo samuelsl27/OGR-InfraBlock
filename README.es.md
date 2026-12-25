@@ -541,7 +541,7 @@ números transcritos en `tests/_reference.py` se ejecutan en cualquier sitio.
 
 Python **3.11 o posterior** y **git**. El núcleo compartido `ogr-coreblock` se
 instala desde su repositorio de GitHub en la etiqueta que fija
-`pyproject.toml` (hoy la `v0.1.27`). Los repositorios son públicos: no hace falta
+`pyproject.toml` (hoy la `v0.1.31`). Los repositorios son públicos: no hace falta
 ninguna cuenta.
 
 ```bash

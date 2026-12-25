@@ -79,6 +79,14 @@ Cambio del 2026-12-23 (Revisión 01, R01-23; plan y tareas en la revisión, `05_
 - [x] **T16** La nota bajo la resistencia a tracción y bajo d, en inglés y en español — RF-35 (decisión 16)
   - Hecho cuando: `test_tensile_strength.py` (el editor) y `test_i18n.py` en verde.
 
+Cambio del 2026-12-25 (decisión 17; OGR-CoreBlock `v0.1.31`):
+
+- [x] **T17** Lo que se dice de los ficheros de las versiones 7 y 9 (`tests/test_joints_import.py`,
+  `tests/test_api_joints.py`, `tests/test_import_joints.py`) — RF-27 (decisión 17)
+  - Hecho cuando: un proyecto de la versión 7 y un fichero de resultados sintético se importan; cada motivo, aviso y
+    clave nuevos tienen su texto en inglés y en español, sin caer en el genérico; una versión que falta se dice sin un
+    hueco; el resultado de la API es JSON estricto.
+
 Todos los RF de la spec aparecen en alguna tarea salvo RF-16 a RF-26 y RF-28, que pasan a otras specs
 (decisiones 1 y 3).
 
@@ -134,3 +142,15 @@ Repetida el mismo día con el cambio de la spec 008 (decisión 29): 1533 pasados
 | RF | Test que lo cubre | Resultado |
 |---|---|---|
 | RF-35 | `test_tensile_strength` (la nota en inglés y en español, en los tres modelos, y tras teclear; una cuña que cae y las que deslizan, en forma cerrada; con tensiones in situ, el corte en las tres juntas), `test_i18n` | verde |
+
+## Validación del cambio del 2026-12-25 (OGR-CoreBlock `v0.1.31`, decisión 17)
+
+Suite entera: en la validación del mismo día de la spec 001.
+
+| RF | Test que lo cubre | Resultado |
+|---|---|---|
+| RF-27 | `test_joints_import` (la versión 7 da lo mismo que la 8; las medias de un fichero de resultados con sus pesos, en forma cerrada; versión que no se lee o que falta, fichero dañado, avisos por polo; todo motivo, código y clave que el núcleo puede dar tiene su texto), `test_api_joints` (JSON estricto, sin NaN), `test_import_joints` (en español), `test_i18n` | verde |
+
+Los ficheros de los tests son sintéticos. Aparte, con los de `Referencias/` de los tres repositorios: 67 proyectos y 3
+ficheros de resultados leídos (uno con 7 familias, todas con su plano medio, y 303 planos), y la respuesta de la API, JSON
+estricto, con los pesos y sin ellos.

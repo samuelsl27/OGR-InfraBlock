@@ -39,9 +39,6 @@ def program():
     from ogr_ui.themes import suite_style
 
     styled = suite_style.installed(application)
-    from ogr_infrablock.gui import text_buttons
-
-    framing = text_buttons.installed()
     icon = application.windowIcon()  # the controller puts the program's (spec 001, decision 73)
     prefs = preferences()
     prefs.settings().clear()
@@ -66,8 +63,6 @@ def program():
 
         if suite_style.installed(application) and not styled:
             themes.remove_style(application)
-        if text_buttons.installed() and not framing:  # spec 001, decision 67 (R01-11)
-            text_buttons.remove(application)
         theme.forget_scheme(application)
         application.setWindowIcon(icon)
 

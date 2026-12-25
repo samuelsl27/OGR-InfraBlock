@@ -289,10 +289,14 @@ MESSAGES: dict[str, str] = {
     # importing joints (spec 004, RF-27): the reasons of OGR-CoreBlock 011
     "import.unknown": "{name} is neither a file of joints of the stereonet program nor a table of joints with "
                       "the columns of an orientation",
-    "import.version_unknown": "The file is of version {found} of the stereonet program: only version 8 is read",
+    "import.version_unknown": "The file is of version {found} of the stereonet program: what is read are the projects "
+                              "of versions 7 and 8 and the results file of version 9",
+    "import.version_missing": "The file does not say its version of the stereonet program: what is read are the "
+                              "projects of versions 7 and 8 and the results file of version 9",
     "import.orientation_format_unknown": "The file gives its orientations as «{found}», a format that is not known",
     "import.archive_unsafe": "The archive has a member whose name is not safe: «{found}»",
     "import.archive_too_large": "The archive is too large to be read",
+    "import.archive_damaged": "The file is cut short or damaged and cannot be read («{found}»)",
     "import.no_data": "The archive has no data of joints",
     "import.csv_columns_unknown": "The table has no columns of an orientation (dip and dip direction, strike and "
                                   "dip, or trend and plunge of the pole): its first line is «{found}»",
@@ -303,6 +307,7 @@ MESSAGES: dict[str, str] = {
     "import.fisher_starts": "The table goes to Fisher: the dispersions of the joints already there start acting",
     "import.too_few": "With what is imported there would be {count} joints: at least three are needed",
     "import.row": "Line {line}: {reason}",
+    "import.row_pole": "Pole {line}: {reason}",
     "import.code.orientation_not_numeric": "the orientation is not a number",
     "import.code.quantity_invalid": "the quantity is not a number of 0 or more",
     "import.code.traverse_unknown": "its traverse is not among those of the file",
@@ -310,6 +315,10 @@ MESSAGES: dict[str, str] = {
     "import.code.data_format_unknown": "the data format of its traverse is not known",
     "import.code.orientation_normalized": "the orientation was out of its range and was normalised",
     "import.code.set_id_invalid": "the set is not a whole number from 1: the plane has no set",
+    "import.code.set_not_a_name": "the set is not given by a name: the plane has no set",
+    "import.code.set_name_ambiguous": "several sets have the name of its set: the plane has no set",
+    "import.code.terzaghi_weight_invalid": "the weight of Terzaghi is not a number greater than 0: weighted, its set "
+                                           "has no mean plane",
     "import.code.other": "code {code} of OGR-CoreBlock",
     "import.not.extra_columns": "Columns besides those of the orientation, the quantity, the traverse and the set",
     "import.not.filters": "Filters",
@@ -325,6 +334,12 @@ MESSAGES: dict[str, str] = {
     "import.not.report": "The report",
     "import.not.images": "Pictures",
     "import.not.other_files": "Other files of the archive",
+    "import.not.set_statistics": "The statistics of the sets: they are calculated here",
+    "import.not.user_planes": "User planes",
+    "import.not.traverses": "Traverses",
+    "import.not.spacing_statistics": "Statistics of spacing",
+    "import.not.persistence_statistics": "Statistics of persistence",
+    "import.not.other_data": "Other data that are not known",
     "import.not.other": "Something else: {key}",
     # the probabilistic analysis (spec 012): distributions (RF-8, decision 14), settings and calculation
     "distribution.std": "{path}: the standard deviation must be greater than 0",
