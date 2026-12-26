@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """Spec 001, RF-1: the test runner is OGR-CoreBlock's (``ogr_coreblock.testing.runner``), through a
 thin wrapper that says what this repository is.
 
@@ -68,7 +68,7 @@ def test_the_wrapper_says_what_this_repository_is():
     assert _runner.CONFIG["own"] == ("ogr_infrablock",)
     assert _runner.CONFIG["shared"] == ("ogr_coreblock",)
     # the pin is read from pyproject.toml, not written twice; this line moves with it, on purpose
-    assert _runner.CONFIG["pinned"] == {"ogr_coreblock": "0.1.31"}
+    assert _runner.CONFIG["pinned"] == {"ogr_coreblock": "0.1.32"}
     assert _runner.CONFIG["label"] == "ogr-infrablock"
 
 

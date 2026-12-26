@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """The name of a wedge by its position (spec 003, RF-9 to RF-11), as the help of the reference program
 defines it («Wedge Naming»); spec 005 gives each of its wedges its name.
 

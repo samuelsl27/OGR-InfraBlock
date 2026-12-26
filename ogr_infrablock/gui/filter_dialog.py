@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """The dialog «Failure Mode Filter» (spec 010, RF-12, RF-13; plan, «Diálogo "Failure Mode Filter"»).
 
 Two groups, each with its box «Apply»: the failure modes (sliding on two joints and on one, with the orientation of

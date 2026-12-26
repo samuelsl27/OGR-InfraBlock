@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """Spec 014, T18 to T22: the report and the exports in the window — the view «Info Viewer» (Ctrl+I) and its panel, the
 dialogs of headings, wedge data and images, saving (HTML, PDF, text), printing, copying and the browser (the questions
 answered by the test), the exports and the summary in «Project Settings». On the quick-start tutorial."""

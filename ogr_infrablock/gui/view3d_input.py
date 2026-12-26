@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """What the window hears of the mouse over a 3D view (spec 011, RF-7, RF-8, RF-10, RF-12, RF-14, RF-16; plan,
 «Coordenadas, medida y rueda»).
 

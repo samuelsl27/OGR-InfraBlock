@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """What the main window does with the section of the excavation (spec 002): its view, the grid and
 the snaps, the drawing commands and the actions of the menu «Geometry» and of «View».
 

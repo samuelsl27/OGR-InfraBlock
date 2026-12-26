@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """The small dialogs of the section (spec 002): the grid, the view limits, the templates, the circle,
 the arc and the tolerances of «Simplify» and «Clean Up» (RF-8, RF-9, RF-16, RF-17, RF-23, RF-25,
 RF-31; plan, «Diálogos no modales o abiertos con open()»).

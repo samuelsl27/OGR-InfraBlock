@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """The distribution of a datum of a page of the editor of joint properties (spec 012, RF-5; decision 9): a button
 beside the datum, shown in a probabilistic analysis, with the summary of the distribution («Normal, σ = 5»), that opens
 the editor of a distribution of OGR-CoreBlock 016c with the datum as its mean (decision 6), as the common editor does

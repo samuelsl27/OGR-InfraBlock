@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """Spec 008, RF-14, decisions 29 and 30 (R01-23): a triangle that opens in tension gives neither force nor strength.
 
 «When separation occurs at a joint, normal and shear forces at the block surfaces vanish» (Brady and Brown 2004, §6.7.1).

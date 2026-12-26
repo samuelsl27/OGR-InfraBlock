@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """«Bolt Information» and «Filter Bolt Info...» (spec 009, RF-25; decision 27 of the spec).
 
 A window that is not modal with a row per bolt that acts on a wedge — the wedge, where the bolt comes from, its

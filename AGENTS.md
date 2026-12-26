@@ -7,7 +7,7 @@ Paquete instalable `ogr-infrablock`, paquete de importación `ogr_infrablock`. U
 una etiqueta fijada, y la apariencia común de **OGR-GUI** (`ogr-gui`). No
 depende de `ogr-core`.
 
-Autor y titular del copyright: Samuel Sáez López (UPCT). Licencia
+Autor y titular del copyright: Samuel Sáez López. Licencia
 AGPL-3.0-or-later.
 
 > Este archivo es el **contrato de trabajo** con cualquier agente de IA. Se lee
@@ -49,7 +49,7 @@ quita. La suite entera en verde aquí antes de la etiqueta `vX.Y.Z`; con ella, e
 los cinco instaladores y publica. A mano (`workflow_dispatch`) hace lo mismo sin publicar.
 
 Cada corrida empieza con `tree:` y `shared:`; se niega con el código 2 si el
-núcleo no es la versión fijada en `pyproject.toml` (hoy la `v0.1.31`), y si no
+núcleo no es la versión fijada en `pyproject.toml` (hoy la `v0.1.32`), y si no
 hay núcleo lo dice, con cómo seguir, y sale con el mismo código.
 
 **Contra el árbol del núcleo** (para probar un cambio de OGR-CoreBlock que aún
@@ -174,7 +174,7 @@ dos líneas de la suite (spec 001, RF-3; como OGR-CoreBlock y OGR SupraBlock):
 
 ```
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 ```
 
 ### 5. Los tests no filtran estado
@@ -289,4 +289,4 @@ seguir.
 
 ---
 
-© 2026 Samuel Sáez López — UPCT — AGPL-3.0-or-later
+© 2026 Samuel Sáez López — AGPL-3.0-or-later

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """Spec 010: the scaling and the filters in the window, off screen, on the quick-start tutorial.
 
 T7: RF-1, RF-8, RF-14 — the page «Joint Structure», the fields «Scaling Parameter» and «Scaled By», «[8s]» and the

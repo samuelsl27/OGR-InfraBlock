@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """Spec 014, non-functional requirement (decision 35): the whole report of the Tutorial 01 (every heading and every
 datum of the wedges, with the two calculations of what can only raise the factor of safety, RF-5) is written in less
 than 2 s, from a project whose wedges are computed.

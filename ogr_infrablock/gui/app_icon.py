@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """The OGR InfraBlock icon: windows, dialogs, taskbar (spec 001, decision 73).
 
 The icon set is the suite's (OpenGeoRock icons, Block round 1, December 2026): a block of rock with a

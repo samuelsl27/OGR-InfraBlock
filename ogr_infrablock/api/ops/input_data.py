@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """What «Analysis → Input Data...» puts in the project when it is accepted: the data of the excavation of
 spec 003 and the joints of spec 004, in one step «Input data» (spec 003, RF-25; spec 004, RF-31, RF-33).
 

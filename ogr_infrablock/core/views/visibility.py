@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """Which wedges and bolts of the 3D scene are shown (spec 011, RF-12, RF-13, decision 19), in the core so that the 3D
 DXF of spec 014 (RF-12, decision 19) exports what the views show, without a window.
 """

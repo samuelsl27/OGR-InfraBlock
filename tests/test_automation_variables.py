@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """Spec 015, RF-17, RF-20 (decisions 23, 24): the data of a project a spreadsheet can vary, and their values put in a
 project with the validation of the file."""
 

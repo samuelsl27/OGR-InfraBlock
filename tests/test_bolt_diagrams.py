@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """Spec 011, decision 60 (R01-08, RF-3): the force diagrams of the bolts and their intersections with the wedges,
 without a window.
 

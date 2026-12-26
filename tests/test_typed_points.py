@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """Spec 002, decisions 30 to 33 (Revision 01, R01-09): drawing by coordinates.
 
 A point typed with a space or a comma between x and y (decision 30), the text refused left chosen whole (decision 31),

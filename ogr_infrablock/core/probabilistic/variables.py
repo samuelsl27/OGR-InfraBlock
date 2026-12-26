@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """The random variables of a project and the project of a sample (spec 012, RF-4 to RF-8, RF-19; plan, «Las
 variables de un proyecto»).
 

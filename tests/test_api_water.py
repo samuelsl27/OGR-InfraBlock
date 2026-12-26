@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """Spec 007, T6: the operations of the API on the water (RF-11, RF-20, RF-21), without a window.
 
 The water of each joint property goes with ``joints_set``; the grid has its own operations. Every edit is one

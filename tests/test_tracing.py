@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """Tracing a section (Revision 01, R01-35): an image at scale by two known points (spec 011, RF-28, decisions 70 to 74)
 and the polylines of a DXF as guides that points snap to (spec 002, RF-38 and RF-39, decisions 35 to 37).
 

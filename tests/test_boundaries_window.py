@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """Spec 006: the surfaces and planes in the window, off screen (RF-1, RF-4, RF-8, RF-9, RF-14, RF-16, RF-17,
 RF-21, RF-24, RF-25, RF-29 to RF-31).
 

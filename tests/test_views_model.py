@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """Spec 011, RF-19 to RF-21, RF-25: the display options and the annotations as a part of the project (format 11), and
 what an annotation measures."""
 

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """Spec 005, decision 14 (R01-01 of the first review): the end wedges of sections with recesses that count, against
 the batch results of the reference program (rule 1) — its example of two intersecting tunnels and the twenty end
 wedges of its tutorial of the orientations of the tunnel, whose quick-start section has a stepped floor.

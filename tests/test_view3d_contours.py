@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """Spec 011, decisions 66, 67 and 69 (Revision 01, R01-10): the contours of the joint faces in the colours of the legend,
 without light and with nothing translucent before them, and the legend on the central range of the data."""
 

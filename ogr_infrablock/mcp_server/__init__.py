@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """The MCP server of OGR InfraBlock: one tool per operation of the API (spec 015, RF-8 to RF-12).
 
 A thin layer over ``ogr_infrablock.api``, published with the official MCP SDK (``mcp``, MIT) over stdio::

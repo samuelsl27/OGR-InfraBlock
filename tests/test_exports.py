@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """Spec 014: the exports of a project (RF-10 to RF-14; decisions 16 to 24, 31 to 34), without a window."""
 
 from __future__ import annotations

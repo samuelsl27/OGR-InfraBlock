@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """Read and change the axis and the data of the excavation (spec 003, RF-4, RF-6, RF-8, RF-26).
 
 A change of the trend or the plunge alone is one step «Tunnel axis» (the panel of the axis); any other

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """Spec 015, RF-13 to RF-23, UX (decisions 21, 33): the batch calculation and the automation from the window."""
 
 from __future__ import annotations

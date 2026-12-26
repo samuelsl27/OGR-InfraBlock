@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """What the main window does with the field stress (spec 008): «Analysis → Field Stress...» with its warning first
 (RF-1), and the mark of the status bar while the factors of safety include the field stress (RF-18, B11).
 

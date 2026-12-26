@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """The report as a document of headings and blocks, written in HTML or in text (spec 014, RF-1, RF-2, RF-9;
 decisions 2, 4, 13, 14; plan, «El documento del informe»).
 

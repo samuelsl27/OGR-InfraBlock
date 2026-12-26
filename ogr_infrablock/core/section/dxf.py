@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """The 2D DXF of the section: our own reader and writer (spec 002, RF-26 to RF-30; the owner's
 decision of 2026-12-08: no new dependency).
 

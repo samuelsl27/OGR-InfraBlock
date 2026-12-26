@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """Spec 001, RF-28, RF-29 and RF-34: the command search of OGR-GUI in the window (task T31).
 
 The search is OGR-GUI's (``ogr_ui.command_search``, 0.2.1, through OGR-CoreBlock 0.1.1); these tests

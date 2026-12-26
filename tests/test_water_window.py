@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """Spec 007: the water in the window, off screen.
 
 T7: RF-1, RF-5 — the page «Water Pressure» of the joint properties of «Input Data». T8: RF-10, RF-11, RF-21 — the

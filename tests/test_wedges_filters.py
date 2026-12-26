@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """Spec 010, RF-12 to RF-15: the filters of modes and of joint codes. The quick-start tutorial forms a wedge of
 almost every mode (stable [1], sliding on J1 and J3 [3], on J2 [6], falling [8], on J1 [9], on J2 and J3 [10]); the
 tutorial of joint combinations the others (on J1 and J2 [2], on J3 [7]); and water lifts the floor wedge."""

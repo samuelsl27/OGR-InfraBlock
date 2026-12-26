@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """Projects of the tests of spec 005: the quick-start tutorial of the reference program and its tutorial of
 joint combinations (``_reference.py``), built on the default project."""
 

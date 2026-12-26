@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """Spec 010, RF-2, RF-6 to RF-8, RF-16: the scaling of the wedges, against the homothety (a closed solution), the
 current values of the quick-start tutorial of the reference program (capture 084) and its tutorial of the scaling of
 wedges (its example file, its pictures and the current values of its dialog; decisions 4 to 8 and 25)."""

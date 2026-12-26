@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """Spec 002: the drawing commands of the section, off screen (RF-3 to RF-9, RF-11 to RF-14).
 
 The commands take points from the view (a click, already snapped) and from the X,Y entry of OGR-GUI,

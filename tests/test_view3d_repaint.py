@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """Spec 011, decision 55: the 3D views of the window paint the result of the moment, without waiting for the mouse.
 
 The window is shown off screen with VTK not painting: Qt still sends its paint events, and a filter on each canvas

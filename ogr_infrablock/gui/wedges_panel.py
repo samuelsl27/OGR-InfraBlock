@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """The panel of the wedges (spec 005, RF-16, RF-17, RF-19, RF-22 to RF-24; plan, «Panel acoplable “Wedges”»; decision
 18, the change of 2026-12-20: a table, and the codes without a wedge folded).
 

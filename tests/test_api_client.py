@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """Spec 015, H3, RF-3, RF-7 (decisions 8, 9): OGR InfraBlock from Python, in English or in Spanish."""
 
 from __future__ import annotations

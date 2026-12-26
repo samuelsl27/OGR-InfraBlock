@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """Spec 008, T3: the field stress of a project at the points of the rock (``core.stress.field``), without Qt —
 RF-4, RF-6, RF-7, RF-11, RF-22."""
 

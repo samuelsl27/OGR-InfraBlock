@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """Read and change the project settings (spec 001, RF-23 to RF-25, RF-27, RF-35), with those of spec 003:
 the mode of analysis, the end wedges, the design factor of safety and the design standard (RF-7, RF-14,
 RF-16, RF-23, RF-26)."""

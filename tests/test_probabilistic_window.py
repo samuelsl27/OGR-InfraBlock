@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """Spec 012, T13 to T22: the probabilistic analysis in the window — the settings, the menu «Statistics» with its
 reasons, the variables of the joints in «Input Data» and those of the support and the stress in their dialog, the
 probability view and its options, the sample picked and the mean wedges, the deterministic model of a sample, the

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """Spec 005, RF-27 to RF-32: the combination analyzer in the core, with the five joints of the tutorial of
 joint combinations of the reference program."""
 

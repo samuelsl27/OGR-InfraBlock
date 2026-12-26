@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """Spec 008, change of 2026-12-21 (decision 28; R01-22 of the Revision 01): with «Report only the stressed factor of
 safety» the required support pressure is the larger of that without the field stress (decision 9) and that which
 brings the stressed factor of safety to the design one, with its same forces; a factor of safety below the design one

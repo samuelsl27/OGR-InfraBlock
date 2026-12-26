@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """What the measure of the 3D views says (spec 011, RF-16; decision 23): the length between the first two points with
 its trend and plunge, the local coordinates of each point and, with a third, the angle at the second; in the units of
 the project (B12)."""

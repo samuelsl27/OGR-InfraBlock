@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """The joints between the API and the common editors of OGR-CoreBlock (spec 004, RF-6, RF-7; plan,
 «Conversión editor ↔ API» and «Color por número»).
 

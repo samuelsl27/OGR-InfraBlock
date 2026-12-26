@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """Spec 010, non-functional requirement (decision 24 of the spec; 600 ms until decision 31, R01-36 of the review, made
 the search of a wedge on a curved face find the largest): the wedges of the quick-start tutorial scaled by the trace
 of J1 (its four perimeter wedges on curved or stepped faces and its two end wedges) are computed in less than 1000

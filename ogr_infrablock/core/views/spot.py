@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """The spot bolts moved by their handles in the 3D view (spec 011, change of 2026-12-11, RF-13; decision 42). No Qt.
 
 A spot bolt (spec 009) is drawn from its model: a bolt of the perimeter at the point of the perimeter nearest its

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """«File → Import Properties...» (spec 001, RF-38 to RF-40, decisions 68 to 70; Revision 01, R01-34).
 
 A dialog that is not modal: the project file chosen and, in one table, its joint, bolt and shotcrete properties to

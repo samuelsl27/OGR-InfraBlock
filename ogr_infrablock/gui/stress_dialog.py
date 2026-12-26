@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """«Analysis → Field Stress...» and its warning (spec 008, RF-1, RF-3 to RF-6, RF-9, RF-16, RF-22; decisions 1 and 23
 of the spec; plan, «El diálogo "Field Stress..."»).
 

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """Spec 013, RF-3 to RF-5, RF-19, RF-21: the sweep of orientations — its grid, each point the deterministic calculation
 bit for bit, the plunge of 90°, a trend and the same plus 360°, the shaft, every combination, a point that fails, the
 processes, Cancel and progress, the estimate and the fingerprint of its result (decisions 3, 10, 16 to 19)."""

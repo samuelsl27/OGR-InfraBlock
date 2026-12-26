@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """Spec 001, decision 52 (Revision 01, R01-27, RF-1): what is typed on a cell chosen with one click is all in the
 cell, from the first key, in every table of the window that is edited.
 

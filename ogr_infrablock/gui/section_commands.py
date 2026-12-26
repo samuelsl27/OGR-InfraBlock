@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """The drawing commands of the section (spec 002, RF-3 to RF-9, RF-12 to RF-14; plan, «Órdenes de
 dibujo como máquinas de estados»).
 

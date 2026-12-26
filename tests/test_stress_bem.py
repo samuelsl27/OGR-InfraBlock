@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """Spec 008, T2: the stresses around the section by boundary elements in complete plane strain (``core.stress.bem``),
 without Qt — RF-8, RF-9, RF-11.
 

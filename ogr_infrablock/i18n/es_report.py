@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """The Spanish of the report and the exports (spec 014). The names of the design standards, their partial factors,
 the strength models and the distributions are those of OGR-CoreBlock's editors, with the same Spanish."""
 

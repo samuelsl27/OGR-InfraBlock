@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """Spec 007, change of 2026-12-21 (first review, R01-20): a grid of water pressures whose excavation drains — RF-23 to
 RF-25, RF-27 (its data) and decisions 24 to 28, 30. T15: the model, the file and the fingerprint; T16: the boundary in
 the interpolation; T17: the calculation; T18: against a closed form; T19: the API and the report.

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """What the main window does with the wedges (spec 005, RF-22 to RF-24, RF-26): the panel of the wedges, the
 critical wedges in the status bar, «Wedge Information», the filter of its data and the combination analyzer.
 

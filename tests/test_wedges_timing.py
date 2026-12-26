@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """Spec 005, non-functional requirement (decision 2, as corrected by the owner on 2026-12-08): the perimeter and
 end wedges of a circular section of 200 vertices are computed in less than 600 ms, and those of one of 40 (a
 circle as the templates draw it) in less than 100 ms. Almost all the time is ``geometry.block`` of OGR-CoreBlock,

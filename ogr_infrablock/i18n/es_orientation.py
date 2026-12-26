@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """The Spanish of the orientation of the tunnel (spec 013): the messages of its core and the texts of its window."""
 
 ES: dict[str, str] = {

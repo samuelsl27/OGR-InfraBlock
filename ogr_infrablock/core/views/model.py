@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """The display options and the annotations of a project (spec 011, RF-19 to RF-21, RF-25; plan, «Opciones de
 visualización y anotaciones en el proyecto»).
 

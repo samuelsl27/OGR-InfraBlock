@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """«Edit Spot Bolts...» (spec 011, RF-13, from spec 009, RF-14; decisions 20 and 42).
 
 A list of the spot bolts of the perimeter and of the ends, each with its point, its offset along the tunnel, its

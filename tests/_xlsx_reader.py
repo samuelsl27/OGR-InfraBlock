@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """Spec 014, decision 34: a spreadsheet read back for the tests with ``zipfile`` and ``xml.etree``, by the names and
 relationships of ECMA-376 (Part 1, §18), independent of the writer: the workbook gives the sheets and their parts, each
 sheet its cells (inline strings, shared strings, numbers), and whether a cell is bold (its style's font)."""

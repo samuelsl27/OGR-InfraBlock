@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """Importing joints (spec 004, RF-27; plan, «Importación»).
 
 OGR-CoreBlock 011 reads the file (``JointImport``): the project archive or the data text of versions 7 and 8

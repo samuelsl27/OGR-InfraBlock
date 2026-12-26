@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """The dialog «Scale Wedges» (spec 010, RF-3 to RF-5, RF-9 to RF-11; plan, «Diálogo "Scale Wedges"»).
 
 Not modal: «Apply» recomputes without closing it (RF-11). For each parameter a box, its current value and the limit:

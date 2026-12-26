@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """«Coordinate Table...» while drawing the section (spec 002, RF-6, RF-7; plan, «Tabla de
 coordenadas»).
 

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """Spec 008, RF-25 and RF-26 (decision 31), and spec 014, decision 42 (R01-38): the part of the joints of a wedge that
 opens in tension with the field stress, and the warning above 25 %.
 

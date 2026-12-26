@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """Read and change the limits of the scaling of the wedges and the filters of modes and codes (spec 010, RF-3 to
 RF-5, RF-9, RF-12, RF-13, RF-17; plan, «API»).
 

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """Spec 001, change of 2026-12-17 (OGR-CoreBlock v0.1.13 and v0.1.14, ``ogr_ui.columns`` of OGR-GUI 0.2.3): the
 tables of the program read whole. Each one is opened with its data, in English and in Spanish, with the interface
 font of the platform (``interface_fonts``: off screen on Windows Qt has none), and ``cuts`` of ``ogr_ui.testing``

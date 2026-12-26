@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """What the main window does with the water (spec 007): «Analysis → Water Pressure Grid...», the points of the grid
 in the view with their values when «View → Water Grid Values» is ticked, the pressure the grid gives in colour when
 «View → Water Grid Pressure» is (RF-27; both preferences of the user), and why the actions of the grid are grey (B6).

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """The page «Water Pressure» of the editor of joint properties of «Input Data» (spec 007, RF-1, RF-5; plan,
 «Página "Water Pressure" del editor de propiedades»).
 

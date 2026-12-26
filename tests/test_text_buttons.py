@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """Spec 001, decisions 67 and 75, and spec 012, decision 50 (Revision 01, R01-11, RF-8): the buttons of text have a
 border, which the themes of OGR-GUI give since its 0.2.9, and the fields of a page of the probabilistic analysis do not
 move when the type of analysis changes.

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """Spec 001, decision 63 (Revision 01, R01-11, RF-2): the view a project was saved in, in its file (format 17) and in
 the window that opens it.
 

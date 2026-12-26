@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """What the two support designers draw over the section (spec 009, RF-1, RF-2, RF-11, RF-19, RF-27, RF-28; plan,
 «Diseñadores como modos de la vista de la sección»).
 

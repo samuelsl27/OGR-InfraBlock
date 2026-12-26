@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """Spec 008: the field stress in the window, off screen.
 
 T7: RF-1, RF-3 to RF-6, RF-9, RF-16, RF-22 — the warning and the dialog «Field Stress». T8: RF-17, RF-18 — the marks

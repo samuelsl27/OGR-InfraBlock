@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """The 3D scene in a DXF (spec 014, RF-12, RF-13; decisions 19 to 21; plan, «DXF 3D propio»).
 
 A DXF R12 (AC1009) in text form, as the 2D DXF of spec 002 (the DXF reference of its format, public since release

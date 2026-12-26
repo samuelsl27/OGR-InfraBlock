@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """Spec 014, decision 31: the files a project writes (the report, the exports) name no program of the reference (rule
 9), checked with the check of OGR-CoreBlock on a temporary folder, which must also find its made-up name planted."""
 

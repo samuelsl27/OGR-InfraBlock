@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """Read, check, put, move and delete the ground and the truncation surface, and set the planes that bound
 the wedges (spec 006, RF-8, RF-9, RF-14, RF-17, RF-24, RF-28; plan, «API»).
 

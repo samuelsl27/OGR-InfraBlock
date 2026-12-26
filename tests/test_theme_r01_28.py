@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """Spec 001, decisions 55 and 56 (Revision 01, R01-28): what the dark and the light theme let be read.
 
 The criterion is outside the code: WCAG 2.1, a contrast of 3:1 for a graphical object of the interface and for what

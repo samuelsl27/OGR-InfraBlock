@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """OGR InfraBlock: stability of wedges around underground excavations.
 
 The layers go one way, ``core → api → {gui, mcp_server}`` (AGENTS.md). Spec 001 brings the project,

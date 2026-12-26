@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """«Analysis → Input Data...» (spec 003, RF-12, RF-17–RF-20, RF-25; spec 004, RF-7, RF-8, RF-33; plans,
 «Datos de entrada» and «Pestañas de "Datos de entrada"»).
 

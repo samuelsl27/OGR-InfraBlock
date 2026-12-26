@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """Spec 001, RF-31 and decision 74: the menu «Help», the documentation in the browser and «About».
 
 No test opens a browser: ``documentation._open_url`` is replaced, and put back after (rule 5)."""
@@ -125,9 +125,9 @@ def test_decision74_the_help_menu_and_the_command_search_have_the_documentation(
 
 
 def test_decision74_about_says_what_the_program_is_in_the_two_languages():
-    wanted = {"en": ("OpenGeoRock suite", "Version", "Core", "Licence", "Author", "Institution", "Website",
+    wanted = {"en": ("OpenGeoRock suite", "Version", "Core", "Licence", "Author", "Website",
                      "underground excavations", "Affero", "no warranty", "independent calculations"),
-              "es": ("Suite OpenGeoRock", "Versión", "Núcleo", "Licencia", "Autor", "Institución", "Sitio web",
+              "es": ("Suite OpenGeoRock", "Versión", "Núcleo", "Licencia", "Autor", "Sitio web",
                      "excavaciones subterráneas", "Affero", "No hay garantía", "cálculos independientes")}
     for language, texts in wanted.items():
         with program() as app:
@@ -135,9 +135,10 @@ def test_decision74_about_says_what_the_program_is_in_the_two_languages():
             dialog = _about(window)
             assert dialog.isVisible() and dialog.windowTitle() == window.actions_by_key["about"].text()
             words = _words(dialog)
-            for text in texts + ("OGR InfraBlock", "AGPL-3.0-or-later", "Samuel Sáez López",
-                                 "Universidad Politécnica de Cartagena"):
+            for text in texts + ("OGR InfraBlock", "AGPL-3.0-or-later", "Samuel Sáez López"):
                 assert text in words, (language, text)
+            # the university is only where the doctorate is done: it is not behind the program (decision 76)
+            assert "institution" not in dialog.rows and "Cartagena" not in words and "UPCT" not in words
             assert dialog.rows["version"].text() == ogr_infrablock.__version__
             assert dialog.rows["core"].text() == "OGR-CoreBlock " + ogr_coreblock.__version__
             assert dialog.rows["interface"].text() == "OGR-GUI " + ogr_ui.__version__

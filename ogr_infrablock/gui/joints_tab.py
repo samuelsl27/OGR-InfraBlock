@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """The tab «Joint Orientations» of «Input Data» (spec 004, RF-1, RF-4–RF-6, RF-9–RF-13, RF-29; plan,
 «Pestañas de "Datos de entrada"» and «Estereográfica del diálogo»).
 

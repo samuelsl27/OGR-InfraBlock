@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """Synthetic files of joints that the tests of spec 004 write (RF-27): the data text and the views text of
 version 8 of the project format of the stereonet program, with the sections OGR-CoreBlock 011 reads (as
 its own tests write them), a ZIP archive of the two, the results file of version 9 (a TAR archive of BSON documents,

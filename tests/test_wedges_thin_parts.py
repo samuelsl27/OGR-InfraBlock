@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """Spec 005, decision 17 (R01-03 of the review): the thin parts of a wedge — a tail along an edge of its pyramid almost
 parallel to the axis, a joint parallel to the axis that ends at a vertex of the section, a spike of its region — measured
 as the reference program's batch calculation gives them (rule 1), the trace limit acting on them, a part too thin to

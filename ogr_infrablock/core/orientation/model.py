@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """The part ``orientation`` of the project model (spec 013, RF-3, RF-4, RF-17, RF-18; decisions 9 to 11, 14, 15, 28;
 plan, «La parte orientation»).
 

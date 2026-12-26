@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """Spec 011, decisions 59 to 62 (R01-08 of the Revision 01): the support in the 3D views, off screen — the shotcrete
 (RF-4), the force diagrams and the intersections (RF-3), the menu and the double click of every bolt (RF-1, RF-2) and
 its data tip (RF-6), with the tutorial of perimeter support of the reference program put through the API."""

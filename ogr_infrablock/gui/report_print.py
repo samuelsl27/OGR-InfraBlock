@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """Spec 014, RF-9 (decision 39): the report on paper, for the PDF and the printer.
 
 Qt prints a ``QTextDocument`` without pages of its own with 2 cm of margin a side on top of the margins of the page:

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """Spec 002: the view of the section in the window, off screen (RF-19, RF-23 to RF-25, RF-35)."""
 
 from __future__ import annotations

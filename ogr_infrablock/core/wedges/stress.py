@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """The factor of safety of wedges with the field stress on their joints (spec 008, RF-12 to RF-14; decisions 6 and 7
 of the spec; plan, «El FS con tensiones» and «Tracción»).
 

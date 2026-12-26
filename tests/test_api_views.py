@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """Spec 011, T4: the operations of the API on the display options, the annotations and the water on the faces of a
 wedge (RF-17, RF-19, RF-21, RF-24), without a window. Every edit is one named step that undoes; a refused one leaves
 the project as it was; nothing of them leaves the results out of date."""

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 # Spec 011: the release of OGR InfraBlock. On a tag vX.Y.Z: the tag must be the
 # package's version (RF-2); each system freezes the program, checks the frozen
 # executable (--self-test, outside the source tree, RF-15) and builds its

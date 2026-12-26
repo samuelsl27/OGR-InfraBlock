@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """The analysis «probabilistic» of the project (spec 012, RF-1, RF-9; plan, «Un análisis registrado más»): registered
 in the host of the calculation, unticked by default (the deterministic analysis is the default type: its box is the
 «Analysis type» of «Project Settings»), long (it runs in the background with Cancel) and stamped with its own

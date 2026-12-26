@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """Spec 015, non-functional requirement (decision 34): a sheet of 100 deterministic cases without field stress (the
 Tutorial 01, its axis from 0° to 99°) is computed and written in less than 30 s.
 

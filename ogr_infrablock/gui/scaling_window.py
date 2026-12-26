@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """What the main window does with the scaling of the wedges and the filters (spec 010): «Analysis → Scale
 Wedges...» (not modal, RF-3 to RF-5, RF-9 to RF-11), «Analysis → Failure Mode Filter...» (RF-12, RF-13), the menu of
 a wedge in the panel and in the designers (RF-10) and the mark of the status bar while a filter excludes wedges

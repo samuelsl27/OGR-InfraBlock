@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """The water pressure of each joint property of a project at the points of a joint (spec 007, RF-2 to RF-5,
 RF-7, RF-8, RF-14, RF-16, RF-17; plan, «La presión de una junta, como "campo"» and «Posición a lo largo del
 pozo»).

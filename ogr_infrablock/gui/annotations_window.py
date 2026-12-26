@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """What the main window does with the annotations (spec 011, RF-3, RF-20, RF-21; decisions 27 and 28).
 
 A mixin of :class:`~ogr_infrablock.gui.main_window.MainWindow`, as the others: the tools of the menu «Tools» (a command

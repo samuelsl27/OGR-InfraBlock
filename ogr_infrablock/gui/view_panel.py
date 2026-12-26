@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """The panel of the view (spec 011, RF-12 to RF-14, RF-16, RF-17; decision 5; plan, «Panel de la vista»).
 
 A dock on the right, between the panel of the axis and that of the wedges, whose content follows the view: in the 3D

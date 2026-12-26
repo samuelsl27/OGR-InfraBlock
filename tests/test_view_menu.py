@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """Spec 001, decision 64 (Revision 01, R01-11, RF-5): «View» in submenus, at most 20 entries a level.
 
 Before: 67 entries in its first level (and four submenus of options)."""

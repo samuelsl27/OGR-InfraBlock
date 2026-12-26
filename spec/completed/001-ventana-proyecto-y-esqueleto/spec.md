@@ -75,6 +75,10 @@
 > `v0.1.31`): se fija la `v0.1.31`, con OGR-GUI 0.2.11, y se quita la copia local del borde de los botones de texto
 > (decisión 75). Tareas T73 y T74. Con el mismo cambio, la spec 004 (decisión 17: los ficheros de juntas de las versiones
 > 7 y 9).
+>
+> **Cambio (2) del 2026-12-25** (tras cerrarla, a petición de la propietaria): ninguna institución en el programa, sus
+> instaladores, sus README ni la cabecera de sus archivos (RF-3, RF-31, decisión 76), con la `v0.1.32` de OGR-CoreBlock.
+> Tarea T75.
 
 ## Dependencias
 
@@ -184,7 +188,7 @@ Esqueleto y reglas:
 
 - **RF-1** (ubicuo): EL SISTEMA tendrá `tests/_runner.py`, que correrá la suite con el runner común de OGR-CoreBlock (el mismo comportamiento que C-001, RF-8 a RF-17, RF-27 y RF-29 a RF-31: en paralelo por defecto, en serie cada 100 commits, tests de tiempos al final y solos, ventanas cerradas entre tests, ajustes aislados) y terminará con sus totales y `Failed: 0` como veredicto; con `--dev-core` lo dirá antes y después de los totales.
 - **RF-2** (ubicuo): EL SISTEMA tendrá un test que recorre todo archivo versionado (contenido de texto, nombre, ruta y metadatos de imágenes y PDF) y falla, con archivo, línea y nombre, ante el nombre de la empresa del programa de referencia, de cualquiera de sus programas o de sus extensiones de fichero, con la lista común de OGR-CoreBlock armada a partir de fragmentos y sin excepciones por línea; las palabras ordinarias de la geotecnia («dip», «slide», «sliding»…) están permitidas.
-- **RF-3** (ubicuo): EL SISTEMA tendrá tests que fallan, nombrando el archivo o el texto: si un archivo Python o YAML de la integración continua no empieza por las dos líneas de licencia de la suite (`# SPDX-License-Identifier: AGPL-3.0-or-later` y `# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena`); si un texto visible no pasa por `tr()`, no tiene su español o una clave sobra (`ogr_ui.testing.texts`); y si una acción no está en la barra de menús o está deshabilitada sin su porqué (`ogr_ui.testing.menus`).
+- **RF-3** (ubicuo): EL SISTEMA tendrá tests que fallan, nombrando el archivo o el texto: si un archivo Python o YAML de la integración continua no empieza por las dos líneas de licencia de la suite (`# SPDX-License-Identifier: AGPL-3.0-or-later` y `# Copyright (C) 2026 Samuel Sáez López`); si un texto visible no pasa por `tr()`, no tiene su español o una clave sobra (`ogr_ui.testing.texts`); y si una acción no está en la barra de menús o está deshabilitada sin su porqué (`ogr_ui.testing.menus`).
 - **RF-4** (ubicuo): EL SISTEMA separará las capas `core → api → {gui, mcp_server}`, y un test fallará, nombrando el módulo y la importación, si `core` importa Qt, VTK, `ogr_ui`, `ogr_coreblock.ui`, `ogr_coreblock.units`, `mcp` o una capa superior; si `api` importa Qt, VTK, `ogr_ui`, `ogr_coreblock.ui`, `mcp`, `gui` o `mcp_server`; o si algún módulo nombra `ogr_core` (OGR-Core).
 
 Proyecto y fichero:
@@ -890,8 +894,8 @@ A petición de la propietaria. Tareas T71 y T72.
       dirección no lleva datos del usuario ni del proyecto. Es el criterio de OGR Slip2D.
     - **«About OGR InfraBlock»** (`gui/about_dialog.py`) era un aviso con cuatro líneas. Ahora: el icono de la aplicación
       (si lo hay; sin él no queda hueco), el nombre, la suite, la versión, el núcleo, la interfaz, la licencia, el autor,
-      la institución y el sitio web con su enlace, qué hace el programa, qué permite la licencia y el aviso de que los
-      resultados deben comprobarse. No lleva fecha de compilación: el repositorio no guarda ninguna. Se abre con
+      el sitio web con su enlace (la institución se quitó: decisión 76), qué hace el programa, qué permite la licencia y
+      el aviso de que los resultados deben comprobarse. No lleva fecha de compilación: el repositorio no guarda ninguna. Se abre con
       `open()`. El enlace pasa por la misma función que la ayuda, y se vuelve a escribir al cambiar de tema, porque Qt le
       da el color al leer el texto.
     - Descartado: la documentación dentro del programa (la ayuda va en la web) y un `QTextBrowser` como el de OGR
@@ -914,6 +918,17 @@ sobre `0e11f84`) y su `[gui]` fija `ogr-gui` `v0.2.11`. Tareas T73 y T74.
     Ni el formato ni el modelo ni el cálculo cambian; los resultados guardados con la `v0.1.27` se marcan desfasados al
     abrir por la versión del núcleo (decisión 3). Sin adoptar, por ser opcional: el grosor de las aristas en 3D. Los
     símbolos de la estereográfica y la orden «Wireframe» salen ya en el diálogo y en el menú del núcleo.
+
+## Decisión del cambio (2) del 2026-12-25 (sin institución)
+
+76. **La Universidad Politécnica de Cartagena no figura como institución** (indicación de la propietaria del 2026-12-25):
+    la universidad es solo donde se hace el doctorado y no tiene otra vinculación con la suite.
+    - «About OGR InfraBlock» pierde la fila de la institución (cambia la decisión 74); el editor de los instaladores, su
+      `README.txt` y su página de bienvenida nombran solo al autor (spec 016); los README la quitan de los colaboradores,
+      de la cita y del pie. En el equipo sigue diciendo dónde se hace el doctorado.
+    - La cabecera de cada archivo pasa a `# Copyright (C) 2026 Samuel Sáez López` (RF-3), que exige la `v0.1.32` de
+      OGR-CoreBlock: se fija en el mismo commit.
+    - La 0.1.1 publicada no se corrige: sale con la próxima versión (decisión de la propietaria del mismo día).
 
 ## Dudas abiertas
 

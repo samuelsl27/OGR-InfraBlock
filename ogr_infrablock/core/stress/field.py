@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """The field stress of a project at the points of the rock (spec 008, RF-4, RF-6, RF-7, RF-11, RF-22; plan, «El
 campo de un proyecto» and «El campo gravitacional en el contorno»).
 

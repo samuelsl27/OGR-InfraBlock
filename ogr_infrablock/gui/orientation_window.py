@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """What the main window does with the orientation of the tunnel (spec 013, RF-6 to RF-21; plan, «Acciones»).
 
 A mixin of :class:`~ogr_infrablock.gui.main_window.MainWindow`, as the others. The sweep is computed only when the

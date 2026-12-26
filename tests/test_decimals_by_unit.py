@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """Spec 001, RF-25, decision 54 (Revisión 01, R01-05): the decimals of each unit, the same in every place that writes
 a number of the window — status bar, panel of the wedges, «Wedge Information», combination analyzer, probability view,
 statistics, the dialogs and the report — off screen.

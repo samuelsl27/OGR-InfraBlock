@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """Spec 015, RF-1 to RF-3, RF-5 (decisions 5 to 7, 11): the operations of the API, their errors and their catalogue."""
 
 from __future__ import annotations

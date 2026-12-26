@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """«Multi Perspective», «End Wedges» and «Front, Perspective» (spec 011, RF-10, RF-11; decisions 16 and 17).
 
 «Multi Perspective»: one perspective of OGR-CoreBlock per wedge drawn (valid or excluded by a filter), in a grid of

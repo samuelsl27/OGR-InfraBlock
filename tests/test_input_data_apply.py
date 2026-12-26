@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """Spec 003, decision 21 (Revision 01, R01-11, RF-3 and RF-4): «Input Data» is not modal, has «Apply», follows the
 model while it is open and shows the design factor of safety.
 

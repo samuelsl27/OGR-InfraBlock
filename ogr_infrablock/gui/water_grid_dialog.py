@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """«Analysis → Water Pressure Grid...» (spec 007, RF-10, RF-11, RF-21, RF-23, RF-24, RF-26; plan, «Diálogo "Water
 Pressure Grid..."»).
 

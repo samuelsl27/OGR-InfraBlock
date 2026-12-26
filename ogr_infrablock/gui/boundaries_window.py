@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """What the main window does with the surfaces and planes that bound the wedges (spec 006): the actions of the
 menu «Geometry» to add, edit, move and delete the ground and the truncation surface, the two dialogs of the
 planes, what the view draws and why an action is grey (B6).

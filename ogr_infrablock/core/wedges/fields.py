@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """The data of a wedge the program can show or write (spec 005, RF-10, RF-11, RF-22; spec 014, RF-4, RF-10; plan
 of spec 014, «Los campos de cuña bajan al núcleo»).
 

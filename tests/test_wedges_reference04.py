@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """Spec 005, non-functional requirement: the ten combinations of the tutorial of joint combinations of the
 reference program (85 vertices of a DXF, five joints, trend 60), against its batch results.
 

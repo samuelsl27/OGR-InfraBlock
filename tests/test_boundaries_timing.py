@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """Spec 006, non-functional requirement: adding or moving a surface of 100 vertices on a section of 40 recomputes
 the wedges in less than 400 ms.
 

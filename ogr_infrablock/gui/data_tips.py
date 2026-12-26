@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """The data tips of the views (spec 011, RF-18; decision 25).
 
 How much a tip says is a preference of the user, «View → Data Tips»: «Max», «Min» or «None» (``DataTipMode`` of

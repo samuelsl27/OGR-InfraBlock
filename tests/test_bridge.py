@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """Spec 015, RF-9, RF-10 (decisions 14, 15, 48): the channel between the window of the program and the MCP server.
 
 The channel itself (its key, its discovery file, a window that ended badly) is OGR-CoreBlock's and its tests are

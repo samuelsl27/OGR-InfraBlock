@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """The data tip of a box of a number that also says why its value is not valid (spec 003, decision 24; spec 009, RF-35,
 decision 42).
 

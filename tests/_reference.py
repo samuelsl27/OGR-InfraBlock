@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """External data the tests contrast with (rule 1): numbers transcribed from the reference program's
 examples, which are private and never published (``../Referencias/``; rule 9: not named). Spec 005
 transcribed the results of two of its tutorials as its batch calculation writes them, with all their

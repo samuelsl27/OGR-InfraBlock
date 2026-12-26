@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """Spec 008, T1: the field stress and its settings as a part of the model (``core.stress.model``), without Qt —
 RF-2 to RF-6 (their data), RF-9 (its data), RF-16 (its datum), RF-21."""
 

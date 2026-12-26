@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """A spreadsheet read with the standard library, and a CSV (spec 015, RF-19, RF-20; decision 27; plan, «Lector .xlsx»).
 
 Office Open XML SpreadsheetML (ECMA-376, Part 1, §18), as the writer of spec 014 (``xlsx.py``) writes it and as the

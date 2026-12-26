@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """The documentation on the site of the suite, in the language of the interface (spec 001, decision 74).
 
 **Why this is not the network call AGENTS.md forbids.** The program sends nothing and fetches nothing: it hands a

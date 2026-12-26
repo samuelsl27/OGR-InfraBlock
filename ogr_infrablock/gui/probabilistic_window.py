@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """What the main window does with the probabilistic analysis (spec 012, RF-2, RF-4 to RF-9, RF-14 to RF-25; plan,
 «Muestra elegida», «Gráficas»).
 

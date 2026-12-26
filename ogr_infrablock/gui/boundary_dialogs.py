@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """«End Truncation Planes...» and «End Ground Plane...» (spec 006, RF-14, RF-17; plan, «Planos»).
 
 Two small forms: a box to turn each plane on and its distance from the face into the rock, in the length unit

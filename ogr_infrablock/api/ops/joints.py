@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """Read and change the joints, the combination and the joint properties, and import joints (spec 004, RF-8,
 RF-13, RF-27, RF-29, RF-31).
 

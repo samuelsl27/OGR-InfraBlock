@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """The sweep of orientations (spec 013, RF-3 to RF-5, RF-19, RF-21; decisions 3, 10, 16 to 19; plan, «El motor»).
 
 The grid of the settings (``orientation``): trend and plunge, only the trend with the plunge of the axis of the model,

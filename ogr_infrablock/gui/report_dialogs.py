@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """The dialogs of the report and of the 3D DXF (spec 014, RF-4, RF-7, RF-12, RF-13; decisions 7 to 9, 12, 19, 20; plan,
 «Diálogos»).
 

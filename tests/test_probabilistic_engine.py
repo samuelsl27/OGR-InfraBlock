@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """Spec 012, RF-9 to RF-13 and its validation: the engine of the probabilistic analysis — the samples of the
 variables, the wedges of each, the data per segment and per end wedge."""
 

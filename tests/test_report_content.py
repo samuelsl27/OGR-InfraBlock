@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """Spec 014: what the report says of a project (RF-2 to RF-6, RF-8; decisions 1 to 11, 25 to 27), without a window.
 
 The headings are built by the API from its ``*_get`` operations and the result «wedges», with a translator that is
@@ -110,14 +110,14 @@ def _supported():
 
 
 def test_rf2_rf15_the_summary_says_who_what_and_with_what():
-    project = quick_start().with_section("summary", Summary("Cavern 3", "S. S.", "UPCT", "2026-12-11", "Line one"))
+    project = quick_start().with_section("summary", Summary("Cavern 3", "S. S.", "Acme", "2026-12-11", "Line one"))
     report = _report(project)
     assert report.title == "Analysis Information"
     summary = report.headings[0]
     assert summary.key == "summary" and summary.title == "Project Summary"
     rows = _pairs(summary)
     assert [rows[k] for k in ("Project Title", "Author", "Company", "Date", "Comments")] == [
-        "Cavern 3", "S. S.", "UPCT", "2026-12-11", "Line one"]
+        "Cavern 3", "S. S.", "Acme", "2026-12-11", "Line one"]
     import ogr_coreblock
 
     import ogr_infrablock
@@ -423,7 +423,7 @@ def test_rf8_every_word_of_the_report_has_its_spanish():
     call(workspace, "excavation_set", project_id=pid, seismic={"on": True, "coefficient": 0.1},
          minimum_size={"on": True}, length_on=True)
     call(workspace, "settings_set", project_id=pid, design_standard="eurocode_7_da1_c1",
-         summary={"author": "S. S.", "company": "UPCT", "date": "2026-12-11", "comments": "x"})
+         summary={"author": "S. S.", "company": "Acme", "date": "2026-12-11", "comments": "x"})
     call(workspace, "filter_set", project_id=pid, modes_on=True, modes={"falling": False}, codes_on=True)
     build_report(workspace, pid, tr=tr)
     for project in (stress_tutorial(), scaling_tutorial(4), ground_tutorial(((25.0, 58.2), (70.0, 58.2)))):

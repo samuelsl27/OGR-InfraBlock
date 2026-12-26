@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """Spec 009, change (3) of 2026-12-21 (R01-19 of the Revision 01): the dialogs of a bolt draw where it points with the
 values typed (RF-34, decision 41) and say in the data tip of each angle its positive sense (RF-35, decision 42).
 

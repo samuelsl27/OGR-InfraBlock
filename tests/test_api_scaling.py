@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """Spec 010, T6: the operations of the API on the scaling and the filters (RF-3 to RF-5, RF-9, RF-12, RF-13, RF-17),
 without a window, on the quick-start tutorial. Every edit is one named step of the history that undoes and
 recomputes; a refused one leaves the project as it was."""

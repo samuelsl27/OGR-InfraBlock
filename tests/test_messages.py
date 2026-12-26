@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """Spec 007, RF-22 (decision 23; the messages of spec 001): a message that carries words of the interface (terms)
 keeps them as terms on its way through the API (``Said.as_dict``) and back (``gui.said.said_of``), so the window
 translates them."""

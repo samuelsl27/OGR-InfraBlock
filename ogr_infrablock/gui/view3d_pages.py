@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """The 3D views of the wedges (spec 011, RF-2, RF-6 to RF-14, RF-16, RF-17; plan, «Las vistas 3D con
 ``View3DWidget``»).
 

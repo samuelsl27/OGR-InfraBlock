@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """Spec 001, RF-14: a file launched with the program already open goes to that program.
 
 The channel is a local one of the operating system (``QLocalServer``: a named pipe on Windows), named

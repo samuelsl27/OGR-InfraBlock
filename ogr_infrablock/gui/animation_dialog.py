@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """The dialog «Animation» (spec 011, RF-15; decision 22; the help of the reference program, «Wedge Animation»).
 
 Not modal, over a 3D view: «Move Wedges» starts and stops the wedges going out of the excavation along their

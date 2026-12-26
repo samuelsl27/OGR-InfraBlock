@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """Spec 011: the rulers of the section and the annotations of the 2D views, off screen (RF-3, RF-20, RF-21)."""
 
 from __future__ import annotations

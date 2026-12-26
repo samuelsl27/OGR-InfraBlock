@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """The colour of each wedge (spec 005, RF-24 and decision 21): one per number, the same in every view, the list and
 the report, and none of them a colour of a joint: the joints have the palette of Okabe and Ito (2008) that OGR-CoreBlock
 gives (``colours.BLOCK_PALETTE``), and until R01-10 the wedges 1 to 8 had the same, so that orange was J1 and wedge [1].

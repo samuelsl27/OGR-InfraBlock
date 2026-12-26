@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """Spec 013, RF-3, RF-4, RF-17 to RF-19: the part ``orientation`` of the model, its errors by path, the format 13 and
 the analysis on demand that has no box (decisions 9, 14 to 16, 28)."""
 

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """Spec 002: the orders of the menu «Geometry» that are not drawing commands, off screen: templates,
 deleting the section, a project without one (RF-15, RF-31 to RF-33), simplify and clean up (RF-16,
 RF-17), DXF (RF-26 to RF-30), and the menu and inventory as a whole (RF-36)."""

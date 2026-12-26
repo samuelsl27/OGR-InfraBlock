@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """Spec 011, decisions 65 and 68, and spec 005, decision 21 (Revision 01, R01-10): the number of each wedge by its apex
 in the four views, whole wedges in «Multi Perspective» and wedges that never have the colour of a joint. The apex is
 checked against its definition, the point where the planes of the three joints meet; the colour difference, against the

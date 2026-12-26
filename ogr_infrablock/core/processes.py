@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """The group of processes of the long calculations: the samples of the probabilistic analysis (spec 012, decisions 16
 and 45) and the points of the sweep of orientations (spec 013, decisions 18 and 38).
 

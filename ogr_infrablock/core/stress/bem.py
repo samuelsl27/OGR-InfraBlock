@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """The stresses around the section by boundary elements in complete plane strain (spec 008, RF-8, RF-9, RF-11;
 plan, «El cálculo de la sección» and «Cachés»).
 

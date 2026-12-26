@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """Spec 009, RF-31, RF-32 (and the data of RF-5, RF-12, RF-13, RF-15 to RF-18, RF-29): the support as a part of the
 model, its defaults, its reading by the path of what fails, its fingerprint and the format 9."""
 

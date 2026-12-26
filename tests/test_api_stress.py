@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """Spec 008, T6: the operations of the API on the field stress (RF-24), without a window.
 
 Every edit is one named step of the history and recomputes; a refused one leaves the project as it was. Stresses in

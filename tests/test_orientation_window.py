@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """Spec 013, T11 to T17: the orientation of the tunnel in the window — the actions and their reasons, the plot of the
 axis (contours, bars, curve, the axis marked, the alignment, out of date), its panel, the pointer (what it says, the
 double click, the minimum and the maximum, the cross dragged), the settings, the analyzer and the data of the user. On

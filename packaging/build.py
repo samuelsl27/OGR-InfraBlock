@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """Freeze OGR InfraBlock with PyInstaller, check it and build its installers (spec 016).
 
     python packaging/build.py                     # freeze, self-test and the installers of this system
@@ -46,7 +46,7 @@ RELEASE = ROOT / "build" / "release"
 APP_NAME = "OGR InfraBlock"
 LINUX_NAME = "ogr-infrablock"
 REPOSITORY = "https://github.com/samuelsl27/OGR-InfraBlock"
-PUBLISHER = "Samuel Sáez López (UPCT)"
+PUBLISHER = "Samuel Sáez López"
 SUMMARY = "Stability of rock wedges around underground excavations"
 BUNDLE_ID = "org.opengeorock.infrablock"
 UTI = "org.opengeorock.infrablock.project"

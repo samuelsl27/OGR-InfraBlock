@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """Spec 005, RF-16, RF-17, RF-19, RF-22 to RF-24: the panel of the wedges and the critical wedges in the status
 bar, off screen, with the quick-start tutorial of the reference program put through the API."""
 

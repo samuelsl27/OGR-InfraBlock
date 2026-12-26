@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """Spec 010, RF-1, RF-4, RF-12, RF-13, RF-17: the continuity of a joint property, the limits of the scaling and the
 filters as parts of the model, their reading by the path of what fails, their fingerprint and the format 10."""
 
